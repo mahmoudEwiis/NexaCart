@@ -1,0 +1,113 @@
+/* PrimeNG styles live in the "primeng" layer, so the rules here win without extra specificity. */
+@layer reset, primeng;
+
+:root {
+  color-scheme: light;
+
+  --brand: #0b5d4b;
+  --brand-strong: #07493b;
+  --brand-soft: #e6f2ee;
+  --accent: #ffc53d;
+  --ink: #17231f;
+  --ink-soft: #55645e;
+  --line: #dce4e0;
+  --surface: #ffffff;
+  --canvas: #f5f8f6;
+
+  --page-width: 78rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --radius: 0.625rem;
+
+  /* Multiply horizontal movement by this, so it follows the reading direction. */
+  --inline-direction: 1;
+}
+
+[dir='rtl'] {
+  --inline-direction: -1;
+}
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1,
+  h2,
+  p,
+  ul {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+  }
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: 'Readex Pro Variable', system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* The skip link moves focus here; a ring around the whole page would say nothing. */
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--brand-soft);
+  }
+}

@@ -1,0 +1,21 @@
+import { definePreset } from '@primeuix/themes';
+import Aura from '@primeuix/themes/aura';
+
+/** PrimeNG's Aura theme in the store's green. The same green is --brand in styles.scss. */
+export const NexaCartPreset = definePreset(Aura, {
+  semantic: {
+    primary: {
+      50: '#eef7f4',
+      100: '#d5ebe4',
+      200: '#add8cb',
+      300: '#7dbfac',
+      400: '#4c9f89',
+      500: '#0b5d4b',
+      600: '#095343',
+      700: '#07493b',
+      800: '#063a2f',
+      900: '#052e26',
+      950: '#021a15',
+    },
+  },
+});

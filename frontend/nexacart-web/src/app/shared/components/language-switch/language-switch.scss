@@ -1,0 +1,13 @@
+button {
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--brand-soft);
+  }
+}

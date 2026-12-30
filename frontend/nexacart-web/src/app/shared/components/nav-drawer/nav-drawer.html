@@ -1,0 +1,13 @@
+<dialog #dialog [attr.aria-label]="t('app.mainNavigation')">
+  <div class="panel">
+    <button
+      type="button"
+      class="icon-button"
+      [attr.aria-label]="t('app.closeMenu')"
+      (click)="close()"
+    >
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+    <ng-content />
+  </div>
+</dialog>

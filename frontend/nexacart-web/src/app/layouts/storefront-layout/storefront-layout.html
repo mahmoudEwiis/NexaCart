@@ -1,0 +1,71 @@
+<button type="button" class="skip-link" (click)="main.focus()">{{ t('app.skipToContent') }}</button>
+
+<ng-template #navigation>
+  <ul class="links">
+    @for (link of links; track link.path) {
+      <li>
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+        >
+          <i class="pi {{ link.icon }}" aria-hidden="true"></i>
+          {{ t(link.label) }}
+        </a>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<header>
+  <div class="bar">
+    <button
+      type="button"
+      class="icon-button menu-button"
+      aria-haspopup="dialog"
+      [attr.aria-label]="t('app.openMenu')"
+      (click)="drawer.open()"
+    >
+      <i class="pi pi-bars" aria-hidden="true"></i>
+    </button>
+
+    <a routerLink="/" class="home-link"><app-brand /></a>
+
+    <nav class="inline-nav" [attr.aria-label]="t('app.mainNavigation')">
+      <ng-container [ngTemplateOutlet]="navigation" />
+    </nav>
+
+    <div class="actions">
+      <app-language-switch />
+      @for (action of actions; track action.path) {
+        <a
+          class="icon-button"
+          [routerLink]="action.path"
+          [attr.aria-label]="t(action.label)"
+          [title]="t(action.label)"
+        >
+          <i class="pi {{ action.icon }}" aria-hidden="true"></i>
+        </a>
+      }
+    </div>
+  </div>
+</header>
+
+<app-nav-drawer #drawer>
+  <nav [attr.aria-label]="t('app.mainNavigation')">
+    <ng-container [ngTemplateOutlet]="navigation" />
+  </nav>
+</app-nav-drawer>
+
+<main #main tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer>
+  <div class="bar">
+    <app-brand />
+    <p>{{ t('app.tagline') }}</p>
+    <p class="rights">{{ t('app.rights', { year }) }}</p>
+  </div>
+</footer>

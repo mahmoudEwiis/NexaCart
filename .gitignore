@@ -8,8 +8,9 @@ artifacts/
 # IDEs
 .vs/
 .idea/
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/*
+!**/.vscode/extensions.json
+.claude/
 
 # Node / Angular
 node_modules/
