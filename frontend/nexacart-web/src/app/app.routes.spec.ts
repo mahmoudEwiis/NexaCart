@@ -2,15 +2,23 @@ import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
 import { routes } from './app.routes';
+import { ApiService } from './core/api/services/api.service';
 import { I18nService } from './core/i18n/services/i18n.service';
 import { TranslatedTitleStrategy } from './core/i18n/services/translated-title-strategy';
+
+const api = {
+  provide: ApiService,
+  useValue: { get: () => of({ name: 'NexaCart API', version: '1.2.3' }) },
+};
 
 describe('routes', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
+        api,
         { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
       ],
     });
@@ -37,6 +45,7 @@ describe('routes', () => {
     expect(page.querySelector('.sidebar [aria-current="page"]')?.textContent).toContain(
       'Dashboard',
     );
+    expect(page.querySelector('app-api-status')?.textContent).toContain('1.2.3');
     expect(TestBed.inject(Title).getTitle()).toBe('Dashboard · NexaCart');
   });
 
@@ -44,7 +53,7 @@ describe('routes', () => {
     const links = [...(await open('/')).querySelectorAll('a')].map((a) => a.getAttribute('href')!);
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [provideRouter(routes, withComponentInputBinding()), api],
     });
     const harness = await RouterTestingHarness.create('/admin');
     const root = harness.fixture.nativeElement as HTMLElement;

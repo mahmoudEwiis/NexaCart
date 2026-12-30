@@ -1,0 +1,49 @@
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths: [backend/**, .editorconfig, .github/workflows/backend.yml]
+  pull_request:
+    paths: [backend/**, .editorconfig, .github/workflows/backend.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The server only exists while this job runs.
+      NEXACART_TEST_CONNECTION: Server=localhost,1433;Database=NexaCartDb_Tests;User Id=sa;Password=ci-Only-Passw0rd;TrustServerCertificate=True
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2025-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: ci-Only-Passw0rd
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P ci-Only-Passw0rd -Q 'SELECT 1'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build --no-restore --configuration Release
+      # Builds the test database from the migrations, and fails when the model has changes without one.
+      - run: dotnet test --solution NexaCart.sln --no-build --configuration Release

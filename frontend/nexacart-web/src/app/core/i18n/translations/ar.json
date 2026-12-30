@@ -35,5 +35,13 @@
   "comingSoon.text": "هذه الصفحة غير جاهزة بعد.",
   "notFound.title": "الصفحة غير موجودة",
   "notFound.text": "قد يكون الرابط قديمًا أو مكتوبًا بشكل خاطئ.",
-  "notFound.back": "العودة إلى الصفحة الرئيسية"
+  "notFound.back": "العودة إلى الصفحة الرئيسية",
+  "app.retry": "حاول مرة أخرى",
+  "admin.serverVersion": "إصدار الخادم {version}",
+  "error.network_error": "تعذر الوصول إلى الخادم. تحقق من اتصالك ثم حاول مرة أخرى.",
+  "error.unexpected_error": "حدث خطأ. حاول مرة أخرى بعد قليل.",
+  "error.validation_failed": "بعض الحقول تحتاج إلى مراجعة.",
+  "error.unauthorized": "سجّل الدخول للمتابعة.",
+  "error.forbidden": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
+  "error.not_found": "لم نجد ما تبحث عنه."
 }

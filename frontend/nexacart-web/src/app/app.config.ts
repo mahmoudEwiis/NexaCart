@@ -1,3 +1,4 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -12,6 +13,7 @@ import {
 } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
 import { routes } from './app.routes';
+import { apiErrorInterceptor } from './core/api/interceptors/api-error.interceptor';
 import { I18nService } from './core/i18n/services/i18n.service';
 import { TranslatedTitleStrategy } from './core/i18n/services/translated-title-strategy';
 import { NexaCartPreset } from './core/theme/nexacart.preset';
@@ -24,6 +26,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
+    provideHttpClient(withInterceptors([apiErrorInterceptor])),
     providePrimeNG({
       theme: {
         preset: NexaCartPreset,

@@ -1,0 +1,8 @@
+<div role="status">
+  @if (status.error()) {
+    <p class="error">{{ t(errorKey(status.error())) }}</p>
+    <button type="button" (click)="status.reload()">{{ t('app.retry') }}</button>
+  } @else if (status.value(); as value) {
+    <p>{{ t('admin.serverVersion', { version: value.version }) }}</p>
+  }
+</div>

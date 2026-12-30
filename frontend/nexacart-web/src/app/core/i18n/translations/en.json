@@ -35,5 +35,13 @@
   "comingSoon.text": "This page isn't ready yet.",
   "notFound.title": "Page not found",
   "notFound.text": "The link may be old, or the address may have a typo.",
-  "notFound.back": "Back to the home page"
+  "notFound.back": "Back to the home page",
+  "app.retry": "Try again",
+  "admin.serverVersion": "Server version {version}",
+  "error.network_error": "Can't reach the server. Check your connection and try again.",
+  "error.unexpected_error": "Something went wrong. Try again in a moment.",
+  "error.validation_failed": "Some fields need your attention.",
+  "error.unauthorized": "Sign in to continue.",
+  "error.forbidden": "You don't have permission to do this.",
+  "error.not_found": "We couldn't find what you're looking for."
 }

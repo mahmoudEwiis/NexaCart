@@ -7,6 +7,7 @@ import { NavItem } from '../../core/navigation/nav-item';
 import { Brand } from '../../shared/components/brand/brand';
 import { LanguageSwitch } from '../../shared/components/language-switch/language-switch';
 import { NavDrawer } from '../../shared/components/nav-drawer/nav-drawer';
+import { ApiStatus } from './api-status/api-status';
 
 interface NavGroup {
   readonly heading: TranslationKey | null;
@@ -20,6 +21,7 @@ interface NavGroup {
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
+    ApiStatus,
     Brand,
     LanguageSwitch,
     NavDrawer,
