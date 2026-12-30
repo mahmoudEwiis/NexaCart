@@ -1,0 +1,12 @@
+using Microsoft.AspNetCore.Identity;
+using NexaCart.Domain.Common;
+
+namespace NexaCart.Infrastructure.Identity;
+
+public sealed class ApplicationUser : IdentityUser<int>, IAuditable
+{
+    public required string FullName { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
+}

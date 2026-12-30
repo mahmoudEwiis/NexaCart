@@ -7,7 +7,8 @@ using NexaCart.IntegrationTests.Infrastructure;
 
 namespace NexaCart.IntegrationTests;
 
-public sealed class ApiFoundationTests(ApiFactory factory) : IClassFixture<ApiFactory>
+[Collection(ApiTestGroup.Name)]
+public sealed class ApiFoundationTests(ApiFactory factory)
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

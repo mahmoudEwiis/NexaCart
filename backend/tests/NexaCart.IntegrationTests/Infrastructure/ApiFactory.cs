@@ -2,17 +2,52 @@ using FluentValidation;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.IntegrationTests.Infrastructure;
 
-/// <summary>Runs the real API with <see cref="ProbeController"/> added to it.</summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>
+[CollectionDefinition(Name)]
+public sealed class ApiTestGroup : ICollectionFixture<ApiFactory>
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    public const string Name = "API";
+}
+
+/// <summary>
+/// Runs the real API, with <see cref="ProbeController"/> added to it, against a SQL Server database that is
+/// rebuilt from the migrations on every run.
+/// </summary>
+public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    // CI points this at its own server. The database is dropped on every run.
+    public static readonly string ConnectionString =
+        Environment.GetEnvironmentVariable("NEXACART_TEST_CONNECTION")
+        ?? @"Server=.\SQLEXPRESS;Database=NexaCartDb_Tests;Trusted_Connection=True;TrustServerCertificate=True";
+
+    public async ValueTask InitializeAsync()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(ConnectionString).Options;
+        await using var db = new ApplicationDbContext(options);
+
+        var database = db.Database.GetDbConnection().Database;
+        if (!database.EndsWith("_Tests", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Refusing to drop '{database}': its name must end with _Tests.");
+        }
+
+        await db.Database.EnsureDeletedAsync();
+        await db.Database.MigrateAsync();
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+        builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
         builder.ConfigureTestServices(services =>
         {
             services.AddControllers().AddApplicationPart(typeof(ProbeController).Assembly);
             services.AddScoped<IValidator<ProbeRequest>, ProbeRequestValidator>();
         });
+    }
 }

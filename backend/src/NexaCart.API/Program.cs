@@ -1,5 +1,6 @@
 using NexaCart.API;
 using NexaCart.Application;
+using NexaCart.Infrastructure;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,7 @@ builder.Services.AddSerilog(config => config.ReadFrom.Configuration(builder.Conf
 
 builder.Services
     .AddApplication()
+    .AddInfrastructure(builder.Configuration)
     .AddApi();
 
 var app = builder.Build();
@@ -34,5 +36,6 @@ else
 }
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();
