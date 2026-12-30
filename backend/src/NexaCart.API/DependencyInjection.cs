@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using NexaCart.API.Common;
 using NexaCart.API.Middleware;
+using NexaCart.API.RateLimiting;
 using NexaCart.API.Swagger;
+using NexaCart.Application.Common.Interfaces;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace NexaCart.API;
@@ -33,6 +35,11 @@ public static class DependencyInjection
             })
             .ConfigureApiBehaviorOptions(options =>
                 options.InvalidModelStateResponseFactory = ThrowValidationException);
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddAuthorization();
+        services.AddApiRateLimiting();
 
         services.AddRouting(options => options.LowercaseUrls = true);
 

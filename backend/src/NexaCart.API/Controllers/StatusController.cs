@@ -1,5 +1,6 @@
 using System.Reflection;
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NexaCart.Application.Common.Models;
 
@@ -16,6 +17,7 @@ public sealed class StatusController : ApiControllerBase
             .InformationalVersion);
 
     /// <summary>Returns the API name and version.</summary>
+    [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType<ApiResponse<ApiStatus>>(StatusCodes.Status200OK)]
     public IActionResult Get() => Success(Current, "The API is running");

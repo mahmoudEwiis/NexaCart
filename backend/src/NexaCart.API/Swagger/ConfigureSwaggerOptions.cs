@@ -22,6 +22,18 @@ public sealed class ConfigureSwaggerOptions(IApiVersionDescriptionProvider provi
             });
         }
 
+        options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "Paste the accessToken returned by the login endpoint."
+        });
+        options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+
         // The controllers are in this assembly; the requests and responses are in the application layer.
         foreach (var assembly in new[] { typeof(ConfigureSwaggerOptions).Assembly, typeof(ApiResponse).Assembly })
         {

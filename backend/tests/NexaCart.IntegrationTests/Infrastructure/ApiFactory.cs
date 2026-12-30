@@ -44,6 +44,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
+        builder.UseSetting("Jwt:Key", "integration-tests-only-signing-key-0123456789");
+        // Every test shares one address, so only the rate limit tests use a real limit.
+        builder.UseSetting("RateLimiting:CredentialsPerMinute", "100000");
+        builder.UseSetting("RateLimiting:SessionPerMinute", "100000");
         builder.ConfigureTestServices(services =>
         {
             services.AddControllers().AddApplicationPart(typeof(ProbeController).Assembly);

@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NexaCart.API.Controllers;
 using NexaCart.Application.Common.Exceptions;
@@ -21,6 +22,7 @@ public sealed class ProbeRequestValidator : AbstractValidator<ProbeRequest>
 }
 
 /// <summary>Endpoints that fail on purpose, to test the error pipeline.</summary>
+[AllowAnonymous]
 [ApiVersion(1.0)]
 public sealed class ProbeController : ApiControllerBase
 {

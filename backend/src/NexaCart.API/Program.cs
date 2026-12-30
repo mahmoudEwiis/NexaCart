@@ -35,7 +35,12 @@ else
     app.UseHttpsRedirection();
 }
 
-app.MapControllers();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Endpoints need a signed-in user unless they opt out with [AllowAnonymous].
+app.MapControllers().RequireAuthorization();
 app.MapHealthChecks("/health");
 
 app.Run();

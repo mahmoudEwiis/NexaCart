@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation is ready: the API, the database and both layouts. Accounts come next, then the catalog, inventory, cart, orders and payments.
+> **Status:** in development. The foundation and the sign-in API are ready. The rest of the accounts come next, then the catalog, inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -30,7 +30,17 @@ dotnet tool restore
 dotnet ef database update -p src/NexaCart.Infrastructure -s src/NexaCart.API
 ```
 
-### 2. Run the API
+### 2. Create a signing key
+
+Access tokens are signed with a key that stays on your machine, outside the repository. From `backend`, once:
+
+```powershell
+dotnet user-secrets set "Jwt:Key" "$(New-Guid)$(New-Guid)" --project src/NexaCart.API
+```
+
+On a server, use the `Jwt__Key` environment variable instead.
+
+### 3. Run the API
 
 From `backend`:
 
@@ -43,7 +53,7 @@ dotnet run --project src/NexaCart.API --launch-profile http
 | <http://localhost:5100/swagger> | API documentation |
 | <http://localhost:5100/health> | `Healthy` when the database is reachable |
 
-### 3. Run the web application
+### 4. Run the web application
 
 In a second terminal, from `frontend/nexacart-web`:
 
@@ -97,6 +107,20 @@ frontend/nexacart-web/src/app/
   features/                  Pages, loaded when they are opened
   shared/                    Components used by several features
 ```
+
+## Signing in
+
+| Endpoint (`/api/v1/auth`) | Purpose |
+|---|---|
+| `POST /register` | Creates a customer account |
+| `POST /login` | Returns an access token that works for 15 minutes, and sets the refresh token cookie |
+| `POST /refresh-token` | Exchanges the cookie for a new access token and a new cookie |
+| `POST /logout` | Ends the session on this device |
+| `GET /me` | Returns the signed-in user |
+
+- The refresh token is in an `HttpOnly` cookie, so scripts can't read it, and only its hash is stored.
+- Every refresh token works once. When an old one comes back, the session ends.
+- Five wrong passwords lock the account for five minutes, and one address can send ten sign-in or register requests a minute.
 
 ## API responses
 
