@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using NexaCart.Infrastructure.Auditing;
 using NexaCart.Infrastructure.Identity;
 
 namespace NexaCart.Infrastructure.Persistence;
@@ -9,6 +10,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>(options)
 {
     public DbSet<UserSession> UserSessions => Set<UserSession>();
+
+    public DbSet<RoleGrant> RolePermissions => Set<RoleGrant>();
+
+    public DbSet<AuditLogEntry> AuditLogs => Set<AuditLogEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

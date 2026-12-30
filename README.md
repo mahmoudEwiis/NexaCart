@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation and the account API are ready. Roles, permissions and the account pages come next, then the catalog, inventory, cart, orders and payments.
+> **Status:** in development. The foundation, and the API for accounts and permissions, are ready. The account pages come next, then the catalog, inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -39,6 +39,22 @@ dotnet user-secrets set "Jwt:Key" "$(New-Guid)$(New-Guid)" --project src/NexaCar
 ```
 
 On a server, use the `Jwt__Key` environment variable instead.
+
+To create the first super admin the next time the API starts, also set these. The password needs at least 8 characters, with a letter and a number:
+
+```powershell
+dotnet user-secrets set "SuperAdmin:Email" "admin@example.com" --project src/NexaCart.API
+```
+
+```powershell
+dotnet user-secrets set "SuperAdmin:Password" "<password>" --project src/NexaCart.API
+```
+
+They do nothing once the store has a super admin, so remove the password after that:
+
+```powershell
+dotnet user-secrets remove "SuperAdmin:Password" --project src/NexaCart.API
+```
 
 ### 3. Run the API
 
@@ -128,6 +144,21 @@ frontend/nexacart-web/src/app/
 - An ended session can't be refreshed, but its last access token works until it expires.
 - Reset links work once, for an hour. Verification links work for a day.
 - Five wrong passwords lock the account for five minutes, and one address can send ten requests a minute that check or create credentials.
+
+### Roles and permissions
+
+| Role | Can |
+|---|---|
+| `SuperAdmin` | Do everything |
+| `StoreManager` | Do everything except manage employees and roles, and read the audit log |
+| `ProductManager` | Manage products, categories and brands |
+| `OrderManager` | Handle orders and returns, and see customers |
+| `InventoryManager` | Adjust the stock |
+| `Customer` | Shop and manage their own account |
+
+- A role is a set of permission keys such as `products.create`, stored in `RolePermissions`. A user can have several roles.
+- Endpoints below `/api/v1/admin` ask for a permission, not a role. It is read from the database on every request, so disabling an employee works at once.
+- Sensitive actions are recorded in `AuditLogs`. `GET /api/v1/admin/audit-logs` returns them.
 
 ### Emails
 

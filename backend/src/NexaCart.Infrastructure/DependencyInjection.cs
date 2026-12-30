@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
 using NexaCart.Application.Users;
+using NexaCart.Infrastructure.Auditing;
 using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Identity;
 using NexaCart.Infrastructure.Persistence;
@@ -58,9 +60,16 @@ public static class DependencyInjection
         services.AddSingleton<AccessTokenIssuer>();
         services.AddScoped<SessionService>();
         services.AddScoped<UserCreator>();
+        services.AddScoped<PermissionService>();
+        services.AddScoped<IPermissionService>(provider => provider.GetRequiredService<PermissionService>());
+        services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<IAuditLogReader, AuditLog>();
         services.AddScoped<ISessionService>(provider => provider.GetRequiredService<SessionService>());
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAccountService, AccountService>();
+
+        services.Configure<SuperAdminOptions>(configuration.GetSection(SuperAdminOptions.SectionName));
+        services.AddHostedService<SuperAdminSeeder>();
 
         services.AddOptions<EmailOptions>()
             .Bind(configuration.GetSection(EmailOptions.SectionName))

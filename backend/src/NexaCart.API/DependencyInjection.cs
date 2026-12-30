@@ -2,8 +2,10 @@ using System.Text.Json.Serialization;
 using Asp.Versioning;
 using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using NexaCart.API.Authorization;
 using NexaCart.API.Common;
 using NexaCart.API.Middleware;
 using NexaCart.API.RateLimiting;
@@ -39,6 +41,7 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddAuthorization();
+        services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         services.AddApiRateLimiting();
 
         services.AddRouting(options => options.LowercaseUrls = true);

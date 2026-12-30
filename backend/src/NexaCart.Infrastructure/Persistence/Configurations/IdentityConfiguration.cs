@@ -31,14 +31,13 @@ internal sealed class IdentityConfiguration :
     {
         builder.ToTable("Roles");
 
-        // The ids are stored in UserRoles. Never change or reuse one.
         builder.HasData(
-            CreateRole(1, Roles.SuperAdmin),
-            CreateRole(2, Roles.StoreManager),
-            CreateRole(3, Roles.ProductManager),
-            CreateRole(4, Roles.OrderManager),
-            CreateRole(5, Roles.InventoryManager),
-            CreateRole(6, Roles.Customer));
+            CreateRole(RoleIds.SuperAdmin, Roles.SuperAdmin),
+            CreateRole(RoleIds.StoreManager, Roles.StoreManager),
+            CreateRole(RoleIds.ProductManager, Roles.ProductManager),
+            CreateRole(RoleIds.OrderManager, Roles.OrderManager),
+            CreateRole(RoleIds.InventoryManager, Roles.InventoryManager),
+            CreateRole(RoleIds.Customer, Roles.Customer));
     }
 
     public void Configure(EntityTypeBuilder<IdentityUserRole<int>> builder) => builder.ToTable("UserRoles");

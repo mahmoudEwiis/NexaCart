@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
 using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Persistence;
@@ -10,6 +11,7 @@ internal sealed class AccountService(
     ApplicationDbContext db,
     UserManager<ApplicationUser> users,
     SessionService sessions,
+    IAuditLog audit,
     AccountEmails emails) : IAccountService
 {
     public async Task VerifyEmailAsync(VerifyEmailRequest request, CancellationToken cancellationToken)
@@ -57,6 +59,8 @@ internal sealed class AccountService(
                 throw AuthErrors.InvalidLink();
             }
 
+            audit.Record(AuditActions.PasswordReset, "User", user.Id, userId: user.Id);
+            await db.SaveChangesAsync(ct);
             await sessions.RevokeAllAsync(user.Id, exceptId: null, ct);
             return user;
         }, cancellationToken);
@@ -77,6 +81,8 @@ internal sealed class AccountService(
             }
 
             await users.ResetAccessFailedCountAsync(user);
+            audit.Record(AuditActions.PasswordChanged, "User", userId);
+            await db.SaveChangesAsync(ct);
             await sessions.RevokeAllAsync(userId, exceptId: currentSessionId, ct);
             return (user, true);
         }, cancellationToken);

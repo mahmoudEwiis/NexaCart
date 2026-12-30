@@ -11,6 +11,7 @@ internal sealed class AuthService(
     UserCreator userCreator,
     SessionService sessions,
     AccessTokenIssuer accessTokens,
+    PermissionService permissions,
     AccountEmails emails) : IAuthService
 {
     private static string? _unknownUserHash;
@@ -18,11 +19,19 @@ internal sealed class AuthService(
     public async Task<UserResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
         var user = await userCreator.CreateAsync(
-            request.FullName, request.Email, request.PhoneNumber, request.Password,
-            request.Language ?? Languages.English, Roles.Customer, cancellationToken);
+            new ApplicationUser
+            {
+                FullName = request.FullName,
+                Email = request.Email,
+                PhoneNumber = UserRules.NormalizePhoneNumber(request.PhoneNumber),
+                Language = request.Language ?? Languages.English
+            },
+            request.Password,
+            Roles.Customer,
+            cancellationToken);
         emails.SendVerification(user, await users.GenerateEmailConfirmationTokenAsync(user));
 
-        return ToResponse(user, [Roles.Customer]);
+        return await ToResponseAsync(user, [Roles.Customer], cancellationToken);
     }
 
     public async Task<AuthTokens> LoginAsync(
@@ -56,7 +65,8 @@ internal sealed class AuthService(
 
         await users.ResetAccessFailedCountAsync(user);
 
-        return await CreateTokensAsync(user, await sessions.StartAsync(user.Id, userAgent, cancellationToken));
+        return await CreateTokensAsync(
+            user, await sessions.StartAsync(user.Id, userAgent, cancellationToken), cancellationToken);
     }
 
     public async Task<AuthTokens> RefreshAsync(string? refreshToken, CancellationToken cancellationToken)
@@ -70,7 +80,7 @@ internal sealed class AuthService(
             throw AuthErrors.SessionEnded();
         }
 
-        return await CreateTokensAsync(user, renewed);
+        return await CreateTokensAsync(user, renewed, cancellationToken);
     }
 
     public Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken) =>
@@ -81,26 +91,34 @@ internal sealed class AuthService(
         // The access token outlives a deleted or disabled account by a few minutes.
         var user = await FindAsync(userId);
         return user is { IsActive: true }
-            ? ToResponse(user, await users.GetRolesAsync(user))
+            ? await ToResponseAsync(user, await users.GetRolesAsync(user), cancellationToken)
             : throw AuthErrors.SessionEnded();
     }
 
     private Task<ApplicationUser?> FindAsync(int userId) =>
         users.FindByIdAsync(userId.ToString(CultureInfo.InvariantCulture));
 
-    private async Task<AuthTokens> CreateTokensAsync(ApplicationUser user, IssuedRefreshToken refreshToken)
+    private async Task<AuthTokens> CreateTokensAsync(
+        ApplicationUser user, IssuedRefreshToken refreshToken, CancellationToken cancellationToken)
     {
         var roles = await users.GetRolesAsync(user);
         var (accessToken, expiresAt) = accessTokens.Issue(user.Id, refreshToken.SessionId, roles);
 
         return new AuthTokens(
-            new LoginResponse(accessToken, expiresAt, ToResponse(user, roles)),
+            new LoginResponse(accessToken, expiresAt, await ToResponseAsync(user, roles, cancellationToken)),
             refreshToken.Value,
             refreshToken.ExpiresAt);
     }
 
-    private static UserResponse ToResponse(ApplicationUser user, IEnumerable<string> roles) =>
-        new(user.Id, user.FullName, user.Email!, user.EmailConfirmed, user.PhoneNumber, [.. roles]);
+    private async Task<UserResponse> ToResponseAsync(
+        ApplicationUser user, IEnumerable<string> roles, CancellationToken cancellationToken) => new(
+        user.Id,
+        user.FullName,
+        user.Email!,
+        user.EmailConfirmed,
+        user.PhoneNumber,
+        [.. roles],
+        await permissions.GetForUserAsync(user.Id, cancellationToken));
 
     /// <summary>Takes as long as a real check, so response times don't reveal which emails have an account.</summary>
     private void SimulatePasswordCheck(string password)

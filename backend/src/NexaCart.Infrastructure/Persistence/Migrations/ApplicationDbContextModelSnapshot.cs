@@ -199,6 +199,50 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("NexaCart.Infrastructure.Auditing.AuditLogEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("EntityName", "EntityId");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("NexaCart.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<int>("Id")
@@ -292,6 +336,228 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("NexaCart.Infrastructure.Identity.RoleGrant", b =>
+                {
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Permission")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("RoleId", "Permission");
+
+                    b.ToTable("RolePermissions", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "dashboard.read"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "products.read"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "products.create"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "products.update"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "products.delete"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "categories.manage"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "brands.manage"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "inventory.read"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "inventory.adjust"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "orders.read"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "orders.update-status"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "returns.manage"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "payments.refund"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "customers.read"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "customers.manage"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "coupons.manage"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "reviews.manage"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "reports.sales"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "reports.products"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "reports.inventory"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "users.read"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            Permission = "settings.manage"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "dashboard.read"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "products.read"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "products.create"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "products.update"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "products.delete"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "categories.manage"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "brands.manage"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            Permission = "reports.products"
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            Permission = "dashboard.read"
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            Permission = "orders.read"
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            Permission = "orders.update-status"
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            Permission = "returns.manage"
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            Permission = "customers.read"
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            Permission = "reports.sales"
+                        },
+                        new
+                        {
+                            RoleId = 5,
+                            Permission = "dashboard.read"
+                        },
+                        new
+                        {
+                            RoleId = 5,
+                            Permission = "products.read"
+                        },
+                        new
+                        {
+                            RoleId = 5,
+                            Permission = "inventory.read"
+                        },
+                        new
+                        {
+                            RoleId = 5,
+                            Permission = "inventory.adjust"
+                        },
+                        new
+                        {
+                            RoleId = 5,
+                            Permission = "reports.inventory"
+                        });
+                });
+
             modelBuilder.Entity("NexaCart.Infrastructure.Identity.UserSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -381,6 +647,23 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.HasOne("NexaCart.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NexaCart.Infrastructure.Auditing.AuditLogEntry", b =>
+                {
+                    b.HasOne("NexaCart.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("NexaCart.Infrastructure.Identity.RoleGrant", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

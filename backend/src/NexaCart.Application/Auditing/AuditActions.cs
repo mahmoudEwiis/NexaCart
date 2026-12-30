@@ -1,0 +1,9 @@
+namespace NexaCart.Application.Auditing;
+
+/// <summary>The names of the audited actions. They are stored, so never rename one.</summary>
+public static class AuditActions
+{
+    public const string EmployeeCreated = "employee.created";
+    public const string PasswordChanged = "password.changed";
+    public const string PasswordReset = "password.reset";
+}

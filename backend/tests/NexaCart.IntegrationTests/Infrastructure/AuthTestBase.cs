@@ -2,13 +2,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.IntegrationTests.Infrastructure;
 
-/// <summary>Calls the endpoints under /api/v1/auth.</summary>
+/// <summary>Signs users in and calls the API as them.</summary>
 public abstract class AuthTestBase(ApiFactory factory)
 {
     protected const string Password = "Passw0rd1";
@@ -56,10 +58,31 @@ public abstract class AuthTestBase(ApiFactory factory)
 
     protected Task<AuthResult> GetMeAsync(string? accessToken) => SendAsync(HttpMethod.Get, "me", accessToken);
 
-    protected Task<AuthResult> SendAsync(
-        HttpMethod method, string action, string? accessToken, object? body = null)
+    protected Task<AuthResult> GetAsync(string path, string? accessToken) =>
+        SendToAsync(HttpMethod.Get, path, accessToken);
+
+    /// <summary>Signs in a new user who has these roles besides being a customer.</summary>
+    protected async Task<AuthResult> SignInAsAsync(params string[] roles)
     {
-        var request = new HttpRequestMessage(method, $"/api/v1/auth/{action}")
+        var email = NewEmail();
+        await RegisterAsync(email);
+        await WithDatabaseAsync(async db =>
+        {
+            var userId = await db.Users.Where(user => user.Email == email).Select(user => user.Id).SingleAsync(Cancellation);
+            var roleIds = await db.Roles.Where(role => roles.Contains(role.Name)).Select(role => role.Id).ToListAsync(Cancellation);
+            db.UserRoles.AddRange(roleIds.Select(roleId => new IdentityUserRole<int> { UserId = userId, RoleId = roleId }));
+            await db.SaveChangesAsync(Cancellation);
+        });
+        return await LoginAsync(email);
+    }
+
+    protected Task<AuthResult> SendAsync(
+        HttpMethod method, string action, string? accessToken, object? body = null) =>
+        SendToAsync(method, $"/api/v1/auth/{action}", accessToken, body);
+
+    private Task<AuthResult> SendToAsync(HttpMethod method, string path, string? accessToken, object? body = null)
+    {
+        var request = new HttpRequestMessage(method, path)
         {
             Content = body is null ? null : JsonContent.Create(body)
         };

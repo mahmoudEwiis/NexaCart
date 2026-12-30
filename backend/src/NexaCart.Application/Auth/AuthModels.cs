@@ -6,8 +6,15 @@ public sealed record RegisterRequest(
 
 public sealed record LoginRequest(string Email, string Password);
 
+/// <summary>Use the permissions to decide what to show. The API checks them again on every request.</summary>
 public sealed record UserResponse(
-    int Id, string FullName, string Email, bool EmailConfirmed, string? PhoneNumber, IReadOnlyList<string> Roles);
+    int Id,
+    string FullName,
+    string Email,
+    bool EmailConfirmed,
+    string? PhoneNumber,
+    IReadOnlyList<string> Roles,
+    IReadOnlyList<string> Permissions);
 
 /// <summary>Send the access token as "Authorization: Bearer". The refresh token is only in a cookie.</summary>
 public sealed record LoginResponse(string AccessToken, DateTimeOffset ExpiresAt, UserResponse User);

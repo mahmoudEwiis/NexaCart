@@ -1,35 +1,48 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
 using NexaCart.Application.Users;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Identity;
 
-internal sealed class UserCreator(ApplicationDbContext db, UserManager<ApplicationUser> users)
+internal sealed class UserCreator(ApplicationDbContext db, UserManager<ApplicationUser> users, IAuditLog audit)
 {
     private const int UniqueIndexViolation = 2601;
 
     /// <summary>Creates the user and assigns the role together, so no user is ever left without a role.</summary>
+    /// <param name="template">The values of the new user. It isn't saved itself, because a retry needs a new one.</param>
+    /// <param name="password">A password that follows the rules in <see cref="UserRules"/>.</param>
+    /// <param name="role">One of <see cref="Roles"/>.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
     public async Task<ApplicationUser> CreateAsync(
-        string fullName, string email, string phoneNumber, string password, string language, string role,
-        CancellationToken cancellationToken)
+        ApplicationUser template, string password, string role, CancellationToken cancellationToken)
     {
+        var email = template.Email!.Trim();
         try
         {
-            return await db.InTransactionAsync(async _ =>
+            return await db.InTransactionAsync(async ct =>
             {
                 var user = new ApplicationUser
                 {
-                    FullName = fullName.Trim(),
-                    UserName = email.Trim(),
-                    Email = email.Trim(),
-                    PhoneNumber = UserRules.NormalizePhoneNumber(phoneNumber),
-                    Language = language
+                    FullName = template.FullName.Trim(),
+                    UserName = email,
+                    Email = email,
+                    EmailConfirmed = template.EmailConfirmed,
+                    PhoneNumber = template.PhoneNumber,
+                    Language = template.Language
                 };
                 ThrowIfFailed(await users.CreateAsync(user, password));
                 ThrowIfFailed(await users.AddToRoleAsync(user, role));
+
+                if (role != Roles.Customer)
+                {
+                    audit.Record(AuditActions.EmployeeCreated, "User", user.Id, new { role });
+                    await db.SaveChangesAsync(ct);
+                }
+
                 return user;
             }, cancellationToken);
         }
