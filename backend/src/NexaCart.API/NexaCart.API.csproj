@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\NexaCart.Application\NexaCart.Application.csproj" />
+    <ProjectReference Include="..\NexaCart.Infrastructure\NexaCart.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
