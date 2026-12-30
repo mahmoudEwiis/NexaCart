@@ -13,29 +13,23 @@ internal sealed class UserCreator(ApplicationDbContext db, UserManager<Applicati
 
     /// <summary>Creates the user and assigns the role together, so no user is ever left without a role.</summary>
     public async Task<ApplicationUser> CreateAsync(
-        string fullName, string email, string phoneNumber, string password, string role,
+        string fullName, string email, string phoneNumber, string password, string language, string role,
         CancellationToken cancellationToken)
     {
         try
         {
-            return await db.Database.CreateExecutionStrategy().ExecuteAsync(async ct =>
+            return await db.InTransactionAsync(async _ =>
             {
-                // Drop what a failed attempt added, so a retry starts clean.
-                db.ChangeTracker.Clear();
-                await using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-                email = email.Trim();
                 var user = new ApplicationUser
                 {
                     FullName = fullName.Trim(),
-                    UserName = email,
-                    Email = email,
-                    PhoneNumber = UserRules.NormalizePhoneNumber(phoneNumber)
+                    UserName = email.Trim(),
+                    Email = email.Trim(),
+                    PhoneNumber = UserRules.NormalizePhoneNumber(phoneNumber),
+                    Language = language
                 };
                 ThrowIfFailed(await users.CreateAsync(user, password));
                 ThrowIfFailed(await users.AddToRoleAsync(user, role));
-
-                await transaction.CommitAsync(ct);
                 return user;
             }, cancellationToken);
         }

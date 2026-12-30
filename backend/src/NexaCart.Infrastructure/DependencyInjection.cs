@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using NexaCart.Application.Auth;
 using NexaCart.Application.Users;
+using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Identity;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Interceptors;
@@ -37,11 +39,14 @@ public static class DependencyInjection
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
+                options.Tokens.PasswordResetTokenProvider = PasswordResetTokenProvider.ProviderName;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
             .AddRoles<IdentityRole<int>>()
-            .AddEntityFrameworkStores<ApplicationDbContext>();
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders()
+            .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.ProviderName);
 
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
@@ -53,7 +58,22 @@ public static class DependencyInjection
         services.AddSingleton<AccessTokenIssuer>();
         services.AddScoped<SessionService>();
         services.AddScoped<UserCreator>();
+        services.AddScoped<ISessionService>(provider => provider.GetRequiredService<SessionService>());
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAccountService, AccountService>();
+
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddMemoryCache();
+        services.AddSingleton<EmailQueue>();
+        services.AddSingleton<AccountEmails>();
+        services.AddSingleton<IEmailSender>(provider =>
+            string.IsNullOrEmpty(provider.GetRequiredService<IOptions<EmailOptions>>().Value.Smtp.Host)
+                ? ActivatorUtilities.CreateInstance<FileEmailSender>(provider)
+                : ActivatorUtilities.CreateInstance<SmtpEmailSender>(provider));
+        services.AddHostedService<EmailDispatcher>();
 
         services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>("database");
 

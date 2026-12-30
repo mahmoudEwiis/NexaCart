@@ -21,6 +21,7 @@ internal sealed class IdentityConfiguration :
         builder.ToTable("Users");
         builder.Property(user => user.FullName).HasMaxLength(UserRules.FullNameMaxLength);
         builder.Property(user => user.PhoneNumber).HasMaxLength(20);
+        builder.Property(user => user.Language).HasMaxLength(2).IsUnicode(false).HasDefaultValue(Languages.English);
 
         // Identity checks for a duplicate email before saving; the index stops two sign-ups at the same moment.
         builder.HasIndex(user => user.NormalizedEmail).HasDatabaseName("EmailIndex").IsUnique();

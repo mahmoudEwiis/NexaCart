@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation and the sign-in API are ready. The rest of the accounts come next, then the catalog, inventory, cart, orders and payments.
+> **Status:** in development. The foundation and the account API are ready. Roles, permissions and the account pages come next, then the catalog, inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -117,10 +117,29 @@ frontend/nexacart-web/src/app/
 | `POST /refresh-token` | Exchanges the cookie for a new access token and a new cookie |
 | `POST /logout` | Ends the session on this device |
 | `GET /me` | Returns the signed-in user |
+| `POST /verify-email`, `POST /resend-verification` | Confirm the email with an emailed link |
+| `POST /forgot-password`, `POST /reset-password` | Choose a new password with an emailed link |
+| `POST /change-password` | Changes the password and signs the other devices out |
+| `GET /sessions` | Lists the devices the user is signed in on |
+| `DELETE /sessions/{id}`, `DELETE /sessions/others` | Sign one device out, or all the others |
 
 - The refresh token is in an `HttpOnly` cookie, so scripts can't read it, and only its hash is stored.
 - Every refresh token works once. When an old one comes back, the session ends.
-- Five wrong passwords lock the account for five minutes, and one address can send ten sign-in or register requests a minute.
+- An ended session can't be refreshed, but its last access token works until it expires.
+- Reset links work once, for an hour. Verification links work for a day.
+- Five wrong passwords lock the account for five minutes, and one address can send ten requests a minute that check or create credentials.
+
+### Emails
+
+During development, emails are written to `backend/src/NexaCart.API/emails` as `.eml` files, which any mail program opens. To send them for real, set these as user secrets or environment variables:
+
+| Setting | Value |
+|---|---|
+| `Email:From` | The sender's address |
+| `Email:WebBaseUrl` | Address of the web application, for the links |
+| `Email:Smtp:Host` | Mail server. Files are used when it is empty |
+| `Email:Smtp:Port` | 587 by default |
+| `Email:Smtp:UserName`, `Email:Smtp:Password` | Mail account |
 
 ## API responses
 

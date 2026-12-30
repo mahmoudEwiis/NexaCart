@@ -1,22 +1,14 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using NexaCart.Infrastructure.Persistence;
 using NexaCart.IntegrationTests.Infrastructure;
 
 namespace NexaCart.IntegrationTests;
 
 [Collection(ApiTestGroup.Name)]
-public sealed class AuthTests(ApiFactory factory)
+public sealed class AuthTests(ApiFactory factory) : AuthTestBase(factory)
 {
-    private const string Password = "Passw0rd1";
-
-    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
-
     [Fact]
     public async Task Register_creates_a_customer_with_a_normalized_phone_number()
     {
@@ -174,7 +166,7 @@ public sealed class AuthTests(ApiFactory factory)
     [Fact]
     public async Task Me_rejects_a_token_signed_with_another_key()
     {
-        await using var other = factory.WithWebHostBuilder(builder =>
+        await using var other = Factory.WithWebHostBuilder(builder =>
             builder.UseSetting("Jwt:Key", "another-signing-key-that-the-api-does-not-know"));
         var email = NewEmail();
         await RegisterAsync(email);
@@ -282,7 +274,7 @@ public sealed class AuthTests(ApiFactory factory)
     [Fact]
     public async Task Too_many_logins_from_one_address_are_rejected()
     {
-        await using var limited = factory.WithWebHostBuilder(builder =>
+        await using var limited = Factory.WithWebHostBuilder(builder =>
             builder.UseSetting("RateLimiting:CredentialsPerMinute", "2"));
         using var client = CreateClient(limited);
         var request = new { email = NewEmail(), password = Password };
@@ -299,92 +291,5 @@ public sealed class AuthTests(ApiFactory factory)
         Assert.NotNull(rejected.Headers.RetryAfter);
         var body = await rejected.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
         Assert.Equal("too_many_requests", body.GetProperty("code").GetString());
-    }
-
-    private sealed record AuthResult(HttpStatusCode Status, JsonElement Body, string SetCookie)
-    {
-        public JsonElement Data => Body.GetProperty("data");
-
-        public string AccessToken => Data.GetProperty("accessToken").GetString()!;
-
-        public string RefreshToken => SetCookie.Split(';')[0].Split('=', 2)[1];
-    }
-
-    private static string NewEmail() => $"{Guid.NewGuid():N}@example.com";
-
-    private static string? Message(AuthResult result) => result.Body.GetProperty("message").GetString();
-
-    private static int UserId(AuthResult login) => login.Data.GetProperty("user").GetProperty("id").GetInt32();
-
-    private static void AssertError(AuthResult result, HttpStatusCode status, string code)
-    {
-        Assert.Equal(status, result.Status);
-        Assert.Equal(code, result.Body.GetProperty("code").GetString());
-    }
-
-    private Task<AuthResult> RegisterAsync(string email) => PostAsync(
-        "register", new { fullName = "Sara Ali", email, phoneNumber = "01012345678", password = Password });
-
-    private Task<AuthResult> LoginAsync(
-        string email, string password = Password, WebApplicationFactory<Program>? app = null) =>
-        PostAsync("login", new { email, password }, app: app);
-
-    private async Task<AuthResult> SignInNewUserAsync()
-    {
-        var email = NewEmail();
-        await RegisterAsync(email);
-        return await LoginAsync(email);
-    }
-
-    private Task<AuthResult> RefreshAsync(string? refreshToken) => PostAsync("refresh-token", cookie: refreshToken);
-
-    private Task<AuthResult> GetMeAsync(string? accessToken)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/auth/me");
-        if (accessToken is not null)
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-        }
-
-        return SendAsync(request, factory);
-    }
-
-    private Task<AuthResult> PostAsync(
-        string action, object? body = null, string? cookie = null, WebApplicationFactory<Program>? app = null)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/auth/{action}")
-        {
-            Content = body is null ? null : JsonContent.Create(body)
-        };
-        if (cookie is not null)
-        {
-            request.Headers.Add("Cookie", $"refresh_token={cookie}");
-        }
-
-        return SendAsync(request, app ?? factory);
-    }
-
-    private static async Task<AuthResult> SendAsync(HttpRequestMessage request, WebApplicationFactory<Program> app)
-    {
-        using (request)
-        {
-            using var client = CreateClient(app);
-            using var response = await client.SendAsync(request, Cancellation);
-            var body = response.StatusCode == HttpStatusCode.NoContent
-                ? default
-                : await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
-            var setCookie = response.Headers.TryGetValues("Set-Cookie", out var cookies) ? cookies.Single() : "";
-            return new AuthResult(response.StatusCode, body, setCookie);
-        }
-    }
-
-    // The tests send cookies themselves, to be able to send old ones.
-    private static HttpClient CreateClient(WebApplicationFactory<Program> app) =>
-        app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
-
-    private async Task WithDatabaseAsync(Func<ApplicationDbContext, Task> action)
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-        await action(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
     }
 }

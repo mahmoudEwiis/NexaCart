@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.IntegrationTests.Infrastructure;
@@ -24,6 +25,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public static readonly string ConnectionString =
         Environment.GetEnvironmentVariable("NEXACART_TEST_CONNECTION")
         ?? @"Server=.\SQLEXPRESS;Database=NexaCartDb_Tests;Trusted_Connection=True;TrustServerCertificate=True";
+
+    public SentEmails Emails { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -48,8 +51,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // Every test shares one address, so only the rate limit tests use a real limit.
         builder.UseSetting("RateLimiting:CredentialsPerMinute", "100000");
         builder.UseSetting("RateLimiting:SessionPerMinute", "100000");
+        // Development has these in its appsettings; one test runs as production.
+        builder.UseSetting("Email:WebBaseUrl", "http://localhost:4300");
+        builder.UseSetting("Email:PickupDirectory", "unused");
+        builder.UseSetting("Email:LinkCooldownSeconds", "0");
         builder.ConfigureTestServices(services =>
         {
+            services.AddSingleton<IEmailSender>(Emails);
             services.AddControllers().AddApplicationPart(typeof(ProbeController).Assembly);
             services.AddScoped<IValidator<ProbeRequest>, ProbeRequestValidator>();
         });

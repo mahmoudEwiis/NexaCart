@@ -1,13 +1,28 @@
 namespace NexaCart.Application.Auth;
 
-public sealed record RegisterRequest(string FullName, string Email, string PhoneNumber, string Password);
+/// <summary>The language is "en" or "ar", for the emails sent to the user. English when it is left out.</summary>
+public sealed record RegisterRequest(
+    string FullName, string Email, string PhoneNumber, string Password, string? Language = null);
 
 public sealed record LoginRequest(string Email, string Password);
 
 public sealed record UserResponse(
-    int Id, string FullName, string Email, string? PhoneNumber, IReadOnlyList<string> Roles);
+    int Id, string FullName, string Email, bool EmailConfirmed, string? PhoneNumber, IReadOnlyList<string> Roles);
 
 /// <summary>Send the access token as "Authorization: Bearer". The refresh token is only in a cookie.</summary>
 public sealed record LoginResponse(string AccessToken, DateTimeOffset ExpiresAt, UserResponse User);
 
 public sealed record AuthTokens(LoginResponse Response, string RefreshToken, DateTimeOffset RefreshTokenExpiresAt);
+
+/// <summary>The user id and token come from the emailed link.</summary>
+public sealed record VerifyEmailRequest(int UserId, string Token);
+
+public sealed record ForgotPasswordRequest(string Email);
+
+/// <summary>The user id and token come from the emailed link.</summary>
+public sealed record ResetPasswordRequest(int UserId, string Token, string NewPassword);
+
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
+public sealed record SessionResponse(
+    Guid Id, string? UserAgent, DateTimeOffset CreatedAt, DateTimeOffset LastUsedAt, bool IsCurrent);

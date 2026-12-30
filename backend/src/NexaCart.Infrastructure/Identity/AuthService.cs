@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using NexaCart.Application.Auth;
 using NexaCart.Application.Users;
+using NexaCart.Infrastructure.Email;
 
 namespace NexaCart.Infrastructure.Identity;
 
@@ -9,15 +10,17 @@ internal sealed class AuthService(
     UserManager<ApplicationUser> users,
     UserCreator userCreator,
     SessionService sessions,
-    AccessTokenIssuer accessTokens) : IAuthService
+    AccessTokenIssuer accessTokens,
+    AccountEmails emails) : IAuthService
 {
     private static string? _unknownUserHash;
 
     public async Task<UserResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
         var user = await userCreator.CreateAsync(
-            request.FullName, request.Email, request.PhoneNumber, request.Password, Roles.Customer,
-            cancellationToken);
+            request.FullName, request.Email, request.PhoneNumber, request.Password,
+            request.Language ?? Languages.English, Roles.Customer, cancellationToken);
+        emails.SendVerification(user, await users.GenerateEmailConfirmationTokenAsync(user));
 
         return ToResponse(user, [Roles.Customer]);
     }
@@ -97,7 +100,7 @@ internal sealed class AuthService(
     }
 
     private static UserResponse ToResponse(ApplicationUser user, IEnumerable<string> roles) =>
-        new(user.Id, user.FullName, user.Email!, user.PhoneNumber, [.. roles]);
+        new(user.Id, user.FullName, user.Email!, user.EmailConfirmed, user.PhoneNumber, [.. roles]);
 
     /// <summary>Takes as long as a real check, so response times don't reveal which emails have an account.</summary>
     private void SimulatePasswordCheck(string password)

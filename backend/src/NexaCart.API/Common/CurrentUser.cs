@@ -9,4 +9,8 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     public int Id => int.TryParse(accessor.HttpContext?.User.Identity?.Name, out var id)
         ? id
         : throw AuthErrors.SessionEnded();
+
+    public Guid SessionId => Guid.TryParse(accessor.HttpContext?.User.FindFirst("sid")?.Value, out var id)
+        ? id
+        : throw AuthErrors.SessionEnded();
 }

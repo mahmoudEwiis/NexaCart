@@ -27,6 +27,9 @@ appsettings.Local.json
 # Uploaded files
 uploads/
 
+# Emails written during development. They have working links
+backend/src/NexaCart.API/emails/
+
 # Logs and OS files
 *.log
 .DS_Store
