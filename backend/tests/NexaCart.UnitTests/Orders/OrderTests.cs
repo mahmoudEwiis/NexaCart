@@ -78,6 +78,27 @@ public class OrderTests
         Assert.Null(order.History[^1].ChangedByUserId);
     }
 
-    private static Order NewOrder(PaymentMethod paymentMethod) => Order.Place(
-        CustomerId, paymentMethod, OrderPrice.Calculate([new(250, 2)], 60, null, 14), Start);
+    [Fact]
+    public void Price_has_to_be_the_price_of_the_items() => Assert.Throws<ArgumentOutOfRangeException>(
+        () => Order.Place(Details(PaymentMethod.CashOnDelivery), OrderPrice.Calculate([new(250, 1)], 60, null, 14), Start));
+
+    private static Order NewOrder(PaymentMethod paymentMethod) =>
+        Order.Place(Details(paymentMethod), OrderPrice.Calculate([new(250, 2)], 60, null, 14), Start);
+
+    private static OrderDetails Details(PaymentMethod paymentMethod) => new(
+        "270101-123456",
+        Guid.NewGuid(),
+        CustomerId,
+        paymentMethod,
+        new OrderAddress
+        {
+            RecipientName = "Sara Ali",
+            PhoneNumber = "01012345678",
+            GovernorateName = "Cairo",
+            GovernorateNameAr = "القاهرة",
+            City = "Nasr City",
+            Street = "Makram Ebeid",
+            BuildingNumber = "1"
+        },
+        [new OrderItem { ProductVariantId = 1, Sku = "SHIRT-S", ProductName = "Shirt", UnitPrice = 250, Quantity = 2 }]);
 }

@@ -20,6 +20,9 @@ internal sealed class CartService(ApplicationDbContext db, ImageStore images, Ti
     /// <summary>Counts from the last change.</summary>
     private static readonly TimeSpan GuestLifetime = TimeSpan.FromDays(30);
 
+    /// <summary>What has to be locked to change the cart of a customer.</summary>
+    public static string LockName(int userId) => $"cart-user-{userId}";
+
     public async Task<CartResponse> GetAsync(CartOwner owner, CancellationToken cancellationToken)
     {
         var cart = await Of(owner).AsNoTracking().SingleOrDefaultAsync(cancellationToken);
@@ -208,7 +211,7 @@ internal sealed class CartService(ApplicationDbContext db, ImageStore images, Ti
 
     private Task LockAsync(CartOwner owner, CancellationToken cancellationToken) => owner switch
     {
-        { UserId: { } userId } => db.LockAsync($"cart-user-{userId}", cancellationToken),
+        { UserId: { } userId } => db.LockAsync(LockName(userId), cancellationToken),
         { GuestToken: { } token } => db.LockAsync($"cart-guest-{Hash(token)}", cancellationToken),
         _ => Task.CompletedTask
     };

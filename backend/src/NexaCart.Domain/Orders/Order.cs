@@ -2,9 +2,25 @@ using NexaCart.Domain.Common;
 
 namespace NexaCart.Domain.Orders;
 
+/// <summary>What a customer chose at the checkout.</summary>
+/// <param name="Number">What people call the order. No two orders share one.</param>
+/// <param name="IdempotencyKey">Made by the client for one checkout, so that sending it again makes no second order.</param>
+/// <param name="UserId">The customer.</param>
+/// <param name="PaymentMethod">How it will be paid.</param>
+/// <param name="Address">Where it goes.</param>
+/// <param name="Items">At least one.</param>
+public sealed record OrderDetails(
+    string Number,
+    Guid IdempotencyKey,
+    int UserId,
+    PaymentMethod PaymentMethod,
+    OrderAddress Address,
+    IReadOnlyCollection<OrderItem> Items);
+
 /// <summary>What a customer bought. The amounts are those of the moment it was placed, whatever changes later.</summary>
-public sealed class Order
+public sealed class Order : IAuditable
 {
+    private readonly List<OrderItem> _items = [];
     private readonly List<OrderStatusChange> _history = [];
 
     private Order()
@@ -12,6 +28,13 @@ public sealed class Order
     }
 
     public int Id { get; private set; }
+
+    /// <summary>What customers and employees call the order. It doesn't tell how many orders there are.</summary>
+    public string Number { get; private init; } = null!;
+
+    /// <summary>The same for every attempt to place this order, and different for any other order of the customer.</summary>
+    public Guid IdempotencyKey { get; private init; }
+
     public int UserId { get; private init; }
     public PaymentMethod PaymentMethod { get; private init; }
     public OrderStatus Status { get; private set; }
@@ -24,25 +47,41 @@ public sealed class Order
 
     public decimal GrandTotal { get; private init; }
 
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
+
+    /// <summary>Changes with every save, so two employees can't change the order at the same moment.</summary>
+    public byte[] RowVersion { get; private set; } = [];
+
+    public OrderAddress Address { get; private init; } = null!;
+    public IReadOnlyList<OrderItem> Items => _items;
+
     /// <summary>Every status the order had, the oldest first.</summary>
     public IReadOnlyList<OrderStatusChange> History => _history;
 
-    public static Order Place(int userId, PaymentMethod paymentMethod, OrderPrice price, DateTimeOffset now)
+    public static Order Place(OrderDetails details, OrderPrice price, DateTimeOffset now)
     {
+        ArgumentOutOfRangeException.ThrowIfNotEqual(
+            details.Items.Sum(item => item.LineTotal), price.Subtotal, nameof(price));
+
         var order = new Order
         {
-            UserId = userId,
-            PaymentMethod = paymentMethod,
+            Number = details.Number,
+            IdempotencyKey = details.IdempotencyKey,
+            UserId = details.UserId,
+            PaymentMethod = details.PaymentMethod,
+            Address = details.Address,
             Status = OrderStatus.Pending,
             Subtotal = price.Subtotal,
             ShippingFee = price.ShippingFee,
             TaxTotal = price.TaxTotal,
             GrandTotal = price.GrandTotal
         };
+        order._items.AddRange(details.Items);
         order._history.Add(new OrderStatusChange
         {
             NewStatus = OrderStatus.Pending,
-            ChangedByUserId = userId,
+            ChangedByUserId = details.UserId,
             CreatedAt = now
         });
         return order;

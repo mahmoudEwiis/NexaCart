@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using NexaCart.Domain.Carts;
 using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Inventory;
+using NexaCart.Domain.Orders;
 using NexaCart.Domain.Settings;
 using NexaCart.Domain.Shipping;
 using NexaCart.Domain.Wishlists;
@@ -46,6 +47,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
 
     public DbSet<Cart> Carts => Set<Cart>();
+
+    public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
 

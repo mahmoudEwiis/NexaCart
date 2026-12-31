@@ -1,0 +1,28 @@
+namespace NexaCart.Domain.Orders;
+
+/// <summary>
+/// A variant in an order. It keeps what the customer saw, so the order stays readable when the product changes.
+/// </summary>
+public sealed class OrderItem
+{
+    public int Id { get; private set; }
+    public int OrderId { get; private set; }
+
+    /// <summary>Only leads to the product of today. A variant that was ordered can't be deleted.</summary>
+    public required int ProductVariantId { get; init; }
+
+    public required string Sku { get; init; }
+    public required string ProductName { get; init; }
+    public string? ProductNameAr { get; init; }
+
+    /// <summary>Such as "Color: Black, Size: M". Null when the product has no choices.</summary>
+    public string? VariantDescription { get; init; }
+
+    public string? VariantDescriptionAr { get; init; }
+
+    /// <summary>In Egyptian pounds, tax included.</summary>
+    public required decimal UnitPrice { get; init; }
+
+    public required int Quantity { get; init; }
+    public decimal LineTotal => UnitPrice * Quantity;
+}

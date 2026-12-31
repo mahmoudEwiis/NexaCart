@@ -14,7 +14,8 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
     protected const string Inventory = "/api/v1/admin/inventory";
     protected const string Products = "/api/v1/admin/products";
 
-    private static int _lastOrderId;
+    // Far from the ids of the orders that customers place in other tests.
+    private static int _lastOrderId = 1_000_000_000;
 
     private int _sizeId;
 
