@@ -1,0 +1,115 @@
+@if (unknownCategory()) {
+  <app-not-found />
+} @else {
+  @if (slug()) {
+    <app-breadcrumbs [items]="breadcrumbs()" />
+  }
+  <div class="title">
+    <h1 #heading tabindex="-1">
+      <bdi>{{ slug() && !category() ? t('store.categories') : title() }}</bdi>
+    </h1>
+    @if (search() && category()) {
+      <p class="soft">{{ t('search.results', { text: search()! }) }}</p>
+    }
+    @if (description(); as text) {
+      <p class="soft description" dir="auto">{{ text }}</p>
+    }
+  </div>
+
+  @if (narrower().length > 0) {
+    <nav [attr.aria-label]="t('store.categories')">
+      <ul class="chips">
+        @for (child of narrower(); track child.id) {
+          <li>
+            <a
+              [routerLink]="['/categories', child.slug]"
+              [queryParams]="{ page: null }"
+              queryParamsHandling="merge"
+            >
+              <bdi>{{ i18n.nameOf(child) }}</bdi>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  }
+
+  <div class="columns">
+    <div class="side">
+      <button
+        pButton
+        type="button"
+        class="toggle"
+        severity="secondary"
+        aria-controls="filters"
+        [attr.aria-expanded]="filtersOpen()"
+        (click)="filtersOpen.set(!filtersOpen())"
+      >
+        <i class="pi pi-filter" aria-hidden="true"></i>
+        {{ t('list.filters') }}
+      </button>
+      <search
+        id="filters"
+        class="filters"
+        [class.open]="filtersOpen()"
+        [attr.aria-label]="t('list.filters')"
+      >
+        <app-product-filters [filters]="filters()" [brands]="brands()" (applied)="apply($event)" />
+      </search>
+    </div>
+
+    <div class="results" [attr.aria-busy]="products.isLoading()">
+      @if (loadError(); as error) {
+        <app-load-error [error]="error" (retry)="retry()" />
+      } @else if (shown(); as list) {
+        <div class="bar">
+          <p class="soft" role="status">{{ t('list.count', { count: list.totalCount }) }}</p>
+          @if (filtered()) {
+            <a
+              class="link"
+              [routerLink]="[]"
+              [queryParams]="{ search: search() || null, sort: sort() || null }"
+              (click)="focusHeading()"
+              >{{ t('list.clear') }}</a
+            >
+          }
+          @if (list.totalCount > 1) {
+            <nav class="sort" aria-labelledby="sort-label">
+              <span id="sort-label" class="soft">{{ t('list.sort') }}</span>
+              <ul>
+                @for (choice of sorts; track choice) {
+                  <li>
+                    <a
+                      [routerLink]="[]"
+                      [queryParams]="{ sort: choice === 'newest' ? null : choice, page: null }"
+                      queryParamsHandling="merge"
+                      [attr.aria-current]="choice === currentSort() ? 'true' : null"
+                      >{{ t(`list.sort.${choice}`) }}</a
+                    >
+                  </li>
+                }
+              </ul>
+            </nav>
+          }
+        </div>
+
+        @if (list.items.length > 0) {
+          <app-product-grid [products]="list.items" [leading]="true" />
+          <app-pager [page]="list.page" [totalPages]="list.totalPages" (moved)="focusHeading()" />
+        } @else if (list.totalCount > 0) {
+          <!-- The address has a page after the last one. -->
+          <a
+            class="link"
+            [routerLink]="[]"
+            [queryParams]="{ page: null }"
+            queryParamsHandling="merge"
+            (click)="focusHeading()"
+            >{{ t('list.firstPage') }}</a
+          >
+        } @else {
+          <p>{{ t(filtered() || search() ? 'list.noMatch' : 'list.none') }}</p>
+        }
+      }
+    </div>
+  </div>
+}

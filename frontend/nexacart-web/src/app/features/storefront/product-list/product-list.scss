@@ -1,0 +1,128 @@
+.title {
+  display: grid;
+  gap: 0.375rem;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  max-inline-size: 70ch;
+  white-space: pre-line;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  a {
+    display: block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--surface);
+    overflow-wrap: anywhere;
+
+    &:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+  }
+}
+
+.columns {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.filters {
+  display: none;
+
+  &.open {
+    display: block;
+    margin-block-start: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+}
+
+.results {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  /* Keeps the footer from jumping when the list arrives. */
+  min-block-size: 60vh;
+
+  &[aria-busy='true'] > :not(app-load-error) {
+    opacity: 0.6;
+  }
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 1.25rem;
+}
+
+.link {
+  justify-self: start;
+  color: var(--brand);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  a {
+    display: block;
+    padding-block: 0.375rem;
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &[aria-current] {
+      color: var(--brand);
+      font-weight: 600;
+      text-decoration: underline 2px;
+      text-underline-offset: 0.375em;
+    }
+  }
+}
+
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .filters,
+  .filters.open {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .sort {
+    margin-inline-start: auto;
+  }
+}

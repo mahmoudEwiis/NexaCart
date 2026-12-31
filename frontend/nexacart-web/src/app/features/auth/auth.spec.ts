@@ -9,6 +9,8 @@ import { ApiService } from '../../core/api/services/api.service';
 import { I18nService } from '../../core/i18n/services/i18n.service';
 import { customer, loginAs, productManager } from '../../testing/users';
 
+const refuse = (status: number, code: string) => throwError(() => new ApiError(status, code));
+
 describe('account pages', () => {
   let page: HTMLElement;
   let harness: RouterTestingHarness;
@@ -22,7 +24,8 @@ describe('account pages', () => {
         provideRouter(routes, withComponentInputBinding()),
         {
           provide: ApiService,
-          useValue: { post, get: () => of({ name: 'NexaCart API', version: '1.2.3' }) },
+          // The pages around the ones under test only say that there is no connection.
+          useValue: { post, get: () => refuse(0, 'network_error') },
         },
       ],
     });
@@ -36,20 +39,19 @@ describe('account pages', () => {
   }
 
   function fill(name: string, value: string): void {
-    const input = page.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    const input = page.querySelector<HTMLInputElement>(`main input[name="${name}"]`)!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
   }
 
   async function submit(): Promise<void> {
-    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    page.querySelector('main form')!.dispatchEvent(new Event('submit'));
     await new Promise((resolve) => setTimeout(resolve));
     await harness.fixture.whenStable();
   }
 
   const url = () => TestBed.inject(Router).url;
   const errorOf = (name: string) => page.querySelector(`#${name}-error`)?.textContent;
-  const refuse = (status: number, code: string) => throwError(() => new ApiError(status, code));
 
   it('returns to the page that asked to sign in', async () => {
     post.mockReturnValue(of(loginAs(customer)));

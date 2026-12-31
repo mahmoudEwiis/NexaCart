@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Directive, computed, effect, inject, input, signal } from '@angular/core';
+import { DestroyRef, Directive, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
@@ -32,7 +32,12 @@ export abstract class FormField<T = string> {
     return ids.length > 0 ? ids.join(' ') : null;
   });
 
+  private announcement?: ReturnType<typeof setTimeout>;
+
   constructor() {
+    // Nobody should hear about a field that is gone.
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.announcement));
+
     // Form controls aren't signals, so their changes have to be followed.
     effect((onCleanup) => {
       const control = this.control();
@@ -44,9 +49,10 @@ export abstract class FormField<T = string> {
   }
 
   protected announceError(): void {
+    clearTimeout(this.announcement);
     const error = this.error();
     if (error) {
-      setTimeout(
+      this.announcement = setTimeout(
         () => void this.announcer.announce(`${this.t(this.label())}: ${this.t(error)}`),
         ANNOUNCEMENT_DELAY,
       );

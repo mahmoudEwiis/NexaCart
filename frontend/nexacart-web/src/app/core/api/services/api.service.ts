@@ -13,8 +13,12 @@ const UPLOAD_TIMEOUT = 180_000;
 /** The parts of a path below the API. Each one is encoded, so an id can never change the path. */
 export type ApiPath = readonly [string, ...(string | number)[]];
 
-/** Parameters without a value are left out. */
-export type ApiQuery = Readonly<Record<string, string | number | boolean | null | undefined>>;
+type QueryValue = string | number | boolean;
+
+/** Parameters without a value are left out, and lists repeat their name for each value. */
+export type ApiQuery = Readonly<
+  Record<string, QueryValue | readonly QueryValue[] | null | undefined>
+>;
 
 /** The only way to call our API. Returns the data of the answer; every failure is an ApiError. */
 @Injectable({ providedIn: 'root' })
@@ -74,7 +78,9 @@ export class ApiService {
 function toParams(query: ApiQuery = {}): HttpParams {
   return Object.entries(query).reduce(
     (params, [name, value]) =>
-      value === null || value === undefined ? params : params.set(name, value),
+      value === null || value === undefined
+        ? params
+        : params.appendAll({ [name]: typeof value === 'object' ? value : [value] }),
     new HttpParams(),
   );
 }

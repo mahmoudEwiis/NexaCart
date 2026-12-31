@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API of the catalog. Employees can manage products, categories and brands on the screen; the screens of the store come next, then the inventory, cart, orders and payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API of the catalog. Employees can manage products, categories and brands on the screen, and customers can browse, search and filter them in the store. Next come the inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|

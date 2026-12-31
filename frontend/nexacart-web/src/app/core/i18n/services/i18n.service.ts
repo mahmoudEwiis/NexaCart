@@ -52,6 +52,11 @@ export class I18nService {
     return (this.language() === 'ar' && item.nameAr) || english;
   }
 
+  /** The Arabic text for people who read Arabic, or the English one until someone translates it. */
+  textOf(english: string | null, arabic: string | null): string | null {
+    return (this.language() === 'ar' && arabic) || english;
+  }
+
   /** In Egyptian pounds. Piasters are only shown when there are some. */
   formatPrice(value: number): string {
     return new Intl.NumberFormat(LOCALES[this.language()], {

@@ -28,6 +28,9 @@ export const price = rule(
   (value) => /^\d{1,7}(\.\d{1,2})?$/.test(value) && Number(value) > 0,
 );
 
+/** A limit for prices, so nothing is a valid lower one. */
+export const amount = rule('amount', (value) => /^\d{1,7}(\.\d{1,2})?$/.test(value));
+
 export const maximumLength = (length: number): ValidatorFn =>
   rule('maximum_length', (value) => value.trim().length <= length);
 

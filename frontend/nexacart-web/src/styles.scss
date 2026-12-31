@@ -29,6 +29,11 @@
   --inline-direction: -1;
 }
 
+/* Keeps what gets the focus out from under the header of the store. */
+html {
+  scroll-padding-block-start: 8rem;
+}
+
 @layer reset {
   *,
   *::before,

@@ -16,8 +16,26 @@ export const storefrontRoutes: Routes = [
         loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       ...authRoutes,
-      comingSoon('products', 'store.products'),
-      comingSoon('categories', 'store.categories'),
+      {
+        path: 'products',
+        title: 'store.products',
+        loadComponent: () => import('./product-list/product-list').then((m) => m.ProductList),
+      },
+      {
+        path: 'products/:slug',
+        title: 'store.products',
+        loadComponent: () => import('./product-page/product-page').then((m) => m.ProductPage),
+      },
+      {
+        path: 'categories',
+        title: 'store.categories',
+        loadComponent: () => import('./categories/categories').then((m) => m.Categories),
+      },
+      {
+        path: 'categories/:slug',
+        title: 'store.categories',
+        loadComponent: () => import('./product-list/product-list').then((m) => m.ProductList),
+      },
       comingSoon('cart', 'store.cart'),
       {
         path: 'account',

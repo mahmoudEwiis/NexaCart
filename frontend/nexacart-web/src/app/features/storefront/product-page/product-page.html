@@ -1,0 +1,57 @@
+@if (gone()) {
+  <h1>{{ t('productPage.gone') }}</h1>
+  <p>{{ t('productPage.goneText') }}</p>
+  <a pButton routerLink="/products">{{ t('home.browse') }}</a>
+} @else if (product.error(); as error) {
+  <app-load-error [error]="error" (retry)="product.reload()" />
+} @else if (product.hasValue() && variant()) {
+  @let item = product.value();
+  @let chosen = variant()!;
+  <app-breadcrumbs [items]="breadcrumbs()" />
+
+  <div class="columns">
+    <app-product-gallery [images]="item.images" [alt]="i18n.nameOf(item)" />
+
+    <div class="info">
+      <div class="title">
+        @if (item.brand; as brand) {
+          <a class="brand" routerLink="/products" [queryParams]="{ brandIds: brand.id }">
+            <bdi>{{ i18n.nameOf(brand) }}</bdi>
+          </a>
+        }
+        <h1>
+          <bdi>{{ i18n.nameOf(item) }}</bdi>
+        </h1>
+      </div>
+
+      <div role="status">
+        <app-price class="price" [price]="chosen.price" [compareAt]="chosen.compareAtPrice" />
+        <p class="soft sku">
+          {{ t('productPage.sku') }} <bdi>{{ chosen.sku }}</bdi>
+        </p>
+      </div>
+
+      @if (chosen.attributes.length > 0) {
+        <app-variant-picker
+          [variants]="item.variants"
+          [selected]="chosen"
+          (selectedChange)="variant.set($event)"
+        />
+      }
+
+      @if (description(); as text) {
+        <section>
+          <h2>{{ t('productPage.description') }}</h2>
+          <p class="description" dir="auto">{{ text }}</p>
+        </section>
+      }
+    </div>
+  </div>
+
+  @if (related().length > 0) {
+    <section>
+      <h2>{{ t('productPage.related') }}</h2>
+      <app-product-grid [products]="related()" [headingLevel]="3" />
+    </section>
+  }
+}

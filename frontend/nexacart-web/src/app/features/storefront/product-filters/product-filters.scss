@@ -1,0 +1,50 @@
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+/* A long list scrolls by itself, so the button stays near. The padding leaves room for the ring of the focus. */
+ul {
+  max-block-size: 16rem;
+  margin: -0.375rem;
+  padding: 0.375rem;
+  overflow-y: auto;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.5rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: inherit;
+}

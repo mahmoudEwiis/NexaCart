@@ -1,0 +1,27 @@
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { StoreProductSummary } from '../../../core/catalog/store.models';
+import { I18nService } from '../../../core/i18n/services/i18n.service';
+import { Price } from '../price/price';
+
+/** About the first row, which is on the screen right away. */
+const FIRST_ROW = 4;
+
+/** Products as cards, each one a link to its page. */
+@Component({
+  selector: 'app-product-grid',
+  imports: [RouterLink, Price],
+  templateUrl: './product-grid.html',
+  styleUrl: './product-grid.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductGrid {
+  protected readonly i18n = inject(I18nService);
+  protected readonly firstRow = FIRST_ROW;
+
+  readonly products = input.required<readonly StoreProductSummary[]>();
+  /** The main content of its page, so its first images shouldn't wait. */
+  readonly leading = input(false);
+  /** Below the heading that the grid belongs to. */
+  readonly headingLevel = input<2 | 3>(2);
+}

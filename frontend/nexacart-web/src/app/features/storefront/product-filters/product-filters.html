@@ -1,0 +1,47 @@
+<form [formGroup]="form" (ngSubmit)="submission.submit()">
+  <app-checkbox-field name="onSale" label="list.onSale" [control]="form.controls.onSale" />
+
+  <fieldset>
+    <legend>{{ t('list.price') }}</legend>
+    <div class="prices">
+      <app-text-field
+        name="minPrice"
+        label="list.minPrice"
+        type="decimal"
+        [required]="false"
+        [control]="form.controls.minPrice"
+      />
+      <app-text-field
+        name="maxPrice"
+        label="list.maxPrice"
+        type="decimal"
+        [required]="false"
+        [control]="form.controls.maxPrice"
+      />
+    </div>
+  </fieldset>
+
+  @if (brands().length > 0) {
+    <fieldset>
+      <legend>{{ t('list.brands') }}</legend>
+      <ul>
+        @for (brand of brands(); track brand.id) {
+          <li>
+            <label>
+              <input
+                type="checkbox"
+                name="brandIds"
+                [value]="brand.id"
+                [checked]="brandIds().includes(brand.id)"
+                (change)="toggle(brand.id)"
+              />
+              <bdi>{{ i18n.nameOf(brand) }}</bdi>
+            </label>
+          </li>
+        }
+      </ul>
+    </fieldset>
+  }
+
+  <button pButton type="submit">{{ t('list.apply') }}</button>
+</form>

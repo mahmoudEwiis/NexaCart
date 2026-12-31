@@ -8,6 +8,7 @@ import { Brand } from '../../shared/components/brand/brand';
 import { EmailReminder } from '../../shared/components/email-reminder/email-reminder';
 import { LanguageSwitch } from '../../shared/components/language-switch/language-switch';
 import { NavDrawer } from '../../shared/components/nav-drawer/nav-drawer';
+import { SearchBox } from '../../shared/components/search-box/search-box';
 
 @Component({
   selector: 'app-storefront-layout',
@@ -21,6 +22,7 @@ import { NavDrawer } from '../../shared/components/nav-drawer/nav-drawer';
     EmailReminder,
     LanguageSwitch,
     NavDrawer,
+    SearchBox,
   ],
   templateUrl: './storefront-layout.html',
   styleUrl: './storefront-layout.scss',

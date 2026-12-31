@@ -1,0 +1,411 @@
+import { TestBed } from '@angular/core/testing';
+import { Meta, Title } from '@angular/platform-browser';
+import { Router, TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { routes } from '../../app.routes';
+import { ApiError } from '../../core/api/models/api-error';
+import { ApiService } from '../../core/api/services/api.service';
+import {
+  StoreCategory,
+  StoreProduct,
+  StoreProductSummary,
+  StoreVariant,
+} from '../../core/catalog/store.models';
+import { I18nService } from '../../core/i18n/services/i18n.service';
+import { TranslatedTitleStrategy } from '../../core/i18n/services/translated-title-strategy';
+
+const category = (
+  id: number,
+  name: string,
+  children: readonly StoreCategory[] = [],
+): StoreCategory => ({
+  id,
+  name,
+  nameAr: null,
+  slug: name.toLowerCase(),
+  description: null,
+  descriptionAr: null,
+  image: null,
+  children,
+});
+const nike = { id: 6, name: 'Nike', nameAr: 'نايكي', slug: 'nike', logo: null };
+const adidas = { id: 7, name: 'Adidas', nameAr: null, slug: 'adidas', logo: null };
+const men = category(2, 'Men');
+const fashion = category(1, 'Fashion', [men]);
+
+const summary = (id: number, changes: Partial<StoreProductSummary> = {}): StoreProductSummary => ({
+  id,
+  name: `Product ${id}`,
+  nameAr: null,
+  slug: `product-${id}`,
+  image: { url: `/uploads/${id}.webp`, smallUrl: `/uploads/${id}-small.webp` },
+  brand: nike,
+  price: 250,
+  maxPrice: 250,
+  compareAtPrice: null,
+  ...changes,
+});
+
+const variant = (id: number, color: string, colorAr: string, price: number): StoreVariant => ({
+  id,
+  sku: `SHIRT-${color.toUpperCase()}`,
+  price,
+  compareAtPrice: id === 1 ? 300 : null,
+  attributes: [{ attributeId: 1, name: 'Color', nameAr: 'اللون', value: color, valueAr: colorAr }],
+});
+const shirt: StoreProduct = {
+  id: 5,
+  name: 'Shirt',
+  nameAr: 'قميص',
+  slug: 'shirt',
+  description: 'Soft cotton',
+  descriptionAr: null,
+  metaTitle: 'Buy a shirt',
+  metaDescription: 'The best shirt',
+  brand: nike,
+  categories: [men],
+  variants: [variant(1, 'Black', 'أسود', 250), variant(2, 'White', 'أبيض', 260.5)],
+  images: [
+    {
+      id: 1,
+      image: { url: '/uploads/1.webp', smallUrl: '/uploads/1-small.webp' },
+      isPrimary: false,
+    },
+    {
+      id: 2,
+      image: { url: '/uploads/2.webp', smallUrl: '/uploads/2-small.webp' },
+      isPrimary: true,
+    },
+  ],
+};
+
+const listOf = (items: readonly StoreProductSummary[], page = 1, totalPages = 1) => ({
+  items,
+  page,
+  totalPages,
+  totalCount: items.length + (totalPages - 1) * 20,
+});
+
+type Get = (path: readonly (string | number)[], query?: unknown) => Observable<unknown>;
+
+describe('storefront', () => {
+  let harness: RouterTestingHarness;
+  let page: HTMLElement;
+  let answers: Record<string, unknown>;
+  const get = vi.fn<Get>();
+
+  beforeEach(async () => {
+    localStorage.clear();
+    answers = {
+      categories: [fashion, category(3, 'Phones')],
+      brands: [adidas, nike],
+      products: listOf([summary(1), summary(2)]),
+      'products/slug/shirt': shirt,
+      'products/5/related': [summary(9)],
+    };
+    get.mockReset().mockImplementation((path) => {
+      const answer = answers[path.join('/')];
+      return answer instanceof Error ? throwError(() => answer) : of(answer);
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: ApiService, useValue: { get } },
+        { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
+      ],
+    });
+    await TestBed.inject(I18nService).select('en');
+  });
+
+  async function open(url: string): Promise<void> {
+    harness = await RouterTestingHarness.create(url);
+    page = harness.fixture.nativeElement as HTMLElement;
+    await harness.fixture.whenStable();
+  }
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    await harness.fixture.whenStable();
+  }
+
+  const url = () => TestBed.inject(Router).url;
+  const title = () => TestBed.inject(Title).getTitle();
+  const text = (selector: string) =>
+    page.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
+  const lastQuery = () =>
+    get.mock.calls.filter(([path]) => path.join('/') === 'products').at(-1)?.[1];
+  const field = (name: string) =>
+    page.querySelector<HTMLInputElement>(`main input[name="${name}"]`)!;
+
+  function fill(name: string, value: string): void {
+    field(name).value = value;
+    field(name).dispatchEvent(new Event('input'));
+  }
+
+  async function submit(form: string): Promise<void> {
+    page.querySelector(form)!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+  }
+
+  async function follow(label: string): Promise<void> {
+    const links = [...page.querySelectorAll<HTMLElement>('main :is(a, button)')];
+    links.find((link) => link.textContent.trim() === label)!.click();
+    await settle();
+  }
+
+  describe('home page', () => {
+    it('shows the categories, the offers and the newest products', async () => {
+      await open('/');
+
+      const headings = [...page.querySelectorAll('main h2')].map((h) => h.textContent);
+      expect(headings).toEqual(['Categories', 'Offers', 'New arrivals']);
+      expect(page.querySelector('main a[href="/categories/fashion"]')).not.toBeNull();
+      expect(get).toHaveBeenCalledWith(['products'], { onSale: true, pageSize: 8, sort: 'Newest' });
+    });
+
+    it('leaves out what is empty', async () => {
+      answers['products'] = listOf([]);
+      answers['categories'] = [];
+      await open('/');
+
+      expect(page.querySelector('main h1')).not.toBeNull();
+      expect(page.querySelector('main h2')).toBeNull();
+    });
+
+    it('can be loaded again after a failure', async () => {
+      const products = answers['products'];
+      answers['products'] = new ApiError(0, 'network_error');
+      await open('/');
+      expect(text('main [role="alert"]')).toContain("Can't reach the server");
+
+      answers['products'] = products;
+      await follow('Try again');
+      expect(page.querySelectorAll('main article')).toHaveLength(4);
+    });
+  });
+
+  describe('product cards', () => {
+    it('show the lowest price, and what it was reduced from', async () => {
+      answers['products'] = listOf([
+        summary(1, { price: 199, maxPrice: 300 }),
+        summary(2, { price: 200, maxPrice: 200, compareAtPrice: 300, image: null, brand: null }),
+      ]);
+      await open('/products');
+
+      const prices = [...page.querySelectorAll('main app-price')].map((price) =>
+        price.textContent.replace(/\s+/g, ' ').trim(),
+      );
+      expect(prices[0]).toBe('From EGP 199');
+      expect(prices[1]).toBe('Price EGP 200 Old price EGP 300 33% off');
+      expect(page.querySelector('article a')?.getAttribute('href')).toBe('/products/product-1');
+      expect(page.querySelector('article img')?.getAttribute('fetchpriority')).toBe('high');
+    });
+  });
+
+  describe('product list', () => {
+    it('asks for what the address says', async () => {
+      await open(
+        '/products?search=shoe&brandIds=6&brandIds=7&minPrice=100&maxPrice=500&onSale=true&sort=price-asc&page=2',
+      );
+
+      expect(lastQuery()).toEqual({
+        search: 'shoe',
+        categoryId: undefined,
+        brandIds: [6, 7],
+        minPrice: 100,
+        maxPrice: 500,
+        onSale: true,
+        sort: 'PriceAsc',
+        page: 2,
+      });
+      expect(text('main h1')).toBe('Results for “shoe”');
+      expect(title()).toBe('Results for “shoe” · NexaCart');
+      expect(field('minPrice').value).toBe('100');
+      expect(field('onSale').checked).toBe(true);
+      expect(page.querySelectorAll('main input[name="brandIds"]:checked')).toHaveLength(2);
+      expect(page.querySelector<HTMLInputElement>('header input[name="search"]')?.value).toBe(
+        'shoe',
+      );
+    });
+
+    it('ignores what makes no sense in the address', async () => {
+      await open('/products?brandIds=x&minPrice=900&maxPrice=20&onSale=1&sort=best&page=-3');
+
+      expect(lastQuery()).toMatchObject({
+        brandIds: [],
+        minPrice: 20,
+        maxPrice: 900,
+        onSale: false,
+        sort: 'Newest',
+        page: 1,
+      });
+    });
+
+    it('applies the filters together, from the first page', async () => {
+      await open('/products?search=shoe&sort=price-asc&page=2');
+      fill('minPrice', '100');
+      page.querySelector<HTMLInputElement>('main input[name="brandIds"][value="6"]')!.click();
+      expect(url()).toContain('page=2');
+      await submit('main search form');
+
+      expect(url()).toBe('/products?search=shoe&sort=price-asc&brandIds=6&minPrice=100');
+
+      await follow('Clear filters');
+      expect(url()).toBe('/products?search=shoe&sort=price-asc');
+      expect(field('minPrice').value).toBe('');
+    });
+
+    it('explains a price that is not a number', async () => {
+      await open('/products');
+      fill('maxPrice', 'cheap');
+      await submit('main search form');
+
+      expect(text('#maxPrice-error')).toBe('Enter an amount, such as 250.');
+      expect(url()).toBe('/products');
+    });
+
+    it('sorts with links', async () => {
+      await open('/products?page=3');
+      await follow('Highest price');
+
+      expect(url()).toBe('/products?sort=price-desc');
+      expect(text('.sort [aria-current]')).toBe('Highest price');
+    });
+
+    it('keeps the last list until the next one arrives', async () => {
+      await open('/products');
+      const next = new Subject<unknown>();
+      get.mockReturnValue(next);
+      await harness.navigateByUrl('/products?sort=price-asc');
+      expect(page.querySelectorAll('main article')).toHaveLength(2);
+      expect(page.querySelector('.results')?.getAttribute('aria-busy')).toBe('true');
+
+      next.next(listOf([summary(3)]));
+      next.complete();
+      await settle();
+      expect(page.querySelectorAll('main article')).toHaveLength(1);
+    });
+
+    it('says when nothing matches', async () => {
+      answers['products'] = listOf([]);
+      await open('/products?search=nothing');
+      expect(text('.results')).toContain('No products match');
+
+      await harness.navigateByUrl('/products');
+      expect(text('.results')).toContain('no products here yet');
+    });
+
+    it('leads back from a page after the last one', async () => {
+      answers['products'] = listOf([], 9, 3);
+      await open('/products?page=9&onSale=true');
+      await follow('Go to the first page');
+
+      expect(url()).toBe('/products?onSale=true');
+    });
+
+    it('starts a new search from every page', async () => {
+      await open('/products?brandIds=6&page=2');
+      page.querySelector<HTMLInputElement>('header input[name="search"]')!.value = ' red shoe ';
+      await submit('header search form');
+
+      expect(url()).toBe('/products?search=red%20shoe');
+    });
+  });
+
+  describe('category page', () => {
+    it('shows its products, where it is, and what is below it', async () => {
+      await open('/categories/fashion?onSale=true');
+
+      expect(lastQuery()).toMatchObject({ categoryId: 1, onSale: true });
+      expect(title()).toBe('Fashion · NexaCart');
+      expect(text('.chips')).toBe('Men');
+
+      await follow('Men');
+      expect(url()).toBe('/categories/men?onSale=true');
+      expect(lastQuery()).toMatchObject({ categoryId: 2, onSale: true });
+      const trail = [...page.querySelectorAll('app-breadcrumbs a')].map((a) =>
+        a.textContent.trim(),
+      );
+      expect(trail).toEqual(['Categories', 'Fashion', 'Men']);
+      expect(text('app-breadcrumbs [aria-current="page"]')).toBe('Men');
+    });
+
+    it('is not found when customers can not see it', async () => {
+      await open('/categories/hidden');
+
+      expect(page.querySelector('app-not-found')).not.toBeNull();
+      expect(lastQuery()).toBeUndefined();
+    });
+
+    it('lists all categories with what is below them', async () => {
+      await open('/categories');
+
+      const links = [...page.querySelectorAll('main a')].map((a) => a.getAttribute('href'));
+      expect(links).toEqual(['/categories/fashion', '/categories/men', '/categories/phones']);
+    });
+  });
+
+  describe('product page', () => {
+    it('shows the product with its first variant', async () => {
+      await open('/products/shirt');
+
+      expect(text('main h1')).toBe('Shirt');
+      expect(text('.info app-price')).toBe('Price EGP 250 Old price EGP 300 16% off');
+      expect(text('.sku')).toBe('Product code: SHIRT-BLACK');
+      expect(text('.description')).toBe('Soft cotton');
+      expect(page.querySelector('.brand')?.getAttribute('href')).toBe('/products?brandIds=6');
+      expect(text('app-breadcrumbs')).toContain('Men');
+      expect(page.querySelector('app-product-grid a')?.getAttribute('href')).toBe(
+        '/products/product-9',
+      );
+      expect(title()).toBe('Buy a shirt · NexaCart');
+      expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe('The best shirt');
+
+      await harness.navigateByUrl('/categories');
+      expect(title()).toBe('Categories · NexaCart');
+      expect(TestBed.inject(Meta).getTag('name="description"')).toBeNull();
+    });
+
+    it('changes the price and the code with the variant', async () => {
+      await open('/products/shirt');
+      page.querySelector<HTMLInputElement>('input[type="radio"][value="White"]')!.click();
+      await settle();
+
+      expect(text('.info app-price')).toBe('EGP 260.50');
+      expect(text('.sku')).toContain('SHIRT-WHITE');
+    });
+
+    it('starts with the main image, and shows the others', async () => {
+      await open('/products/shirt');
+      const main = () => page.querySelector('.main img')?.getAttribute('src');
+      expect(main()).toBe('/uploads/2.webp');
+
+      page.querySelector<HTMLElement>('[aria-label="Show image 1 of 2"]')!.click();
+      await settle();
+      expect(main()).toBe('/uploads/1.webp');
+      expect(page.querySelector('[aria-pressed="true"]')?.getAttribute('aria-label')).toContain(
+        '1',
+      );
+    });
+
+    it('is in Arabic where there is Arabic, and in English elsewhere', async () => {
+      await TestBed.inject(I18nService).select('ar');
+      await open('/products/shirt');
+
+      expect(text('main h1')).toBe('قميص');
+      expect(text('legend')).toBe('اللون');
+      expect(text('.options')).toBe('أسودأبيض');
+      expect(text('.description')).toBe('Soft cotton');
+      expect(title()).toBe('قميص · NexaCart');
+    });
+
+    it('explains that a product is not in the store', async () => {
+      answers['products/slug/old'] = new ApiError(404, 'product_not_found');
+      await open('/products/old');
+
+      expect(text('main h1')).toBe("This product isn't available");
+      expect(page.querySelector('main [role="alert"]')).toBeNull();
+    });
+  });
+});

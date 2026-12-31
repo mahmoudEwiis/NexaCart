@@ -1,0 +1,35 @@
+<ul>
+  @for (product of products(); track product.id) {
+    <li>
+      <article>
+        <div class="media">
+          @if (product.image; as image) {
+            <img
+              [src]="image.smallUrl"
+              alt=""
+              [attr.loading]="leading() && $index < firstRow ? null : 'lazy'"
+              [attr.fetchpriority]="leading() && $first ? 'high' : null"
+            />
+          } @else {
+            <i class="pi pi-image" aria-hidden="true"></i>
+          }
+        </div>
+        <div class="name" role="heading" [attr.aria-level]="headingLevel()">
+          <a [routerLink]="['/products', product.slug]">
+            <bdi>{{ i18n.nameOf(product) }}</bdi>
+          </a>
+        </div>
+        @if (product.brand; as brand) {
+          <p>
+            <bdi>{{ i18n.nameOf(brand) }}</bdi>
+          </p>
+        }
+        <app-price
+          [price]="product.price"
+          [compareAt]="product.compareAtPrice"
+          [from]="product.maxPrice > product.price"
+        />
+      </article>
+    </li>
+  }
+</ul>

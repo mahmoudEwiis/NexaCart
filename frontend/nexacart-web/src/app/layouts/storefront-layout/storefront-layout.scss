@@ -1,6 +1,6 @@
 :host {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template: auto auto 1fr auto / minmax(0, 1fr);
   min-block-size: 100dvh;
 }
 
@@ -64,6 +64,13 @@ header {
   margin-inline-start: auto;
 }
 
+app-search-box {
+  min-inline-size: 0;
+  flex: 1;
+  max-inline-size: 26rem;
+  margin-inline: auto;
+}
+
 main {
   inline-size: 100%;
   max-inline-size: var(--page-width);
@@ -106,6 +113,20 @@ footer {
 
   footer .rights {
     margin-inline-start: auto;
+  }
+}
+
+/* The search gets a row of its own. */
+@media (max-width: 59.99rem) {
+  header .bar {
+    flex-wrap: wrap;
+    padding-block: 0.5rem 0.625rem;
+  }
+
+  app-search-box {
+    flex-basis: 100%;
+    max-inline-size: none;
+    order: 1;
   }
 }
 
