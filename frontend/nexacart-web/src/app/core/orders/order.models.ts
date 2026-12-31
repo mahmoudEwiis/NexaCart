@@ -69,6 +69,14 @@ export interface OrderAddress {
   readonly additionalDetails: string | null;
 }
 
+/** For a reason or a note. The same limit as OrderRules in the API. */
+export const NOTE_MAX_LENGTH = 500;
+
+/** Once the store accepted the order, unless nothing was sold in the end. */
+export function hasInvoice({ status }: Pick<OrderSummary, 'status'>): boolean {
+  return !(['Pending', 'Cancelled', 'Returned'] as OrderStatus[]).includes(status);
+}
+
 /** The governorate as other addresses have it. */
 export function addressOf({ governorateName, governorateNameAr, ...rest }: OrderAddress) {
   return { ...rest, governorate: { name: governorateName, nameAr: governorateNameAr } };
@@ -92,4 +100,6 @@ export interface Order extends Omit<OrderSummary, 'itemCount'>, OrderPrice {
   readonly history: readonly OrderStep[];
   /** Null until the order is shipped. */
   readonly shipment: OrderShipment | null;
+  /** Whether the customer can still cancel it. */
+  readonly canCancel: boolean;
 }

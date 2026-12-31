@@ -6,6 +6,13 @@ import { Cart, CartMergeChange, CartMergeResult } from './cart.models';
 
 const EMPTY: Cart = { items: [], itemCount: 0, subtotal: 0, canCheckout: false };
 
+export interface CartChangeReport {
+  /** Where the items came from. */
+  readonly source: 'guest' | 'order';
+  /** At least one. */
+  readonly changes: readonly CartMergeChange[];
+}
+
 /**
  * The cart of the visitor, shared by the header and the pages. The server keeps it: for customers with their account,
  * and for guests with a cookie that scripts can't see.
@@ -18,7 +25,7 @@ export class CartService {
   private readonly userId = computed(() => this.session.user()?.id ?? null);
   private readonly current = signal<Cart | null>(null);
   private readonly failure = signal<unknown>(null);
-  private readonly changes = signal<readonly CartMergeChange[]>([]);
+  private readonly changes = signal<CartChangeReport | null>(null);
   private last: Promise<unknown> = Promise.resolve();
 
   /** Null until it is loaded. */
@@ -26,7 +33,7 @@ export class CartService {
   /** Why it couldn't be loaded, or null. */
   readonly error = this.failure.asReadonly();
   readonly itemCount = computed(() => this.current()?.itemCount ?? 0);
-  /** What didn't fit when the guest's cart was added to the customer's. */
+  /** What didn't fit when something else was added to the customer's cart, or null. */
   readonly mergeChanges = this.changes.asReadonly();
 
   constructor() {
@@ -35,7 +42,7 @@ export class CartService {
       this.userId();
       untracked(() => {
         this.current.set(null);
-        this.changes.set([]);
+        this.changes.set(null);
         void this.reload();
       });
     });
@@ -55,7 +62,9 @@ export class CartService {
         if (this.userId() === userId) {
           this.current.set(cart);
           this.failure.set(null);
-          this.changes.update((earlier) => (changes.length > 0 ? changes : earlier));
+          if (changes.length > 0) {
+            this.changes.set({ source: 'guest', changes });
+          }
         }
       } catch (error) {
         this.failure.set(error);
@@ -65,6 +74,18 @@ export class CartService {
 
   add(variantId: number, quantity: number): Promise<void> {
     return this.change(this.api.post<Cart>(['cart', 'items'], { variantId, quantity }));
+  }
+
+  /** Adds what an earlier order had, as far as it can still be bought. */
+  reorder(orderId: number): Promise<void> {
+    return this.change(
+      this.api.post<CartMergeResult>(['orders', orderId, 'reorder']).pipe(
+        map(({ cart, changes }) => {
+          this.changes.set(changes.length > 0 ? { source: 'order', changes } : null);
+          return cart;
+        }),
+      ),
+    );
   }
 
   setQuantity(itemId: number, quantity: number): Promise<void> {
@@ -80,7 +101,7 @@ export class CartService {
   }
 
   dismissMergeChanges(): void {
-    this.changes.set([]);
+    this.changes.set(null);
   }
 
   /**

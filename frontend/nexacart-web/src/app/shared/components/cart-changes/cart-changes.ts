@@ -3,33 +3,31 @@ import { CartMergeChange } from '../../../core/cart/cart.models';
 import { CartService } from '../../../core/cart/cart.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 
-/** Says which items of the guest's cart didn't fit after signing in, until the customer has read it. */
+/** Says which items of the guest's cart or of an earlier order didn't fit in the cart, until the customer has read it. */
 @Component({
   selector: 'app-cart-changes',
   template: `
     <div role="status">
-      @if (cart.mergeChanges(); as changes) {
-        @if (changes.length > 0) {
-          <div class="bar">
-            <p>{{ t('cart.merge.text') }}</p>
-            <ul>
-              @for (change of changes; track change.variantId) {
-                <li>
-                  <bdi>{{ i18n.nameOf(change.product) }}</bdi>
-                  @for (value of change.attributes; track value.attributeId) {
-                    <span aria-hidden="true"> · </span>
-                    <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi>
-                  }
-                  –
-                  {{ reasonOf(change) }}
-                </li>
-              }
-            </ul>
-            <button type="button" (click)="cart.dismissMergeChanges()">
-              {{ t('cart.merge.dismiss') }}
-            </button>
-          </div>
-        }
+      @if (cart.mergeChanges(); as report) {
+        <div class="bar">
+          <p>{{ t(report.source === 'order' ? 'cart.reorder.text' : 'cart.merge.text') }}</p>
+          <ul>
+            @for (change of report.changes; track change.variantId) {
+              <li>
+                <bdi>{{ i18n.nameOf(change.product) }}</bdi>
+                @for (value of change.attributes; track value.attributeId) {
+                  <span aria-hidden="true"> · </span>
+                  <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi>
+                }
+                –
+                {{ reasonOf(change) }}
+              </li>
+            }
+          </ul>
+          <button type="button" (click)="cart.dismissMergeChanges()">
+            {{ t('cart.merge.dismiss') }}
+          </button>
+        </div>
       }
     </div>
   `,

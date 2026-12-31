@@ -4,6 +4,7 @@ using NexaCart.Application.Common.Models;
 using NexaCart.Application.Inventory;
 using NexaCart.Application.Orders;
 using NexaCart.Domain.Orders;
+using NexaCart.Infrastructure.Inventory;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Orders;
@@ -117,13 +118,7 @@ internal sealed class OrderAdminService(
 
             // Locks the order, so only one of two changes at the same moment gets to the stock.
             await db.SaveChangesAsync(ct);
-            await (effect switch
-            {
-                OrderStockEffect.Release => stock.ReleaseAsync(id, ct),
-                OrderStockEffect.Deduct => stock.DeductAsync(id, ct),
-                OrderStockEffect.Restock => stock.RestockAsync(id, ct),
-                _ => Task.CompletedTask
-            });
+            await stock.ApplyAsync(effect, id, ct);
         }, cancellationToken);
 
     public Task<AdminOrderResponse> SetShipmentAsync(

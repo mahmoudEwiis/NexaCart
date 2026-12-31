@@ -72,6 +72,7 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images)
             order.GrandTotal,
             order.CreatedAt,
             [.. order.History.OrderBy(step => step.Id).Select(step => new OrderStepResponse(step.NewStatus, step.CreatedAt))],
-            order.Shipment is { } shipment ? new ShipmentResponse(shipment.CarrierName, shipment.TrackingNumber) : null);
+            order.Shipment is { } shipment ? new ShipmentResponse(shipment.CarrierName, shipment.TrackingNumber) : null,
+            order.CanBeCancelledByCustomer);
     }
 }

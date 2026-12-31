@@ -37,9 +37,9 @@ export interface Cart {
   readonly canCheckout: boolean;
 }
 
-/** An item of the guest's cart that didn't fit in the customer's cart in full. */
+/** An item, of the guest's cart or of an earlier order, that didn't fit in the customer's cart in full. */
 export interface CartMergeChange extends CartVariant {
-  /** What both carts had together. */
+  /** With what the cart already had. */
   readonly requested: number;
   /** What the cart has now. */
   readonly quantity: number;

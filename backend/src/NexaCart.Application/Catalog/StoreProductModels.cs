@@ -10,7 +10,10 @@ public enum ProductSort
     /// <summary>The newest first. In a search, matching names come before matching descriptions.</summary>
     Newest,
     PriceAsc,
-    PriceDesc
+    PriceDesc,
+
+    /// <summary>The most pieces ordered first. Cancelled and returned orders don't count.</summary>
+    BestSelling
 }
 
 public sealed record ProductQuery : PageRequest

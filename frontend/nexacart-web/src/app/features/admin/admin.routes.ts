@@ -25,6 +25,14 @@ export const adminRoutes: Routes = [
     runGuardsAndResolvers: 'always',
     children: [
       {
+        // Without the menus, for the printer.
+        path: 'orders/:id/invoice',
+        title: 'invoice.title',
+        canActivate: [permissionGuard('orders.read')],
+        data: { forEmployees: true },
+        loadComponent: () => import('../invoice/invoice').then((m) => m.Invoice),
+      },
+      {
         path: '',
         component: AdminLayout,
         canActivate: [permissionGuard('dashboard.read')],

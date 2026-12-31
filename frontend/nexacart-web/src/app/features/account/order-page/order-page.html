@@ -6,12 +6,31 @@
 } @else if (order.hasValue()) {
   @let details = order.value();
   <header>
-    <h1>
+    <h1 #heading tabindex="-1">
       {{ t('order.number') }}&ngsp;
       <bdi>{{ details.number }}</bdi>
     </h1>
     <app-order-status [status]="details.status" />
   </header>
+
+  <p class="success" role="status">{{ cancelled() ? t('order.cancel.done') : '' }}</p>
+  @if (error(); as text) {
+    <p class="alert" role="alert">{{ t(text) }}</p>
+  }
+  <div class="buttons">
+    <button pButton type="button" [loading]="busy()" (click)="reorder(details)">
+      {{ t('order.again') }}
+    </button>
+    @if (hasInvoice(details)) {
+      <a pButton severity="secondary" routerLink="invoice">{{ t('invoice.title') }}</a>
+    }
+    @if (details.canCancel) {
+      <button pButton type="button" severity="danger" [outlined]="true" (click)="cancel()">
+        {{ t('order.cancel') }}
+      </button>
+    }
+  </div>
+  <app-cancel-dialog [orderId]="details.id" />
 
   <section aria-labelledby="items-heading">
     <h2 id="items-heading">{{ t('order.items') }}</h2>

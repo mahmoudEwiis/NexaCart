@@ -8,6 +8,7 @@ using NexaCart.Application.Settings;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Shipping;
 using NexaCart.Infrastructure.Carts;
+using NexaCart.Infrastructure.Inventory;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
 
@@ -84,6 +85,42 @@ internal sealed class OrderService(
     {
         var order = await OrderReader.FindAsync(Of(userId), id, cancellationToken);
         return await reader.ToResponseAsync(order, cancellationToken);
+    }
+
+    public async Task<OrderResponse> CancelAsync(
+        int userId, int id, CancelOrderRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.InTransactionAsync(async ct =>
+            {
+                var order = await Of(userId).SingleOrDefaultAsync(stored => stored.Id == id, ct)
+                    ?? throw OrderErrors.NotFound();
+                var reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim();
+                var effect = order.ChangeStatus(
+                    OrderStatus.Cancelled, OrderActor.Customer, userId, reason, clock.GetUtcNow());
+
+                // Locks the order, so an employee can't ship it at the same moment.
+                await db.SaveChangesAsync(ct);
+                await stock.ApplyAsync(effect, id, ct);
+                return id;
+            }, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw OrderErrors.Changed(exception);
+        }
+
+        return await GetAsync(userId, id, cancellationToken);
+    }
+
+    public async Task<CartMergeResponse> ReorderAsync(int userId, int id, CancellationToken cancellationToken)
+    {
+        var order = await OrderReader.FindAsync(Of(userId), id, cancellationToken);
+        return await carts.AddAllAsync(
+            userId,
+            [.. order.Items.OrderBy(item => item.Id).Select(item => new AddCartItemRequest(item.ProductVariantId, item.Quantity))],
+            cancellationToken);
     }
 
     private async Task<(int Id, bool IsNew)> PlaceOnceAsync(

@@ -4,6 +4,7 @@ using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
 using NexaCart.Domain.Catalog;
+using NexaCart.Domain.Orders;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 
@@ -105,7 +106,7 @@ internal sealed class StoreProductService(
     }
 
     /// <summary>Ends with the id, so no product is on two pages or on none.</summary>
-    private static IQueryable<Product> Sort(
+    private IQueryable<Product> Sort(
         IQueryable<Product> products, ProductSort sort, IReadOnlyList<string> words)
     {
         if (sort == ProductSort.PriceAsc)
@@ -120,6 +121,18 @@ internal sealed class StoreProductService(
             return products
                 .OrderByDescending(product =>
                     product.Variants.Where(variant => variant.IsActive).Min(variant => variant.Price))
+                .ThenByDescending(product => product.Id);
+        }
+
+        if (sort == ProductSort.BestSelling)
+        {
+            var sold = db.Orders
+                .Where(order => order.Status != OrderStatus.Cancelled && order.Status != OrderStatus.Returned)
+                .SelectMany(order => order.Items);
+            return products
+                .OrderByDescending(product => sold
+                    .Where(item => product.Variants.Any(variant => variant.Id == item.ProductVariantId))
+                    .Sum(item => item.Quantity))
                 .ThenByDescending(product => product.Id);
         }
 

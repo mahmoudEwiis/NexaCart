@@ -11,7 +11,6 @@ export const ORDER_STATUSES: readonly OrderStatus[] = [
 ];
 
 /** The same limits as OrderRules in the API. */
-export const NOTE_MAX_LENGTH = 500;
 export const CARRIER_MAX_LENGTH = 100;
 export const TRACKING_MAX_LENGTH = 100;
 

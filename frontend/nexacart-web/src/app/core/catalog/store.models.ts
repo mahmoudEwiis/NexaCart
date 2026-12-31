@@ -64,8 +64,13 @@ export interface StoreProduct extends CatalogLink {
   readonly images: readonly ProductImage[];
 }
 
-export type ProductSort = 'newest' | 'price-asc' | 'price-desc';
-export const PRODUCT_SORTS: readonly ProductSort[] = ['newest', 'price-asc', 'price-desc'];
+export type ProductSort = 'newest' | 'best-selling' | 'price-asc' | 'price-desc';
+export const PRODUCT_SORTS: readonly ProductSort[] = [
+  'newest',
+  'best-selling',
+  'price-asc',
+  'price-desc',
+];
 
 /** What customers narrow a list with. */
 export interface ProductFilters {

@@ -15,7 +15,7 @@ import { SessionService } from '../../../../core/auth/services/session.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminOrder } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
-import { addressOf } from '../../../../core/orders/order.models';
+import { addressOf, hasInvoice } from '../../../../core/orders/order.models';
 import { AddressLines } from '../../../../shared/components/address-lines/address-lines';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { OrderItems } from '../../../../shared/components/order-items/order-items';
@@ -53,6 +53,7 @@ export class OrderDetails {
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
   protected readonly addressOf = addressOf;
+  protected readonly hasInvoice = hasInvoice;
   protected readonly localPhoneNumber = localPhoneNumber;
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');

@@ -1,0 +1,87 @@
+<div class="toolbar">
+  <a class="link" [routerLink]="[forEmployees() ? '/admin/orders' : '/account/orders', id()]">{{
+    t('invoice.back')
+  }}</a>
+  @if (available()) {
+    <button pButton type="button" (click)="print()">{{ t('invoice.print') }}</button>
+  }
+</div>
+
+<main>
+  @if (order.error(); as loadError) {
+    <h1>{{ t('invoice.title') }}</h1>
+    <app-load-error [error]="loadError" (retry)="order.reload()" />
+  } @else if (order.hasValue()) {
+    @let details = order.value();
+    @if (available()) {
+      <header>
+        <app-brand />
+        <div>
+          <h1>{{ t('invoice.title') }}</h1>
+          <p>
+            {{ t('order.number') }}&ngsp;
+            <bdi class="name">{{ details.number }}</bdi>
+          </p>
+          <p class="soft">
+            <bdi>{{ i18n.formatDateTime(details.createdAt) }}</bdi>
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="to-heading">
+        <h2 id="to-heading">{{ t('invoice.to') }}</h2>
+        <app-address-lines [address]="addressOf(details.address)" />
+      </section>
+
+      <table>
+        <caption class="cdk-visually-hidden">
+          {{
+            t('order.items')
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ t('invoice.product') }}</th>
+            <th scope="col" class="number">{{ t('field.quantity') }}</th>
+            <th scope="col" class="number">{{ t('invoice.unitPrice') }}</th>
+            <th scope="col" class="number">{{ t('order.total') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of details.items; track item.id) {
+            <tr>
+              <th scope="row">
+                <p class="name">
+                  <bdi>{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi>
+                </p>
+                @if (item.variantDescription) {
+                  <p class="soft">
+                    <bdi>{{ i18n.textOf(item.variantDescription, item.variantDescriptionAr) }}</bdi>
+                  </p>
+                }
+                <p class="soft">
+                  <bdi>{{ item.sku }}</bdi>
+                </p>
+              </th>
+              <td class="number">{{ item.quantity }}</td>
+              <td class="number">
+                <bdi>{{ i18n.formatPrice(item.unitPrice) }}</bdi>
+              </td>
+              <td class="number">
+                <bdi>{{ i18n.formatPrice(item.lineTotal) }}</bdi>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <section class="totals" [attr.aria-label]="t('order.price')">
+        <app-price-breakdown [price]="details" />
+        <p class="soft">{{ t(`order.payment.${details.paymentMethod}`) }}</p>
+      </section>
+    } @else {
+      <h1>{{ t('invoice.title') }}</h1>
+      <p>{{ t('invoice.none') }}</p>
+    }
+  }
+</main>

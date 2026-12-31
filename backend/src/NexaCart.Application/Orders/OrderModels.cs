@@ -34,6 +34,15 @@ public sealed class PlaceOrderRequestValidator : AbstractValidator<PlaceOrderReq
     public PlaceOrderRequestValidator() => RuleFor(request => request.PaymentMethod).IsInEnum();
 }
 
+/// <param name="Reason">Optional. Only employees see it.</param>
+public sealed record CancelOrderRequest(string? Reason = null);
+
+public sealed class CancelOrderRequestValidator : AbstractValidator<CancelOrderRequest>
+{
+    public CancelOrderRequestValidator() =>
+        RuleFor(request => request.Reason).MaximumLength(OrderRules.NoteMaxLength);
+}
+
 /// <summary>What the customer would order now, and what it would cost.</summary>
 /// <param name="Cart">With today's prices.</param>
 /// <param name="Price">Null when something in the cart can't be ordered as it is.</param>
@@ -89,7 +98,7 @@ public sealed record OrderStepResponse(OrderStatus Status, DateTimeOffset Create
 
 /// <summary>
 /// TaxTotal is already in the grand total. History starts with the oldest step. Shipment is null until the order is
-/// shipped.
+/// shipped, and CanCancel says whether the customer can still cancel it.
 /// </summary>
 public sealed record OrderResponse(
     int Id,
@@ -104,7 +113,8 @@ public sealed record OrderResponse(
     decimal GrandTotal,
     DateTimeOffset CreatedAt,
     IReadOnlyList<OrderStepResponse> History,
-    ShipmentResponse? Shipment);
+    ShipmentResponse? Shipment,
+    bool CanCancel);
 
 /// <summary>IsNew is false when an earlier attempt had already placed the order.</summary>
 public sealed record PlacedOrder(OrderResponse Order, bool IsNew);

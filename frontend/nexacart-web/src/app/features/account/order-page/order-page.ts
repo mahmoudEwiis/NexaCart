@@ -1,8 +1,21 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { ButtonDirective } from 'primeng/button';
+import { errorKey } from '../../../core/api/models/api-error';
+import { CartService } from '../../../core/cart/cart.service';
+import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
-import { addressOf } from '../../../core/orders/order.models';
+import { Order, addressOf, hasInvoice } from '../../../core/orders/order.models';
 import { OrderService } from '../../../core/orders/order.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
 import { LoadError } from '../../../shared/components/load-error/load-error';
@@ -10,13 +23,16 @@ import { OrderItems } from '../../../shared/components/order-items/order-items';
 import { OrderStatusBadge } from '../../../shared/components/order-status/order-status';
 import { PriceBreakdown } from '../../../shared/components/price-breakdown/price-breakdown';
 import { ShipmentLines } from '../../../shared/components/shipment-lines/shipment-lines';
+import { CancelDialog } from '../cancel-dialog/cancel-dialog';
 
 /** One order of the customer. */
 @Component({
   selector: 'app-order-page',
   imports: [
     RouterLink,
+    ButtonDirective,
     AddressLines,
+    CancelDialog,
     LoadError,
     OrderItems,
     OrderStatusBadge,
@@ -29,9 +45,15 @@ import { ShipmentLines } from '../../../shared/components/shipment-lines/shipmen
 })
 export class OrderPage {
   private readonly orders = inject(OrderService);
+  private readonly cart = inject(CartService);
+  private readonly router = inject(Router);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
   protected readonly addressOf = addressOf;
+  protected readonly hasInvoice = hasInvoice;
+
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly dialog = viewChild(CancelDialog);
 
   /** From the route. */
   readonly id = input.required<string>();
@@ -40,4 +62,38 @@ export class OrderPage {
     params: () => Number(this.id()),
     stream: ({ params }) => this.orders.get(params),
   });
+  protected readonly busy = signal(false);
+  protected readonly error = signal<TranslationKey | null>(null);
+  /** Whether this order was just cancelled here. */
+  protected readonly cancelled = linkedSignal({ source: this.id, computation: () => false });
+
+  /** Fills the cart, where the customer sees today's prices and what didn't fit. */
+  protected async reorder(order: Order): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      await this.cart.reorder(order.id);
+      await this.router.navigateByUrl('/cart');
+    } catch (failure) {
+      this.error.set(errorKey(failure));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async cancel(): Promise<void> {
+    const order = await this.dialog()!.open();
+    if (order) {
+      this.order.set(order);
+      this.cancelled.set(true);
+      // The button that was pressed is gone.
+      this.heading()?.nativeElement.focus();
+    } else {
+      // It may have been refused because the store already prepares the order.
+      this.order.reload();
+    }
+  }
 }

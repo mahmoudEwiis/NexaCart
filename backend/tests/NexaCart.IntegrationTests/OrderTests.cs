@@ -287,6 +287,132 @@ public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
         Assert.Equal(360, page.GetProperty("items")[0].GetProperty("grandTotal").GetDecimal());
     }
 
+    [Fact]
+    public async Task Customer_cancels_until_the_store_prepares_the_order()
+    {
+        var variantId = await AddForSaleAsync(stock: 5);
+        var customer = await NewCustomerAsync();
+        await AddToCartAsync(customer, variantId, 2);
+        var order = (await PlaceAsync(customer, 260)).Data;
+        Assert.True(order.GetProperty("canCancel").GetBoolean());
+        await AddToCartAsync(customer, variantId);
+        var late = Id((await PlaceAsync(customer, 160)).Data);
+        await SetStatusAsync(late, Domain.Orders.OrderStatus.Processing);
+
+        AssertError(await CancelAsync(await NewCustomerAsync(), Id(order)), HttpStatusCode.NotFound, "order_not_found");
+        Assert.Equal(HttpStatusCode.BadRequest, (await CancelAsync(customer, Id(order), new string('a', 501))).Status);
+        AssertError(await CancelAsync(customer, late), HttpStatusCode.Conflict, "order_status_not_allowed");
+        await AssertStockAsync(variantId, 5, 3);
+
+        var cancelled = await CancelAsync(customer, Id(order), " Too slow ");
+        Assert.Equal(HttpStatusCode.OK, cancelled.Status);
+        Assert.Equal("Cancelled", cancelled.Data.GetProperty("status").GetString());
+        Assert.False(cancelled.Data.GetProperty("canCancel").GetBoolean());
+        await AssertStockAsync(variantId, 5, 1);
+        AssertError(await CancelAsync(customer, Id(order)), HttpStatusCode.Conflict, "order_status_not_allowed");
+        await AssertStockAsync(variantId, 5, 1);
+        var step = (await GetAsync($"/api/v1/admin/orders/{Id(order)}", Token)).Data.GetProperty("steps")[1];
+        Assert.Equal("Too slow", step.GetProperty("note").GetString());
+    }
+
+    [Fact]
+    public async Task Cancelling_at_the_same_moment_releases_the_stock_once()
+    {
+        var variantId = await AddForSaleAsync(stock: 5);
+        var (customer, other) = (await NewCustomerAsync(), await NewCustomerAsync());
+        await AddToCartAsync(customer, variantId, 2);
+        await AddToCartAsync(other, variantId);
+        var id = Id((await PlaceAsync(customer, 260)).Data);
+        await PlaceAsync(other, 160);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => CancelAsync(customer, id)));
+
+        Assert.Single(results, result => result.Status == HttpStatusCode.OK);
+        Assert.Equal(7, results.Count(result => result.Status == HttpStatusCode.Conflict));
+        await AssertStockAsync(variantId, 5, 1);
+    }
+
+    [Fact]
+    public async Task Ordering_again_fills_the_cart_with_what_is_left()
+    {
+        var product = await AddPublishedAsync("S", "M", "L");
+        var (plenty, few, gone) = (product.VariantIds[0], product.VariantIds[1], product.VariantIds[2]);
+        await ReceiveAsync(plenty, 20);
+        await ReceiveAsync(few, 5);
+        await ReceiveAsync(gone, 1);
+        var customer = await NewCustomerAsync();
+        await AddToCartAsync(customer, plenty, 2);
+        await AddToCartAsync(customer, few, 3);
+        await AddToCartAsync(customer, gone);
+        var id = Id((await PlaceAsync(customer, 660)).Data);
+        await AddToCartAsync(customer, plenty);
+
+        var result = await ReorderAsync(customer, id);
+
+        Assert.Equal(HttpStatusCode.OK, result.Status);
+        var items = result.Data.GetProperty("cart").GetProperty("items").EnumerateArray()
+            .Select(item => (VariantId(item), item.GetProperty("quantity").GetInt32()));
+        Assert.Equal([(plenty, 3), (few, 2)], items);
+        var changes = result.Data.GetProperty("changes").EnumerateArray()
+            .Select(change => (VariantId(change), change.GetProperty("reason").GetString()));
+        Assert.Equal([(few, "NotEnoughStock"), (gone, "OutOfStock")], changes);
+        // Only ordering reserves.
+        await AssertStockAsync(plenty, 20, 2);
+
+        AssertError(await ReorderAsync(await NewCustomerAsync(), id), HttpStatusCode.NotFound, "order_not_found");
+        foreach (var action in new[] { "cancel", "reorder" })
+        {
+            var anonymous = await SendToAsync(HttpMethod.Post, $"{Orders}/{id}/{action}", accessToken: null, new { });
+            Assert.Equal(HttpStatusCode.Unauthorized, anonymous.Status);
+        }
+    }
+
+    [Fact]
+    public async Task Best_sellers_come_first_without_cancelled_orders()
+    {
+        var brand = await SendToAsync(
+            HttpMethod.Post, "/api/v1/admin/brands", Token, new { name = $"Brand {Guid.NewGuid():N}" });
+        var brandId = Id(brand.Data);
+        List<int> products = [];
+        foreach (var quantity in new[] { 2, 5, 9, 0 })
+        {
+            var product = await AddPublishedAsync("S");
+            products.Add(product.Id);
+            await WithDatabaseAsync(db => db.Products.Where(stored => stored.Id == product.Id).ExecuteUpdateAsync(
+                set => set.SetProperty(stored => stored.BrandId, brandId), Cancellation));
+            await ReceiveAsync(product.VariantIds[0], 10);
+            if (quantity == 0)
+            {
+                continue;
+            }
+
+            var customer = await NewCustomerAsync();
+            await AddToCartAsync(customer, product.VariantIds[0], quantity);
+            var id = Id((await PlaceAsync(customer, (quantity * 100) + 60)).Data);
+            if (quantity == 9)
+            {
+                await CancelAsync(customer, id);
+            }
+        }
+
+        var list = await GetAsync($"/api/v1/products?brandIds={brandId}&sort=BestSelling", accessToken: null);
+
+        // Those that nobody bought come last, the newest first.
+        Assert.Equal(
+            [products[1], products[0], products[3], products[2]],
+            list.Data.GetProperty("items").EnumerateArray().Select(Id));
+    }
+
+    private Task<AuthResult> CancelAsync(Customer customer, int id, string? reason = null) =>
+        SendToAsync(HttpMethod.Post, $"{Orders}/{id}/cancel", customer.Token, new { reason });
+
+    private Task<AuthResult> ReorderAsync(Customer customer, int id) =>
+        SendToAsync(HttpMethod.Post, $"{Orders}/{id}/reorder", customer.Token);
+
+    private Task SetStatusAsync(int id, Domain.Orders.OrderStatus status) =>
+        WithDatabaseAsync(db => db.Orders.Where(order => order.Id == id).ExecuteUpdateAsync(
+            set => set.SetProperty(order => order.Status, status), Cancellation));
+
     private async Task AssertNothingHappenedAsync(Customer customer, int variantId, int stock, int inCart = 1)
     {
         await AssertStockAsync(variantId, stock, 0);

@@ -101,6 +101,17 @@ public class OrderTests
     }
 
     [Fact]
+    public void Customer_can_cancel_until_the_store_prepares_it()
+    {
+        var order = NewOrder(PaymentMethod.CashOnDelivery);
+        Assert.True(order.CanBeCancelledByCustomer);
+        Move(order, OrderStatus.Confirmed);
+        Assert.True(order.CanBeCancelledByCustomer);
+        Move(order, OrderStatus.Processing);
+        Assert.False(order.CanBeCancelledByCustomer);
+    }
+
+    [Fact]
     public void Online_payment_confirms_the_order_without_a_user()
     {
         var order = NewOrder(PaymentMethod.Online);

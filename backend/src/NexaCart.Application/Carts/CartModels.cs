@@ -94,10 +94,10 @@ public enum CartMergeReason
     Unavailable,
     OutOfStock,
 
-    /// <summary>There are fewer left than both carts had together.</summary>
+    /// <summary>There are fewer left than the cart would have had.</summary>
     NotEnoughStock,
 
-    /// <summary>Both carts together had more than a customer can buy.</summary>
+    /// <summary>Together it is more than a customer can buy.</summary>
     QuantityLimit,
 
     /// <summary>The customer's cart has too many different items already.</summary>
@@ -105,8 +105,8 @@ public enum CartMergeReason
 }
 
 /// <summary>
-/// An item of the guest that isn't in the cart in full. Requested is what both carts had together, and Quantity is
-/// what the cart has now, which is zero when it was left out.
+/// An item, of the guest or of an earlier order, that isn't in the cart in full. Requested includes what the cart
+/// already had, and Quantity is what it has now, which is zero when the item was left out.
 /// </summary>
 public sealed record CartMergeChange(
     int VariantId,

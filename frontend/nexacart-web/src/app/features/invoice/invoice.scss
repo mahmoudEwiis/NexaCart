@@ -1,0 +1,134 @@
+:host {
+  display: block;
+  max-inline-size: 52rem;
+  margin-inline: auto;
+  padding: 1.5rem var(--gutter);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.link {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+main {
+  display: grid;
+  gap: 1.75rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin-block-end: 0.25rem;
+  font-size: 1rem;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.625rem 0.5rem;
+  border-block-end: 1px solid var(--line);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+
+  &:first-child {
+    padding-inline-start: 0;
+  }
+
+  &:last-child {
+    padding-inline-end: 0;
+  }
+}
+
+thead th {
+  border-block-end-color: var(--line-strong);
+  font-weight: 600;
+}
+
+tbody th {
+  overflow-wrap: anywhere;
+}
+
+.number {
+  text-align: end;
+}
+
+td.number {
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.totals {
+  display: grid;
+  gap: 0.75rem;
+  inline-size: min(20rem, 100%);
+  margin-inline-start: auto;
+}
+
+@media (max-width: 30rem) {
+  table {
+    font-size: 0.8125rem;
+  }
+
+  th,
+  td {
+    padding-inline: 0.25rem;
+  }
+}
+
+/* Only the invoice belongs on the paper. */
+@media print {
+  :host {
+    max-inline-size: none;
+    padding: 0;
+  }
+
+  .toolbar {
+    display: none;
+  }
+
+  main {
+    padding: 0;
+    border: 0;
+  }
+
+  tr,
+  .totals {
+    break-inside: avoid;
+  }
+}

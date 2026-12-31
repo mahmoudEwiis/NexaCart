@@ -1,3 +1,4 @@
+using NexaCart.Application.Carts;
 using NexaCart.Application.Common.Models;
 
 namespace NexaCart.Application.Orders;
@@ -16,6 +17,16 @@ public interface IOrderService
         int userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken);
 
     Task<PagedResult<OrderSummary>> GetAllAsync(int userId, MyOrdersQuery query, CancellationToken cancellationToken);
+
+    /// <summary>Stops an order that isn't being prepared yet, and lets others buy what it reserved.</summary>
+    Task<OrderResponse> CancelAsync(
+        int userId, int id, CancelOrderRequest request, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Adds everything in an order to the customer's cart, as far as it can still be bought, with today's prices.
+    /// Says what didn't fit.
+    /// </summary>
+    Task<CartMergeResponse> ReorderAsync(int userId, int id, CancellationToken cancellationToken);
 
     Task<OrderResponse> GetAsync(int userId, int id, CancellationToken cancellationToken);
 }

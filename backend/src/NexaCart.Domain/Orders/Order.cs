@@ -69,6 +69,10 @@ public sealed class Order : IAuditable
     public bool CanCollectPayment =>
         PaymentMethod == PaymentMethod.CashOnDelivery && Status == OrderStatus.Delivered && PaidAt is null;
 
+    /// <summary>Whether the customer can still change their mind.</summary>
+    public bool CanBeCancelledByCustomer =>
+        OrderLifecycle.Find(Status, OrderStatus.Cancelled, PaymentMethod, OrderActor.Customer) is not null;
+
     public static Order Place(OrderDetails details, OrderPrice price, DateTimeOffset now)
     {
         ArgumentOutOfRangeException.ThrowIfNotEqual(

@@ -20,4 +20,11 @@ public interface ICartService
     /// ordered. The guest's cart is gone afterwards, so repeating the call changes nothing.
     /// </summary>
     Task<CartMergeResponse> MergeAsync(int userId, string? guestToken, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Adds as much of these items to the customer's cart as can be ordered. What doesn't fit is in the response, and
+    /// stops nothing.
+    /// </summary>
+    Task<CartMergeResponse> AddAllAsync(
+        int userId, IReadOnlyCollection<AddCartItemRequest> items, CancellationToken cancellationToken);
 }

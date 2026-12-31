@@ -24,6 +24,10 @@ export class OrderService {
     return this.api.get(['orders', 'my-orders'], { page });
   }
 
+  cancel(id: number, reason: string | null): Observable<Order> {
+    return this.api.post(['orders', id, 'cancel'], { reason });
+  }
+
   get(id: number): Observable<Order> {
     return this.api.get(['orders', id]);
   }

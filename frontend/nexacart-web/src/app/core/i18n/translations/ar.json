@@ -516,5 +516,22 @@
   "error.order_changed": "غيّر شخص آخر هذا الطلب. ارجع وراجعه مرة أخرى.",
   "error.order_status_not_allowed": "لا يمكن نقل الطلب إلى هذه الحالة الآن. ارجع وراجعه مرة أخرى.",
   "error.order_not_on_its_way": "الطلب لم يعد في الطريق، فلا يمكن تعديل بيانات شحنه.",
-  "error.payment_not_due": "لا يوجد كاش مطلوب تحصيله لهذا الطلب."
+  "error.payment_not_due": "لا يوجد كاش مطلوب تحصيله لهذا الطلب.",
+  "list.sort.best-selling": "الأكثر مبيعًا",
+  "cart.reorder.text": "أضفنا منتجات طلبك إلى سلتك، ما عدا:",
+  "order.again": "اطلب مرة أخرى",
+  "order.cancel": "إلغاء الطلب",
+  "order.cancel.ask": "هل تريد إلغاء هذا الطلب؟",
+  "order.cancel.text": "لا يمكن التراجع عن الإلغاء، لكن يمكنك طلب المنتجات نفسها مرة أخرى.",
+  "order.cancel.hint": "يساعدنا على تحسين الخدمة",
+  "order.cancel.keep": "الاحتفاظ بالطلب",
+  "order.cancel.done": "تم إلغاء طلبك.",
+  "invoice.title": "فاتورة",
+  "invoice.back": "الرجوع إلى الطلب",
+  "invoice.print": "طباعة أو حفظ PDF",
+  "invoice.to": "التوصيل إلى",
+  "invoice.product": "المنتج",
+  "invoice.unitPrice": "السعر",
+  "invoice.none": "لا توجد فاتورة لهذا الطلب. تصدر الفاتورة بعد أن يؤكد المتجر الطلب.",
+  "error.order_not_cancellable": "بدأ المتجر تجهيز هذا الطلب، فلم يعد إلغاؤه من هنا ممكنًا."
 }

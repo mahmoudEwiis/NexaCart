@@ -13,6 +13,7 @@ import {
 
 const SORTS: Readonly<Record<ProductSort, string>> = {
   newest: 'Newest',
+  'best-selling': 'BestSelling',
   'price-asc': 'PriceAsc',
   'price-desc': 'PriceDesc',
 };

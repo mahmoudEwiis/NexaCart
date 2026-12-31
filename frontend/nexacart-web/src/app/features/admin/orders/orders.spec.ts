@@ -64,6 +64,7 @@ const processing: AdminOrder = {
     createdAt: '2027-01-01T10:00:00Z',
     history: [],
     shipment: null,
+    canCancel: true,
   },
   customer: {
     id: 7,
@@ -284,6 +285,18 @@ describe('orders of the store', () => {
       expect(textOf(page.querySelector('main'))).not.toContain('Correct the shipment F');
       expect(page.querySelectorAll('app-order-details section button')).toHaveLength(0);
     });
+  });
+
+  it('has an invoice for employees too', async () => {
+    await open('/admin/orders/31');
+    expect(page.querySelector('app-order-details a[href$="/invoice"]')?.getAttribute('href')).toBe(
+      '/admin/orders/31/invoice',
+    );
+    await press('Invoice');
+
+    expect(get).toHaveBeenLastCalledWith(['admin', 'orders', 31]);
+    expect(textOf(page.querySelector('app-invoice'))).toContain('270101-048213');
+    expect(page.querySelector('.toolbar a')?.getAttribute('href')).toBe('/admin/orders/31');
   });
 
   describe('changing an order', () => {

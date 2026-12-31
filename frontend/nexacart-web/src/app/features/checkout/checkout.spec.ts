@@ -86,6 +86,7 @@ const order: Order = {
     additionalDetails: null,
   },
   shipment: { carrierName: 'Fast', trackingNumber: 'F-1' },
+  canCancel: true,
   history: [
     { status: 'Pending', createdAt: '2027-01-01T10:00:00Z' },
     { status: 'Confirmed', createdAt: '2027-01-01T11:00:00Z' },
@@ -365,5 +366,120 @@ describe('checkout and orders', () => {
     await open('/account/orders/99');
 
     expect(text('[role="alert"]')).toBe("We couldn't find this order.");
+  });
+
+  describe('after ordering', () => {
+    beforeEach(() => {
+      // The test browser has no modal dialogs.
+      HTMLDialogElement.prototype.showModal = function () {
+        this.open = true;
+      };
+      HTMLDialogElement.prototype.close = function () {
+        this.open = false;
+        this.dispatchEvent(new Event('close'));
+      };
+    });
+
+    async function cancel(reason: string): Promise<void> {
+      await press('Cancel the order');
+      const field = main().querySelector<HTMLTextAreaElement>('textarea[name="reason"]')!;
+      field.value = reason;
+      field.dispatchEvent(new Event('input'));
+      main()
+        .querySelector('dialog form')!
+        .dispatchEvent(new Event('submit', { cancelable: true }));
+      await settle();
+    }
+
+    it('cancels the order', async () => {
+      answers['POST orders/40/cancel'] = { ...order, status: 'Cancelled', canCancel: false };
+      await open('/account/orders/40');
+      await cancel(' Too slow ');
+
+      expect(placed()).toEqual(['POST orders/40/cancel {"reason":"Too slow"}']);
+      expect(text('app-order-status')).toBe('Cancelled');
+      expect(text('.success')).toBe('Your order was cancelled.');
+      expect(document.activeElement?.tagName).toBe('H1');
+      const labels = [...main().querySelectorAll('app-order-page > .buttons > *')];
+      expect(labels.map((element) => element.textContent.trim())).toEqual(['Order again']);
+    });
+
+    it('explains when it is too late to cancel', async () => {
+      answers['POST orders/40/cancel'] = new ApiError(409, 'order_status_not_allowed');
+      await open('/account/orders/40');
+      await cancel('');
+      expect(placed()).toEqual(['POST orders/40/cancel {"reason":null}']);
+      expect(text('dialog .alert')).toContain('already preparing');
+
+      answers['GET orders/40'] = { ...order, status: 'Processing', canCancel: false };
+      await press('Keep it');
+      expect(text('app-order-status')).toBe('Being prepared');
+      expect(main().querySelector('.buttons [type="button"][severity="danger"]')).toBeNull();
+      expect(main().textContent).not.toContain('Your order was cancelled.');
+    });
+
+    it('fills the cart again, and says what is missing', async () => {
+      answers['POST orders/40/reorder'] = {
+        cart,
+        changes: [
+          {
+            variantId: 12,
+            sku: 'MUG',
+            product: { id: 2, name: 'Mug', nameAr: null, slug: 'mug' },
+            attributes: [],
+            requested: 1,
+            quantity: 0,
+            reason: 'OutOfStock',
+          },
+        ],
+      };
+      await open('/account/orders/40');
+      await press('Order again');
+
+      expect(url()).toBe('/cart');
+      const changes = page.querySelector('app-cart-changes')!.textContent.replace(/\s+/g, ' ');
+      expect(changes).toContain('products of your order');
+      expect(changes).toContain('Mug – out of stock');
+    });
+
+    it('stays on the order when the cart can not be filled', async () => {
+      answers['POST orders/40/reorder'] = new ApiError(0, 'network');
+      await open('/account/orders/40');
+      await press('Order again');
+
+      expect(url()).toBe('/account/orders/40');
+      expect(main().querySelector('app-order-page > .alert')).not.toBeNull();
+    });
+  });
+
+  describe('invoice', () => {
+    const invoice = () =>
+      page.querySelector('app-invoice')!.textContent.replace(/\s+/g, ' ').trim();
+
+    it('has the order without the menus around it', async () => {
+      const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+      await open('/account/orders/40/invoice');
+
+      expect(page.querySelector('app-storefront-layout')).toBeNull();
+      expect(document.title).toBe('Invoice 270101-048213 · NexaCart');
+      for (const part of ['Nasr City', 'Shirt', 'Size: S', 'SHIRT-S', 'EGP 100', 'EGP 24.56']) {
+        expect(invoice()).toContain(part);
+      }
+      expect(page.querySelector('.toolbar a')?.getAttribute('href')).toBe('/account/orders/40');
+
+      page.querySelector<HTMLElement>('.toolbar button')!.click();
+      expect(print).toHaveBeenCalledOnce();
+    });
+
+    it.each(['Pending', 'Cancelled', 'Returned'] as const)(
+      'is not there for an order that is %s',
+      async (status) => {
+        answers['GET orders/40'] = { ...order, status };
+        await open('/account/orders/40/invoice');
+
+        expect(invoice()).toContain('This order has no invoice');
+        expect(page.querySelector('.toolbar button')).toBeNull();
+      },
+    );
   });
 });

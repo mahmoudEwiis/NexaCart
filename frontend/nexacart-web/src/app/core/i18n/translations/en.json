@@ -516,5 +516,22 @@
   "error.order_changed": "Someone else changed this order. Go back and check it again.",
   "error.order_status_not_allowed": "The order can't move to this status now. Go back and check it again.",
   "error.order_not_on_its_way": "The order isn't on its way any more, so its shipment can't be changed.",
-  "error.payment_not_due": "There is no cash to collect for this order."
+  "error.payment_not_due": "There is no cash to collect for this order.",
+  "list.sort.best-selling": "Best-selling",
+  "cart.reorder.text": "We added the products of your order to your cart, except:",
+  "order.again": "Order again",
+  "order.cancel": "Cancel the order",
+  "order.cancel.ask": "Cancel this order?",
+  "order.cancel.text": "You can't undo this, but you can order the same products again.",
+  "order.cancel.hint": "Helps us do better next time",
+  "order.cancel.keep": "Keep it",
+  "order.cancel.done": "Your order was cancelled.",
+  "invoice.title": "Invoice",
+  "invoice.back": "Back to the order",
+  "invoice.print": "Print or save as PDF",
+  "invoice.to": "Deliver to",
+  "invoice.product": "Product",
+  "invoice.unitPrice": "Price",
+  "invoice.none": "This order has no invoice. An invoice is ready once the store confirms the order.",
+  "error.order_not_cancellable": "The store is already preparing this order, so it can't be cancelled here any more."
 }

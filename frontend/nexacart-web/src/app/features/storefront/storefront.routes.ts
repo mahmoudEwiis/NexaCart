@@ -6,6 +6,14 @@ import { authRoutes } from '../auth/auth.routes';
 
 export const storefrontRoutes: Routes = [
   {
+    // Without the menus, for the printer.
+    path: 'account/orders/:id/invoice',
+    title: 'invoice.title',
+    canActivate: [signedInGuard],
+    runGuardsAndResolvers: 'always',
+    loadComponent: () => import('../invoice/invoice').then((m) => m.Invoice),
+  },
+  {
     path: '',
     component: StorefrontLayout,
     children: [

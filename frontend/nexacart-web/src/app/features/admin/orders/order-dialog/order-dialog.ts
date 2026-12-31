@@ -14,11 +14,10 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import {
   AdminOrder,
   CARRIER_MAX_LENGTH,
-  NOTE_MAX_LENGTH,
   TRACKING_MAX_LENGTH,
 } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
-import { OrderStatus } from '../../../../core/orders/order.models';
+import { NOTE_MAX_LENGTH, OrderStatus } from '../../../../core/orders/order.models';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TextareaField } from '../../../../shared/components/textarea-field/textarea-field';
 import { formSubmission } from '../../../../shared/forms/form-submission';

@@ -114,36 +114,56 @@ internal sealed class CartService(ApplicationDbContext db, ImageStore images, Ti
         // The customer's cart is always locked first, so two merges can't wait for each other.
         return ChangeAsync(customer, async (cart, ct) =>
         {
-            List<CartMergeChange> changes = [];
             var guest = new CartOwner(UserId: null, guestToken);
             await LockAsync(guest, ct);
             if (await Of(guest).SingleOrDefaultAsync(ct) is not { } guestCart)
             {
-                return new CartMergeResponse(await DescribeAsync(cart, ct), changes);
+                return new CartMergeResponse(await DescribeAsync(cart, ct), []);
             }
 
             cart ??= NewCart(userId, token: null);
-            var variants = await GetVariantsAsync(guestCart.Items, ct);
-            foreach (var item in guestCart.Items.OrderBy(item => item.Id))
-            {
-                if (variants.TryGetValue(item.ProductVariantId, out var variant)
-                    && Merge(item, cart, variant) is { } change)
-                {
-                    changes.Add(change);
-                }
-            }
-
+            var changes = await MergeAllAsync([.. guestCart.Items.OrderBy(item => item.Id)], cart, ct);
             db.Carts.Remove(guestCart);
             var saved = await SaveAsync(cart, token: null, ct);
             return new CartMergeResponse(saved.Cart, changes);
         }, cancellationToken);
     }
 
+    public Task<CartMergeResponse> AddAllAsync(
+        int userId, IReadOnlyCollection<AddCartItemRequest> items, CancellationToken cancellationToken) =>
+        ChangeAsync(new CartOwner(userId, GuestToken: null), async (cart, ct) =>
+        {
+            cart ??= NewCart(userId, token: null);
+            var changes = await MergeAllAsync(
+                [.. items.Select(item => new CartItem { ProductVariantId = item.VariantId, Quantity = item.Quantity })],
+                cart,
+                ct);
+            var saved = await SaveAsync(cart, token: null, ct);
+            return new CartMergeResponse(saved.Cart, changes);
+        }, cancellationToken);
+
+    private async Task<List<CartMergeChange>> MergeAllAsync(
+        IReadOnlyCollection<CartItem> items, Cart cart, CancellationToken cancellationToken)
+    {
+        List<CartMergeChange> changes = [];
+        var variants = await GetVariantsAsync(items, cancellationToken);
+        foreach (var item in items)
+        {
+            if (variants.TryGetValue(item.ProductVariantId, out var variant)
+                && Merge(item, cart, variant) is { } change)
+            {
+                changes.Add(change);
+            }
+        }
+
+        return changes;
+    }
+
     /// <summary>Returns what the customer has to know, or null when everything fitted.</summary>
-    private static CartMergeChange? Merge(CartItem guestItem, Cart cart, CartVariant variant)
+    private static CartMergeChange? Merge(CartItem added, Cart cart, CartVariant variant)
     {
         var own = cart.Items.Find(item => item.ProductVariantId == variant.Id);
-        var requested = guestItem.Quantity + (own?.Quantity ?? 0);
+        var requested = added.Quantity + (own?.Quantity ?? 0);
 
         if (variant.MaxQuantity == 0)
         {

@@ -37,3 +37,8 @@ ol {
   padding: 0;
   list-style: none;
 }
+
+/* Takes no room, but stays on the page: screen readers only announce what changes in an existing element. */
+.success:empty {
+  position: absolute;
+}
