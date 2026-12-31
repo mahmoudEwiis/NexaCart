@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { ApiService } from '../../api/services/api.service';
 import { I18nService } from '../../i18n/services/i18n.service';
-import { LinkToken, Registration } from '../models/auth.models';
+import { Device, LinkToken, PasswordChange, Registration } from '../models/auth.models';
 
-/** Creates accounts, and proves who owns them through emailed links. */
+/** Creates accounts, proves who owns them through emailed links, and keeps them safe. */
 @Injectable({ providedIn: 'root' })
 export class AccountService {
   private readonly api = inject(ApiService);
@@ -30,6 +30,19 @@ export class AccountService {
 
   async resetPassword(link: LinkToken, newPassword: string): Promise<void> {
     await this.post('reset-password', { ...link, newPassword });
+  }
+
+  /** Signs the other devices out. */
+  async changePassword(change: PasswordChange): Promise<void> {
+    await this.post('change-password', change);
+  }
+
+  getDevices(): Observable<readonly Device[]> {
+    return this.api.get(['auth', 'sessions']);
+  }
+
+  async signOutDevice(id: string | 'others'): Promise<void> {
+    await firstValueFrom(this.api.delete(['auth', 'sessions', id]));
   }
 
   private post(action: string, body?: unknown): Promise<unknown> {

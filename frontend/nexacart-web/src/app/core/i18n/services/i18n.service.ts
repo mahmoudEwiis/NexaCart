@@ -5,7 +5,16 @@ import en from '../translations/en.json';
 export type Language = 'en' | 'ar';
 export type TranslationParams = Readonly<Record<string, string | number>>;
 
+/** Data that the store keeps in both languages. */
+export interface LocalizedName {
+  readonly nameEn: string;
+  readonly nameAr: string;
+}
+
 const STORAGE_KEY = 'language';
+
+/** Dates use the same digits as the rest of the store, in both languages. */
+const LOCALES: Readonly<Record<Language, string>> = { en: 'en-GB', ar: 'ar-EG-u-nu-latn' };
 
 const DIRECTIONS: Readonly<Record<Language, 'ltr' | 'rtl'>> = { en: 'ltr', ar: 'rtl' };
 
@@ -32,6 +41,17 @@ export class I18nService {
 
   language(): Language {
     return this.current().language;
+  }
+
+  nameOf(item: LocalizedName): string {
+    return this.language() === 'ar' ? item.nameAr : item.nameEn;
+  }
+
+  formatDateTime(value: string): string {
+    return new Intl.DateTimeFormat(LOCALES[this.language()], {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(value));
   }
 
   /** Runs before the application renders, so users never see the wrong language first. */

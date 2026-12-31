@@ -12,9 +12,18 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
         RuleFor(request => request.PhoneNumber).ValidPhoneNumber();
         RuleFor(request => request.Password).ValidNewPassword();
         RuleFor(request => request.Language)
-            .Must(language => language is null || Languages.IsSupported(language))
-            .WithErrorCode("unsupported_language")
-            .WithMessage("The language must be \"en\" or \"ar\".");
+            .SupportedLanguage()
+            .When(request => request.Language is not null);
+    }
+}
+
+public sealed class UpdateProfileRequestValidator : AbstractValidator<UpdateProfileRequest>
+{
+    public UpdateProfileRequestValidator()
+    {
+        RuleFor(request => request.FullName).ValidFullName();
+        RuleFor(request => request.PhoneNumber).ValidPhoneNumber();
+        RuleFor(request => request.Language).SupportedLanguage();
     }
 }
 

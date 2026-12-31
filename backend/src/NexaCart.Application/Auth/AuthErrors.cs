@@ -28,5 +28,8 @@ public static class AuthErrors
     public static BusinessRuleException WrongPassword() =>
         new("wrong_password", "The current password is incorrect, or there were too many attempts");
 
+    public static ConflictException ProfileChanged() =>
+        new("profile_changed", "The profile was changed at the same moment. Try again");
+
     public static NotFoundException SessionNotFound() => new("session_not_found", "The session has already ended");
 }

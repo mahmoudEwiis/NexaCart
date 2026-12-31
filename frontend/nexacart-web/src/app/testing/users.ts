@@ -6,6 +6,7 @@ export const customer: User = {
   email: 'sara@example.com',
   emailConfirmed: true,
   phoneNumber: '+201012345678',
+  language: 'en',
   roles: ['Customer'],
   permissions: [],
 };

@@ -88,12 +88,30 @@ internal sealed class AuthService(
 
     public async Task<UserResponse> GetUserAsync(int userId, CancellationToken cancellationToken)
     {
-        // The access token outlives a deleted or disabled account by a few minutes.
-        var user = await FindAsync(userId);
-        return user is { IsActive: true }
-            ? await ToResponseAsync(user, await users.GetRolesAsync(user), cancellationToken)
-            : throw AuthErrors.SessionEnded();
+        var user = await GetActiveAsync(userId);
+        return await ToResponseAsync(user, await users.GetRolesAsync(user), cancellationToken);
     }
+
+    public async Task<UserResponse> UpdateProfileAsync(
+        int userId, UpdateProfileRequest request, CancellationToken cancellationToken)
+    {
+        var user = await GetActiveAsync(userId);
+        user.FullName = request.FullName.Trim();
+        user.PhoneNumber = UserRules.NormalizePhoneNumber(request.PhoneNumber);
+        user.Language = request.Language;
+
+        // Fails only when another request changed the user after it was loaded.
+        if (!(await users.UpdateAsync(user)).Succeeded)
+        {
+            throw AuthErrors.ProfileChanged();
+        }
+
+        return await ToResponseAsync(user, await users.GetRolesAsync(user), cancellationToken);
+    }
+
+    /// <summary>The access token outlives a deleted or disabled account by a few minutes.</summary>
+    private async Task<ApplicationUser> GetActiveAsync(int userId) =>
+        await FindAsync(userId) is { IsActive: true } user ? user : throw AuthErrors.SessionEnded();
 
     private Task<ApplicationUser?> FindAsync(int userId) =>
         users.FindByIdAsync(userId.ToString(CultureInfo.InvariantCulture));
@@ -117,6 +135,7 @@ internal sealed class AuthService(
         user.Email!,
         user.EmailConfirmed,
         user.PhoneNumber,
+        user.Language,
         [.. roles],
         await permissions.GetForUserAsync(user.Id, cancellationToken));
 

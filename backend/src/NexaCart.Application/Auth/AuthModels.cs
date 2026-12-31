@@ -13,8 +13,12 @@ public sealed record UserResponse(
     string Email,
     bool EmailConfirmed,
     string? PhoneNumber,
+    string Language,
     IReadOnlyList<string> Roles,
     IReadOnlyList<string> Permissions);
+
+/// <summary>The email can't be changed here. The language is "en" or "ar", for the emails sent to the user.</summary>
+public sealed record UpdateProfileRequest(string FullName, string PhoneNumber, string Language);
 
 /// <summary>Send the access token as "Authorization: Bearer". The refresh token is only in a cookie.</summary>
 public sealed record LoginResponse(string AccessToken, DateTimeOffset ExpiresAt, UserResponse User);

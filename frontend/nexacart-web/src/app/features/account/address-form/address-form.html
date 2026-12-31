@@ -1,0 +1,59 @@
+<form [formGroup]="form" (ngSubmit)="submission.submit()">
+  @if (submission.error(); as error) {
+    <p class="alert" role="alert">{{ t(error) }}</p>
+  }
+  <app-text-field
+    name="recipientName"
+    autocomplete="name"
+    label="field.recipientName"
+    [control]="form.controls.recipientName"
+  />
+  <app-text-field
+    name="phoneNumber"
+    type="tel"
+    autocomplete="tel"
+    label="field.phoneNumber"
+    hint="field.phoneNumber.hint"
+    [control]="form.controls.phoneNumber"
+  />
+  <app-select-field
+    name="governorateId"
+    autocomplete="address-level1"
+    label="field.governorate"
+    [placeholder]="true"
+    [options]="governorateOptions()"
+    [control]="form.controls.governorateId"
+  />
+  <app-text-field
+    name="city"
+    autocomplete="address-level2"
+    label="field.city"
+    [control]="form.controls.city"
+  />
+  <app-text-field
+    name="street"
+    autocomplete="address-line1"
+    label="field.street"
+    [control]="form.controls.street"
+  />
+  <app-text-field
+    name="buildingNumber"
+    autocomplete="address-line2"
+    label="field.buildingNumber"
+    [control]="form.controls.buildingNumber"
+  />
+  <app-text-field
+    name="additionalDetails"
+    autocomplete="address-line3"
+    label="field.additionalDetails"
+    hint="field.additionalDetails.hint"
+    [required]="false"
+    [control]="form.controls.additionalDetails"
+  />
+  <div class="buttons">
+    <button pButton type="submit" [loading]="submission.busy()">{{ t('address.save') }}</button>
+    <button pButton type="button" severity="secondary" (click)="cancelled.emit()">
+      {{ t('form.cancel') }}
+    </button>
+  </div>
+</form>

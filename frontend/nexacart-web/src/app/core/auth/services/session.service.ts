@@ -4,7 +4,13 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../api/models/api-error';
 import { ApiService } from '../../api/services/api.service';
-import { Credentials, LoginResponse, Permission, User } from '../models/auth.models';
+import {
+  Credentials,
+  LoginResponse,
+  Permission,
+  ProfileChanges,
+  User,
+} from '../models/auth.models';
 
 /**
  * Holds the id of the signed-in user. Scripts can't see the refresh token's cookie, so this says whether it is worth
@@ -85,6 +91,10 @@ export class SessionService {
   /** Reads the user again after something about the account changed. */
   async reloadUser(): Promise<void> {
     this.currentUser.set(await firstValueFrom(this.api.get<User>(['auth', 'me'])));
+  }
+
+  async updateProfile(changes: ProfileChanges): Promise<void> {
+    this.currentUser.set(await firstValueFrom(this.api.put<User>(['auth', 'me'], changes)));
   }
 
   /** Forgets the session, and leaves the page when it needs one. */

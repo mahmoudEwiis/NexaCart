@@ -1,0 +1,75 @@
+<h1 #heading tabindex="-1">{{ t('account.addresses') }}</h1>
+
+@if (error(); as text) {
+  <p class="alert" role="alert">{{ t(text) }}</p>
+}
+@if (addresses.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="addresses.reload()" />
+} @else if (addresses.hasValue()) {
+  <ul class="cards">
+    @for (address of addresses.value(); track address.id) {
+      <li>
+        <div>
+          @if (address.isDefault) {
+            <span class="badge">{{ t('address.default') }}</span>
+          }
+          <p class="name">
+            <bdi>{{ address.recipientName }}</bdi>
+          </p>
+          <p>
+            <bdi>{{ address.buildingNumber }} {{ address.street }}</bdi>
+          </p>
+          <p>
+            <bdi>{{ address.city }}</bdi>{{ t('address.separator')
+            }}<bdi>{{ i18n.nameOf(address.governorate) }}</bdi>
+          </p>
+          @if (address.additionalDetails) {
+            <p class="soft">
+              <bdi>{{ address.additionalDetails }}</bdi>
+            </p>
+          }
+          <p class="soft">
+            <bdi>{{ localPhoneNumber(address.phoneNumber) }}</bdi>
+          </p>
+        </div>
+        <div class="buttons">
+          <a pButton severity="secondary" [routerLink]="[address.id]">{{ t('form.edit') }}</a>
+          @if (!address.isDefault) {
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              [disabled]="busy()"
+              (click)="makeDefault(address)"
+            >
+              {{ t('address.makeDefault') }}
+            </button>
+          }
+          <button
+            pButton
+            type="button"
+            severity="danger"
+            [text]="true"
+            [disabled]="busy()"
+            (click)="delete(address)"
+          >
+            {{ t('form.delete') }}
+          </button>
+        </div>
+      </li>
+    } @empty {
+      <p>{{ t('address.none') }}</p>
+    }
+  </ul>
+  <div class="buttons">
+    <a pButton routerLink="new">{{ t('address.add') }}</a>
+  </div>
+}
+
+<app-confirm-dialog heading="address.delete" action="form.delete">
+  @if (toDelete(); as address) {
+    <p>
+      <bdi>{{ address.buildingNumber }} {{ address.street }}</bdi>
+    </p>
+  }
+</app-confirm-dialog>

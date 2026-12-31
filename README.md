@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, signing in, and permissions are ready. The profile and addresses come next, then the catalog, inventory, cart, orders and payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready. The catalog comes next, then the inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -132,7 +132,7 @@ frontend/nexacart-web/src/app/
 | `POST /login` | Returns an access token that works for 15 minutes, and sets the refresh token cookie |
 | `POST /refresh-token` | Exchanges the cookie for a new access token and a new cookie |
 | `POST /logout` | Ends the session on this device |
-| `GET /me` | Returns the signed-in user |
+| `GET /me`, `PUT /me` | Returns the signed-in user, or changes the name, phone number and email language |
 | `POST /verify-email`, `POST /resend-verification` | Confirm the email with an emailed link |
 | `POST /forgot-password`, `POST /reset-password` | Choose a new password with an emailed link |
 | `POST /change-password` | Changes the password and signs the other devices out |
@@ -150,6 +150,10 @@ In the web application:
 - The access token is kept in memory only. After a reload, and when it expires, the application gets a new one with the cookie and repeats the request.
 - Signing in or out in one tab applies to the other tabs.
 - Guards and the admin menu follow the user's permissions. They only decide what to show: the API checks every request.
+
+### Addresses
+
+`/api/v1/addresses` manages the signed-in user's own addresses, up to 20. A user with addresses has exactly one default: the first one, until another is chosen with `PUT /{id}/default`. `/api/v1/governorates` lists the 27 governorates in English and Arabic.
 
 ### Roles and permissions
 

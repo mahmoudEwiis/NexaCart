@@ -80,7 +80,7 @@ public abstract class AuthTestBase(ApiFactory factory)
         HttpMethod method, string action, string? accessToken, object? body = null) =>
         SendToAsync(method, $"/api/v1/auth/{action}", accessToken, body);
 
-    private Task<AuthResult> SendToAsync(HttpMethod method, string path, string? accessToken, object? body = null)
+    protected Task<AuthResult> SendToAsync(HttpMethod method, string path, string? accessToken, object? body = null)
     {
         var request = new HttpRequestMessage(method, path)
         {

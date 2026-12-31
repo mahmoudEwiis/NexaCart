@@ -35,6 +35,11 @@ public static class UserRules
             .WithErrorCode("phone_number")
             .WithMessage("Enter an Egyptian mobile number, such as 01012345678.");
 
+    public static IRuleBuilderOptions<T, string?> SupportedLanguage<T>(this IRuleBuilder<T, string?> rule) =>
+        rule.Must(language => language is not null && Languages.IsSupported(language))
+            .WithErrorCode("unsupported_language")
+            .WithMessage("The language must be \"en\" or \"ar\".");
+
     /// <summary>Stores both ways of writing a valid number as one: +201xxxxxxxxx.</summary>
     public static string NormalizePhoneNumber(string phoneNumber) =>
         phoneNumber.StartsWith('+') ? phoneNumber : $"+2{phoneNumber}";

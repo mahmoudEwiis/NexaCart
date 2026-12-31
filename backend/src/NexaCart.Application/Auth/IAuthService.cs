@@ -11,4 +11,7 @@ public interface IAuthService
     Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken);
 
     Task<UserResponse> GetUserAsync(int userId, CancellationToken cancellationToken);
+
+    Task<UserResponse> UpdateProfileAsync(
+        int userId, UpdateProfileRequest request, CancellationToken cancellationToken);
 }

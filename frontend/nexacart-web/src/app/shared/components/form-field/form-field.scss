@@ -14,17 +14,18 @@ label {
   border-radius: var(--radius);
   background: var(--surface);
 
-  &:has(input[aria-invalid='true']) {
+  &:has([aria-invalid='true']) {
     border-color: var(--danger);
   }
 
-  &:has(input:focus-visible) {
+  &:has(:is(input, select):focus-visible) {
     outline: 3px solid var(--brand);
     outline-offset: 1px;
   }
 }
 
-input {
+input,
+select {
   flex: 1;
   min-inline-size: 0;
   block-size: 2.875rem;
@@ -36,6 +37,14 @@ input {
   color: inherit;
   /* Below 16 pixels, iPhones zoom in on the focused field. */
   font: inherit;
+}
+
+select {
+  /* The arrow stands at the edge of the text, not of the box. */
+  margin-inline-end: 0.875rem;
+  /* Browsers indent the text of a select a little by themselves. */
+  padding-inline: 0.625rem 0;
+  cursor: pointer;
 }
 
 /* Starts beside the label, even when the text itself runs from left to right. */

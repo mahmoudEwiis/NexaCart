@@ -1,0 +1,36 @@
+:host {
+  display: contents;
+}
+
+dialog {
+  inline-size: min(26rem, calc(100dvw - 2 * var(--gutter)));
+  margin: auto;
+  padding: 1.5rem;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(7 32 26 / 50%);
+  }
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.75rem;
+}

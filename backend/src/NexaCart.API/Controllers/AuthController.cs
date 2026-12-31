@@ -72,4 +72,13 @@ public sealed class AuthController(IAuthService auth, ICurrentUser currentUser) 
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Me(CancellationToken cancellationToken) =>
         Success(await auth.GetUserAsync(currentUser.Id, cancellationToken), "The signed-in user");
+
+    /// <summary>Changes the signed-in user's name, phone number and email language.</summary>
+    [HttpPut("me")]
+    [ProducesResponseType<ApiResponse<UserResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateMe(UpdateProfileRequest request, CancellationToken cancellationToken) =>
+        Success(await auth.UpdateProfileAsync(currentUser.Id, request, cancellationToken), "The profile was saved");
 }

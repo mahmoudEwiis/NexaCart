@@ -1,0 +1,35 @@
+<h1>{{ t('account.profile') }}</h1>
+<div>
+  <p class="soft">{{ t('field.email') }}</p>
+  <p class="name">
+    <bdi>{{ user.email }}</bdi>
+  </p>
+</div>
+<form [formGroup]="form" (ngSubmit)="submission.submit()">
+  @if (submission.error(); as error) {
+    <p class="alert" role="alert">{{ t(error) }}</p>
+  }
+  <app-text-field
+    name="fullName"
+    autocomplete="name"
+    label="field.fullName"
+    [control]="form.controls.fullName"
+  />
+  <app-text-field
+    name="phoneNumber"
+    type="tel"
+    autocomplete="tel"
+    label="field.phoneNumber"
+    hint="field.phoneNumber.hint"
+    [control]="form.controls.phoneNumber"
+  />
+  <app-select-field
+    name="language"
+    autocomplete="off"
+    label="field.emailLanguage"
+    [options]="languages"
+    [control]="form.controls.language"
+  />
+  <button pButton type="submit" [loading]="submission.busy()">{{ t('profile.save') }}</button>
+  <p class="success" role="status">{{ submission.succeeded() ? t('profile.saved') : '' }}</p>
+</form>

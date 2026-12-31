@@ -1,0 +1,68 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { ButtonDirective } from 'primeng/button';
+import { Observable, firstValueFrom } from 'rxjs';
+import { errorKey } from '../../../core/api/models/api-error';
+import { TranslationKey } from '../../../core/i18n/models/translation.models';
+import { I18nService } from '../../../core/i18n/services/i18n.service';
+import { Address } from '../../../core/shipping/address.models';
+import { AddressService } from '../../../core/shipping/address.service';
+import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { LoadError } from '../../../shared/components/load-error/load-error';
+import { localPhoneNumber } from '../../../shared/forms/validators';
+
+@Component({
+  selector: 'app-addresses',
+  imports: [RouterLink, ButtonDirective, ConfirmDialog, LoadError],
+  templateUrl: './addresses.html',
+  styleUrl: '../account-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Addresses {
+  private readonly service = inject(AddressService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
+  protected readonly localPhoneNumber = localPhoneNumber;
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly confirmation = viewChild.required(ConfirmDialog);
+
+  protected readonly addresses = rxResource({ stream: () => this.service.getAll() });
+  protected readonly busy = signal(false);
+  protected readonly error = signal<TranslationKey | null>(null);
+  protected readonly toDelete = signal<Address | null>(null);
+
+  protected makeDefault(address: Address): Promise<void> {
+    return this.change(this.service.setDefault(address.id));
+  }
+
+  protected async delete(address: Address): Promise<void> {
+    this.toDelete.set(address);
+    if (await this.confirmation().ask()) {
+      await this.change(this.service.delete(address.id));
+    }
+  }
+
+  private async change(request: Observable<void>): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      await firstValueFrom(request);
+      // The button that was pressed is about to disappear.
+      this.heading().nativeElement.focus();
+    } catch (error) {
+      this.error.set(errorKey(error));
+    } finally {
+      this.busy.set(false);
+      this.addresses.reload();
+    }
+  }
+}

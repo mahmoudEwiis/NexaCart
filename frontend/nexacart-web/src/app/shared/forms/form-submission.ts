@@ -1,4 +1,5 @@
 import { ElementRef, Signal, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
 import { ApiError, errorKey } from '../../core/api/models/api-error';
 import { TranslationKey } from '../../core/i18n/models/translation.models';
@@ -7,6 +8,8 @@ export interface FormSubmission {
   readonly busy: Signal<boolean>;
   /** Why the last attempt failed, unless a field explains it. */
   readonly error: Signal<TranslationKey | null>;
+  /** True after the form was sent, until it changes. */
+  readonly succeeded: Signal<boolean>;
   submit(): Promise<void>;
 }
 
@@ -17,6 +20,9 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const busy = signal(false);
   const error = signal<TranslationKey | null>(null);
+
+  const succeeded = signal(false);
+  form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => succeeded.set(false));
 
   // Moving the focus there makes screen readers say what is wrong.
   const focusFirstInvalid = () => {
@@ -30,6 +36,7 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
     }
 
     error.set(null);
+    succeeded.set(false);
     form.markAllAsTouched();
     if (form.invalid) {
       focusFirstInvalid();
@@ -39,6 +46,7 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
     busy.set(true);
     try {
       await send();
+      succeeded.set(true);
     } catch (failure) {
       const fields = failure instanceof ApiError ? failure.fields : [];
       const known = fields.filter(({ field }) => field in form.controls);
@@ -57,5 +65,17 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
     }
   };
 
-  return { busy: busy.asReadonly(), error: error.asReadonly(), submit };
+  return {
+    busy: busy.asReadonly(),
+    error: error.asReadonly(),
+    succeeded: succeeded.asReadonly(),
+    submit,
+  };
+}
+
+/** Moves an error with this code to a field, when the server says it about the whole request. */
+export function asFieldError(error: unknown, code: string, field: string): unknown {
+  return error instanceof ApiError && error.code === code
+    ? new ApiError(error.status, code, [{ field, code, message: error.message }])
+    : error;
 }

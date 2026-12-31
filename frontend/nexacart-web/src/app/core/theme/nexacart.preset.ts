@@ -18,4 +18,24 @@ export const NexaCartPreset = definePreset(Aura, {
       950: '#021a15',
     },
   },
+  components: {
+    button: {
+      colorScheme: {
+        light: {
+          // The same red as --danger. Aura's is too light to read on white.
+          root: {
+            danger: {
+              background: '#a3291f',
+              hoverBackground: '#8a2119',
+              activeBackground: '#721a13',
+              borderColor: '#a3291f',
+              hoverBorderColor: '#8a2119',
+              activeBorderColor: '#721a13',
+            },
+          },
+          text: { danger: { color: '#a3291f' } },
+        },
+      },
+    },
+  },
 });

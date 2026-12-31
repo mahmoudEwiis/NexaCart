@@ -1,0 +1,82 @@
+/* Shared by the pages of the account area. */
+:host {
+  display: grid;
+  gap: 1.5rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+
+  /* Only receives the focus after an item is gone. */
+  &:focus {
+    outline: none;
+  }
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+section {
+  display: grid;
+  gap: 1rem;
+}
+
+form {
+  display: grid;
+  gap: 1.125rem;
+  max-inline-size: 28rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.success {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+
+  > li {
+    display: grid;
+    align-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+}
+
+.name {
+  font-weight: 600;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}

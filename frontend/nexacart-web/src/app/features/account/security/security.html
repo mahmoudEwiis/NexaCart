@@ -1,0 +1,82 @@
+<h1>{{ t('account.security') }}</h1>
+
+<section aria-labelledby="password-heading">
+  <h2 id="password-heading">{{ t('security.password') }}</h2>
+  <form [formGroup]="form" (ngSubmit)="submission.submit()">
+    @if (submission.error(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <!-- Tells password managers which account the new password belongs to. -->
+    <input type="email" autocomplete="username" [value]="user.email" readonly hidden />
+    <app-text-field
+      name="currentPassword"
+      type="password"
+      autocomplete="current-password"
+      label="field.currentPassword"
+      [control]="form.controls.currentPassword"
+    />
+    <app-text-field
+      name="newPassword"
+      type="password"
+      autocomplete="new-password"
+      label="field.newPassword"
+      hint="field.newPassword.hint"
+      [control]="form.controls.newPassword"
+    />
+    <button pButton type="submit" [loading]="submission.busy()">{{ t('security.change') }}</button>
+    <p class="success" role="status">{{ submission.succeeded() ? t('security.changed') : '' }}</p>
+  </form>
+</section>
+
+<section aria-labelledby="devices-heading">
+  <h2 id="devices-heading">{{ t('security.devices') }}</h2>
+  @if (signOutError(); as error) {
+    <p class="alert" role="alert">{{ t(error) }}</p>
+  }
+  @if (devices.error(); as error) {
+    <app-load-error [error]="error" (retry)="devices.reload()" />
+  } @else if (devices.hasValue()) {
+    <ul class="cards">
+      @for (device of devices.value(); track device.id) {
+        <li>
+          <div>
+            <p class="name">
+              <bdi>{{ deviceName(device.userAgent) ?? t('security.unknownDevice') }}</bdi>
+            </p>
+            @if (device.isCurrent) {
+              <span class="badge">{{ t('security.thisDevice') }}</span>
+            } @else {
+              <p class="soft">
+                {{ t('security.lastUsed', { date: i18n.formatDateTime(device.lastUsedAt) }) }}
+              </p>
+            }
+          </div>
+          @if (!device.isCurrent) {
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              [disabled]="signingOut()"
+              (click)="signOut(device.id)"
+            >
+              {{ t('auth.signOut') }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    @if (devices.value().length > 2) {
+      <div class="buttons">
+        <button
+          pButton
+          type="button"
+          severity="secondary"
+          [disabled]="signingOut()"
+          (click)="signOut()"
+        >
+          {{ t('security.signOutOthers') }}
+        </button>
+      </div>
+    }
+  }
+</section>

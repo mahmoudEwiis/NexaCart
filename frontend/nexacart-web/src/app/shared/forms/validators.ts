@@ -16,6 +16,10 @@ export const email = rule('email', (value) => /^[^\s@]+@[^\s@]+$/.test(value.tri
 
 export const phoneNumber = rule('phone_number', (value) => /^(\+20|0)1[0125]\d{8}$/.test(value));
 
+/** Numbers are stored as +201xxxxxxxxx, but people in Egypt write and read them without the country code. */
+export const localPhoneNumber = (value: string | null | undefined): string =>
+  (value ?? '').replace(/^\+2(?=0)/, '');
+
 export const newPassword: ValidatorFn = Validators.compose([
   notEmpty,
   rule('minimum_length', (value) => value.length >= 8),
