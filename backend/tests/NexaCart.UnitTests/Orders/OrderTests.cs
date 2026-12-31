@@ -170,6 +170,25 @@ public class OrderTests
             () => Order.Place(details, OrderPrice.Calculate([new(250, 2)], 60, null, 14), Start));
     }
 
+    [Theory]
+    [InlineData(1, 30)]
+    [InlineData(2, 60)]
+    [InlineData(3, 90)]
+    public void Returned_pieces_are_worth_what_was_paid_for_them(int quantity, int paid)
+    {
+        var item = new OrderItem
+        {
+            ProductVariantId = 1,
+            Sku = "SHIRT-S",
+            ProductName = "Shirt",
+            UnitPrice = 40,
+            Quantity = 3,
+            DiscountAmount = 30
+        };
+
+        Assert.Equal(paid, item.PaidFor(quantity));
+    }
+
     private static void Move(Order order, params OrderStatus[] statuses)
     {
         foreach (var status in statuses)

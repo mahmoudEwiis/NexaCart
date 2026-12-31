@@ -97,6 +97,11 @@ public sealed class Order : IAuditable
             && PaidAt is null
             && _history[^1] is { NewStatus: OrderStatus.Cancelled, ChangedByUserId: null });
 
+    /// <summary>When the customer got it. Null before, and when it came back. Needs the history.</summary>
+    public DateTimeOffset? DeliveredAt => Status == OrderStatus.Delivered
+        ? _history.Single(step => step.NewStatus == OrderStatus.Delivered).CreatedAt
+        : null;
+
     /// <summary>Whether the customer can still change their mind.</summary>
     public bool CanBeCancelledByCustomer =>
         OrderLifecycle.Find(Status, OrderStatus.Cancelled, PaymentMethod, OrderActor.Customer) is not null;

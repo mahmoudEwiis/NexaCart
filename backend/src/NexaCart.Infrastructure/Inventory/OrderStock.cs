@@ -68,6 +68,24 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
             cancellationToken);
     }
 
+    public async Task RestockItemsAsync(
+        int orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken)
+    {
+        var held = await LockAsync(orderId, cancellationToken);
+        var returned = items
+            .GroupBy(item => item.ProductVariantId)
+            .Select(same => (VariantId: same.Key, Quantity: same.Sum(item => item.Quantity)))
+            .ToList();
+        if (returned.Exists(item => item.Quantity > held
+            .Where(stock => stock.VariantId == item.VariantId)
+            .Sum(stock => stock.Deducted - stock.Returned)))
+        {
+            throw InventoryErrors.StockNotDeducted();
+        }
+
+        await MoveAsync(orderId, InventoryTransactionType.ReturnRestock, returned, cancellationToken);
+    }
+
     /// <summary>
     /// Makes other calls for the same order wait until this transaction ends, then reads what the order holds. Without
     /// the lock, two cancellations at the same moment would both release it.

@@ -1,8 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NexaCart.Application.Payments;
@@ -14,23 +10,8 @@ namespace NexaCart.IntegrationTests;
 
 /// <summary>What the providers report, and what happens when they don't. A piece costs 100, the delivery 60.</summary>
 [Collection(ApiTestGroup.Name)]
-public sealed class PaymentWebhookTests : OrderTestBase
+public sealed class PaymentWebhookTests(ApiFactory factory) : PaymentTestBase(factory)
 {
-    private const string Webhooks = "/api/v1/payments/webhooks";
-
-    private readonly TestGateway _gateway = new();
-    private readonly WebApplicationFactory<Program> _app;
-
-    public PaymentWebhookTests(ApiFactory factory)
-        : base(factory) =>
-        _app = factory.WithWebHostBuilder(builder => builder
-            .UseSetting("Payments:Provider", _gateway.Name)
-            .ConfigureTestServices(services => services.AddSingleton<IPaymentGateway>(_gateway)));
-
-    protected override ValueTask CleanUpAsync() => _app.DisposeAsync();
-
-    private sealed record Waiting(Customer Customer, int VariantId, int OrderId, int PaymentId, Guid Reference);
-
     [Fact]
     public async Task Same_message_counts_once()
     {
@@ -102,7 +83,7 @@ public sealed class PaymentWebhookTests : OrderTestBase
 
         var second = order with { PaymentId = await CheckoutAsync(order.Customer, order.OrderId) };
         Assert.NotEqual(order.PaymentId, second.PaymentId);
-        second = second with { Reference = _gateway.Requests.Last().Reference };
+        second = second with { Reference = Gateway.Requests.Last().Reference };
         await SendAsync(Paid(second));
         // An old message that comes late doesn't take it back.
         await SendAsync(Paid(second) with { Outcome = PaymentStatus.Failed });
@@ -217,57 +198,6 @@ public sealed class PaymentWebhookTests : OrderTestBase
             await AssertPaymentAsync(order, PaymentStatus.Paid, refundDue: isCancelled);
             await AssertStockAsync(order.VariantId, onHand: 5, reserved: isCancelled ? 0 : 1);
         }
-    }
-
-    private async Task<Waiting> StartAsync(string? coupon = null)
-    {
-        var variantId = await AddForSaleAsync(stock: 5);
-        var customer = await NewCustomerAsync();
-        await AddToCartAsync(customer, variantId);
-        if (coupon is not null)
-        {
-            var applied = await SendToAsync(HttpMethod.Put, $"{Cart}/coupon", customer.Token, new { code = coupon });
-            Assert.Equal(HttpStatusCode.OK, applied.Status);
-        }
-
-        var placed = await PlaceAsync(customer, coupon is null ? 160 : 150, paymentMethod: "Online");
-        Assert.Equal(HttpStatusCode.Created, placed.Status);
-        var paymentId = await CheckoutAsync(customer, Id(placed.Data));
-        return new Waiting(customer, variantId, Id(placed.Data), paymentId, _gateway.Requests.Last().Reference);
-    }
-
-    private async Task<int> CheckoutAsync(Customer customer, int orderId)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/payments/checkout")
-        {
-            Content = JsonContent.Create(new { orderId })
-        };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", customer.Token);
-        var started = await SendAsync(request, _app);
-        Assert.Equal(HttpStatusCode.OK, started.Status);
-        return Id(started.Data);
-    }
-
-    private static PaymentNotification Paid(Waiting order) => new(
-        $"evt-{order.Reference:N}-paid", order.Reference, PaymentStatus.Paid, 160, "EGP", $"txn-{order.Reference:N}");
-
-    private Task<AuthResult> SendAsync(
-        PaymentNotification? notification, string? signature = TestGateway.Signature, string provider = "test")
-    {
-        // The first message of a payment and one with another outcome are two messages.
-        var message = notification is { Outcome: PaymentStatus.Failed }
-            ? notification with { EventId = $"{notification.EventId}-failed" }
-            : notification;
-        var request = new HttpRequestMessage(HttpMethod.Post, $"{Webhooks}/{provider}")
-        {
-            Content = JsonContent.Create(message, options: System.Text.Json.JsonSerializerOptions.Default)
-        };
-        if (signature is not null)
-        {
-            request.Headers.Add(TestGateway.SignatureHeader, signature);
-        }
-
-        return SendAsync(request, _app);
     }
 
     private async Task CancelAsync(Waiting order) => Assert.Equal(

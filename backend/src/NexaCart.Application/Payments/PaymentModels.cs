@@ -7,6 +7,7 @@ public static class PaymentRules
 {
     public const int ProviderMaxLength = 20;
     public const int ProviderReferenceMaxLength = 200;
+    public const int RefundReasonMaxLength = 500;
     public const int EventIdMaxLength = 200;
     public const int CheckoutUrlMaxLength = 2000;
 }
@@ -20,7 +21,7 @@ public sealed record PaymentCheckoutRequest([property: JsonRequired] int OrderId
 /// <param name="Amount">The total of the order.</param>
 /// <param name="Currency">Such as EGP.</param>
 /// <param name="CheckoutUrl">Where to pay. Null when it can't be paid any more.</param>
-/// <param name="ExpiresAt">When the order stops waiting for it.</param>
+/// <param name="ExpiresAt">When the order stops waiting for it. Null for cash.</param>
 public sealed record PaymentResponse(
     int Id,
     int OrderId,
@@ -28,4 +29,4 @@ public sealed record PaymentResponse(
     decimal Amount,
     string Currency,
     string? CheckoutUrl,
-    DateTimeOffset ExpiresAt);
+    DateTimeOffset? ExpiresAt);

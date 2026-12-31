@@ -1,5 +1,6 @@
 using FluentValidation;
 using NexaCart.Application.Common.Models;
+using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
 
 namespace NexaCart.Application.Orders;
@@ -14,6 +15,12 @@ public sealed record AdminOrdersQuery : PageRequest
 
     /// <summary>Only delivered orders whose cash the store doesn't have yet.</summary>
     public bool CashDue { get; init; }
+
+    /// <summary>
+    /// Only orders whose payment has to go back, or that the customer refused although they were paid. For those, an
+    /// employee decides how much.
+    /// </summary>
+    public bool RefundDue { get; init; }
 
     public DateTimeOffset? FromDate { get; init; }
 
@@ -109,6 +116,7 @@ public sealed record AdminOrderStepResponse(
 /// <param name="PaidAt">When the store got the money. Null while it hasn't.</param>
 /// <param name="NextStatuses">What employees can change the status to.</param>
 /// <param name="CanCollectPayment">Whether the cash of this order can be recorded now.</param>
+/// <param name="Payments">Every attempt to pay it, and collected cash, the oldest first.</param>
 /// <param name="Version">Send it back with every change.</param>
 public sealed record AdminOrderResponse(
     OrderResponse Order,
@@ -117,4 +125,5 @@ public sealed record AdminOrderResponse(
     DateTimeOffset? PaidAt,
     IReadOnlyList<OrderStatus> NextStatuses,
     bool CanCollectPayment,
+    IReadOnlyList<AdminPaymentResponse> Payments,
     byte[] Version);

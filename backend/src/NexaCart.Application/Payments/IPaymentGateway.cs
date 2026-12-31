@@ -1,4 +1,5 @@
 using NexaCart.Application.Common.Exceptions;
+using NexaCart.Domain.Common;
 using NexaCart.Domain.Payments;
 
 namespace NexaCart.Application.Payments;
@@ -36,6 +37,13 @@ public sealed record PaymentSession(string ProviderReference, string CheckoutUrl
 public sealed record PaymentNotification(
     string EventId, Guid Reference, PaymentStatus Outcome, decimal Amount, string Currency, string? TransactionReference);
 
+/// <param name="Reference">Ours. Asking again with the same one must never give the money back twice.</param>
+/// <param name="TransactionReference">What the provider calls the money that arrived.</param>
+/// <param name="Amount">In the currency, not in its hundredths. Can be a part of the payment.</param>
+/// <param name="Currency">Such as EGP.</param>
+public sealed record PaymentRefundRequest(
+    Guid Reference, string? TransactionReference, decimal Amount, string Currency);
+
 /// <summary>A company that takes online payments. Everything that only one of them does stays behind this.</summary>
 public interface IPaymentGateway
 {
@@ -48,4 +56,9 @@ public interface IPaymentGateway
     /// <summary>Checks who sent a message before believing it. Returns null when it says nothing about a payment.</summary>
     /// <exception cref="UnauthorizedException">The signature is missing or wrong.</exception>
     PaymentNotification? ReadNotification(PaymentWebhook webhook);
+
+    /// <summary>Gives money back. Returns what the provider calls the refund.</summary>
+    /// <exception cref="BusinessRuleException">The provider refused, so nothing went back.</exception>
+    /// <exception cref="ServiceUnavailableException">Nobody knows whether it worked. It is asked for again.</exception>
+    Task<string> RefundAsync(PaymentRefundRequest request, CancellationToken cancellationToken);
 }

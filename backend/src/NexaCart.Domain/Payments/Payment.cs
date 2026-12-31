@@ -3,13 +3,16 @@ using NexaCart.Domain.Common;
 namespace NexaCart.Domain.Payments;
 
 /// <summary>
-/// One attempt to pay an order online. An order has at most one that is pending. It is stored before the provider hears
-/// of it, so no payment can arrive that the store doesn't know.
+/// Money for an order: an attempt to pay online, or collected cash. An order has at most one that is pending. It is
+/// stored before the provider hears of it, so no payment can arrive that the store doesn't know.
 /// </summary>
 public sealed class Payment : IAuditable
 {
     /// <summary>The store sells in Egyptian pounds only.</summary>
     public const string EgyptianPound = "EGP";
+
+    /// <summary>The provider of money that a carrier or an employee took.</summary>
+    public const string Cash = "Cash";
 
     private Payment()
     {
@@ -22,7 +25,7 @@ public sealed class Payment : IAuditable
     /// <summary>What the provider calls the payment on our side. The same every time we ask for its session.</summary>
     public Guid Reference { get; private init; }
 
-    /// <summary>The name of the payment gateway.</summary>
+    /// <summary>The name of the payment gateway, or Cash.</summary>
     public string Provider { get; private init; } = null!;
 
     public decimal Amount { get; private init; }
@@ -43,11 +46,19 @@ public sealed class Payment : IAuditable
     /// <summary>Since when the money has to go back, because the order can't have it. Null when it doesn't.</summary>
     public DateTimeOffset? RefundDueAt { get; private set; }
 
-    /// <summary>When the order stops waiting for it.</summary>
-    public DateTimeOffset ExpiresAt { get; private init; }
+    /// <summary>What went back, and what is on its way back.</summary>
+    public decimal RefundedAmount { get; private set; }
+
+    /// <summary>When the order stops waiting for it. Null for cash, which is here already.</summary>
+    public DateTimeOffset? ExpiresAt { get; private init; }
 
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
+
+    public bool IsCash => Provider == Cash;
+
+    /// <summary>What can still go back.</summary>
+    public decimal Refundable => Status == PaymentStatus.Paid ? Amount - RefundedAmount : 0;
 
     public bool HasSession => ProviderReference is not null;
 
@@ -63,6 +74,22 @@ public sealed class Payment : IAuditable
             Currency = EgyptianPound,
             Status = PaymentStatus.Pending,
             ExpiresAt = expiresAt
+        };
+    }
+
+    /// <summary>Records cash that the store received.</summary>
+    public static Payment Collect(int orderId, decimal amount, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+        return new Payment
+        {
+            OrderId = orderId,
+            Reference = Guid.NewGuid(),
+            Provider = Cash,
+            Amount = amount,
+            Currency = EgyptianPound,
+            Status = PaymentStatus.Paid,
+            PaidAt = now
         };
     }
 
@@ -104,4 +131,22 @@ public sealed class Payment : IAuditable
 
         RefundDueAt ??= now;
     }
+
+    internal void TakeBack(decimal amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+        if (Status != PaymentStatus.Paid)
+        {
+            throw new InvalidStateException("payment_not_refundable", "This payment never arrived");
+        }
+
+        if (amount > Refundable)
+        {
+            throw new BusinessRuleException("refund_too_high", "This is more than what is left of the payment");
+        }
+
+        RefundedAmount += amount;
+    }
+
+    internal void KeepAfterAll(decimal amount) => RefundedAmount -= amount;
 }

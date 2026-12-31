@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Payments;
+using NexaCart.Domain.Returns;
+using NexaCart.Infrastructure.Identity;
 
 namespace NexaCart.Infrastructure.Persistence.Configurations;
 
@@ -10,7 +12,12 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 {
     public void Configure(EntityTypeBuilder<Payment> builder)
     {
-        builder.ToTable("Payments", table => table.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0"));
+        builder.ToTable("Payments", table =>
+        {
+            table.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0");
+            // The last line of defence against giving back more than was paid.
+            table.HasCheckConstraint("CK_Payments_RefundedAmount", "[RefundedAmount] BETWEEN 0 AND [Amount]");
+        });
         builder.Property(payment => payment.Provider).HasMaxLength(PaymentRules.ProviderMaxLength).IsUnicode(false);
         builder.Property(payment => payment.Currency).HasMaxLength(3).IsFixedLength().IsUnicode(false);
         builder.Property(payment => payment.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
@@ -31,6 +38,33 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.HasOne<Order>().WithMany()
             .HasForeignKey(payment => payment.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class RefundConfiguration : IEntityTypeConfiguration<Refund>
+{
+    public void Configure(EntityTypeBuilder<Refund> builder)
+    {
+        builder.ToTable("Refunds", table => table.HasCheckConstraint("CK_Refunds_Amount", "[Amount] > 0"));
+        builder.Property(refund => refund.Reason).HasMaxLength(PaymentRules.RefundReasonMaxLength);
+        builder.Property(refund => refund.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+        builder.Property(refund => refund.ProviderReference)
+            .HasMaxLength(PaymentRules.ProviderReferenceMaxLength).IsUnicode(false);
+
+        builder.HasIndex(refund => refund.Reference).IsUnique();
+        // For the ones without an answer, which are few.
+        builder.HasIndex(refund => refund.LastTriedAt)
+            .HasFilter($"[Status] = '{nameof(RefundStatus.Pending)}'");
+
+        builder.HasOne<Payment>().WithMany()
+            .HasForeignKey(refund => refund.PaymentId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ReturnRequest>().WithMany()
+            .HasForeignKey(refund => refund.ReturnRequestId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(refund => refund.CreatedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -7,6 +7,7 @@ using NexaCart.Domain.Coupons;
 using NexaCart.Domain.Inventory;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Payments;
+using NexaCart.Domain.Returns;
 using NexaCart.Domain.Settings;
 using NexaCart.Domain.Shipping;
 using NexaCart.Domain.Wishlists;
@@ -63,6 +64,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Payment> Payments => Set<Payment>();
 
     public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
+
+    public DbSet<Refund> Refunds => Set<Refund>();
+
+    public DbSet<ReturnRequest> ReturnRequests => Set<ReturnRequest>();
 
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
 

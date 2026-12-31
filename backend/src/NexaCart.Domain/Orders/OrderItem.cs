@@ -30,4 +30,8 @@ public sealed class OrderItem
 
     /// <summary>Without the discount.</summary>
     public decimal LineTotal => UnitPrice * Quantity;
+
+    /// <summary>What the customer paid for some of the pieces, with their part of the discount taken off.</summary>
+    public decimal PaidFor(int quantity) => decimal.Round(
+        (LineTotal - DiscountAmount) * quantity / Quantity, 2, MidpointRounding.AwayFromZero);
 }

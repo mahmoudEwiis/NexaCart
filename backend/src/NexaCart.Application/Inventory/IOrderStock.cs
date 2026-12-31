@@ -20,6 +20,13 @@ public interface IOrderStock
 
     /// <summary>Puts back everything that left the store with the order.</summary>
     Task RestockAsync(int orderId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Puts back some of what left the store with the order, but never more than that. Repeating this call adds them
+    /// again, unlike the others.
+    /// </summary>
+    Task RestockItemsAsync(
+        int orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken);
 }
 
 public sealed record OrderStockItem(int ProductVariantId, int Quantity);

@@ -36,6 +36,9 @@ internal sealed class FakePaymentGateway(PaymentLinks links) : IPaymentGateway
         return JsonSerializer.Deserialize<PaymentNotification>(webhook.Body.Span);
     }
 
+    public Task<string> RefundAsync(PaymentRefundRequest request, CancellationToken cancellationToken) =>
+        Task.FromResult($"refund_{request.Reference:N}");
+
     /// <summary>Makes the message that a real provider would send.</summary>
     public PaymentWebhook Sign(PaymentNotification notification)
     {

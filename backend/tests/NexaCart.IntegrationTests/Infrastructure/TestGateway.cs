@@ -14,7 +14,11 @@ internal sealed class TestGateway : IPaymentGateway
 
     public bool IsDown { get; set; }
 
+    public bool RefusesRefunds { get; set; }
+
     public ConcurrentQueue<PaymentSessionRequest> Requests { get; } = new();
+
+    public ConcurrentQueue<PaymentRefundRequest> Refunds { get; } = new();
 
     public Task<PaymentSession> CreateSessionAsync(PaymentSessionRequest request, CancellationToken cancellationToken)
     {
@@ -22,6 +26,17 @@ internal sealed class TestGateway : IPaymentGateway
         return IsDown
             ? throw PaymentErrors.ProviderUnavailable()
             : Task.FromResult(new PaymentSession($"test-{request.Reference:N}", "https://pay.example/session"));
+    }
+
+    public Task<string> RefundAsync(PaymentRefundRequest request, CancellationToken cancellationToken)
+    {
+        Refunds.Enqueue(request);
+        return (IsDown, RefusesRefunds) switch
+        {
+            (true, _) => throw PaymentErrors.ProviderUnavailable(),
+            (_, true) => throw PaymentErrors.RefundRefused(),
+            _ => Task.FromResult($"refund-{request.Reference:N}")
+        };
     }
 
     public PaymentNotification? ReadNotification(PaymentWebhook webhook) =>

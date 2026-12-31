@@ -2,14 +2,21 @@ using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Orders;
+using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
+using NexaCart.Domain.Payments;
+using NexaCart.Infrastructure.Payments;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Orders;
 
 internal sealed class OrderAdminService(
-    ApplicationDbContext db, OrderReader reader, OrderEffects effects, IAuditLog audit, TimeProvider clock)
-    : IOrderAdminService
+    ApplicationDbContext db,
+    OrderReader reader,
+    OrderEffects effects,
+    RefundService refunds,
+    IAuditLog audit,
+    TimeProvider clock) : IOrderAdminService
 {
     public async Task<PagedResult<AdminOrderSummary>> GetAllAsync(
         AdminOrdersQuery query, CancellationToken cancellationToken)
@@ -41,6 +48,14 @@ internal sealed class OrderAdminService(
             rows = rows.Where(row => row.Order.Status == OrderStatus.Delivered
                 && row.Order.PaymentMethod == PaymentMethod.CashOnDelivery
                 && row.Order.PaidAt == null);
+        }
+
+        if (query.RefundDue)
+        {
+            rows = rows.Where(row => db.Payments.Any(payment => payment.OrderId == row.Order.Id
+                && payment.Status == PaymentStatus.Paid
+                && ((payment.RefundDueAt != null && payment.RefundedAmount < payment.Amount)
+                    || (row.Order.Status == OrderStatus.Returned && payment.RefundedAmount == 0))));
         }
 
         if (query.FromDate is not null)
@@ -100,6 +115,7 @@ internal sealed class OrderAdminService(
             order.PaidAt,
             OrderLifecycle.NextFor(order.Status, order.PaymentMethod, OrderActor.Employee),
             order.CanCollectPayment,
+            await GetPaymentsAsync(id, cancellationToken),
             order.RowVersion);
     }
 
@@ -134,10 +150,40 @@ internal sealed class OrderAdminService(
         int id, CollectPaymentRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, (order, ct) =>
         {
-            order.CollectPayment(clock.GetUtcNow());
+            var now = clock.GetUtcNow();
+            order.CollectPayment(now);
+            if (order.GrandTotal > 0)
+            {
+                db.Payments.Add(Payment.Collect(id, order.GrandTotal, now));
+            }
+
             audit.Record(AuditActions.OrderCashCollected, nameof(Order), id, new { order.Number, order.GrandTotal });
             return db.SaveChangesAsync(ct);
         }, cancellationToken);
+
+    private async Task<IReadOnlyList<AdminPaymentResponse>> GetPaymentsAsync(
+        int orderId, CancellationToken cancellationToken)
+    {
+        var payments = await db.Payments.AsNoTracking()
+            .Where(payment => payment.OrderId == orderId)
+            .OrderBy(payment => payment.Id)
+            .ToListAsync(cancellationToken);
+        var ids = payments.Select(payment => payment.Id).ToList();
+        var given = (await refunds.Read(db.Refunds.Where(refund => ids.Contains(refund.PaymentId)))
+            .ToListAsync(cancellationToken)).ToLookup(row => row.PaymentId, row => row.Refund);
+        return
+        [
+            .. payments.Select(payment => new AdminPaymentResponse(
+                payment.Id,
+                payment.Provider,
+                payment.Status,
+                payment.Amount,
+                payment.Refundable,
+                payment.RefundDueAt is not null && payment.Refundable > 0,
+                payment.PaidAt,
+                [.. given[payment.Id]]))
+        ];
+    }
 
     /// <summary>Changes the order that the employee saw, or nothing.</summary>
     private async Task<AdminOrderResponse> ChangeAsync(

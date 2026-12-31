@@ -13,6 +13,7 @@ using NexaCart.Application.Coupons;
 using NexaCart.Application.Inventory;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Payments;
+using NexaCart.Application.Returns;
 using NexaCart.Application.Settings;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
@@ -29,6 +30,7 @@ using NexaCart.Infrastructure.Orders;
 using NexaCart.Infrastructure.Payments;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Interceptors;
+using NexaCart.Infrastructure.Returns;
 using NexaCart.Infrastructure.Settings;
 using NexaCart.Infrastructure.Shipping;
 using NexaCart.Infrastructure.Wishlists;
@@ -128,7 +130,13 @@ public static class DependencyInjection
         services.AddScoped<IPaymentWebhooks, PaymentWebhooks>();
         services.AddScoped<IFakePayments, FakePayments>();
         services.AddScoped<IPaymentDeadlines, PaymentDeadlines>();
-        services.AddHostedService<PaymentDeadlineWatcher>();
+        services.AddScoped<RefundService>();
+        services.AddScoped<IRefundService>(provider => provider.GetRequiredService<RefundService>());
+        services.AddHostedService<PaymentWatcher>();
+        services.AddScoped<ReturnPolicy>();
+        services.AddScoped<ReturnReader>();
+        services.AddScoped<IReturnService, ReturnService>();
+        services.AddScoped<IReturnAdminService, ReturnAdminService>();
 
         services.AddOptions<ImageOptions>()
             .Bind(configuration.GetSection(ImageOptions.SectionName))

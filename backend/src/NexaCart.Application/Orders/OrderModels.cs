@@ -4,6 +4,7 @@ using NexaCart.Application.Carts;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
+using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
 
 namespace NexaCart.Application.Orders;
@@ -67,7 +68,8 @@ public sealed record OrderSummary(
 
 /// <summary>
 /// The names and prices are those of the moment of the order. Slug and Image belong to the product of today: Slug is
-/// null when customers can't open it any more. LineTotal is without the discount.
+/// null when customers can't open it any more. LineTotal is without the discount. ReturnableQuantity is how many pieces the
+/// customer can return now.
 /// </summary>
 public sealed record OrderItemResponse(
     int Id,
@@ -82,7 +84,8 @@ public sealed record OrderItemResponse(
     decimal UnitPrice,
     int Quantity,
     decimal DiscountAmount,
-    decimal LineTotal);
+    decimal LineTotal,
+    int ReturnableQuantity);
 
 public sealed record OrderAddressResponse(
     string RecipientName,
@@ -102,7 +105,7 @@ public sealed record OrderStepResponse(OrderStatus Status, DateTimeOffset Create
 /// <summary>
 /// TaxTotal is already in the grand total. History starts with the oldest step. Shipment is null until the order is
 /// shipped, and CanCancel says whether the customer can still cancel it. PayBefore is only there while the order waits for
-/// an online payment.
+/// an online payment, and ReturnBefore while something can be returned. Refunds starts with the oldest.
 /// </summary>
 public sealed record OrderResponse(
     int Id,
@@ -121,7 +124,9 @@ public sealed record OrderResponse(
     IReadOnlyList<OrderStepResponse> History,
     ShipmentResponse? Shipment,
     bool CanCancel,
-    DateTimeOffset? PayBefore);
+    DateTimeOffset? PayBefore,
+    DateTimeOffset? ReturnBefore,
+    IReadOnlyList<OrderRefundResponse> Refunds);
 
 /// <summary>IsNew is false when an earlier attempt had already placed the order.</summary>
 public sealed record PlacedOrder(OrderResponse Order, bool IsNew);

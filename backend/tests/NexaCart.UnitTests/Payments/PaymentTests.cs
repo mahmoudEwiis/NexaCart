@@ -1,3 +1,4 @@
+using NexaCart.Domain.Common;
 using NexaCart.Domain.Payments;
 
 namespace NexaCart.UnitTests.Payments;
@@ -44,6 +45,35 @@ public class PaymentTests
         payment.RequireRefund(Expiry.AddDays(1));
         Assert.Equal(Expiry, payment.RefundDueAt);
     }
+
+    [Fact]
+    public void Refund_takes_its_amount_until_it_fails()
+    {
+        var payment = Payment.Start(orderId: 5, "Fake", 560, Expiry);
+        Assert.Throws<InvalidStateException>(() => NewRefund(payment, 1));
+        payment.MarkPaid("txn", Expiry);
+
+        var refund = NewRefund(payment, 500);
+        Assert.Equal((RefundStatus.Pending, 60), (refund.Status, payment.Refundable));
+        Assert.Throws<BusinessRuleException>(() => NewRefund(payment, 60.01m));
+
+        refund.Fail(payment);
+        refund.Fail(payment);
+        refund.Complete("late");
+        Assert.Equal((RefundStatus.Failed, 560), (refund.Status, payment.Refundable));
+    }
+
+    [Fact]
+    public void Cash_goes_back_at_once()
+    {
+        var payment = Payment.Collect(orderId: 5, 560, Expiry);
+
+        Assert.Equal(RefundStatus.Completed, NewRefund(payment, 560).Status);
+        Assert.Equal(0, payment.Refundable);
+    }
+
+    private static Refund NewRefund(Payment payment, decimal amount) =>
+        Refund.Start(payment, amount, "Test", Guid.NewGuid(), returnRequestId: null, userId: null, Expiry);
 
     [Theory]
     [InlineData(0)]
