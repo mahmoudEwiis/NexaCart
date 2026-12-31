@@ -35,6 +35,7 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .IsUnique()
             .HasFilter($"[Status] = '{nameof(PaymentStatus.Pending)}'");
         builder.HasIndex(payment => payment.OrderId);
+        builder.HasIndex(payment => payment.PaidAt);
 
         builder.HasOne<Order>().WithMany()
             .HasForeignKey(payment => payment.OrderId)
@@ -53,6 +54,7 @@ internal sealed class RefundConfiguration : IEntityTypeConfiguration<Refund>
             .HasMaxLength(PaymentRules.ProviderReferenceMaxLength).IsUnicode(false);
 
         builder.HasIndex(refund => refund.Reference).IsUnique();
+        builder.HasIndex(refund => refund.CreatedAt);
         // For the ones without an answer, which are few.
         builder.HasIndex(refund => refund.LastTriedAt)
             .HasFilter($"[Status] = '{nameof(RefundStatus.Pending)}'");

@@ -66,6 +66,14 @@ export class I18nService {
     }).format(value);
   }
 
+  /** Long numbers are shortened, such as 12.5K. */
+  formatAmount(value: number): string {
+    return new Intl.NumberFormat(LOCALES[this.language()], {
+      notation: Math.abs(value) < 10_000 ? 'standard' : 'compact',
+      maximumFractionDigits: 1,
+    }).format(value);
+  }
+
   formatDateTime(value: string): string {
     return new Intl.DateTimeFormat(LOCALES[this.language()], {
       dateStyle: 'medium',
@@ -83,6 +91,14 @@ export class I18nService {
     return new Intl.DateTimeFormat(LOCALES[this.language()], { dateStyle: 'medium' }).format(
       new Date(value),
     );
+  }
+
+  /** A day without a time, such as 2027-01-31. It is the same day everywhere. */
+  formatDate(day: string): string {
+    return new Intl.DateTimeFormat(LOCALES[this.language()], {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    }).format(new Date(day));
   }
 
   /** Runs before the application renders, so users never see the wrong language first. */

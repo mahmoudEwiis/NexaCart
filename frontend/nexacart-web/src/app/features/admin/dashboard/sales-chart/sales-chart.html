@@ -1,0 +1,83 @@
+<figure>
+  <figcaption>{{ t('dashboard.chart') }}</figcaption>
+  <p class="readout" aria-hidden="true">
+    @if (shown(); as day) {
+      <strong
+        ><bdi>{{ i18n.formatPrice(day.revenue) }}</bdi></strong
+      >
+      <span>{{ i18n.formatDate(day.day) }}</span>
+      <span>{{ t('dashboard.chart.orders', { count: day.orders }) }}</span>
+    } @else {
+      {{ t('dashboard.chart.hint') }}
+    }
+  </p>
+  <div class="chart" role="img" [attr.aria-label]="t('dashboard.chart.label')">
+    <div class="axis">
+      @for (tick of ticks(); track tick.value) {
+        <bdi [style.inset-block-end.%]="tick.position">{{ i18n.formatAmount(tick.value) }}</bdi>
+      }
+    </div>
+    <div class="plot" (pointerleave)="shown.set(null)">
+      @for (tick of ticks(); track tick.value) {
+        <div
+          class="line"
+          [class.zero]="tick.value === 0"
+          [style.inset-block-end.%]="tick.position"
+        ></div>
+      }
+      @for (bar of bars(); track bar.day.day) {
+        <div
+          class="day"
+          [class.shown]="shown() === bar.day"
+          (pointerenter)="shown.set(bar.day)"
+          (pointerdown)="shown.set(bar.day)"
+        >
+          <div
+            class="bar"
+            [class.below]="bar.day.revenue < 0"
+            [style.inset-block-end.%]="bar.start"
+            [style.block-size.%]="bar.size"
+          ></div>
+        </div>
+      }
+    </div>
+    <div class="ends">
+      <span>{{ i18n.formatDate(days()[0].day) }}</span>
+      <span>{{ i18n.formatDate(days()[days().length - 1].day) }}</span>
+    </div>
+  </div>
+</figure>
+
+<details>
+  <summary>{{ t('dashboard.table') }}</summary>
+  <div class="table" role="region" tabindex="0" [attr.aria-label]="t('dashboard.chart')">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ t('dashboard.day') }}</th>
+          <th scope="col">{{ t('dashboard.revenue') }}</th>
+          <th scope="col">{{ t('dashboard.paid') }}</th>
+          <th scope="col">{{ t('dashboard.refunded') }}</th>
+          <th scope="col">{{ t('admin.orders') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (day of days(); track day.day) {
+          <tr>
+            <th scope="row">{{ i18n.formatDate(day.day) }}</th>
+            <td>
+              <bdi>{{ i18n.formatPrice(day.revenue) }}</bdi>
+            </td>
+            <td>
+              <bdi>{{ i18n.formatPrice(day.paid) }}</bdi>
+            </td>
+            <td>
+              <bdi>{{ i18n.formatPrice(day.refunded) }}</bdi>
+            </td>
+            <td>{{ day.orders }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

@@ -1,0 +1,175 @@
+:host {
+  display: grid;
+  /* The table scrolls inside of it. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+figure {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+figcaption {
+  font-weight: 500;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  /* Two lines on phones, so the chart doesn't jump. */
+  min-block-size: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+
+  strong {
+    color: var(--ink);
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .readout {
+    align-content: start;
+    min-block-size: 3rem;
+  }
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.375rem 0.5rem;
+  /* Room for the half of the highest label. */
+  padding-block-start: 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.axis {
+  position: relative;
+  min-inline-size: 4rem;
+  font-variant-numeric: tabular-nums;
+
+  bdi {
+    position: absolute;
+    inset-inline-end: 0;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateY(50%);
+  }
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  block-size: 13rem;
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  border-block-end: 1px solid var(--line);
+  pointer-events: none;
+
+  &.zero {
+    border-color: var(--line-strong);
+  }
+}
+
+/* The whole height can be pointed at, also where the bar is short. */
+.day {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+
+  &.shown {
+    background: var(--brand-soft);
+  }
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  inline-size: min(1.5rem, max(70%, 100% - 2px));
+  margin-inline: auto;
+  border-start-start-radius: 0.25rem;
+  border-start-end-radius: 0.25rem;
+  background: var(--brand);
+
+  &.below {
+    border-radius: 0;
+    border-end-start-radius: 0.25rem;
+    border-end-end-radius: 0.25rem;
+  }
+}
+
+.ends {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+summary {
+  inline-size: fit-content;
+  padding-block: 0.625rem;
+  color: var(--brand);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.table {
+  overflow: auto;
+  max-block-size: 22rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface);
+  text-align: start;
+}
+
+thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface);
+  border-block-end: 1px solid var(--line-strong);
+
+  /* Above the days when it scrolls both ways. */
+  &:first-child {
+    z-index: 1;
+  }
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+/* Browsers drop backgrounds here, which would leave no bars. */
+@media (forced-colors: active) {
+  .bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

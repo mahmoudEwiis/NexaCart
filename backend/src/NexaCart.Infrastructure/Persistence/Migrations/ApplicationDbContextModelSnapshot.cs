@@ -940,6 +940,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("Number")
                         .IsUnique()
                         .HasDatabaseName("IX_Orders_Number");
@@ -1135,6 +1137,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
+                    b.HasIndex("PaidAt");
+
                     b.HasIndex("Reference")
                         .IsUnique();
 
@@ -1262,6 +1266,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
 
                     b.HasIndex("CreatedByUserId");
 

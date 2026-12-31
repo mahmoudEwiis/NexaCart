@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. They review the products they received, and employees decide which reviews are in the store. Customers are told in the store and by email when the status of an order changes. Employees find customers, see their orders and activate or deactivate their accounts. Managers invite employees and decide with roles what they may do. A real payment provider is still missing.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. They review the products they received, and employees decide which reviews are in the store. Customers are told in the store and by email when the status of an order changes. Employees find customers, see their orders and activate or deactivate their accounts. Managers invite employees and decide with roles what they may do. The dashboard shows the revenue, the orders, the stock and the best-selling products. A real payment provider is still missing.
 
 | Part | Built with |
 |---|---|
@@ -307,6 +307,16 @@ A product has up to 10 images, one of them primary. A category has one image, an
 - Nobody can change their own roles or status, or give, take or manage permissions that they don't have. Only super admins manage super admins.
 - The roles that came with the store keep their names and can't be deleted. Super admins can always do everything. Other roles can be deleted when nobody has them.
 - Permissions bring what they need along, such as `orders.read` for `orders.update-status`. Changes work at once.
+
+## Dashboard
+
+`GET /api/v1/admin/dashboard?days=30` returns the numbers of the last 7, 30 or 90 days, today included. Every employee can open it, but a part is null without its permission: `reports.sales`, `orders.read`, `customers.read`, `products.read`, `inventory.read` or `reports.products`.
+
+- Revenue is what customers paid less what went back to them, in Egyptian pounds. A payment counts on the day it arrived, and a refund on the day it was made, whenever the order was placed. Cash counts when the store has collected it.
+- Refunds that the provider refused don't count. Those without an answer yet do.
+- Completed, cancelled and returned orders are those of the orders that were placed in these days.
+- Best-selling products leave out cancelled, refused and unpaid online orders, and the pieces that came back.
+- A day starts at midnight in Egypt.
 
 ## Notifications
 

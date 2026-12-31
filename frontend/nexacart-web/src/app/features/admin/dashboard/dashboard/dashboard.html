@@ -1,0 +1,119 @@
+<h1>{{ t('admin.dashboard') }}</h1>
+
+@if (figures.error(); as error) {
+  <app-load-error [error]="error" (retry)="figures.reload()" />
+} @else if (shown(); as shown) {
+  @if (hasPeriod()) {
+    <div class="period">
+      <nav class="views" [attr.aria-label]="t('dashboard.period')">
+        @for (period of periods; track period) {
+          <a
+            pButton
+            [text]="true"
+            routerLink="."
+            [queryParams]="{ days: period }"
+            [attr.aria-current]="period === this.period() ? 'page' : null"
+            >{{ t(`dashboard.period.${period}`) }}</a
+          >
+        }
+      </nav>
+      <p class="soft" role="status">
+        {{
+          t('dashboard.fromTo', {
+            from: i18n.formatDate(shown.from),
+            to: i18n.formatDate(shown.to),
+          })
+        }}
+      </p>
+    </div>
+  }
+
+  <div class="content" [class.loading]="figures.isLoading()">
+    @if (shown.sales; as sales) {
+      <section class="box" aria-labelledby="revenue-heading">
+        <h2 id="revenue-heading">{{ t('dashboard.revenue') }}</h2>
+        <p class="hero">
+          <bdi>{{ i18n.formatPrice(sales.revenue) }}</bdi>
+        </p>
+        <dl>
+          <div>
+            <dt>{{ t('dashboard.paid') }}</dt>
+            <dd>
+              <bdi>{{ i18n.formatPrice(sales.paid) }}</bdi>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ t('dashboard.refunded') }}</dt>
+            <dd>
+              <bdi>{{ i18n.formatPrice(sales.refunded) }}</bdi>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ t('dashboard.previous') }}</dt>
+            <dd>
+              <bdi>{{ i18n.formatPrice(sales.previousRevenue) }}</bdi>
+            </dd>
+          </div>
+        </dl>
+        <p class="soft">{{ t('dashboard.revenue.hint') }}</p>
+        @if (sales.paid > 0 || sales.refunded > 0) {
+          <app-sales-chart [days]="sales.days" />
+        }
+      </section>
+    }
+
+    @for (group of groups(); track group.id) {
+      <section [attr.aria-labelledby]="group.id + '-heading'">
+        <h2 id="{{ group.id }}-heading">{{ t(group.heading) }}</h2>
+        <ul class="tiles">
+          @for (tile of group.tiles; track tile.label) {
+            <li>
+              <a class="box" [routerLink]="tile.link" [queryParams]="tile.query">
+                <span>{{ t(tile.label) }}</span>
+                <strong>{{ i18n.formatAmount(tile.value) }}</strong>
+              </a>
+            </li>
+          }
+        </ul>
+        @if (group.id === 'period' && shown.orders) {
+          <p class="soft">{{ t('dashboard.orders.hint') }}</p>
+        }
+      </section>
+    }
+
+    @if (topProducts(); as products) {
+      <section aria-labelledby="top-heading">
+        <h2 id="top-heading">{{ t('dashboard.top') }}</h2>
+        @if (products.length > 0) {
+          <ol class="box">
+            @for (sold of products; track sold.product.id) {
+              <li>
+                <bdi>{{ i18n.nameOf(sold.product) }}</bdi>
+                <span>{{ t('dashboard.sold', { count: sold.quantity }) }}</span>
+                <div class="share" [style.inline-size.%]="sold.share"></div>
+              </li>
+            }
+          </ol>
+          <p class="soft">{{ t('dashboard.top.hint') }}</p>
+        } @else {
+          <p>{{ t('dashboard.top.none') }}</p>
+        }
+      </section>
+    }
+
+    @if (shown.recentOrders; as orders) {
+      <section aria-labelledby="recent-heading">
+        <h2 id="recent-heading">{{ t('dashboard.recent') }}</h2>
+        @if (orders.length > 0) {
+          <app-order-rows [orders]="orders" />
+        } @else {
+          <p>{{ t('orders.none') }}</p>
+        }
+      </section>
+    }
+
+    @if (!hasPeriod() && groups().length === 0) {
+      <p>{{ t('dashboard.nothing') }}</p>
+    }
+  </div>
+}

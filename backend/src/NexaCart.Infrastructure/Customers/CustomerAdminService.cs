@@ -15,7 +15,7 @@ internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatu
     public async Task<PagedResult<CustomerSummary>> GetAllAsync(
         CustomersQuery query, CancellationToken cancellationToken)
     {
-        var customers = Customers();
+        var customers = db.Customers();
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var search = query.Search.Trim();
@@ -41,7 +41,7 @@ internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatu
 
     public async Task<CustomerResponse> GetAsync(int id, CancellationToken cancellationToken)
     {
-        var customer = Customers().Where(user => user.Id == id);
+        var customer = db.Customers().Where(user => user.Id == id);
         var summary = await Summarize(customer).SingleOrDefaultAsync(cancellationToken)
             ?? throw CustomerErrors.NotFound();
         var more = await customer
@@ -74,7 +74,7 @@ internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatu
     public async Task<CustomerResponse> ChangeStatusAsync(
         int id, AccountStatusRequest request, CancellationToken cancellationToken)
     {
-        if (!await Customers().AnyAsync(user => user.Id == id, cancellationToken))
+        if (!await db.Customers().AnyAsync(user => user.Id == id, cancellationToken))
         {
             throw CustomerErrors.NotFound();
         }
@@ -97,12 +97,6 @@ internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatu
 
         return await GetAsync(id, cancellationToken);
     }
-
-    /// <summary>Whoever registered in the store or ordered something. Employees can do both.</summary>
-    private IQueryable<ApplicationUser> Customers() => db.Users.Where(user =>
-        db.UserRoles.Any(userRole => userRole.UserId == user.Id
-            && db.Roles.Any(role => role.Id == userRole.RoleId && role.Name == Roles.Customer))
-        || db.Orders.Any(order => order.UserId == user.Id));
 
     private Task<bool> IsEmployeeAsync(int id, CancellationToken cancellationToken) =>
         db.UserRoles.AnyAsync(

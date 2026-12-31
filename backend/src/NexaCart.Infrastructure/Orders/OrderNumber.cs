@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using NexaCart.Application.Common;
 
 namespace NexaCart.Infrastructure.Orders;
 
@@ -9,9 +10,7 @@ namespace NexaCart.Infrastructure.Orders;
 /// </summary>
 internal static class OrderNumber
 {
-    private static readonly TimeZoneInfo Egypt = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
-
     public static string New(DateTimeOffset now) => string.Create(
         CultureInfo.InvariantCulture,
-        $"{TimeZoneInfo.ConvertTime(now, Egypt):yyMMdd}-{RandomNumberGenerator.GetInt32(1_000_000):D6}");
+        $"{EgyptTime.DayOf(now):yyMMdd}-{RandomNumberGenerator.GetInt32(1_000_000):D6}");
 }
