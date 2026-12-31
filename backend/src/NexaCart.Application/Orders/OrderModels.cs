@@ -11,6 +11,9 @@ namespace NexaCart.Application.Orders;
 public static class OrderRules
 {
     public const int NoteMaxLength = 500;
+    public const int CarrierNameMaxLength = 100;
+    public const int TrackingNumberMaxLength = 100;
+    public const int SearchMaxLength = 100;
 
     /// <summary>Fits the names and values of all the attributes, with what separates them.</summary>
     public const int VariantDescriptionMaxLength =
@@ -79,9 +82,15 @@ public sealed record OrderAddressResponse(
     string BuildingNumber,
     string? AdditionalDetails);
 
+/// <summary>TrackingNumber is null when the carrier doesn't use one.</summary>
+public sealed record ShipmentResponse(string CarrierName, string? TrackingNumber);
+
 public sealed record OrderStepResponse(OrderStatus Status, DateTimeOffset CreatedAt);
 
-/// <summary>TaxTotal is already in the grand total. History starts with the oldest step.</summary>
+/// <summary>
+/// TaxTotal is already in the grand total. History starts with the oldest step. Shipment is null until the order is
+/// shipped.
+/// </summary>
 public sealed record OrderResponse(
     int Id,
     string Number,
@@ -94,7 +103,8 @@ public sealed record OrderResponse(
     decimal TaxTotal,
     decimal GrandTotal,
     DateTimeOffset CreatedAt,
-    IReadOnlyList<OrderStepResponse> History);
+    IReadOnlyList<OrderStepResponse> History,
+    ShipmentResponse? Shipment);
 
 /// <summary>IsNew is false when an earlier attempt had already placed the order.</summary>
 public sealed record PlacedOrder(OrderResponse Order, bool IsNew);

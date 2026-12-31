@@ -1,0 +1,118 @@
+<h1 #heading tabindex="-1">{{ t('admin.orders') }}</h1>
+
+<nav class="views" [attr.aria-label]="t('orders.views')">
+  <a pButton [text]="true" routerLink="." [attr.aria-current]="cashDue() ? null : 'page'">{{
+    t('orders.all')
+  }}</a>
+  <a
+    pButton
+    [text]="true"
+    routerLink="."
+    [queryParams]="{ view: 'cash' }"
+    [attr.aria-current]="cashDue() ? 'page' : null"
+    >{{ t('orders.cashDue') }}</a
+  >
+</nav>
+@if (cashDue()) {
+  <p class="soft">{{ t('orders.cashDue.hint') }}</p>
+}
+
+<search>
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <app-text-field
+      name="search"
+      label="orders.search"
+      [required]="false"
+      [control]="form.controls.search"
+    />
+    @if (!cashDue()) {
+      <app-select-field
+        name="status"
+        label="product.status"
+        [required]="false"
+        [options]="statusOptions()"
+        [control]="form.controls.status"
+      />
+    }
+    <app-text-field
+      name="from"
+      type="date"
+      label="inventory.from"
+      [required]="false"
+      [control]="form.controls.from"
+    />
+    <app-text-field
+      name="to"
+      type="date"
+      label="inventory.to"
+      [required]="false"
+      [control]="form.controls.to"
+    />
+    <div class="buttons">
+      <button pButton type="submit">{{ t('product.find') }}</button>
+      @if (filtered()) {
+        <a
+          pButton
+          severity="secondary"
+          [text]="true"
+          routerLink="."
+          [queryParams]="{ view: cashDue() ? 'cash' : null }"
+          >{{ t('product.clear') }}</a
+        >
+      }
+    </div>
+  </form>
+</search>
+
+@if (orders.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="orders.reload()" />
+} @else if (orders.hasValue()) {
+  <p class="soft" role="status">{{ t('orders.count', { count: orders.value().totalCount }) }}</p>
+  @if (orders.value().items.length > 0) {
+    <ul class="list">
+      @for (order of orders.value().items; track order.id) {
+        <li class="row order">
+          <div class="text">
+            <p>
+              <a class="name" [routerLink]="[order.id]">
+                {{ t('order.number') }}&ngsp;
+                <bdi>{{ order.number }}</bdi>
+              </a>
+            </p>
+            <p>
+              <bdi>{{ order.customerName }}</bdi>
+              <span aria-hidden="true"> · </span>
+              <bdi>{{ i18n.textOf(order.governorateName, order.governorateNameAr) }}</bdi>
+            </p>
+            <p class="soft">
+              <time [attr.datetime]="order.createdAt">{{
+                i18n.formatDateTime(order.createdAt)
+              }}</time>
+              <span aria-hidden="true"> · </span>
+              {{ t('order.itemCount', { count: order.itemCount }) }}
+            </p>
+          </div>
+          <div class="end">
+            <app-order-status [status]="order.status" />
+            <p>
+              <bdi class="name">{{ i18n.formatPrice(order.grandTotal) }}</bdi>
+              @if (order.isPaid) {
+                <span aria-hidden="true"> · </span>
+                {{ t('orders.paid') }}
+              }
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="orders.value().page"
+      [totalPages]="orders.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>
+      {{ t(filtered() ? 'orders.noMatches' : cashDue() ? 'orders.noCashDue' : 'orders.none') }}
+    </p>
+  }
+}

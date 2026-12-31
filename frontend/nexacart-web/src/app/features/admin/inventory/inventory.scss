@@ -1,4 +1,4 @@
-/* Shared by the stock and its history. */
+/* Shared by the stock, its history and the orders. */
 .filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -11,6 +11,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+
+  /* A PrimeNG button doesn't follow later changes of [text], so that can't show which one is chosen. */
+  a[aria-current='page'] {
+    background: var(--brand);
+    color: #fff;
+  }
 }
 
 .quantities {

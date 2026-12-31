@@ -1,0 +1,39 @@
+<ul>
+  @for (item of items(); track item.id) {
+    <li>
+      <div class="media">
+        @if (item.image; as image) {
+          <img [src]="image.smallUrl" alt="" />
+        } @else {
+          <i class="pi pi-image" aria-hidden="true"></i>
+        }
+      </div>
+      <div class="info">
+        <p class="name">
+          @if (item.slug && !forEmployees()) {
+            <a [routerLink]="['/products', item.slug]"
+              ><bdi>{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi></a
+            >
+          } @else {
+            <bdi>{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi>
+          }
+        </p>
+        @if (forEmployees()) {
+          <p class="soft">
+            <bdi>{{ item.sku }}</bdi>
+          </p>
+        }
+        @if (item.variantDescription) {
+          <p class="soft">
+            <bdi>{{ i18n.textOf(item.variantDescription, item.variantDescriptionAr) }}</bdi>
+          </p>
+        }
+        <p class="soft">
+          {{ t('order.quantity', { count: item.quantity }) }} ×
+          <bdi>{{ i18n.formatPrice(item.unitPrice) }}</bdi>
+        </p>
+      </div>
+      <bdi class="name">{{ i18n.formatPrice(item.lineTotal) }}</bdi>
+    </li>
+  }
+</ul>

@@ -23,6 +23,9 @@ public static class OrderErrors
     public static ConflictException CartHasProblems(IEnumerable<string> skus) => new(
         "cart_has_problems", $"These can't be ordered as they are: {string.Join(", ", skus)}");
 
+    public static ConflictException Changed(Exception? innerException = null) =>
+        new("order_changed", "The order was changed meanwhile. Load it again", innerException);
+
     public static ConflictException TotalChanged() =>
         new("total_changed", "The total changed, so check it before ordering");
 }

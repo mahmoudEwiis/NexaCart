@@ -1,6 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.IntegrationTests.Infrastructure;
@@ -8,29 +6,8 @@ using NexaCart.IntegrationTests.Infrastructure;
 namespace NexaCart.IntegrationTests;
 
 [Collection(ApiTestGroup.Name)]
-public sealed class OrderTests(ApiFactory factory) : InventoryTestBase(factory), IAsyncLifetime
+public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
 {
-    private const string Orders = "/api/v1/orders";
-    private const string Cart = "/api/v1/cart";
-    private const string Addresses = "/api/v1/addresses";
-    private const int Cairo = 1;
-    private const int WithoutDelivery = 2;
-
-    private sealed record Customer(string Token, int AddressId);
-
-    async ValueTask IAsyncLifetime.InitializeAsync()
-    {
-        await InitializeAsync();
-        await ResetStoreAsync(shippingPrice: 60);
-    }
-
-    async ValueTask IAsyncDisposable.DisposeAsync()
-    {
-        // The other tests start with a store that delivers nowhere.
-        await ResetStoreAsync(shippingPrice: null);
-        await DisposeAsync();
-    }
-
     [Fact]
     public async Task Cart_becomes_an_order_with_its_stock_reserved()
     {
@@ -310,86 +287,10 @@ public sealed class OrderTests(ApiFactory factory) : InventoryTestBase(factory),
         Assert.Equal(360, page.GetProperty("items")[0].GetProperty("grandTotal").GetDecimal());
     }
 
-    private Task ResetStoreAsync(decimal? shippingPrice, decimal? freeShippingThreshold = null) =>
-        WithDatabaseAsync(async db =>
-        {
-            await db.ShippingRates.ExecuteDeleteAsync(Cancellation);
-            await db.StoreSettings.ExecuteUpdateAsync(
-                set => set.SetProperty(settings => settings.FreeShippingThreshold, freeShippingThreshold), Cancellation);
-            if (shippingPrice is { } price)
-            {
-                db.ShippingRates.Add(new Domain.Shipping.ShippingRate { GovernorateId = Cairo, Price = price });
-                await db.SaveChangesAsync(Cancellation);
-            }
-        });
-
-    private async Task<int> AddForSaleAsync(int stock)
-    {
-        var variantId = (await AddPublishedAsync("S")).VariantIds[0];
-        await ReceiveAsync(variantId, stock);
-        return variantId;
-    }
-
-    private async Task<Customer> NewCustomerAsync()
-    {
-        var token = (await SignInNewUserAsync()).AccessToken;
-        return new Customer(token, await AddAddressAsync(token, Cairo));
-    }
-
-    private async Task<int> AddAddressAsync(string token, int governorateId)
-    {
-        var added = await SendToAsync(HttpMethod.Post, Addresses, token, new
-        {
-            recipientName = "Sara Ali",
-            phoneNumber = "01012345678",
-            governorateId,
-            city = "Nasr City",
-            street = "Makram Ebeid",
-            buildingNumber = "12"
-        });
-        Assert.Equal(HttpStatusCode.Created, added.Status);
-        return Id(added.Data);
-    }
-
-    private async Task AddToCartAsync(Customer customer, int variantId, int quantity = 1) => Assert.Equal(
-        HttpStatusCode.OK,
-        (await SendToAsync(HttpMethod.Post, $"{Cart}/items", customer.Token, new { variantId, quantity })).Status);
-
-    private async Task<int> CountInCartAsync(Customer customer) =>
-        (await GetAsync(Cart, customer.Token)).Data.GetProperty("itemCount").GetInt32();
-
-    private Task<AuthResult> PreviewAsync(Customer customer) =>
-        GetAsync($"{Orders}/preview?addressId={customer.AddressId}", customer.Token);
-
-    private Task<AuthResult> PlaceAsync(
-        Customer customer, decimal expectedTotal, Guid? key = null, string paymentMethod = "CashOnDelivery") =>
-        SendAsync(
-            customer.Token,
-            $"{key ?? Guid.NewGuid()}",
-            new { addressId = customer.AddressId, paymentMethod, expectedTotal });
-
-    private Task<AuthResult> SendAsync(string token, string key, object body)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Post, Orders) { Content = JsonContent.Create(body) };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        request.Headers.Add("Idempotency-Key", key);
-        return SendAsync(request, Factory);
-    }
-
     private async Task AssertNothingHappenedAsync(Customer customer, int variantId, int stock, int inCart = 1)
     {
         await AssertStockAsync(variantId, stock, 0);
         Assert.Equal(inCart, await CountInCartAsync(customer));
         Assert.Equal(0, (await GetAsync($"{Orders}/my-orders", customer.Token)).Data.GetProperty("totalCount").GetInt32());
     }
-
-    private static int Id(JsonElement item) => item.GetProperty("id").GetInt32();
-
-    private static (decimal Subtotal, decimal ShippingFee, decimal TaxTotal, decimal GrandTotal) Amounts(JsonElement price) =>
-    (
-        price.GetProperty("subtotal").GetDecimal(),
-        price.GetProperty("shippingFee").GetDecimal(),
-        price.GetProperty("taxTotal").GetDecimal(),
-        price.GetProperty("grandTotal").GetDecimal()
-    );
 }

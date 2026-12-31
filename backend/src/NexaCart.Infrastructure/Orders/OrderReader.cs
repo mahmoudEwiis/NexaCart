@@ -1,0 +1,77 @@
+using Microsoft.EntityFrameworkCore;
+using NexaCart.Application.Images;
+using NexaCart.Application.Orders;
+using NexaCart.Domain.Orders;
+using NexaCart.Infrastructure.Images;
+using NexaCart.Infrastructure.Persistence;
+
+namespace NexaCart.Infrastructure.Orders;
+
+/// <summary>Reads one order with everything in it, for customers and employees alike.</summary>
+internal sealed class OrderReader(ApplicationDbContext db, ImageStore images)
+{
+    /// <param name="orders">The orders that the user may see.</param>
+    /// <param name="id">The order to read.</param>
+    /// <param name="cancellationToken">Stops the query.</param>
+    public static async Task<Order> FindAsync(
+        IQueryable<Order> orders, int id, CancellationToken cancellationToken) =>
+        await orders
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(order => order.Items)
+            .Include(order => order.History)
+            .SingleOrDefaultAsync(order => order.Id == id, cancellationToken)
+            ?? throw OrderErrors.NotFound();
+
+    public async Task<OrderResponse> ToResponseAsync(Order order, CancellationToken cancellationToken)
+    {
+        var variantIds = order.Items.Select(item => item.ProductVariantId).ToList();
+        var products = await (
+            from variant in db.ProductVariants
+            where variantIds.Contains(variant.Id)
+            join product in db.Products on variant.ProductId equals product.Id
+            select new
+            {
+                variant.Id,
+                Slug = product.IsActive && product.IsPublished ? product.Slug : null,
+                ImageKey = product.Images.Where(image => image.IsPrimary).Select(image => image.ImageKey).FirstOrDefault()
+            }).ToDictionaryAsync(product => product.Id, cancellationToken);
+
+        return new OrderResponse(
+            order.Id,
+            order.Number,
+            order.Status,
+            order.PaymentMethod,
+            [
+                .. order.Items.OrderBy(item => item.Id).Select(item => new OrderItemResponse(
+                    item.Id,
+                    item.ProductVariantId,
+                    item.Sku,
+                    item.ProductName,
+                    item.ProductNameAr,
+                    item.VariantDescription,
+                    item.VariantDescriptionAr,
+                    products[item.ProductVariantId].Slug,
+                    ImageResponse.From(images.BaseUrl, products[item.ProductVariantId].ImageKey),
+                    item.UnitPrice,
+                    item.Quantity,
+                    item.LineTotal))
+            ],
+            new OrderAddressResponse(
+                order.Address.RecipientName,
+                order.Address.PhoneNumber,
+                order.Address.GovernorateName,
+                order.Address.GovernorateNameAr,
+                order.Address.City,
+                order.Address.Street,
+                order.Address.BuildingNumber,
+                order.Address.AdditionalDetails),
+            order.Subtotal,
+            order.ShippingFee,
+            order.TaxTotal,
+            order.GrandTotal,
+            order.CreatedAt,
+            [.. order.History.OrderBy(step => step.Id).Select(step => new OrderStepResponse(step.NewStatus, step.CreatedAt))],
+            order.Shipment is { } shipment ? new ShipmentResponse(shipment.CarrierName, shipment.TrackingNumber) : null);
+    }
+}

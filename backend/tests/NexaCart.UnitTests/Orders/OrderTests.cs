@@ -68,6 +68,39 @@ public class OrderTests
     }
 
     [Fact]
+    public void Shipment_is_known_from_the_shipping_until_the_delivery()
+    {
+        var order = NewOrder(PaymentMethod.CashOnDelivery);
+        var shipment = new OrderShipment { CarrierName = "Fast", TrackingNumber = "F-1" };
+        var corrected = new OrderShipment { CarrierName = "Fast", TrackingNumber = "F-2" };
+        Move(order, OrderStatus.Confirmed, OrderStatus.Processing);
+        Assert.Equal("order_not_on_its_way", Assert.Throws<InvalidStateException>(() => order.SetShipment(shipment)).Code);
+
+        Move(order, OrderStatus.Shipped);
+        order.SetShipment(shipment);
+        order.SetShipment(corrected);
+        Move(order, OrderStatus.Delivered);
+
+        Assert.Throws<InvalidStateException>(() => order.SetShipment(shipment));
+        Assert.Same(corrected, order.Shipment);
+    }
+
+    [Fact]
+    public void Cash_is_collected_once_and_after_the_delivery()
+    {
+        var order = NewOrder(PaymentMethod.CashOnDelivery);
+        Move(order, OrderStatus.Confirmed, OrderStatus.Processing, OrderStatus.Shipped);
+        Assert.Equal("payment_not_due", Assert.Throws<InvalidStateException>(() => order.CollectPayment(Start)).Code);
+        Assert.Null(order.PaidAt);
+
+        Move(order, OrderStatus.Delivered);
+        order.CollectPayment(Start.AddDays(2));
+
+        Assert.Throws<InvalidStateException>(() => order.CollectPayment(Start.AddDays(3)));
+        Assert.Equal(Start.AddDays(2), order.PaidAt);
+    }
+
+    [Fact]
     public void Online_payment_confirms_the_order_without_a_user()
     {
         var order = NewOrder(PaymentMethod.Online);
@@ -81,6 +114,14 @@ public class OrderTests
     [Fact]
     public void Price_has_to_be_the_price_of_the_items() => Assert.Throws<ArgumentOutOfRangeException>(
         () => Order.Place(Details(PaymentMethod.CashOnDelivery), OrderPrice.Calculate([new(250, 1)], 60, null, 14), Start));
+
+    private static void Move(Order order, params OrderStatus[] statuses)
+    {
+        foreach (var status in statuses)
+        {
+            order.ChangeStatus(status, OrderActor.Employee, EmployeeId, note: null, Start);
+        }
+    }
 
     private static Order NewOrder(PaymentMethod paymentMethod) =>
         Order.Place(Details(paymentMethod), OrderPrice.Calculate([new(250, 2)], 60, null, 14), Start);

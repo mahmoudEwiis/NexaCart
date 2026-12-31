@@ -1,0 +1,116 @@
+<a class="link" routerLink="/admin/orders">{{ t('orders.backToList') }}</a>
+
+@if (details.error(); as loadError) {
+  <h1>{{ t('order.title') }}</h1>
+  <app-load-error [error]="loadError" (retry)="details.reload()" />
+} @else if (details.hasValue()) {
+  @let shown = details.value();
+  @let order = shown.order;
+  <header>
+    <h1 #heading tabindex="-1">
+      {{ t('order.number') }}&ngsp;
+      <bdi>{{ order.number }}</bdi>
+    </h1>
+    <app-order-status [status]="order.status" />
+  </header>
+
+  <p class="success" role="status">{{ saved() ? t('orders.saved') : '' }}</p>
+  @if (actions().length > 0) {
+    <div class="buttons">
+      @for (action of actions(); track action) {
+        <button
+          pButton
+          type="button"
+          [severity]="action === 'Cancelled' || action === 'Returned' ? 'danger' : 'primary'"
+          [outlined]="$index > 0"
+          (click)="run(action, shown)"
+        >
+          {{ t(`orders.do.${action}`) }}
+        </button>
+      }
+    </div>
+  }
+
+  <section aria-labelledby="items-heading">
+    <h2 id="items-heading">{{ t('order.items') }}</h2>
+    <app-order-items [items]="order.items" [forEmployees]="true" />
+  </section>
+
+  <div class="columns">
+    <section class="box" aria-labelledby="price-heading">
+      <h2 id="price-heading">{{ t('order.price') }}</h2>
+      <app-price-breakdown [price]="order" />
+      <div>
+        <p>{{ t(`order.payment.${order.paymentMethod}`) }}</p>
+        <p class="soft">
+          @if (shown.paidAt; as paidAt) {
+            {{ t('orders.paidAt') }} <bdi>{{ i18n.formatDateTime(paidAt) }}</bdi>
+          } @else {
+            {{ t(shown.canCollectPayment ? 'orders.cashDue' : 'orders.notPaid') }}
+          }
+        </p>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="customer-heading">
+      <h2 id="customer-heading">{{ t('orders.customer') }}</h2>
+      <div class="lines">
+        <p class="name">
+          <bdi>{{ shown.customer.fullName }}</bdi>
+        </p>
+        @if (shown.customer.email; as email) {
+          <a [href]="'mailto:' + email"
+            ><bdi>{{ email }}</bdi></a
+          >
+        }
+        @if (shown.customer.phoneNumber; as phone) {
+          <a [href]="'tel:' + phone"
+            ><bdi>{{ localPhoneNumber(phone) }}</bdi></a
+          >
+        }
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="address-heading">
+      <h2 id="address-heading">{{ t('checkout.address') }}</h2>
+      <app-address-lines [address]="addressOf(order.address)" />
+    </section>
+
+    @if (order.shipment; as shipment) {
+      <section class="box" aria-labelledby="shipment-heading">
+        <h2 id="shipment-heading">{{ t('order.shipment') }}</h2>
+        <app-shipment-lines [shipment]="shipment" />
+        @if (canChange() && order.status === 'Shipped') {
+          <div class="buttons">
+            <button pButton type="button" severity="secondary" (click)="run('Shipment', shown)">
+              {{ t('orders.do.Shipment') }}
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    <section class="box" aria-labelledby="history-heading">
+      <h2 id="history-heading">{{ t('order.history') }}</h2>
+      <ol>
+        @for (step of shown.steps; track $index) {
+          <li>
+            <p class="name">{{ t(`order.status.${step.status}`) }}</p>
+            @if (step.note; as note) {
+              <p class="note">
+                <bdi>{{ note }}</bdi>
+              </p>
+            }
+            <p class="soft">
+              <bdi>{{ i18n.formatDateTime(step.createdAt) }}</bdi>
+              <span aria-hidden="true"> · </span>
+              <bdi>{{ step.userName ?? t('inventory.system') }}</bdi>
+            </p>
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+}
+
+<app-order-dialog />

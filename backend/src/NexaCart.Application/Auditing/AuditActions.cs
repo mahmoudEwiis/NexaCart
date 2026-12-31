@@ -6,6 +6,8 @@ public static class AuditActions
     public const string BrandDeleted = "brand.deleted";
     public const string CategoryDeleted = "category.deleted";
     public const string EmployeeCreated = "employee.created";
+    public const string OrderCashCollected = "order.cash-collected";
+    public const string OrderShipmentChanged = "order.shipment-changed";
     public const string PasswordChanged = "password.changed";
     public const string PasswordReset = "password.reset";
     public const string ProductDeleted = "product.deleted";

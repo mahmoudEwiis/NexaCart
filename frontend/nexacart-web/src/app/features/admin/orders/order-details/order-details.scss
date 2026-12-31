@@ -1,0 +1,20 @@
+.success:empty {
+  position: absolute;
+}
+
+.lines {
+  display: grid;
+  justify-items: start;
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+.note {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

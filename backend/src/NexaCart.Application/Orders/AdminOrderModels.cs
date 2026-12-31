@@ -1,0 +1,120 @@
+using FluentValidation;
+using NexaCart.Application.Common.Models;
+using NexaCart.Domain.Orders;
+
+namespace NexaCart.Application.Orders;
+
+/// <summary>Newest first. Includes orders from FromDate up to, but not including, ToDate.</summary>
+public sealed record AdminOrdersQuery : PageRequest
+{
+    /// <summary>A part of the order's number, or of the name, email or phone number of the customer or recipient.</summary>
+    public string? Search { get; init; }
+
+    public OrderStatus? Status { get; init; }
+
+    /// <summary>Only delivered orders whose cash the store doesn't have yet.</summary>
+    public bool CashDue { get; init; }
+
+    public DateTimeOffset? FromDate { get; init; }
+
+    public DateTimeOffset? ToDate { get; init; }
+}
+
+public sealed class AdminOrdersQueryValidator : PageRequestValidator<AdminOrdersQuery>
+{
+    public AdminOrdersQueryValidator()
+    {
+        RuleFor(query => query.Search).MaximumLength(OrderRules.SearchMaxLength);
+        RuleFor(query => query.Status).IsInEnum();
+        RuleFor(query => query.ToDate).GreaterThan(query => query.FromDate).When(query => query.FromDate is not null);
+    }
+}
+
+/// <summary>The tracking number is optional.</summary>
+public sealed record ShipmentRequest(string CarrierName, string? TrackingNumber = null);
+
+public sealed class ShipmentRequestValidator : AbstractValidator<ShipmentRequest>
+{
+    public ShipmentRequestValidator()
+    {
+        RuleFor(request => request.CarrierName).NotEmpty().MaximumLength(OrderRules.CarrierNameMaxLength);
+        RuleFor(request => request.TrackingNumber).MaximumLength(OrderRules.TrackingNumberMaxLength);
+    }
+}
+
+/// <param name="Status">Only what the order's lifecycle allows from where it is.</param>
+/// <param name="Version">The version that the employee saw. The change is refused when the order changed since.</param>
+/// <param name="Note">Why. Needed for Cancelled and Returned. Only employees see it.</param>
+/// <param name="Shipment">Needed for Shipped, and only used there.</param>
+public sealed record OrderStatusRequest(
+    OrderStatus? Status, byte[] Version, string? Note = null, ShipmentRequest? Shipment = null);
+
+public sealed class OrderStatusRequestValidator : AbstractValidator<OrderStatusRequest>
+{
+    public OrderStatusRequestValidator()
+    {
+        RuleFor(request => request.Status).NotNull().IsInEnum();
+        RuleFor(request => request.Version).NotEmpty();
+        RuleFor(request => request.Note).MaximumLength(OrderRules.NoteMaxLength);
+        RuleFor(request => request.Note).NotEmpty()
+            .When(request => request.Status is OrderStatus.Cancelled or OrderStatus.Returned);
+        RuleFor(request => request.Shipment).NotNull().When(request => request.Status is OrderStatus.Shipped);
+        RuleFor(request => request.Shipment!).SetValidator(new ShipmentRequestValidator())
+            .When(request => request.Shipment is not null);
+    }
+}
+
+public sealed record UpdateShipmentRequest(ShipmentRequest Shipment, byte[] Version);
+
+public sealed class UpdateShipmentRequestValidator : AbstractValidator<UpdateShipmentRequest>
+{
+    public UpdateShipmentRequestValidator()
+    {
+        RuleFor(request => request.Shipment).NotNull().SetValidator(new ShipmentRequestValidator());
+        RuleFor(request => request.Version).NotEmpty();
+    }
+}
+
+public sealed record CollectPaymentRequest(byte[] Version);
+
+public sealed class CollectPaymentRequestValidator : AbstractValidator<CollectPaymentRequest>
+{
+    public CollectPaymentRequestValidator() => RuleFor(request => request.Version).NotEmpty();
+}
+
+/// <summary>An order in the list of the employees. ItemCount is the sum of the quantities.</summary>
+public sealed record AdminOrderSummary(
+    int Id,
+    string Number,
+    OrderStatus Status,
+    PaymentMethod PaymentMethod,
+    bool IsPaid,
+    string CustomerName,
+    string GovernorateName,
+    string GovernorateNameAr,
+    int ItemCount,
+    decimal GrandTotal,
+    DateTimeOffset CreatedAt);
+
+/// <summary>The account that ordered. The recipient can be somebody else.</summary>
+public sealed record OrderCustomerResponse(int Id, string FullName, string? Email, string? PhoneNumber);
+
+/// <summary>UserName is null when the system did it.</summary>
+public sealed record AdminOrderStepResponse(
+    OrderStatus Status, string? Note, string? UserName, DateTimeOffset CreatedAt);
+
+/// <param name="Order">What the customer sees.</param>
+/// <param name="Customer">Who ordered it.</param>
+/// <param name="Steps">The history with who did it and why, the oldest first.</param>
+/// <param name="PaidAt">When the store got the money. Null while it hasn't.</param>
+/// <param name="NextStatuses">What employees can change the status to.</param>
+/// <param name="CanCollectPayment">Whether the cash of this order can be recorded now.</param>
+/// <param name="Version">Send it back with every change.</param>
+public sealed record AdminOrderResponse(
+    OrderResponse Order,
+    OrderCustomerResponse Customer,
+    IReadOnlyList<AdminOrderStepResponse> Steps,
+    DateTimeOffset? PaidAt,
+    IReadOnlyList<OrderStatus> NextStatuses,
+    bool CanCollectPayment,
+    byte[] Version);

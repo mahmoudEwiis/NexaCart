@@ -47,6 +47,12 @@ public sealed class Order : IAuditable
 
     public decimal GrandTotal { get; private init; }
 
+    /// <summary>When the store got the money. Cash can come days after the delivery, with the carrier.</summary>
+    public DateTimeOffset? PaidAt { get; private set; }
+
+    /// <summary>Null until the order is shipped.</summary>
+    public OrderShipment? Shipment { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
@@ -58,6 +64,10 @@ public sealed class Order : IAuditable
 
     /// <summary>Every status the order had, the oldest first.</summary>
     public IReadOnlyList<OrderStatusChange> History => _history;
+
+    /// <summary>Whether the customer paid the carrier, and the store still waits for the cash.</summary>
+    public bool CanCollectPayment =>
+        PaymentMethod == PaymentMethod.CashOnDelivery && Status == OrderStatus.Delivered && PaidAt is null;
 
     public static Order Place(OrderDetails details, OrderPrice price, DateTimeOffset now)
     {
@@ -111,5 +121,27 @@ public sealed class Order : IAuditable
         });
         Status = status;
         return effect;
+    }
+
+    /// <summary>Says who brings the order. Can be corrected until it arrives.</summary>
+    public void SetShipment(OrderShipment shipment)
+    {
+        if (Status != OrderStatus.Shipped)
+        {
+            throw new InvalidStateException("order_not_on_its_way", $"The order is {Status}, not on its way");
+        }
+
+        Shipment = shipment;
+    }
+
+    /// <summary>Records that the store has the cash.</summary>
+    public void CollectPayment(DateTimeOffset now)
+    {
+        if (!CanCollectPayment)
+        {
+            throw new InvalidStateException("payment_not_due", "There is no cash to collect for this order");
+        }
+
+        PaidAt = now;
     }
 }

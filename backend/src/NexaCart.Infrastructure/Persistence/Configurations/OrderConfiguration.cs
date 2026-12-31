@@ -29,6 +29,7 @@ internal sealed class OrderConfiguration
         // The last line of defence against placing an order twice.
         builder.HasIndex(order => new { order.UserId, order.IdempotencyKey }).IsUnique();
         builder.HasIndex(order => order.UserId);
+        builder.HasIndex(order => order.Status);
 
         builder.HasOne<ApplicationUser>().WithMany()
             .HasForeignKey(order => order.UserId)
@@ -49,6 +50,11 @@ internal sealed class OrderConfiguration
             address.Property(copy => copy.AdditionalDetails).HasMaxLength(AddressRules.AdditionalDetailsMaxLength);
         });
         builder.Navigation(order => order.Address).IsRequired();
+        builder.OwnsOne(order => order.Shipment, shipment =>
+        {
+            shipment.Property(details => details.CarrierName).HasMaxLength(OrderRules.CarrierNameMaxLength);
+            shipment.Property(details => details.TrackingNumber).HasMaxLength(OrderRules.TrackingNumberMaxLength);
+        });
     }
 
     public void Configure(EntityTypeBuilder<OrderItem> builder)

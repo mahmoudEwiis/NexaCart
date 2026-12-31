@@ -10,6 +10,7 @@ import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
+import { startOf, toPeriod } from '../../../../shared/forms/days';
 
 /** Every change of the stock: what, when, why and by whom. The filters are in the address. */
 @Component({
@@ -44,16 +45,11 @@ export class StockHistory {
   readonly to = input<string>();
   readonly page = input<string>();
 
-  private readonly filter = computed(() => {
-    const [from, to] = [toDay(this.from()), toDay(this.to())];
-    const reversed = from && to && from > to;
-    return {
-      variantId: this.variantId(),
-      type: STOCK_CHANGE_TYPES.find((type) => type === this.type()),
-      from: reversed ? to : from,
-      to: reversed ? from : to,
-    };
-  });
+  private readonly filter = computed(() => ({
+    variantId: this.variantId(),
+    type: STOCK_CHANGE_TYPES.find((type) => type === this.type()),
+    ...toPeriod(this.from(), this.to()),
+  }));
   protected readonly filtered = computed(() => Object.values(this.filter()).some(Boolean));
 
   protected readonly form = inject(NonNullableFormBuilder).group({ type: '', from: '', to: '' });
@@ -106,17 +102,4 @@ export class StockHistory {
 function toId(value: string | undefined): number | undefined {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 && id < 2 ** 31 ? id : undefined;
-}
-
-/** Ignores what isn't a day, such as 2026-02-31. */
-function toDay(value: string | undefined): string | undefined {
-  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
-    ? value
-    : undefined;
-}
-
-/** The first moment of a day where the employee is, or of a day after it. */
-function startOf(day: string, daysLater = 0): string {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(year, month - 1, date + daysLater).toISOString();
 }

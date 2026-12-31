@@ -1,0 +1,71 @@
+import { Order, OrderShipment, OrderStatus, OrderSummary } from './order.models';
+
+export const ORDER_STATUSES: readonly OrderStatus[] = [
+  'Pending',
+  'Confirmed',
+  'Processing',
+  'Shipped',
+  'Delivered',
+  'Cancelled',
+  'Returned',
+];
+
+/** The same limits as OrderRules in the API. */
+export const NOTE_MAX_LENGTH = 500;
+export const CARRIER_MAX_LENGTH = 100;
+export const TRACKING_MAX_LENGTH = 100;
+
+export interface AdminOrderFilter {
+  /** A part of the order's number, or of a name, email or phone number. */
+  readonly search?: string;
+  readonly status?: OrderStatus;
+  /** Only delivered orders whose cash the store doesn't have yet. */
+  readonly cashDue?: boolean;
+  /** From this moment on. */
+  readonly fromDate?: string;
+  /** Up to, but not including, this moment. */
+  readonly toDate?: string;
+  readonly page: number;
+}
+
+export interface AdminOrderSummary extends OrderSummary {
+  readonly isPaid: boolean;
+  readonly customerName: string;
+  readonly governorateName: string;
+  readonly governorateNameAr: string;
+}
+
+export interface AdminOrderStep {
+  readonly status: OrderStatus;
+  readonly note: string | null;
+  /** Null when the system did it. */
+  readonly userName: string | null;
+  readonly createdAt: string;
+}
+
+export interface AdminOrder {
+  /** What the customer sees. */
+  readonly order: Order;
+  readonly customer: {
+    readonly id: number;
+    readonly fullName: string;
+    readonly email: string | null;
+    readonly phoneNumber: string | null;
+  };
+  /** The oldest step first. */
+  readonly steps: readonly AdminOrderStep[];
+  /** When the store got the money. */
+  readonly paidAt: string | null;
+  readonly nextStatuses: readonly OrderStatus[];
+  readonly canCollectPayment: boolean;
+  /** Goes back with every change, so nobody changes an order that they haven't seen. */
+  readonly version: string;
+}
+
+export interface StatusChange {
+  readonly status: OrderStatus;
+  /** Needed to cancel or return an order. */
+  readonly note: string | null;
+  /** Needed to ship an order. */
+  readonly shipment: OrderShipment | null;
+}

@@ -1,0 +1,40 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { PagedResult } from '../api/models/api.models';
+import { ApiService } from '../api/services/api.service';
+import {
+  AdminOrder,
+  AdminOrderFilter,
+  AdminOrderSummary,
+  StatusChange,
+} from './admin-order.models';
+import { OrderShipment } from './order.models';
+
+/** The orders of all customers, for employees. */
+@Injectable({ providedIn: 'root' })
+export class AdminOrderService {
+  private readonly api = inject(ApiService);
+
+  /** The newest first. */
+  find(filter: AdminOrderFilter): Observable<PagedResult<AdminOrderSummary>> {
+    return this.api.get(['admin', 'orders'], { ...filter });
+  }
+
+  get(id: number): Observable<AdminOrder> {
+    return this.api.get(['admin', 'orders', id]);
+  }
+
+  changeStatus(id: number, version: string, change: StatusChange): Observable<AdminOrder> {
+    return this.api.patch(['admin', 'orders', id, 'status'], { ...change, version });
+  }
+
+  /** Corrects who brings an order that is on its way. */
+  setShipment(id: number, version: string, shipment: OrderShipment): Observable<AdminOrder> {
+    return this.api.put(['admin', 'orders', id, 'shipment'], { shipment, version });
+  }
+
+  /** Records that the store has the cash. */
+  collectCash(id: number, version: string): Observable<AdminOrder> {
+    return this.api.post(['admin', 'orders', id, 'cash-collection'], { version });
+  }
+}

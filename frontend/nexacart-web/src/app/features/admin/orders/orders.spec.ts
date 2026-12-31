@@ -1,0 +1,393 @@
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Observable, of, throwError } from 'rxjs';
+import { routes } from '../../../app.routes';
+import { ApiError } from '../../../core/api/models/api-error';
+import { ApiService } from '../../../core/api/services/api.service';
+import { Permission } from '../../../core/auth/models/auth.models';
+import { SessionService } from '../../../core/auth/services/session.service';
+import { I18nService } from '../../../core/i18n/services/i18n.service';
+import { AdminOrder, AdminOrderSummary } from '../../../core/orders/admin-order.models';
+import { loginAs, productManager } from '../../../testing/users';
+
+const row: AdminOrderSummary = {
+  id: 31,
+  number: '270101-048213',
+  status: 'Processing',
+  paymentMethod: 'CashOnDelivery',
+  isPaid: false,
+  customerName: 'Sara Ali',
+  governorateName: 'Cairo',
+  governorateNameAr: 'القاهرة',
+  itemCount: 2,
+  grandTotal: 260,
+  createdAt: '2027-01-01T10:00:00Z',
+};
+
+const processing: AdminOrder = {
+  order: {
+    id: 31,
+    number: '270101-048213',
+    status: 'Processing',
+    paymentMethod: 'CashOnDelivery',
+    items: [
+      {
+        id: 1,
+        variantId: 11,
+        sku: 'SHIRT-M',
+        productName: 'Shirt',
+        productNameAr: 'قميص',
+        variantDescription: 'Size: M',
+        variantDescriptionAr: 'المقاس: وسط',
+        slug: 'shirt',
+        image: null,
+        unitPrice: 100,
+        quantity: 2,
+        lineTotal: 200,
+      },
+    ],
+    address: {
+      recipientName: 'Mona Ali',
+      phoneNumber: '+201112345678',
+      governorateName: 'Cairo',
+      governorateNameAr: 'القاهرة',
+      city: 'Nasr City',
+      street: 'Makram Ebeid',
+      buildingNumber: '12',
+      additionalDetails: null,
+    },
+    subtotal: 200,
+    shippingFee: 60,
+    taxTotal: 31.93,
+    grandTotal: 260,
+    createdAt: '2027-01-01T10:00:00Z',
+    history: [],
+    shipment: null,
+  },
+  customer: {
+    id: 7,
+    fullName: 'Sara Ali',
+    email: 'sara@example.com',
+    phoneNumber: '+201012345678',
+  },
+  steps: [
+    { status: 'Pending', note: null, userName: 'Sara Ali', createdAt: '2027-01-01T10:00:00Z' },
+    { status: 'Processing', note: 'Gift wrap', userName: null, createdAt: '2027-01-01T11:00:00Z' },
+  ],
+  paidAt: null,
+  nextStatuses: ['Shipped', 'Cancelled'],
+  canCollectPayment: false,
+  version: 'v3',
+};
+
+const shipped: AdminOrder = {
+  ...processing,
+  order: {
+    ...processing.order,
+    status: 'Shipped',
+    shipment: { carrierName: 'Fast', trackingNumber: 'F-1' },
+  },
+  nextStatuses: ['Delivered', 'Returned'],
+  version: 'v4',
+};
+const delivered: AdminOrder = {
+  ...shipped,
+  order: { ...shipped.order, status: 'Delivered' },
+  nextStatuses: [],
+  canCollectPayment: true,
+  version: 'v5',
+};
+
+type Call = (path: readonly (string | number)[], body?: unknown) => Observable<unknown>;
+
+describe('orders of the store', () => {
+  let harness: RouterTestingHarness;
+  let page: HTMLElement;
+  let details: AdminOrder;
+  let list: readonly AdminOrderSummary[];
+  let permissions: readonly Permission[];
+  const get = vi.fn<Call>();
+  const post = vi.fn<Call>();
+  const put = vi.fn<Call>();
+  const patch = vi.fn<Call>();
+
+  beforeEach(async () => {
+    localStorage.clear();
+    permissions = ['dashboard.read', 'orders.read', 'orders.update-status'];
+    details = processing;
+    list = [row, { ...row, id: 30, status: 'Delivered', isPaid: true }];
+    get
+      .mockReset()
+      .mockImplementation((path) =>
+        of(
+          path.length === 3
+            ? details
+            : { items: list, page: 1, totalPages: 1, totalCount: list.length },
+        ),
+      );
+    post
+      .mockReset()
+      .mockImplementation((path) =>
+        of(
+          path[0] === 'auth'
+            ? loginAs({ ...productManager, permissions })
+            : { ...delivered, paidAt: '2027-01-05T10:00:00Z', canCollectPayment: false },
+        ),
+      );
+    put.mockReset().mockReturnValue(of(shipped));
+    patch.mockReset().mockReturnValue(of(shipped));
+
+    // The test browser has no modal dialogs.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: ApiService, useValue: { get, post, put, patch } },
+      ],
+    });
+    await TestBed.inject(I18nService).select('en');
+  });
+
+  async function open(url: string): Promise<void> {
+    await TestBed.inject(SessionService).login({
+      email: productManager.email,
+      password: 'Passw0rd1',
+    });
+    harness = await RouterTestingHarness.create(url);
+    page = harness.fixture.nativeElement as HTMLElement;
+    await settle();
+  }
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    await harness.fixture.whenStable();
+  }
+
+  const url = () => TestBed.inject(Router).url;
+  const textOf = (element: Element | null | undefined) =>
+    element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
+  const field = (name: string) =>
+    page.querySelector<HTMLInputElement>(`:is(input, select, textarea)[name="${name}"]`);
+  const errorOf = (name: string) => textOf(page.querySelector(`[id="${name}-error"]`));
+  const isOpen = () => page.querySelector('dialog[open]') !== null;
+  const buttons = () =>
+    [...page.querySelectorAll('app-order-details > .buttons button')].map(textOf);
+
+  function fill(name: string, value: string): void {
+    const element = field(name)!;
+    element.value = value;
+    element.dispatchEvent(new Event(element.tagName === 'SELECT' ? 'change' : 'input'));
+  }
+
+  async function submit(form: string): Promise<void> {
+    page.querySelector(form)!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+  }
+
+  async function press(label: string): Promise<void> {
+    [...page.querySelectorAll<HTMLElement>('main :is(a, button)')]
+      .find((element) => textOf(element) === label)!
+      .click();
+    await settle();
+  }
+
+  describe('list', () => {
+    it('shows who ordered what', async () => {
+      await open('/admin/orders');
+
+      const rows = [...page.querySelectorAll('.row')].map(textOf);
+      expect(rows[0]).toContain('Order 270101-048213');
+      expect(rows[0]).toContain('Sara Ali · Cairo');
+      expect(rows[0]).toContain('Items: 2');
+      expect(rows[0]).toContain('Being prepared');
+      expect(rows[0]).not.toContain('Paid');
+      expect(rows[1]).toContain('Paid');
+      expect(page.querySelector('.row a')?.getAttribute('href')).toBe('/admin/orders/31');
+    });
+
+    it('is found by the filters in the address', async () => {
+      await open('/admin/orders?search=sara&status=Pending&from=2027-01-02&to=2027-01-01&page=2');
+      expect(get).toHaveBeenLastCalledWith(['admin', 'orders'], {
+        search: 'sara',
+        status: 'Pending',
+        cashDue: undefined,
+        fromDate: new Date(2027, 0, 1).toISOString(),
+        // The last day counts too.
+        toDate: new Date(2027, 0, 3).toISOString(),
+        page: 2,
+      });
+
+      fill('search', ' 048213 ');
+      fill('status', 'Shipped');
+      fill('from', '');
+      fill('to', '');
+      await submit('search form');
+      expect(url()).toBe('/admin/orders?search=048213&status=Shipped');
+    });
+
+    it('has a list of the cash to collect', async () => {
+      list = [];
+      await open('/admin/orders');
+      await press('Cash to collect');
+
+      expect(url()).toBe('/admin/orders?view=cash');
+      expect(get.mock.lastCall![1]).toMatchObject({ cashDue: true, status: undefined });
+      expect(field('status')).toBeNull();
+      expect(textOf(page.querySelector('app-admin-orders'))).toContain(
+        'There is no cash to collect.',
+      );
+
+      fill('search', 'sara');
+      await submit('search form');
+      expect(url()).toBe('/admin/orders?view=cash&search=sara');
+      await press('Clear');
+      expect(url()).toBe('/admin/orders?view=cash');
+    });
+  });
+
+  describe('details', () => {
+    it('show everything about the order', async () => {
+      await open('/admin/orders/31');
+
+      const text = textOf(page.querySelector('app-order-details'))!;
+      for (const part of [
+        'SHIRT-M',
+        'sara@example.com',
+        '01012345678',
+        'Mona Ali',
+        'Gift wrap',
+        'The system',
+        'Not paid yet',
+      ]) {
+        expect(text).toContain(part);
+      }
+      expect(buttons()).toEqual(['Ship the order', 'Cancel the order']);
+      // Employees don't shop here.
+      expect(page.querySelector('app-order-items a')).toBeNull();
+    });
+
+    it('can only be changed with the permission', async () => {
+      permissions = ['dashboard.read', 'orders.read'];
+      details = shipped;
+      await open('/admin/orders/31');
+
+      expect(buttons()).toEqual([]);
+      expect(textOf(page.querySelector('app-shipment-lines'))).toBe('Fast Tracking number: F-1');
+      expect(textOf(page.querySelector('main'))).not.toContain('Correct the shipment F');
+      expect(page.querySelectorAll('app-order-details section button')).toHaveLength(0);
+    });
+  });
+
+  describe('changing an order', () => {
+    it('ships it with a carrier', async () => {
+      await open('/admin/orders/31');
+      await press('Ship the order');
+      await submit('dialog form');
+      expect(errorOf('shipment.carrierName')).toBe('Fill in this field.');
+      expect(patch).not.toHaveBeenCalled();
+
+      fill('shipment.carrierName', ' Fast ');
+      fill('note', ' ');
+      await submit('dialog form');
+
+      expect(patch).toHaveBeenCalledExactlyOnceWith(['admin', 'orders', 31, 'status'], {
+        status: 'Shipped',
+        note: null,
+        shipment: { carrierName: 'Fast', trackingNumber: null },
+        version: 'v3',
+      });
+      expect(isOpen()).toBe(false);
+      expect(buttons()).toEqual(['Mark as delivered', 'Mark as returned']);
+      expect(textOf(page.querySelector('.success'))).toBe('Saved.');
+      expect(document.activeElement?.tagName).toBe('H1');
+    });
+
+    it('needs a reason to cancel it', async () => {
+      await open('/admin/orders/31');
+      await press('Cancel the order');
+      expect(field('shipment.carrierName')).toBeNull();
+      await submit('dialog form');
+      expect(errorOf('note')).toBe('Fill in this field.');
+
+      fill('note', ' Out of reach ');
+      await submit('dialog form');
+      expect(patch.mock.calls[0][1]).toEqual({
+        status: 'Cancelled',
+        note: 'Out of reach',
+        shipment: null,
+        version: 'v3',
+      });
+    });
+
+    it('goes on after the reason was needed', async () => {
+      await open('/admin/orders/31');
+      await press('Cancel the order');
+      await submit('dialog form');
+      details = { ...processing, nextStatuses: ['Confirmed'] };
+      await press('Back');
+      await press('Confirm the order');
+      await submit('dialog form');
+
+      expect(patch.mock.calls[0][1]).toMatchObject({ status: 'Confirmed', note: null });
+    });
+
+    it('shows the order again when somebody else was faster', async () => {
+      await open('/admin/orders/31');
+      await press('Ship the order');
+      patch.mockReturnValue(throwError(() => new ApiError(409, 'order_changed')));
+      fill('shipment.carrierName', 'Fast');
+      await submit('dialog form');
+
+      expect(textOf(page.querySelector('dialog .alert'))).toContain('Someone else changed');
+      expect(isOpen()).toBe(true);
+
+      details = {
+        ...processing,
+        nextStatuses: [],
+        order: { ...processing.order, status: 'Cancelled' },
+      };
+      await press('Back');
+      expect(buttons()).toEqual([]);
+      expect(textOf(page.querySelector('app-order-status'))).toBe('Cancelled');
+      expect(textOf(page.querySelector('.success'))).toBe('');
+    });
+
+    it('corrects the shipment', async () => {
+      details = shipped;
+      await open('/admin/orders/31');
+      await press('Correct the shipment');
+      expect(field('shipment.carrierName')!.value).toBe('Fast');
+      expect(field('note')).toBeNull();
+
+      fill('shipment.trackingNumber', 'F-2');
+      await submit('dialog form');
+      expect(put).toHaveBeenCalledWith(['admin', 'orders', 31, 'shipment'], {
+        shipment: { carrierName: 'Fast', trackingNumber: 'F-2' },
+        version: 'v4',
+      });
+    });
+
+    it('records the cash', async () => {
+      details = delivered;
+      await open('/admin/orders/31');
+      expect(buttons()).toEqual(['Record the cash']);
+      await press('Record the cash');
+      expect(page.querySelectorAll('dialog :is(input, textarea)')).toHaveLength(0);
+      await submit('dialog form');
+
+      expect(post).toHaveBeenLastCalledWith(['admin', 'orders', 31, 'cash-collection'], {
+        version: 'v5',
+      });
+      expect(buttons()).toEqual([]);
+      expect(textOf(page.querySelector('app-order-details'))).toContain('Paid: ');
+    });
+  });
+});

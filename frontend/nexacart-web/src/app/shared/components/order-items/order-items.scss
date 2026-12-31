@@ -1,0 +1,50 @@
+ul {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1rem;
+
+  & + li {
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+.media {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--line-strong);
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    object-fit: contain;
+  }
+}
+
+.info {
+  overflow-wrap: anywhere;
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+.name {
+  font-weight: 600;
+}
+
+.soft {
+  color: var(--ink-soft);
+}

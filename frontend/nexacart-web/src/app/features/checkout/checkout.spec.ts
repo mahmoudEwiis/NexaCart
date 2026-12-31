@@ -85,6 +85,7 @@ const order: Order = {
     buildingNumber: '12',
     additionalDetails: null,
   },
+  shipment: { carrierName: 'Fast', trackingNumber: 'F-1' },
   history: [
     { status: 'Pending', createdAt: '2027-01-01T10:00:00Z' },
     { status: 'Confirmed', createdAt: '2027-01-01T11:00:00Z' },
@@ -341,9 +342,10 @@ describe('checkout and orders', () => {
   it('shows an order as it was placed, in both languages', async () => {
     await open('/account/orders/40');
 
-    expect(text('.items .name')).toBe('Shirt');
+    expect(text('app-order-items .name')).toBe('Shirt');
     // The product is gone.
-    expect(main().querySelector('.items a')).toBeNull();
+    expect(main().querySelector('app-order-items a')).toBeNull();
+    expect(text('app-shipment-lines')).toBe('Fast Tracking number: F-1');
     expect(text('app-price-breakdown')).toContain('DeliveryFree');
     expect(text('app-address-lines')).toContain('Nasr City, Cairo');
     expect([...main().querySelectorAll('ol .name')].map((step) => step.textContent)).toEqual([
@@ -353,8 +355,8 @@ describe('checkout and orders', () => {
 
     await TestBed.inject(I18nService).select('ar');
     await settle();
-    expect(text('.items .name')).toBe('قميص');
-    expect(text('.items .soft')).toBe('المقاس: S');
+    expect(text('app-order-items .name')).toBe('قميص');
+    expect(text('app-order-items .soft')).toBe('المقاس: S');
     expect(text('app-address-lines')).toContain('القاهرة');
   });
 

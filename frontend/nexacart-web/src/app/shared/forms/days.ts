@@ -1,0 +1,23 @@
+/** Days as date fields write them, such as 2026-12-31. Ignores what isn't a day, such as 2026-02-31. */
+export function toDay(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return undefined;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? value : undefined;
+}
+
+/** Puts the days of a filter in order. */
+export function toPeriod(
+  first: string | undefined,
+  last: string | undefined,
+): { readonly from?: string; readonly to?: string } {
+  const [from, to] = [toDay(first), toDay(last)];
+  return from && to && from > to ? { from: to, to: from } : { from, to };
+}
+
+/** The first moment of a day where the employee is, or of a day after it. */
+export function startOf(day: string, daysLater = 0): string {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date + daysLater).toISOString();
+}

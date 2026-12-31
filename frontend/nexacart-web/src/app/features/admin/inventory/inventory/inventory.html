@@ -4,12 +4,12 @@
 </div>
 
 <nav class="views" [attr.aria-label]="t('inventory.views')">
-  <a pButton [text]="low()" routerLink="." [attr.aria-current]="low() ? null : 'page'">{{
+  <a pButton [text]="true" routerLink="." [attr.aria-current]="low() ? null : 'page'">{{
     t('inventory.all')
   }}</a>
   <a
     pButton
-    [text]="!low()"
+    [text]="true"
     routerLink="."
     [queryParams]="{ view: 'low' }"
     [attr.aria-current]="low() ? 'page' : null"

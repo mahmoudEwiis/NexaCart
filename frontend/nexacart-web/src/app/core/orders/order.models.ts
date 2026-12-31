@@ -69,6 +69,17 @@ export interface OrderAddress {
   readonly additionalDetails: string | null;
 }
 
+/** The governorate as other addresses have it. */
+export function addressOf({ governorateName, governorateNameAr, ...rest }: OrderAddress) {
+  return { ...rest, governorate: { name: governorateName, nameAr: governorateNameAr } };
+}
+
+export interface OrderShipment {
+  readonly carrierName: string;
+  /** Null when the carrier doesn't use one. */
+  readonly trackingNumber: string | null;
+}
+
 export interface OrderStep {
   readonly status: OrderStatus;
   readonly createdAt: string;
@@ -79,4 +90,6 @@ export interface Order extends Omit<OrderSummary, 'itemCount'>, OrderPrice {
   readonly address: OrderAddress;
   /** The oldest step first. */
   readonly history: readonly OrderStep[];
+  /** Null until the order is shipped. */
+  readonly shipment: OrderShipment | null;
 }
