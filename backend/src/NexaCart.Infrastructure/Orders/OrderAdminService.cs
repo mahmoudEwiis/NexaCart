@@ -38,6 +38,11 @@ internal sealed class OrderAdminService(
                 || row.Order.Address.PhoneNumber.Contains(search));
         }
 
+        if (query.CustomerId is not null)
+        {
+            rows = rows.Where(row => row.Order.UserId == query.CustomerId);
+        }
+
         if (query.Status is not null)
         {
             rows = rows.Where(row => row.Order.Status == query.Status);

@@ -30,7 +30,7 @@ import { TextField } from '../../../../shared/components/text-field/text-field';
     '../../../../shared/styles/page.scss',
     '../../catalog/catalog-list.scss',
     '../../inventory/inventory.scss',
-    '../../orders/orders/orders.scss',
+    '../../orders/order-rows/order-rows.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

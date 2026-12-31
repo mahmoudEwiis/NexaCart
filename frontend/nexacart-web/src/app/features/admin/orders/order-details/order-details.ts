@@ -73,6 +73,7 @@ export class OrderDetails {
   });
   protected readonly canChange = computed(() => this.session.can('orders.update-status'));
   protected readonly canRefund = computed(() => this.session.can('payments.refund'));
+  protected readonly canSeeCustomer = computed(() => this.session.can('customers.read'));
   protected readonly canSeeReturns = computed(() => this.session.can('returns.manage'));
   /** The usual next step comes first. */
   protected readonly actions = computed<readonly OrderAction[]>(() => {

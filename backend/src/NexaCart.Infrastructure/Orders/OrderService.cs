@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NexaCart.Application.Auth;
 using NexaCart.Application.Carts;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
@@ -150,6 +151,12 @@ internal sealed class OrderService(
         if (existingId is { } id)
         {
             return (id, false);
+        }
+
+        // The access token outlives a deactivated account by some minutes, which must not be enough for an order.
+        if (!await db.Users.AnyAsync(user => user.Id == userId && user.IsActive, cancellationToken))
+        {
+            throw AuthErrors.SessionEnded();
         }
 
         var cart = await GetCartAsync(userId, cancellationToken);

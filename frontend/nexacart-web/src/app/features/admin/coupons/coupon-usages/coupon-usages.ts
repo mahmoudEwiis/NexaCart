@@ -16,7 +16,7 @@ import { Pager } from '../../../../shared/components/pager/pager';
     '../../../../shared/styles/page.scss',
     '../../../../shared/styles/order.scss',
     '../../catalog/catalog-list.scss',
-    '../../orders/orders/orders.scss',
+    '../../orders/order-rows/order-rows.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

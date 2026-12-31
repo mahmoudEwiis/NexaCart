@@ -7,10 +7,10 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ORDER_STATUSES } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { OrderStatusBadge } from '../../../../shared/components/order-status/order-status';
 import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
+import { OrderRows } from '../order-rows/order-rows';
 import { startOf, toPeriod } from '../../../../shared/forms/days';
 
 /** The lists in which something is still to do with the money. */
@@ -24,7 +24,7 @@ const VIEWS = ['cash', 'refund'] as const;
     RouterLink,
     ButtonDirective,
     LoadError,
-    OrderStatusBadge,
+    OrderRows,
     Pager,
     SelectField,
     TextField,
@@ -34,7 +34,6 @@ const VIEWS = ['cash', 'refund'] as const;
     '../../../../shared/styles/page.scss',
     '../../catalog/catalog-list.scss',
     '../../inventory/inventory.scss',
-    './orders.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

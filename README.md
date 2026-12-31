@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. They review the products they received, and employees decide which reviews are in the store. Customers are told in the store and by email when the status of an order changes. A real payment provider is still missing.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. They review the products they received, and employees decide which reviews are in the store. Customers are told in the store and by email when the status of an order changes. Employees find customers, see their orders and activate or deactivate their accounts. A real payment provider is still missing.
 
 | Part | Built with |
 |---|---|
@@ -277,6 +277,18 @@ A product has up to 10 images, one of them primary. A category has one image, an
 - A review is in the store after an employee approves it. A changed one waits again.
 - Everybody only sees the first name of the customer.
 - Lists and pages of products have the average of the approved reviews. `minRating` filters by it.
+
+## Customers
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/admin/customers` | Searches by name, email or phone, and filters by `isActive`. Needs `customers.read` |
+| `GET /api/v1/admin/customers/{id}` | The account, and what came of the orders. Needs `customers.read` |
+| `PATCH /api/v1/admin/customers/{id}/status` | Activates or deactivates the account. Needs `customers.manage` |
+
+- Deactivating needs a reason, which only employees see. It ends all sessions, and the customer can't sign in or order any more. Orders that were placed go on.
+- The accounts of employees can't be deactivated here.
+- `GET /api/v1/admin/orders?customerId=` returns the orders of one customer. Needs `orders.read`.
 
 ## Notifications
 

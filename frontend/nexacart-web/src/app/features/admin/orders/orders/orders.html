@@ -68,42 +68,7 @@
 } @else if (orders.hasValue()) {
   <p class="soft" role="status">{{ t('orders.count', { count: orders.value().totalCount }) }}</p>
   @if (orders.value().items.length > 0) {
-    <ul class="list">
-      @for (order of orders.value().items; track order.id) {
-        <li class="row order">
-          <div class="text">
-            <p>
-              <a class="name" [routerLink]="[order.id]">
-                {{ t('order.number') }}&ngsp;
-                <bdi>{{ order.number }}</bdi>
-              </a>
-            </p>
-            <p>
-              <bdi>{{ order.customerName }}</bdi>
-              <span aria-hidden="true"> · </span>
-              <bdi>{{ i18n.textOf(order.governorateName, order.governorateNameAr) }}</bdi>
-            </p>
-            <p class="soft">
-              <time [attr.datetime]="order.createdAt">{{
-                i18n.formatDateTime(order.createdAt)
-              }}</time>
-              <span aria-hidden="true"> · </span>
-              {{ t('order.itemCount', { count: order.itemCount }) }}
-            </p>
-          </div>
-          <div class="end">
-            <app-order-status [status]="order.status" />
-            <p>
-              <bdi class="name">{{ i18n.formatPrice(order.grandTotal) }}</bdi>
-              @if (order.isPaid) {
-                <span aria-hidden="true"> · </span>
-                {{ t('orders.paid') }}
-              }
-            </p>
-          </div>
-        </li>
-      }
-    </ul>
+    <app-order-rows [orders]="orders.value().items" />
     <app-pager
       [page]="orders.value().page"
       [totalPages]="orders.value().totalPages"

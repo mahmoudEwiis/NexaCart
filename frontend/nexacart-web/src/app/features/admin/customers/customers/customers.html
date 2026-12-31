@@ -1,0 +1,74 @@
+<h1 #heading tabindex="-1">{{ t('admin.customers') }}</h1>
+
+<search>
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <app-text-field
+      name="search"
+      label="customers.search"
+      [required]="false"
+      [control]="form.controls.search"
+    />
+    <app-select-field
+      name="status"
+      label="product.status"
+      [required]="false"
+      [options]="statusOptions()"
+      [control]="form.controls.status"
+    />
+    <div class="buttons">
+      <button pButton type="submit">{{ t('product.find') }}</button>
+      @if (filtered()) {
+        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+      }
+    </div>
+  </form>
+</search>
+
+@if (customers.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="customers.reload()" />
+} @else if (customers.hasValue()) {
+  <p class="soft" role="status">
+    {{ t('customers.count', { count: customers.value().totalCount }) }}
+  </p>
+  @if (customers.value().items.length > 0) {
+    <ul class="list">
+      @for (customer of customers.value().items; track customer.id) {
+        <li class="row order">
+          <div class="text">
+            <p>
+              <a class="name" [routerLink]="[customer.id]"
+                ><bdi>{{ customer.fullName }}</bdi></a
+              >
+            </p>
+            <p>
+              <bdi>{{ customer.email }}</bdi>
+              @if (customer.phoneNumber; as phone) {
+                <span aria-hidden="true"> · </span>
+                <bdi>{{ localPhoneNumber(phone) }}</bdi>
+              }
+            </p>
+            <p class="soft">
+              {{ t('customers.since') }}
+              <time [attr.datetime]="customer.createdAt">{{
+                i18n.formatDay(customer.createdAt)
+              }}</time>
+            </p>
+          </div>
+          <div class="end">
+            <span class="badge" [class.inactive]="!customer.isActive">{{
+              t(customer.isActive ? 'customers.active' : 'customers.inactive')
+            }}</span>
+            <p>{{ t('customers.orders', { count: customer.orderCount }) }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="customers.value().page"
+      [totalPages]="customers.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>{{ t(filtered() ? 'customers.noMatches' : 'customers.none') }}</p>
+  }
+}

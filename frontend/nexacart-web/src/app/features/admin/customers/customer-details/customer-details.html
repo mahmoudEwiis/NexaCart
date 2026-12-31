@@ -1,0 +1,142 @@
+<a class="link" routerLink="/admin/customers">{{ t('customers.backToList') }}</a>
+
+@if (details.error(); as loadError) {
+  <h1>{{ t('orders.customer') }}</h1>
+  <app-load-error [error]="loadError" (retry)="details.reload()" />
+} @else if (details.hasValue()) {
+  @let shown = details.value();
+  @let customer = shown.customer;
+  <header>
+    <h1 #heading tabindex="-1">
+      <bdi>{{ customer.fullName }}</bdi>
+    </h1>
+    <span class="badge" [class.inactive]="!customer.isActive">{{
+      t(customer.isActive ? 'customers.active' : 'customers.inactive')
+    }}</span>
+  </header>
+
+  <p class="success" role="status">{{ saved() ? t('orders.saved') : '' }}</p>
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ t(message) }}</p>
+  }
+
+  @if (shown.deactivation; as deactivation) {
+    <section class="box notice" aria-labelledby="deactivation-heading">
+      <h2 id="deactivation-heading">{{ t('customers.whyInactive') }}</h2>
+      @if (deactivation.reason; as reason) {
+        <p class="reason">
+          <bdi>{{ reason }}</bdi>
+        </p>
+      }
+      <p class="soft">
+        <bdi>{{ i18n.formatDateTime(deactivation.createdAt) }}</bdi>
+        <span aria-hidden="true"> · </span>
+        <bdi>{{ deactivation.userName ?? t('inventory.system') }}</bdi>
+      </p>
+    </section>
+  }
+
+  @if (canManage()) {
+    <div class="buttons">
+      @if (customer.isActive) {
+        <button
+          pButton
+          type="button"
+          severity="danger"
+          [outlined]="true"
+          (click)="deactivate(customer)"
+        >
+          {{ t('customers.deactivate') }}
+        </button>
+      } @else {
+        <button pButton type="button" [loading]="busy()" (click)="activate(customer)">
+          {{ t('customers.activate') }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="columns">
+    <section class="box" aria-labelledby="account-heading">
+      <h2 id="account-heading">{{ t('customers.account') }}</h2>
+      <dl>
+        <div>
+          <dt>{{ t('field.email') }}</dt>
+          <dd>
+            <a [href]="'mailto:' + customer.email"
+              ><bdi>{{ customer.email }}</bdi></a
+            >
+            <p class="soft">
+              {{ t(shown.emailConfirmed ? 'customers.confirmed' : 'customers.notConfirmed') }}
+            </p>
+          </dd>
+        </div>
+        @if (customer.phoneNumber; as phone) {
+          <div>
+            <dt>{{ t('field.phoneNumber') }}</dt>
+            <dd>
+              <a [href]="'tel:' + phone"
+                ><bdi>{{ localPhoneNumber(phone) }}</bdi></a
+              >
+            </dd>
+          </div>
+        }
+        <div>
+          <dt>{{ t('customers.language') }}</dt>
+          <dd>{{ t(shown.language === 'ar' ? 'customers.arabic' : 'customers.english') }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('customers.since') }}</dt>
+          <dd>{{ i18n.formatDay(customer.createdAt) }}</dd>
+        </div>
+      </dl>
+      @if (shown.isEmployee) {
+        <p class="soft">{{ t('customers.isEmployee') }}</p>
+      }
+    </section>
+
+    <section class="box" aria-labelledby="activity-heading">
+      <h2 id="activity-heading">{{ t('customers.activity') }}</h2>
+      <dl>
+        <div>
+          <dt>{{ t('admin.orders') }}</dt>
+          <dd>{{ customer.orderCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('customers.cancelled') }}</dt>
+          <dd>{{ shown.cancelledCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('customers.returned') }}</dt>
+          <dd>{{ shown.returnedCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('customers.paidTotal') }}</dt>
+          <dd>
+            <bdi>{{ i18n.formatPrice(shown.paidTotal) }}</bdi>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  @if (orders.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="orders.reload()" />
+  } @else if (orders.hasValue()) {
+    <section aria-labelledby="orders-heading">
+      <h2 #ordersHeading id="orders-heading" tabindex="-1">{{ t('admin.orders') }}</h2>
+      @if (orders.value().items.length > 0) {
+        <app-order-rows [orders]="orders.value().items" />
+        <app-pager
+          [page]="orders.value().page"
+          [totalPages]="orders.value().totalPages"
+          (moved)="ordersHeading.focus()"
+        />
+      } @else {
+        <p>{{ t('customers.noOrders') }}</p>
+      }
+    </section>
+  }
+}
+
+<app-deactivate-dialog />

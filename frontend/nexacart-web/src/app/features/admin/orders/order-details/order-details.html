@@ -108,7 +108,13 @@
       <h2 id="customer-heading">{{ t('orders.customer') }}</h2>
       <div class="lines">
         <p class="name">
-          <bdi>{{ shown.customer.fullName }}</bdi>
+          @if (canSeeCustomer()) {
+            <a [routerLink]="['/admin/customers', shown.customer.id]"
+              ><bdi>{{ shown.customer.fullName }}</bdi></a
+            >
+          } @else {
+            <bdi>{{ shown.customer.fullName }}</bdi>
+          }
         </p>
         @if (shown.customer.email; as email) {
           <a [href]="'mailto:' + email"

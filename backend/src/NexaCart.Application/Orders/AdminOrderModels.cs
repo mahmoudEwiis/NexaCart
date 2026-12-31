@@ -11,6 +11,9 @@ public sealed record AdminOrdersQuery : PageRequest
     /// <summary>A part of the order's number, or of the name, email or phone number of the customer or recipient.</summary>
     public string? Search { get; init; }
 
+    /// <summary>Only the orders of one customer.</summary>
+    public int? CustomerId { get; init; }
+
     public OrderStatus? Status { get; init; }
 
     /// <summary>Only delivered orders whose cash the store doesn't have yet.</summary>
