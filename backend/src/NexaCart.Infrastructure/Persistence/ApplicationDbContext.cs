@@ -5,6 +5,7 @@ using NexaCart.Domain.Carts;
 using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Coupons;
 using NexaCart.Domain.Inventory;
+using NexaCart.Domain.Notifications;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Payments;
 using NexaCart.Domain.Returns;
@@ -73,6 +74,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
 
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

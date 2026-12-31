@@ -64,25 +64,6 @@ header {
   margin-inline-start: auto;
 }
 
-.cart {
-  position: relative;
-}
-
-.count {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  min-inline-size: 1.25rem;
-  padding-inline: 0.25rem;
-  border-radius: 1rem;
-  background: var(--accent);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25rem;
-  text-align: center;
-}
-
 app-search-box {
   min-inline-size: 0;
   flex: 1;
@@ -149,10 +130,17 @@ footer {
   }
 }
 
-/* Brand, language and three actions don't fit beside the menu button on small phones. */
+/* Brand, language and the actions don't fit beside the menu button on small phones. */
 @media (max-width: 30rem) {
   .home-link app-brand {
     font-size: 0;
     gap: 0;
+  }
+}
+
+/* The bell takes its place, and the menu of the account has it too. */
+@media (max-width: 23rem) {
+  .wishlist.in-menu {
+    display: none;
   }
 }

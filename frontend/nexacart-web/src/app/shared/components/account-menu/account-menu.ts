@@ -45,6 +45,7 @@ export class AccountMenu {
       items: [
         { label: this.t('store.account'), icon: 'pi pi-user', routerLink: '/account/profile' },
         { label: this.t('account.orders'), icon: 'pi pi-box', routerLink: '/account/orders' },
+        { label: this.t('store.wishlist'), icon: 'pi pi-heart', routerLink: '/account/wishlist' },
         {
           label: this.t('admin.title'),
           icon: 'pi pi-briefcase',

@@ -752,5 +752,17 @@
   "error.review_exists": "لقد قيّمت هذا المنتج من قبل. أعد تحميل الصفحة لتعديل تقييمك.",
   "error.review_changed": "تم تعديل التقييم في هذه الأثناء. اقرأه مرة أخرى قبل أن تقرر.",
   "error.review_status_not_allowed": "اتخذ شخص آخر هذا القرار بالفعل.",
-  "error.product_not_received": "يمكن فقط للعملاء الذين استلموا هذا المنتج تقييمه."
+  "error.product_not_received": "يمكن فقط للعملاء الذين استلموا هذا المنتج تقييمه.",
+  "account.notifications": "الإشعارات",
+  "notifications.withCount": "الإشعارات، غير المقروء: {count}",
+  "notifications.readAll": "تحديد الكل كمقروء",
+  "notifications.new": "جديد",
+  "notifications.none": "لا يوجد شيء بعد. سنخبرك هنا بكل جديد عن طلباتك.",
+  "notifications.OrderConfirmed": "تم تأكيد طلبك {number}",
+  "notifications.OrderProcessing": "نجهّز طلبك {number}",
+  "notifications.OrderShipped": "طلبك {number} في الطريق",
+  "notifications.OrderDelivered": "تم تسليم طلبك {number}",
+  "notifications.OrderCancelled": "تم إلغاء طلبك {number}",
+  "notifications.OrderNotPaid": "تم إلغاء طلبك {number} لأنه لم يُدفع في الوقت المحدد",
+  "notifications.OrderReturned": "عاد طلبك {number} إلينا لأن تسليمه لم يكتمل"
 }

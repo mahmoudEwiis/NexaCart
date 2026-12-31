@@ -21,6 +21,10 @@ public sealed class EmailOptions : IValidatableObject
     [Range(0, 3600)]
     public int LinkCooldownSeconds { get; init; } = 60;
 
+    /// <summary>How often to look for new notifications, which are sent by email too.</summary>
+    [Range(1, 3600)]
+    public int CheckSeconds { get; init; } = 10;
+
     /// <summary>For development: the folder that receives the emails as .eml files.</summary>
     public string? PickupDirectory { get; init; }
 

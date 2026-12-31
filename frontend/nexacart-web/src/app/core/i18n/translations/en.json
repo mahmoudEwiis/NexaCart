@@ -752,5 +752,17 @@
   "error.review_exists": "You already reviewed this product. Load the page again to change your review.",
   "error.review_changed": "The review was changed meanwhile. Read it again before you decide.",
   "error.review_status_not_allowed": "Someone else already made this decision.",
-  "error.product_not_received": "Only customers who received this product can review it."
+  "error.product_not_received": "Only customers who received this product can review it.",
+  "account.notifications": "Notifications",
+  "notifications.withCount": "Notifications, unread: {count}",
+  "notifications.readAll": "Mark all as read",
+  "notifications.new": "New",
+  "notifications.none": "Nothing here yet. We tell you here when something happens to your orders.",
+  "notifications.OrderConfirmed": "Your order {number} is confirmed",
+  "notifications.OrderProcessing": "We are preparing your order {number}",
+  "notifications.OrderShipped": "Your order {number} is on its way",
+  "notifications.OrderDelivered": "Your order {number} was delivered",
+  "notifications.OrderCancelled": "Your order {number} was cancelled",
+  "notifications.OrderNotPaid": "Your order {number} was cancelled, because it wasn't paid in time",
+  "notifications.OrderReturned": "Your order {number} came back to us, because it couldn't be delivered"
 }

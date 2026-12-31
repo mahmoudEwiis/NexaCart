@@ -27,6 +27,11 @@ export const accountRoutes: Routes = [
         loadComponent: () => import('./return-page/return-page').then((m) => m.ReturnPage),
       },
       {
+        path: 'notifications',
+        title: 'account.notifications',
+        loadComponent: () => import('./notifications/notifications').then((m) => m.Notifications),
+      },
+      {
         path: 'wishlist',
         title: 'store.wishlist',
         loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),

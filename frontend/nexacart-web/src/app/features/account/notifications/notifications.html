@@ -1,0 +1,52 @@
+<header>
+  <h1 #heading tabindex="-1">{{ t('account.notifications') }}</h1>
+  @if (lastId(); as id) {
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [attr.aria-disabled]="busy()"
+      (click)="readAll(id)"
+    >
+      {{ t('notifications.readAll') }}
+    </button>
+  }
+</header>
+
+@if (error(); as key) {
+  <p class="alert" role="alert">{{ t(key) }}</p>
+}
+
+@if (notifications.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="notifications.reload()" />
+} @else if (shown(); as list) {
+  @if (list.items.length > 0) {
+    <ul>
+      @for (notification of list.items; track notification.id) {
+        @let words = wordsOf(notification.type);
+        <li [class.unread]="!notification.isRead">
+          <div>
+            <p>
+              <a [routerLink]="['/account/orders', notification.orderId]"
+                >{{ words[0] }}<bdi>{{ notification.orderNumber }}</bdi
+                >{{ words[1] }}</a
+              >
+            </p>
+            <p class="soft">
+              <bdi>{{ i18n.formatDateTime(notification.createdAt) }}</bdi>
+            </p>
+          </div>
+          @if (!notification.isRead) {
+            <span class="badge">{{ t('notifications.new') }}</span>
+          }
+        </li>
+      }
+    </ul>
+    <app-pager [page]="list.page" [totalPages]="list.totalPages" (moved)="focusHeading()" />
+  } @else if (list.totalCount > 0) {
+    <!-- The address has a page after the last one. -->
+    <a class="link" [routerLink]="[]" (click)="focusHeading()">{{ t('list.firstPage') }}</a>
+  } @else {
+    <p>{{ t('notifications.none') }}</p>
+  }
+}

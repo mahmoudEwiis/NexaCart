@@ -3,10 +3,12 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -16,6 +18,7 @@ import { errorKey } from '../../../core/api/models/api-error';
 import { CartService } from '../../../core/cart/cart.service';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { Order, addressOf, hasInvoice } from '../../../core/orders/order.models';
 import { OrderService } from '../../../core/orders/order.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
@@ -52,6 +55,7 @@ export class OrderPage {
   private readonly orders = inject(OrderService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
   protected readonly addressOf = addressOf;
@@ -77,6 +81,16 @@ export class OrderPage {
   protected readonly error = signal<TranslationKey | null>(null);
   /** Whether this order was just cancelled here. */
   protected readonly cancelled = linkedSignal({ source: this.id, computation: () => false });
+
+  constructor() {
+    // Whoever sees the order, also after an email, knows what the notifications say.
+    effect(() => {
+      if (this.order.hasValue()) {
+        const { id } = this.order.value();
+        untracked(() => void this.notifications.readOrder(id));
+      }
+    });
+  }
 
   /** Fills the cart, where the customer sees today's prices and what didn't fit. */
   protected async reorder(order: Order): Promise<void> {

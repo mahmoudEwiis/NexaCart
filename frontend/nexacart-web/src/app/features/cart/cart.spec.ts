@@ -171,7 +171,9 @@ describe('cart', () => {
       expect(text('.subtotal')).toBe('SubtotalEGP 300');
       expect(page.querySelector('.summary a')?.getAttribute('href')).toBe('/checkout');
       expect(badge()).toBe('3');
-      expect(page.querySelector('header .cart')?.getAttribute('aria-label')).toBe('Cart, items: 3');
+      expect(page.querySelector('header a[href="/cart"]')?.getAttribute('aria-label')).toBe(
+        'Cart, items: 3',
+      );
       expect(cartCalls()).toEqual(['GET cart']);
     });
 

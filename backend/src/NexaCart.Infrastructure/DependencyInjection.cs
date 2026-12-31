@@ -11,6 +11,7 @@ using NexaCart.Application.Carts;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Coupons;
 using NexaCart.Application.Inventory;
+using NexaCart.Application.Notifications;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Payments;
 using NexaCart.Application.Returns;
@@ -27,6 +28,7 @@ using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Identity;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Inventory;
+using NexaCart.Infrastructure.Notifications;
 using NexaCart.Infrastructure.Orders;
 using NexaCart.Infrastructure.Payments;
 using NexaCart.Infrastructure.Persistence;
@@ -164,6 +166,10 @@ public static class DependencyInjection
                 ? ActivatorUtilities.CreateInstance<FileEmailSender>(provider)
                 : ActivatorUtilities.CreateInstance<SmtpEmailSender>(provider));
         services.AddHostedService<EmailDispatcher>();
+        services.AddSingleton<OrderEmails>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationEmails, NotificationEmails>();
+        services.AddHostedService<NotificationEmailWatcher>();
 
         services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>("database");
 

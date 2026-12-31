@@ -41,8 +41,12 @@
     <div class="actions">
       <app-language-switch />
       <app-account-menu />
+      @if (user()) {
+        <app-notification-bell />
+      }
       <a
-        class="icon-button"
+        class="icon-button wishlist"
+        [class.in-menu]="user()"
         routerLink="/account/wishlist"
         [attr.aria-label]="t('store.wishlist')"
         [title]="t('store.wishlist')"
@@ -50,7 +54,7 @@
         <i class="pi pi-heart" aria-hidden="true"></i>
       </a>
       <a
-        class="icon-button cart"
+        class="icon-button"
         routerLink="/cart"
         [attr.aria-label]="
           cartCount() ? t('cart.withCount', { count: cartCount() }) : t('store.cart')

@@ -1,4 +1,5 @@
 using NexaCart.Domain.Common;
+using NexaCart.Domain.Notifications;
 using NexaCart.Domain.Orders;
 
 namespace NexaCart.UnitTests.Orders;
@@ -187,6 +188,25 @@ public class OrderTests
         };
 
         Assert.Equal(paid, item.PaidFor(quantity));
+    }
+
+    [Fact]
+    public void Customer_is_told_about_the_last_step()
+    {
+        var order = NewOrder(PaymentMethod.CashOnDelivery);
+        Assert.Throws<ArgumentException>(() => Notification.About(order, Start));
+
+        Move(order, OrderStatus.Confirmed, OrderStatus.Processing);
+        var notification = Notification.About(order, Start);
+        Assert.Equal((CustomerId, NotificationType.OrderProcessing), (notification.UserId, notification.Type));
+        Assert.Equal((Start, null), (notification.EmailDueAt, notification.ReadAt));
+
+        Move(order, OrderStatus.Cancelled);
+        Assert.Equal(NotificationType.OrderCancelled, Notification.About(order, Start).Type);
+
+        var unpaid = NewOrder(PaymentMethod.Online);
+        unpaid.ChangeStatus(OrderStatus.Cancelled, OrderActor.System, userId: null, note: null, Start);
+        Assert.Equal(NotificationType.OrderNotPaid, Notification.About(unpaid, Start).Type);
     }
 
     private static void Move(Order order, params OrderStatus[] statuses)

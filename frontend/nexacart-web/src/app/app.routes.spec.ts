@@ -18,6 +18,7 @@ function answerTo(path: string): unknown {
       return { name: 'NexaCart API', version: '1.2.3' };
     case 'products':
     case 'wishlist':
+    case 'notifications':
     case 'admin/products':
       return { items: [], page: 1, totalCount: 0, totalPages: 0 };
     default:

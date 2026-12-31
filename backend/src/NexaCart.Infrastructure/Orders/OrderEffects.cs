@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Inventory;
+using NexaCart.Domain.Notifications;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Payments;
 using NexaCart.Infrastructure.Coupons;
@@ -37,6 +38,9 @@ internal sealed class OrderEffects(
             await coupons.ReleaseAsync(order.Id, cancellationToken);
             await EndPaymentsAsync(order.Id, cancellationToken);
         }
+
+        db.Notifications.Add(Notification.About(order, clock.GetUtcNow()));
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>Nobody has to pay a cancelled order, and who already did gets the money back.</summary>

@@ -64,6 +64,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Email:WebBaseUrl", "http://localhost:4300");
         builder.UseSetting("Email:PickupDirectory", "unused");
         builder.UseSetting("Email:LinkCooldownSeconds", "0");
+        // The tests send the emails of notifications themselves.
+        builder.UseSetting("Email:CheckSeconds", "3600");
         builder.UseSetting("Images:Directory", _uploads.FullName);
         // The tests decide themselves when to look for unpaid orders.
         builder.UseSetting("Payments:CheckSeconds", "3600");
