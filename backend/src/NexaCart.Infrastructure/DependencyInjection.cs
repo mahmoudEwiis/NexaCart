@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
@@ -11,6 +12,7 @@ using NexaCart.Application.Catalog;
 using NexaCart.Application.Coupons;
 using NexaCart.Application.Inventory;
 using NexaCart.Application.Orders;
+using NexaCart.Application.Payments;
 using NexaCart.Application.Settings;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
@@ -24,6 +26,7 @@ using NexaCart.Infrastructure.Identity;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Inventory;
 using NexaCart.Infrastructure.Orders;
+using NexaCart.Infrastructure.Payments;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Interceptors;
 using NexaCart.Infrastructure.Settings;
@@ -105,6 +108,21 @@ public static class DependencyInjection
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderAdminService, OrderAdminService>();
         services.AddScoped<IWishlistService, WishlistService>();
+
+        services.AddOptions<PaymentOptions>()
+            .Bind(configuration.GetSection(PaymentOptions.SectionName))
+            .Validate<IEnumerable<IPaymentGateway>>(
+                (options, gateways) => string.IsNullOrEmpty(options.Provider)
+                    || gateways.Any(gateway => gateway.Name == options.Provider),
+                "Payments:Provider isn't the name of a payment gateway.")
+            .Validate<IHostEnvironment>(
+                (options, environment) => options.Provider != FakePaymentGateway.GatewayName
+                    || environment.IsDevelopment(),
+                "The fake payment gateway gives everything away, so it only works in development.")
+            .ValidateOnStart();
+        services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
+        services.AddSingleton<PaymentGateways>();
+        services.AddScoped<IPaymentService, PaymentService>();
 
         services.AddOptions<ImageOptions>()
             .Bind(configuration.GetSection(ImageOptions.SectionName))

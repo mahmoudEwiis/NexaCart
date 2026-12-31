@@ -239,10 +239,6 @@ public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
         AssertError(await PlaceAsync(tooFar, 160), HttpStatusCode.UnprocessableEntity, "no_delivery");
         AssertError(await PreviewAsync(tooFar), HttpStatusCode.UnprocessableEntity, "no_delivery");
 
-        AssertError(
-            await PlaceAsync(customer, 160, paymentMethod: "Online"),
-            HttpStatusCode.UnprocessableEntity,
-            "payment_method_unavailable");
         await AssertNothingHappenedAsync(customer, variantId, stock: 5);
     }
 

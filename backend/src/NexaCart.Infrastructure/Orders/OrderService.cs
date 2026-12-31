@@ -11,6 +11,7 @@ using NexaCart.Domain.Orders;
 using NexaCart.Domain.Shipping;
 using NexaCart.Infrastructure.Carts;
 using NexaCart.Infrastructure.Coupons;
+using NexaCart.Infrastructure.Payments;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
 
@@ -23,6 +24,7 @@ internal sealed class OrderService(
     CouponLedger coupons,
     OrderEffects effects,
     IStoreSettingsService settings,
+    PaymentGateways gateways,
     OrderReader reader,
     TimeProvider clock) : IOrderService
 {
@@ -39,14 +41,19 @@ internal sealed class OrderService(
             ? new CouponResult(applied.Problem, applied.Discount, applied.FreeShipping)
             : null;
         var price = await CalculateAsync(cart, address, coupon, cancellationToken);
-        return new OrderPreviewResponse(cart, cart.CanCheckout ? price : null);
+        return new OrderPreviewResponse(
+            cart,
+            cart.CanCheckout ? price : null,
+            gateways.Active is null || price.GrandTotal == 0
+                ? [PaymentMethod.CashOnDelivery]
+                : [PaymentMethod.CashOnDelivery, PaymentMethod.Online]);
     }
 
     public async Task<PlacedOrder> PlaceAsync(
         int userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken)
     {
         // An order that waits for a payment nobody can make would keep its stock forever.
-        if (request.PaymentMethod != PaymentMethod.CashOnDelivery)
+        if (request.PaymentMethod == PaymentMethod.Online && gateways.Active is null)
         {
             throw OrderErrors.PaymentMethodUnavailable();
         }
@@ -167,6 +174,13 @@ internal sealed class OrderService(
             throw OrderErrors.TotalChanged();
         }
 
+        var isOnline = request.PaymentMethod == PaymentMethod.Online;
+        if (isOnline && price.GrandTotal == 0)
+        {
+            throw OrderErrors.NothingToPay();
+        }
+
+        var paymentWindow = TimeSpan.FromMinutes((await settings.GetAsync(cancellationToken)).PaymentWindowMinutes);
         var now = clock.GetUtcNow();
         var order = Order.Place(
             new OrderDetails(
@@ -176,7 +190,8 @@ internal sealed class OrderService(
                 request.PaymentMethod,
                 Copy(address),
                 [.. cart.Items.Select((item, index) => Copy(item, applied?.Shares[index] ?? 0))],
-                applied?.Coupon!.Code),
+                applied?.Coupon!.Code,
+                isOnline ? now + paymentWindow : null),
             price,
             now);
         db.Orders.Add(order);

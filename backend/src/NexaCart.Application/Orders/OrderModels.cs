@@ -46,7 +46,9 @@ public sealed class CancelOrderRequestValidator : AbstractValidator<CancelOrderR
 /// <summary>What the customer would order now, and what it would cost.</summary>
 /// <param name="Cart">With today's prices.</param>
 /// <param name="Price">Null when something in the cart can't be ordered as it is.</param>
-public sealed record OrderPreviewResponse(CartResponse Cart, OrderPrice? Price);
+/// <param name="PaymentMethods">How it can be paid.</param>
+public sealed record OrderPreviewResponse(
+    CartResponse Cart, OrderPrice? Price, IReadOnlyList<PaymentMethod> PaymentMethods);
 
 /// <summary>Newest first.</summary>
 public sealed record MyOrdersQuery : PageRequest;
@@ -99,7 +101,8 @@ public sealed record OrderStepResponse(OrderStatus Status, DateTimeOffset Create
 
 /// <summary>
 /// TaxTotal is already in the grand total. History starts with the oldest step. Shipment is null until the order is
-/// shipped, and CanCancel says whether the customer can still cancel it.
+/// shipped, and CanCancel says whether the customer can still cancel it. PayBefore is only there while the order waits for
+/// an online payment.
 /// </summary>
 public sealed record OrderResponse(
     int Id,
@@ -117,7 +120,8 @@ public sealed record OrderResponse(
     DateTimeOffset CreatedAt,
     IReadOnlyList<OrderStepResponse> History,
     ShipmentResponse? Shipment,
-    bool CanCancel);
+    bool CanCancel,
+    DateTimeOffset? PayBefore);
 
 /// <summary>IsNew is false when an earlier attempt had already placed the order.</summary>
 public sealed record PlacedOrder(OrderResponse Order, bool IsNew);

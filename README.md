@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Next come online payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. The API can start online payments with a test provider that takes no money. Next comes their confirmation.
 
 | Part | Built with |
 |---|---|
@@ -229,6 +229,18 @@ A product has up to 10 images, one of them primary. A category has one image, an
 - JPEG, PNG and WebP files are accepted, up to 10 MB and 25 megapixels. The content is checked, not the file name.
 - Every image is drawn again and saved as WebP in two sizes, up to 1600 and 400 pixels. Hidden data, such as where a photo was taken, is not kept.
 - During development the files are in `backend/src/NexaCart.API/uploads`. Elsewhere, set `Images__Directory` to a folder that survives a new release.
+
+## Online payments
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/v1/payments/checkout` | Returns the page where a waiting online order can be paid |
+| `GET /api/v1/payments/{id}` | Returns one of the customer's payments |
+
+- `Payments:Provider` names the provider. Without it, customers can only pay in cash.
+- During development it is `Fake`, which takes no money. The API refuses to start with it anywhere else.
+- An online order has to be paid within the time in the store's settings, 30 minutes at first.
+- Asking again while a payment is pending returns the same payment, so nobody pays twice.
 
 ## API responses
 

@@ -20,6 +20,11 @@ public sealed partial class GlobalExceptionHandler(
         {
             LogUnhandledException(logger, exception);
         }
+        else if (exception is ServiceUnavailableException unavailable)
+        {
+            // Nobody did anything wrong, but somebody has to know.
+            LogServiceUnavailable(logger, unavailable.Code, exception);
+        }
 
         httpContext.Response.StatusCode = problem.Status!.Value;
         var context = new ProblemDetailsContext
@@ -62,9 +67,13 @@ public sealed partial class GlobalExceptionHandler(
         ForbiddenException => StatusCodes.Status403Forbidden,
         NotFoundException => StatusCodes.Status404NotFound,
         ConflictException or InvalidStateException => StatusCodes.Status409Conflict,
+        ServiceUnavailableException => StatusCodes.Status503ServiceUnavailable,
         _ => StatusCodes.Status422UnprocessableEntity
     };
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception")]
     private static partial void LogUnhandledException(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "An external service failed: {Code}")]
+    private static partial void LogServiceUnavailable(ILogger logger, string code, Exception exception);
 }

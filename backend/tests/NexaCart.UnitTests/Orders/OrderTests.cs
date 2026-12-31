@@ -131,6 +131,29 @@ public class OrderTests
         () => Order.Place(
             Details(PaymentMethod.CashOnDelivery), OrderPrice.Calculate([new(250, 2)], 60, null, 14, discount: 10), Start));
 
+    [Fact]
+    public void Only_an_online_order_waits_for_its_payment()
+    {
+        var online = NewOrder(PaymentMethod.Online);
+        Assert.True(online.IsWaitingForPayment);
+        Assert.Equal(Start.AddMinutes(30), online.ReservationExpiresAt);
+
+        online.ChangeStatus(OrderStatus.Confirmed, OrderActor.System, userId: null, note: null, Start);
+        Assert.False(online.IsWaitingForPayment);
+        Assert.False(NewOrder(PaymentMethod.CashOnDelivery).IsWaitingForPayment);
+    }
+
+    [Theory]
+    [InlineData(PaymentMethod.Online, false)]
+    [InlineData(PaymentMethod.CashOnDelivery, true)]
+    public void Time_limit_belongs_to_online_payments(PaymentMethod paymentMethod, bool hasLimit)
+    {
+        var details = Details(paymentMethod) with { ReservationExpiresAt = hasLimit ? Start.AddMinutes(30) : null };
+
+        Assert.Throws<ArgumentException>(
+            () => Order.Place(details, OrderPrice.Calculate([new(250, 2)], 60, null, 14), Start));
+    }
+
     private static void Move(Order order, params OrderStatus[] statuses)
     {
         foreach (var status in statuses)
@@ -157,5 +180,6 @@ public class OrderTests
             Street = "Makram Ebeid",
             BuildingNumber = "1"
         },
-        [new OrderItem { ProductVariantId = 1, Sku = "SHIRT-S", ProductName = "Shirt", UnitPrice = 250, Quantity = 2 }]);
+        [new OrderItem { ProductVariantId = 1, Sku = "SHIRT-S", ProductName = "Shirt", UnitPrice = 250, Quantity = 2 }],
+        ReservationExpiresAt: paymentMethod == PaymentMethod.Online ? Start.AddMinutes(30) : null);
 }

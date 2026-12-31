@@ -1,0 +1,34 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NexaCart.Application.Payments;
+using NexaCart.Domain.Orders;
+using NexaCart.Domain.Payments;
+
+namespace NexaCart.Infrastructure.Persistence.Configurations;
+
+internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
+{
+    public void Configure(EntityTypeBuilder<Payment> builder)
+    {
+        builder.ToTable("Payments", table => table.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0"));
+        builder.Property(payment => payment.Provider).HasMaxLength(PaymentRules.ProviderMaxLength).IsUnicode(false);
+        builder.Property(payment => payment.Currency).HasMaxLength(3).IsFixedLength().IsUnicode(false);
+        builder.Property(payment => payment.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+        builder.Property(payment => payment.ProviderReference)
+            .HasMaxLength(PaymentRules.ProviderReferenceMaxLength).IsUnicode(false);
+        builder.Property(payment => payment.CheckoutUrl).HasMaxLength(PaymentRules.CheckoutUrlMaxLength);
+
+        builder.HasIndex(payment => payment.Reference).IsUnique();
+        // Filtered by itself, because the reference can be null.
+        builder.HasIndex(payment => new { payment.Provider, payment.ProviderReference }).IsUnique();
+        // The last line of defence against paying an order twice.
+        builder.HasIndex(payment => payment.OrderId, "IX_Payments_OrderId_Pending")
+            .IsUnique()
+            .HasFilter($"[Status] = '{nameof(PaymentStatus.Pending)}'");
+        builder.HasIndex(payment => payment.OrderId);
+
+        builder.HasOne<Order>().WithMany()
+            .HasForeignKey(payment => payment.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -10,6 +10,7 @@ namespace NexaCart.Domain.Orders;
 /// <param name="Address">Where it goes.</param>
 /// <param name="Items">At least one.</param>
 /// <param name="CouponCode">Null without a coupon.</param>
+/// <param name="ReservationExpiresAt">How long the stock waits for an online payment. Null for cash.</param>
 public sealed record OrderDetails(
     string Number,
     Guid IdempotencyKey,
@@ -17,7 +18,8 @@ public sealed record OrderDetails(
     PaymentMethod PaymentMethod,
     OrderAddress Address,
     IReadOnlyCollection<OrderItem> Items,
-    string? CouponCode = null);
+    string? CouponCode = null,
+    DateTimeOffset? ReservationExpiresAt = null);
 
 /// <summary>What a customer bought. The amounts are those of the moment it was placed, whatever changes later.</summary>
 public sealed class Order : IAuditable
@@ -56,6 +58,11 @@ public sealed class Order : IAuditable
     /// <summary>What it was called when the order was placed. Null without a coupon.</summary>
     public string? CouponCode { get; private init; }
 
+    /// <summary>
+    /// When an order that is paid online stops waiting for its payment. Null for cash, which waits until the delivery.
+    /// </summary>
+    public DateTimeOffset? ReservationExpiresAt { get; private init; }
+
     /// <summary>When the store got the money. Cash can come days after the delivery, with the carrier.</summary>
     public DateTimeOffset? PaidAt { get; private set; }
 
@@ -78,6 +85,9 @@ public sealed class Order : IAuditable
     public bool CanCollectPayment =>
         PaymentMethod == PaymentMethod.CashOnDelivery && Status == OrderStatus.Delivered && PaidAt is null;
 
+    /// <summary>Whether it has to be paid online before the store does anything.</summary>
+    public bool IsWaitingForPayment => PaymentMethod == PaymentMethod.Online && Status == OrderStatus.Pending;
+
     /// <summary>Whether the customer can still change their mind.</summary>
     public bool CanBeCancelledByCustomer =>
         OrderLifecycle.Find(Status, OrderStatus.Cancelled, PaymentMethod, OrderActor.Customer) is not null;
@@ -89,6 +99,11 @@ public sealed class Order : IAuditable
         ArgumentOutOfRangeException.ThrowIfNotEqual(
             details.Items.Sum(item => item.DiscountAmount), price.DiscountTotal, nameof(price));
 
+        if (details.ReservationExpiresAt is null == (details.PaymentMethod == PaymentMethod.Online))
+        {
+            throw new ArgumentException("Only an online payment has a time limit, and it needs one.", nameof(details));
+        }
+
         var order = new Order
         {
             Number = details.Number,
@@ -98,6 +113,7 @@ public sealed class Order : IAuditable
             Address = details.Address,
             Status = OrderStatus.Pending,
             CouponCode = details.CouponCode,
+            ReservationExpiresAt = details.ReservationExpiresAt,
             Subtotal = price.Subtotal,
             DiscountTotal = price.DiscountTotal,
             ShippingFee = price.ShippingFee,
