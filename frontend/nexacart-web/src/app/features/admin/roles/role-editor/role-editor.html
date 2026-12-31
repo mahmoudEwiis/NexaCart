@@ -1,0 +1,53 @@
+<h1>
+  <bdi>{{ title() }}</bdi>
+</h1>
+@if (data.error(); as error) {
+  <app-load-error [error]="error" (retry)="data.reload()" />
+} @else if (!data.isLoading()) {
+  @let saved = role();
+  @if (saved && !saved.canChange) {
+    <p>{{ t('roles.superAdmin') }}</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="submission.submit()">
+    @if (!saved?.isBuiltIn) {
+      <app-text-field name="name" label="roles.name" [control]="form.controls.name" />
+    }
+    <section aria-labelledby="permissions-heading">
+      <h2 id="permissions-heading">{{ t('roles.permissions') }}</h2>
+      <app-permission-picker
+        name="permissions"
+        label="roles.permissions"
+        hint="roles.permissions.hint"
+        [required]="false"
+        [readOnly]="saved?.canChange === false"
+        [control]="form.controls.permissions"
+      />
+    </section>
+    @if (submission.error() ?? deleteError(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <div class="buttons">
+      @if (saved?.canChange !== false) {
+        <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+      }
+      <a pButton severity="secondary" routerLink="/admin/roles">{{
+        t(saved?.canChange === false ? 'orders.back' : 'form.cancel')
+      }}</a>
+      @if (saved && !saved.isBuiltIn && saved.employeeCount === 0) {
+        <button pButton type="button" severity="danger" [outlined]="true" (click)="delete(saved)">
+          {{ t('roles.delete') }}
+        </button>
+      }
+    </div>
+    @if (saved && saved.employeeCount > 0 && saved.canChange) {
+      <p class="soft">{{ t('roles.affects', { count: saved.employeeCount }) }}</p>
+    }
+  </form>
+}
+
+<app-confirm-dialog #leaving heading="product.leave" action="product.leave.action">
+  <p>{{ t('roles.leave.text') }}</p>
+</app-confirm-dialog>
+<app-confirm-dialog #deletion heading="roles.delete" action="form.delete">
+  <p>{{ t('roles.delete.text') }}</p>
+</app-confirm-dialog>

@@ -1,0 +1,26 @@
+<div class="header">
+  <h1>{{ t('admin.roles') }}</h1>
+  <a pButton routerLink="new">{{ t('roles.add') }}</a>
+</div>
+
+@if (roles.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="roles.reload()" />
+} @else if (roles.hasValue()) {
+  <ul class="list">
+    @for (role of roles.value(); track role.id) {
+      <li class="row order">
+        <div class="text">
+          <p>
+            <a class="name" [routerLink]="[role.id]"
+              ><bdi>{{ roleNameOf(role.name, t) }}</bdi></a
+            >
+          </p>
+          <p class="soft">{{ allowed(role) }}</p>
+        </div>
+        <div class="end">
+          <p>{{ t('roles.employeeCount', { count: role.employeeCount }) }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+}

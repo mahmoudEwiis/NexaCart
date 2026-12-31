@@ -53,7 +53,7 @@ public sealed class AuditLogTests(ApiFactory factory) : AuthTestBase(factory)
         var entry = Assert.Single(await GetEntriesAsync($"action=employee.created&entityId={userId}"));
 
         Assert.Equal(JsonValueKind.Null, entry.GetProperty("userId").ValueKind);
-        Assert.Equal(Roles.SuperAdmin, entry.GetProperty("details").GetProperty("role").GetString());
+        Assert.Equal(Roles.SuperAdmin, entry.GetProperty("details").GetProperty("roles")[0].GetString());
     }
 
     [Fact]

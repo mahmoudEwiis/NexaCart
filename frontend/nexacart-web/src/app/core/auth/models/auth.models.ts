@@ -79,3 +79,14 @@ export interface LinkToken {
   readonly userId: number;
   readonly token: string;
 }
+
+/** The same limit as AccountStatusRequestValidator in the API. */
+export const REASON_MAX_LENGTH = 500;
+
+/** Why somebody can't sign in. Only employees see it. */
+export interface AccountDeactivation {
+  readonly reason: string | null;
+  /** Null when the system did it. */
+  readonly userName: string | null;
+  readonly createdAt: string;
+}

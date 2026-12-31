@@ -73,6 +73,11 @@ export class I18nService {
     }).format(new Date(value));
   }
 
+  /** Such as "Orders and Stock". */
+  formatList(items: readonly string[]): string {
+    return new Intl.ListFormat(this.language()).format(items);
+  }
+
   /** The day of a moment, without its time. */
   formatDay(value: string): string {
     return new Intl.DateTimeFormat(LOCALES[this.language()], { dateStyle: 'medium' }).format(

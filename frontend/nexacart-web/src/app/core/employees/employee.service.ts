@@ -1,0 +1,43 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { PagedResult } from '../api/models/api.models';
+import { ApiService } from '../api/services/api.service';
+import { Employee, EmployeeFilter, EmployeeSummary, Invitation } from './employee.models';
+
+/** The people who work in the store. */
+@Injectable({ providedIn: 'root' })
+export class EmployeeService {
+  private readonly api = inject(ApiService);
+
+  /** The newest first. */
+  find(filter: EmployeeFilter): Observable<PagedResult<EmployeeSummary>> {
+    return this.api.get(['admin', 'users'], { ...filter });
+  }
+
+  get(id: number): Observable<Employee> {
+    return this.api.get(['admin', 'users', id]);
+  }
+
+  /** Adds an employee, who gets an email with a link to choose a password. */
+  invite(invitation: Invitation): Observable<Employee> {
+    return this.api.post(['admin', 'users'], invitation);
+  }
+
+  resendInvitation(id: number): Observable<void> {
+    return this.api.post(['admin', 'users', id, 'invitation']);
+  }
+
+  /** Replaces all roles. */
+  setRoles(id: number, roleIds: readonly number[]): Observable<Employee> {
+    return this.api.put(['admin', 'users', id, 'roles'], { roleIds });
+  }
+
+  activate(id: number): Observable<Employee> {
+    return this.api.patch(['admin', 'users', id, 'status'], { isActive: true });
+  }
+
+  /** Signs the employee out everywhere. */
+  deactivate(id: number, reason: string): Observable<Employee> {
+    return this.api.patch(['admin', 'users', id, 'status'], { isActive: false, reason });
+  }
+}

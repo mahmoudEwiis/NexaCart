@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Common.Models;
@@ -12,14 +10,8 @@ using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Customers;
 
-internal sealed class CustomerAdminService(
-    ApplicationDbContext db, SessionService sessions, IAuditLog audit, TimeProvider clock) : ICustomerAdminService
+internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatus status) : ICustomerAdminService
 {
-    /// <summary>The name of users in the audit log.</summary>
-    private const string EntityName = "User";
-
-    private sealed record StatusDetails(string? Reason);
-
     public async Task<PagedResult<CustomerSummary>> GetAllAsync(
         CustomersQuery query, CancellationToken cancellationToken)
     {
@@ -76,11 +68,11 @@ internal sealed class CustomerAdminService(
             more.Cancelled,
             more.Returned,
             more.Paid,
-            summary.IsActive ? null : await FindDeactivationAsync(id, cancellationToken));
+            summary.IsActive ? null : await status.FindDeactivationAsync(id, cancellationToken));
     }
 
     public async Task<CustomerResponse> ChangeStatusAsync(
-        int id, CustomerStatusRequest request, CancellationToken cancellationToken)
+        int id, AccountStatusRequest request, CancellationToken cancellationToken)
     {
         if (!await Customers().AnyAsync(user => user.Id == id, cancellationToken))
         {
@@ -95,33 +87,11 @@ internal sealed class CustomerAdminService(
 
         await db.InTransactionAsync(async ct =>
         {
-            var now = clock.GetUtcNow();
-            var stamp = Guid.NewGuid().ToString();
-            // The stamp makes Identity refuse to save a user that it loaded before this change.
-            var changed = await db.Users
-                .Where(user => user.Id == id && user.IsActive != request.IsActive)
-                .ExecuteUpdateAsync(
-                    set => set
-                        .SetProperty(user => user.IsActive, request.IsActive)
-                        .SetProperty(user => user.ConcurrencyStamp, stamp)
-                        .SetProperty(user => user.UpdatedAt, now),
-                    ct) > 0;
-            if (!changed)
-            {
-                return false;
-            }
-
-            if (!request.IsActive)
-            {
-                await sessions.RevokeAllAsync(id, exceptId: null, ct);
-            }
-
-            audit.Record(
-                request.IsActive ? AuditActions.CustomerActivated : AuditActions.CustomerDeactivated,
-                EntityName,
+            await status.ChangeAsync(
                 id,
-                new StatusDetails(request.Reason.TrimToNull()));
-            await db.SaveChangesAsync(ct);
+                request,
+                request.IsActive ? AuditActions.CustomerActivated : AuditActions.CustomerDeactivated,
+                ct);
             return true;
         }, cancellationToken);
 
@@ -149,33 +119,4 @@ internal sealed class CustomerAdminService(
             user.IsActive,
             db.Orders.Count(order => order.UserId == user.Id),
             user.CreatedAt));
-
-    private async Task<DeactivationResponse?> FindDeactivationAsync(int id, CancellationToken cancellationToken)
-    {
-        var entityId = id.ToString(CultureInfo.InvariantCulture);
-        var entry = await db.AuditLogs
-            .Where(entry => entry.EntityName == EntityName
-                && entry.EntityId == entityId
-                && entry.Action == AuditActions.CustomerDeactivated)
-            .OrderByDescending(entry => entry.Id)
-            .Select(entry => new
-            {
-                entry.Details,
-                entry.CreatedAt,
-                UserName = db.Users
-                    .Where(user => user.Id == entry.UserId)
-                    .Select(user => user.FullName)
-                    .FirstOrDefault()
-            })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (entry is null)
-        {
-            return null;
-        }
-
-        var details = entry.Details is null
-            ? null
-            : JsonSerializer.Deserialize<StatusDetails>(entry.Details, JsonSerializerOptions.Web);
-        return new DeactivationResponse(details?.Reason, entry.UserName, entry.CreatedAt);
-    }
 }

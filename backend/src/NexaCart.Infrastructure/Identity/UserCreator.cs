@@ -10,19 +10,32 @@ namespace NexaCart.Infrastructure.Identity;
 
 internal sealed class UserCreator(ApplicationDbContext db, UserManager<ApplicationUser> users, IAuditLog audit)
 {
-    /// <summary>Creates the user and assigns the role together, so no user is ever left without a role.</summary>
+    /// <summary>Creates a user with one role.</summary>
     /// <param name="template">The values of the new user. It isn't saved itself, because a retry needs a new one.</param>
     /// <param name="password">A password that follows the rules in <see cref="UserRules"/>.</param>
     /// <param name="role">One of <see cref="Roles"/>.</param>
     /// <param name="cancellationToken">Stops the work.</param>
+    public Task<ApplicationUser> CreateAsync(
+        ApplicationUser template, string password, string role, CancellationToken cancellationToken) =>
+        CreateAsync(template, password, _ => Task.FromResult<IReadOnlyList<string>>([role]), cancellationToken);
+
+    /// <summary>Creates the user and assigns the roles together, so no user is ever left without a role.</summary>
+    /// <param name="template">The values of the new user. It isn't saved itself, because a retry needs a new one.</param>
+    /// <param name="password">Null when the user chooses it later, with an emailed link.</param>
+    /// <param name="findRoles">Returns the names of the roles, in the transaction that creates the user.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
     public async Task<ApplicationUser> CreateAsync(
-        ApplicationUser template, string password, string role, CancellationToken cancellationToken)
+        ApplicationUser template,
+        string? password,
+        Func<CancellationToken, Task<IReadOnlyList<string>>> findRoles,
+        CancellationToken cancellationToken)
     {
         var email = template.Email!.Trim();
         try
         {
             return await db.InTransactionAsync(async ct =>
             {
+                var roles = await findRoles(ct);
                 var user = new ApplicationUser
                 {
                     FullName = template.FullName.Trim(),
@@ -32,12 +45,14 @@ internal sealed class UserCreator(ApplicationDbContext db, UserManager<Applicati
                     PhoneNumber = template.PhoneNumber,
                     Language = template.Language
                 };
-                ThrowIfFailed(await users.CreateAsync(user, password));
-                ThrowIfFailed(await users.AddToRoleAsync(user, role));
+                ThrowIfFailed(password is null
+                    ? await users.CreateAsync(user)
+                    : await users.CreateAsync(user, password));
+                ThrowIfFailed(await users.AddToRolesAsync(user, roles));
 
-                if (role != Roles.Customer)
+                if (roles.Any(role => role != Roles.Customer))
                 {
-                    audit.Record(AuditActions.EmployeeCreated, "User", user.Id, new { role });
+                    audit.Record(AuditActions.EmployeeCreated, "User", user.Id, new { roles });
                     await db.SaveChangesAsync(ct);
                 }
 

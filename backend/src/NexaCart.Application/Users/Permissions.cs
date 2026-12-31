@@ -48,4 +48,28 @@ public static class Permissions
         SalesReportsRead, ProductReportsRead, InventoryReportsRead,
         UsersRead, UsersManage, RolesManage, SettingsManage, AuditRead
     ];
+
+    /// <summary>What a permission is useless without: nobody can change what they can't open.</summary>
+    private static readonly Dictionary<string, string> _required = new()
+    {
+        [ProductsCreate] = ProductsRead,
+        [ProductsUpdate] = ProductsRead,
+        [ProductsDelete] = ProductsRead,
+        [InventoryAdjust] = InventoryRead,
+        [OrdersUpdateStatus] = OrdersRead,
+        [PaymentsRefund] = OrdersRead,
+        [CustomersManage] = CustomersRead,
+        [UsersManage] = UsersRead
+    };
+
+    /// <summary>
+    /// Adds what the chosen permissions need. All employees can read the dashboard, because it opens the admin area.
+    /// </summary>
+    public static IReadOnlyList<string> WithRequired(IEnumerable<string> permissions)
+    {
+        var chosen = permissions.ToHashSet();
+        chosen.UnionWith(chosen.Where(_required.ContainsKey).Select(permission => _required[permission]).ToList());
+        chosen.Add(DashboardRead);
+        return [.. All.Where(chosen.Contains)];
+    }
 }

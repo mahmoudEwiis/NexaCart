@@ -11,6 +11,25 @@ namespace NexaCart.Infrastructure.Email;
 /// <summary>Writes the emails about a user's account, in the user's language.</summary>
 internal sealed class AccountEmails(EmailQueue queue, IMemoryCache cache, IOptions<EmailOptions> options)
 {
+    /// <summary>What the token of an invitation is for. It works for one day, until the employee has a password.</summary>
+    public const string InvitationPurpose = "Invitation";
+
+    private static readonly Dictionary<string, EmailContent> InvitationContent = new()
+    {
+        [Languages.English] = new(
+            "Join the NexaCart team",
+            ["You were added as an employee of NexaCart. Choose a password to open the store's management. "
+            + "The link works for one day. After that, ask for a new one from \"Forgot your password?\" on the sign-in "
+            + "page. If you don't know why you got this email, ignore it."],
+            "Choose a password"),
+        [Languages.Arabic] = new(
+            "انضم إلى فريق NexaCart",
+            ["تمت إضافتك كموظف في NexaCart. اختر كلمة مرور لفتح إدارة المتجر. "
+            + "الرابط صالح لمدة يوم واحد، وبعده اطلب رابطًا جديدًا من \"نسيت كلمة المرور؟\" في صفحة تسجيل الدخول. "
+            + "إذا كنت لا تعرف سبب وصول هذه الرسالة، فتجاهلها."],
+            "اختيار كلمة المرور")
+    };
+
     private static readonly Dictionary<string, EmailContent> VerificationContent = new()
     {
         [Languages.English] = new(
@@ -52,6 +71,10 @@ internal sealed class AccountEmails(EmailQueue queue, IMemoryCache cache, IOptio
             + "إذا لم تكن أنت من غيّرها، فأعد تعيين كلمة المرور فورًا من صفحة تسجيل الدخول."],
             Button: null)
     };
+
+    /// <summary>Opens the same page as a reset, because both choose a password.</summary>
+    public void SendInvitation(ApplicationUser user, string token) =>
+        SendLink(user, InvitationContent[user.Language], "reset-password", token);
 
     public void SendVerification(ApplicationUser user, string token) =>
         SendLink(user, VerificationContent[user.Language], "verify-email", token);

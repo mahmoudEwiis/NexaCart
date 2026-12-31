@@ -1,0 +1,43 @@
+<h1>{{ t('employees.add') }}</h1>
+@if (roles.error(); as error) {
+  <app-load-error [error]="error" (retry)="roles.reload()" />
+} @else if (roles.hasValue()) {
+  <form [formGroup]="form" (ngSubmit)="submission.submit()">
+    <p>{{ t('employees.add.text') }}</p>
+    <app-text-field name="fullName" label="field.fullName" [control]="form.controls.fullName" />
+    <app-text-field name="email" type="email" label="field.email" [control]="form.controls.email" />
+    <app-text-field
+      name="phoneNumber"
+      type="tel"
+      label="field.phoneNumber"
+      hint="field.phoneNumber.hint"
+      [control]="form.controls.phoneNumber"
+    />
+    <app-select-field
+      name="language"
+      label="customers.language"
+      [options]="languages"
+      [control]="form.controls.language"
+    />
+    <app-role-picker
+      name="roleIds"
+      label="employees.roles"
+      hint="employees.roles.hint"
+      [roles]="roles.value()"
+      [control]="form.controls.roleIds"
+    />
+    @if (submission.error(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <div class="buttons">
+      <button pButton type="submit" [loading]="submission.busy()">
+        {{ t('employees.invite') }}
+      </button>
+      <a pButton severity="secondary" routerLink="/admin/users">{{ t('form.cancel') }}</a>
+    </div>
+  </form>
+}
+
+<app-confirm-dialog heading="product.leave" action="product.leave.action">
+  <p>{{ t('employees.leave.text') }}</p>
+</app-confirm-dialog>

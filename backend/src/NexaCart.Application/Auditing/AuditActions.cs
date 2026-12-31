@@ -9,7 +9,10 @@ public static class AuditActions
     public const string CouponCreated = "coupon.created";
     public const string CustomerActivated = "customer.activated";
     public const string CustomerDeactivated = "customer.deactivated";
+    public const string EmployeeActivated = "employee.activated";
     public const string EmployeeCreated = "employee.created";
+    public const string EmployeeDeactivated = "employee.deactivated";
+    public const string EmployeeRolesChanged = "employee.roles-changed";
     public const string OrderCashCollected = "order.cash-collected";
     public const string OrderShipmentChanged = "order.shipment-changed";
     public const string PasswordChanged = "password.changed";
@@ -21,6 +24,9 @@ public static class AuditActions
     public const string ReturnRejected = "return.rejected";
     public const string ReviewApproved = "review.approved";
     public const string ReviewRejected = "review.rejected";
+    public const string RoleChanged = "role.changed";
+    public const string RoleCreated = "role.created";
+    public const string RoleDeleted = "role.deleted";
     public const string SettingsChanged = "settings.changed";
     public const string ShippingRatesChanged = "shipping-rates.changed";
 }

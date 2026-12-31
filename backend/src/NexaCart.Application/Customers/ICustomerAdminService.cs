@@ -1,4 +1,5 @@
 using NexaCart.Application.Common.Models;
+using NexaCart.Application.Users;
 
 namespace NexaCart.Application.Customers;
 
@@ -14,5 +15,5 @@ public interface ICustomerAdminService
     /// nothing.
     /// </summary>
     Task<CustomerResponse> ChangeStatusAsync(
-        int id, CustomerStatusRequest request, CancellationToken cancellationToken);
+        int id, AccountStatusRequest request, CancellationToken cancellationToken);
 }

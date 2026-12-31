@@ -144,7 +144,7 @@ describe('account pages', () => {
       token: 'abc_-1',
       newPassword: 'N3w-password',
     });
-    expect(page.querySelector('main [role="status"]')?.textContent).toContain('was changed');
+    expect(page.querySelector('main [role="status"]')?.textContent).toContain('was saved');
   });
 
   it.each(['/reset-password', '/verify-email#userId=x&token=abc'])(

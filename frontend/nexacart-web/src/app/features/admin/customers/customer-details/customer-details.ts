@@ -24,7 +24,7 @@ import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Pager } from '../../../../shared/components/pager/pager';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { OrderRows } from '../../orders/order-rows/order-rows';
-import { DeactivateDialog } from '../deactivate-dialog/deactivate-dialog';
+import { DeactivateDialog } from '../../deactivate-dialog/deactivate-dialog';
 
 /** One customer, with the orders and whether the account may be used. */
 @Component({
@@ -101,7 +101,9 @@ export class CustomerDetails {
 
   protected async deactivate(customer: CustomerSummary): Promise<void> {
     this.clear();
-    const changed = await this.dialog().open(customer);
+    const changed = await this.dialog().open(customer.fullName, (reason) =>
+      this.service.deactivate(customer.id, reason),
+    );
     if (changed) {
       this.show(changed);
     }

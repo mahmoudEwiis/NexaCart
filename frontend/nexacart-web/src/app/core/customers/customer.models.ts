@@ -1,5 +1,4 @@
-/** The same limit as CustomerRules in the API. */
-export const REASON_MAX_LENGTH = 500;
+import { AccountDeactivation } from '../auth/models/auth.models';
 
 export interface CustomerFilter {
   /** A part of the name, the email or the phone number. */
@@ -31,9 +30,5 @@ export interface Customer {
   /** Without what the store gave back. */
   readonly paidTotal: number;
   /** Why the customer can't sign in. Null for an active account. */
-  readonly deactivation: {
-    readonly reason: string | null;
-    readonly userName: string | null;
-    readonly createdAt: string;
-  } | null;
+  readonly deactivation: AccountDeactivation | null;
 }

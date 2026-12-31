@@ -9,4 +9,7 @@ internal static class RoleIds
     public const int OrderManager = 4;
     public const int InventoryManager = 5;
     public const int Customer = 6;
+
+    /// <summary>Roles with a higher id were added by employees.</summary>
+    public const int LastBuiltIn = Customer;
 }

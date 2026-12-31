@@ -21,6 +21,9 @@ internal sealed class IdentityConfiguration :
     /// <summary>Named by Identity. The user name is the email.</summary>
     public const string UserNameIndex = "UserNameIndex";
 
+    /// <summary>Named by Identity.</summary>
+    public const string RoleNameIndex = "RoleNameIndex";
+
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
         builder.ToTable("Users");

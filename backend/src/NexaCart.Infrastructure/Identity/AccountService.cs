@@ -44,11 +44,19 @@ internal sealed class AccountService(
 
     public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken)
     {
-        var token = AccountEmails.DecodeToken(request.Token) ?? throw AuthErrors.InvalidLink();
+        var linkToken = AccountEmails.DecodeToken(request.Token) ?? throw AuthErrors.InvalidLink();
 
         var user = await db.InTransactionAsync(async ct =>
         {
+            var token = linkToken;
             var user = await FindActiveAsync(request.UserId) ?? throw AuthErrors.InvalidLink();
+
+            // An invited employee has no password to reset yet, but the same page chooses the first one.
+            if (user.PasswordHash is null && await users.VerifyUserTokenAsync(
+                user, TokenOptions.DefaultProvider, AccountEmails.InvitationPurpose, token))
+            {
+                token = await users.GeneratePasswordResetTokenAsync(user);
+            }
 
             // Saved together with the password. The link proves who owns the email.
             user.EmailConfirmed = true;

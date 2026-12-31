@@ -15,6 +15,10 @@ const isWholeNumber = (value: string): boolean => /^\d{1,6}$/.test(value);
 export const notEmpty: ValidatorFn = (control: AbstractControl<string>) =>
   control.value.trim() === '' ? { not_empty: true } : null;
 
+/** For fields where several things are chosen. */
+export const atLeastOne: ValidatorFn = (control: AbstractControl<readonly unknown[]>) =>
+  control.value.length === 0 ? { choose_one: true } : null;
+
 export const email = rule('email', (value) => /^[^\s@]+@[^\s@]+$/.test(value.trim()));
 
 export const phoneNumber = rule('phone_number', (value) => /^(\+20|0)1[0125]\d{8}$/.test(value));

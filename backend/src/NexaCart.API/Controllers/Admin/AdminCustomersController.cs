@@ -39,6 +39,6 @@ public sealed class AdminCustomersController(ICustomerAdminService customers) : 
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> ChangeStatus(
-        int id, CustomerStatusRequest request, CancellationToken cancellationToken) =>
+        int id, AccountStatusRequest request, CancellationToken cancellationToken) =>
         Success(await customers.ChangeStatusAsync(id, request, cancellationToken), "The status was changed");
 }

@@ -1,0 +1,82 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('admin.employees') }}</h1>
+  @if (canManage) {
+    <a pButton routerLink="new">{{ t('employees.add') }}</a>
+  }
+</div>
+
+<search>
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <app-text-field
+      name="search"
+      label="customers.search"
+      [required]="false"
+      [control]="form.controls.search"
+    />
+    <app-select-field
+      name="role"
+      label="employees.role"
+      [required]="false"
+      [options]="roleOptions()"
+      [control]="form.controls.role"
+    />
+    <app-select-field
+      name="status"
+      label="product.status"
+      [required]="false"
+      [options]="statusOptions()"
+      [control]="form.controls.status"
+    />
+    <div class="buttons">
+      <button pButton type="submit">{{ t('product.find') }}</button>
+      @if (filtered()) {
+        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+      }
+    </div>
+  </form>
+</search>
+
+@if (employees.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="employees.reload()" />
+} @else if (employees.hasValue()) {
+  <p class="soft" role="status">
+    {{ t('employees.count', { count: employees.value().totalCount }) }}
+  </p>
+  @if (employees.value().items.length > 0) {
+    <ul class="list">
+      @for (employee of employees.value().items; track employee.id) {
+        <li class="row order">
+          <div class="text">
+            <p>
+              <a class="name" [routerLink]="[employee.id]"
+                ><bdi>{{ employee.fullName }}</bdi></a
+              >
+            </p>
+            <p>{{ rolesOf(employee) }}</p>
+            <p class="soft">
+              <bdi>{{ employee.email }}</bdi>
+            </p>
+          </div>
+          <div class="end">
+            <span class="badge" [class.inactive]="!employee.isActive || employee.isInvited">{{
+              t(
+                !employee.isActive
+                  ? 'customers.inactive'
+                  : employee.isInvited
+                    ? 'employees.invited'
+                    : 'customers.active'
+              )
+            }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="employees.value().page"
+      [totalPages]="employees.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>{{ t('employees.noMatches') }}</p>
+  }
+}
