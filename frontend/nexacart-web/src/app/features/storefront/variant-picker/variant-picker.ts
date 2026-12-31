@@ -14,7 +14,7 @@ import { choicesOf, choose } from './variant-choices';
         </legend>
         <div class="options">
           @for (option of choice.options; track option.value.value) {
-            <label [class.other]="!option.fits">
+            <label [class.other]="!option.fits" [class.sold-out]="option.soldOut">
               <input
                 type="radio"
                 name="attribute-{{ choice.attribute.attributeId }}"
@@ -25,6 +25,9 @@ import { choicesOf, choose } from './variant-choices';
               <bdi>{{ i18n.textOf(option.value.value, option.value.valueAr) }}</bdi>
               @if (!option.fits) {
                 <span class="cdk-visually-hidden">({{ i18n.t('productPage.unavailable') }})</span>
+              }
+              @if (option.soldOut) {
+                <span class="cdk-visually-hidden">({{ i18n.t('stock.out') }})</span>
               }
             </label>
           }
@@ -78,6 +81,15 @@ import { choicesOf, choose } from './variant-choices';
       &.other {
         border-style: dashed;
         color: var(--ink-soft);
+      }
+
+      /* Can be chosen too, to see the price. */
+      &.sold-out {
+        color: var(--ink-soft);
+
+        bdi {
+          text-decoration: line-through;
+        }
       }
 
       &:has(:checked) {

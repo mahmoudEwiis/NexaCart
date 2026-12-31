@@ -1,0 +1,52 @@
+/* Shared by the stock and its history. */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: end;
+  gap: 1rem;
+  max-inline-size: none;
+}
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.quantities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-block-start: 0.25rem;
+}
+
+.badge.LowStock {
+  background: #fff4d6;
+  color: #6b4a00;
+}
+
+.badge.OutOfStock {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.badge.inactive {
+  background: var(--canvas);
+  color: var(--ink-soft);
+}
+
+/* Takes no room, but stays on the page: screen readers only announce what changes in an existing element. */
+.success:empty {
+  position: absolute;
+}
+
+.row.change {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 48rem) {
+  .row.change {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

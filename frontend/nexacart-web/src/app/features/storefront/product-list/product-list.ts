@@ -66,6 +66,7 @@ export class ProductList {
   readonly minPrice = input<string>();
   readonly maxPrice = input<string>();
   readonly onSale = input<string>();
+  readonly inStock = input<string>();
   readonly sort = input<string>();
   readonly page = input<string>();
 
@@ -80,11 +81,12 @@ export class ProductList {
       minPrice: reversed ? max : min,
       maxPrice: reversed ? min : max,
       onSale: this.onSale() === 'true',
+      inStock: this.inStock() === 'true',
     };
   });
   protected readonly filtered = computed(() => {
-    const { brandIds, minPrice, maxPrice, onSale } = this.filters();
-    return brandIds.length > 0 || minPrice !== null || maxPrice !== null || onSale;
+    const { brandIds, minPrice, maxPrice, onSale, inStock } = this.filters();
+    return brandIds.length > 0 || minPrice !== null || maxPrice !== null || onSale || inStock;
   });
   protected readonly currentSort = computed(
     () => PRODUCT_SORTS.find((sort) => sort === this.sort()) ?? 'newest',
@@ -181,12 +183,19 @@ export class ProductList {
     }
   }
 
-  protected apply({ brandIds, minPrice, maxPrice, onSale }: ProductFilters): void {
+  protected apply({ brandIds, minPrice, maxPrice, onSale, inStock }: ProductFilters): void {
     this.filtersOpen.set(false);
     // On narrow screens, the button that was pressed is gone now.
     this.focusHeading();
     void this.router.navigate([], {
-      queryParams: { brandIds, minPrice, maxPrice, onSale: onSale || null, page: null },
+      queryParams: {
+        brandIds,
+        minPrice,
+        maxPrice,
+        onSale: onSale || null,
+        inStock: inStock || null,
+        page: null,
+      },
       queryParamsHandling: 'merge',
     });
   }

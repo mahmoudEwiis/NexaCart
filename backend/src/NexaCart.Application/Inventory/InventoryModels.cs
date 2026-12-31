@@ -33,6 +33,16 @@ public enum StockStatus
     OutOfStock
 }
 
+public static class StockLevel
+{
+    /// <param name="available">What is on hand, but not reserved.</param>
+    /// <param name="lowStockThreshold">Set by the employees for each variant.</param>
+    public static StockStatus Of(int available, int lowStockThreshold) =>
+        available <= 0 ? StockStatus.OutOfStock
+        : available <= lowStockThreshold ? StockStatus.LowStock
+        : StockStatus.InStock;
+}
+
 public sealed record InventoryQuery : PageRequest
 {
     /// <summary>A part of the product's name, in either language, or of the SKU.</summary>

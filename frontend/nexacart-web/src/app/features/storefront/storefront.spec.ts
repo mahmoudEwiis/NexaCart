@@ -44,6 +44,7 @@ const summary = (id: number, changes: Partial<StoreProductSummary> = {}): StoreP
   price: 250,
   maxPrice: 250,
   compareAtPrice: null,
+  inStock: true,
   ...changes,
 });
 
@@ -53,6 +54,8 @@ const variant = (id: number, color: string, colorAr: string, price: number): Sto
   price,
   compareAtPrice: id === 1 ? 300 : null,
   attributes: [{ attributeId: 1, name: 'Color', nameAr: 'اللون', value: color, valueAr: colorAr }],
+  stock: 'InStock',
+  quantityLeft: null,
 });
 const shirt: StoreProduct = {
   id: 5,
@@ -190,6 +193,7 @@ describe('storefront', () => {
       answers['products'] = listOf([
         summary(1, { price: 199, maxPrice: 300 }),
         summary(2, { price: 200, maxPrice: 200, compareAtPrice: 300, image: null, brand: null }),
+        summary(3, { inStock: false }),
       ]);
       await open('/products');
 
@@ -200,6 +204,10 @@ describe('storefront', () => {
       expect(prices[1]).toBe('Price EGP 200 Old price EGP 300 33% off');
       expect(page.querySelector('article a')?.getAttribute('href')).toBe('/products/product-1');
       expect(page.querySelector('article img')?.getAttribute('fetchpriority')).toBe('high');
+      const soldOut = [...page.querySelectorAll('article')].map(
+        (card) => card.querySelector('.out') !== null,
+      );
+      expect(soldOut).toEqual([false, false, true]);
     });
   });
 
@@ -216,6 +224,7 @@ describe('storefront', () => {
         minPrice: 100,
         maxPrice: 500,
         onSale: true,
+        inStock: false,
         sort: 'PriceAsc',
         page: 2,
       });
@@ -254,6 +263,16 @@ describe('storefront', () => {
       await follow('Clear filters');
       expect(url()).toBe('/products?search=shoe&sort=price-asc');
       expect(field('minPrice').value).toBe('');
+    });
+
+    it('can leave out what is sold out', async () => {
+      await open('/products');
+      field('inStock').click();
+      await submit('main search form');
+
+      expect(url()).toBe('/products?inStock=true');
+      expect(lastQuery()).toMatchObject({ inStock: true });
+      expect(field('inStock').checked).toBe(true);
     });
 
     it('explains a price that is not a number', async () => {
@@ -374,6 +393,26 @@ describe('storefront', () => {
 
       expect(text('.info app-price')).toBe('EGP 260.50');
       expect(text('.sku')).toContain('SHIRT-WHITE');
+    });
+
+    it('starts with a variant that is in stock, and marks the others', async () => {
+      answers['products/slug/shirt'] = {
+        ...shirt,
+        variants: [
+          { ...shirt.variants[0], stock: 'OutOfStock' },
+          { ...shirt.variants[1], stock: 'LowStock', quantityLeft: 3 },
+        ],
+      };
+      await open('/products/shirt');
+      expect(text('.sku')).toContain('SHIRT-WHITE');
+      expect(text('.stock')).toBe('Only 3 left');
+      expect(text('.sold-out')).toBe('Black(Out of stock)');
+
+      // Its price can still be seen.
+      page.querySelector<HTMLInputElement>('input[type="radio"][value="Black"]')!.click();
+      await settle();
+      expect(text('.stock')).toBe('Out of stock');
+      expect(text('.info app-price')).toContain('EGP 250');
     });
 
     it('starts with the main image, and shows the others', async () => {

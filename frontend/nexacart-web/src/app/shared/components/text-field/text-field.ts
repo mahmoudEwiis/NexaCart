@@ -11,9 +11,9 @@ import { FormField } from '../form-field/form-field';
 })
 export class TextField extends FormField {
   /** A code is a text for computers, such as a part of an address. */
-  readonly type = input<'text' | 'email' | 'tel' | 'password' | 'code' | 'digits' | 'decimal'>(
-    'text',
-  );
+  readonly type = input<
+    'text' | 'email' | 'tel' | 'password' | 'date' | 'code' | 'digits' | 'decimal'
+  >('text');
 
   /** Which keyboard phones show. */
   protected readonly inputMode = computed(

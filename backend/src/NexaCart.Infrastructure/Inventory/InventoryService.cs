@@ -223,9 +223,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
             row.Stock.ReservedQuantity,
             row.Available,
             row.Stock.LowStockThreshold,
-            row.Available == 0 ? StockStatus.OutOfStock
-                : row.Available <= row.Stock.LowStockThreshold ? StockStatus.LowStock
-                : StockStatus.InStock,
+            StockLevel.Of(row.Available, row.Stock.LowStockThreshold),
             row.Stock.UpdatedAt));
     }
 

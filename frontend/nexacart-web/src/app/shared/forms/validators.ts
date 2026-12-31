@@ -1,13 +1,15 @@
 import { AbstractControl, ValidatorFn, Validators } from '@angular/forms';
 
 /**
- * The same rules as UserRules.cs, CatalogRules.cs and ProductRules.cs in the API, with the same codes, so a field
+ * The same rules as UserRules.cs, CatalogRules.cs, ProductRules.cs and InventoryRules.cs in the API, with the same codes, so a field
  * shows one text whether the browser or the server rejected it. Every rule except notEmpty accepts an empty value.
  */
 const rule =
   (code: string, isValid: (value: string) => boolean): ValidatorFn =>
   (control: AbstractControl<string>) =>
     control.value === '' || isValid(control.value) ? null : { [code]: true };
+
+const isWholeNumber = (value: string): boolean => /^\d{1,6}$/.test(value);
 
 export const notEmpty: ValidatorFn = (control: AbstractControl<string>) =>
   control.value.trim() === '' ? { not_empty: true } : null;
@@ -30,6 +32,17 @@ export const price = rule(
 
 /** A limit for prices, so nothing is a valid lower one. */
 export const amount = rule('amount', (value) => /^\d{1,7}(\.\d{1,2})?$/.test(value));
+
+/** For one change. Catches a price or a barcode typed in the wrong field. */
+export const stockQuantity = rule(
+  'stock_quantity',
+  (value) => isWholeNumber(value) && Number(value) >= 1 && Number(value) <= 100_000,
+);
+
+export const stockThreshold = rule(
+  'stock_threshold',
+  (value) => isWholeNumber(value) && Number(value) <= 100_000,
+);
 
 export const maximumLength = (length: number): ValidatorFn =>
   rule('maximum_length', (value) => value.trim().length <= length);

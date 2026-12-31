@@ -1,6 +1,7 @@
 using FluentValidation;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
+using NexaCart.Application.Inventory;
 
 namespace NexaCart.Application.Catalog;
 
@@ -29,6 +30,9 @@ public sealed record ProductQuery : PageRequest
 
     /// <summary>True for only the products with a reduced price.</summary>
     public bool OnSale { get; init; }
+
+    /// <summary>True for only the products that can be bought right now.</summary>
+    public bool InStock { get; init; }
 
     public ProductSort Sort { get; init; }
 }
@@ -59,7 +63,7 @@ public sealed record CatalogLink(int Id, string Name, string? NameAr, string Slu
 
 /// <summary>
 /// A product in a list. The price is the lowest one, with the price it was reduced from, if any. The two prices are the
-/// same when all variants cost the same.
+/// same when all variants cost the same. It is in stock while at least one variant is.
 /// </summary>
 public sealed record ProductSummary(
     int Id,
@@ -70,7 +74,8 @@ public sealed record ProductSummary(
     CatalogLink? Brand,
     decimal Price,
     decimal MaxPrice,
-    decimal? CompareAtPrice);
+    decimal? CompareAtPrice,
+    bool InStock);
 
 /// <summary>Everything the page of a product shows. The variants are the ones on sale, in the order to show them.</summary>
 public sealed record ProductDetails(
@@ -87,5 +92,27 @@ public sealed record ProductDetails(
     IReadOnlyList<VariantResponse> Variants,
     IReadOnlyList<ProductImageResponse> Images);
 
+/// <summary>How many are left is only told when there are few, so nobody can follow the sales of the store.</summary>
 public sealed record VariantResponse(
-    int Id, string Sku, decimal Price, decimal? CompareAtPrice, IReadOnlyList<VariantAttributeResponse> Attributes);
+    int Id,
+    string Sku,
+    decimal Price,
+    decimal? CompareAtPrice,
+    IReadOnlyList<VariantAttributeResponse> Attributes,
+    StockStatus Stock,
+    int? QuantityLeft)
+{
+    public static VariantResponse From(
+        int id,
+        string sku,
+        decimal price,
+        decimal? compareAtPrice,
+        IReadOnlyList<VariantAttributeResponse> attributes,
+        int available,
+        int lowStockThreshold)
+    {
+        var stock = StockLevel.Of(available, lowStockThreshold);
+        return new VariantResponse(
+            id, sku, price, compareAtPrice, attributes, stock, stock == StockStatus.LowStock ? available : null);
+    }
+}

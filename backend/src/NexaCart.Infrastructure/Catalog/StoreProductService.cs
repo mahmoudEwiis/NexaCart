@@ -79,20 +79,15 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
                 brand.Id == product.BrandId && brand.IsActive && brandIds.Contains(brand.Id)));
         }
 
-        if (query.MinPrice is not null || query.MaxPrice is not null)
-        {
-            var (min, max) = (query.MinPrice ?? 0, query.MaxPrice ?? ProductRules.MaxPrice);
-            products = products.Where(product => product.Variants.Any(variant =>
-                variant.IsActive && variant.Price >= min && variant.Price <= max));
-        }
-
-        if (query.OnSale)
-        {
-            products = products.Where(product => product.Variants.Any(variant =>
-                variant.IsActive && variant.CompareAtPrice != null));
-        }
-
-        return products;
+        // One variant has to match all of these: a cheap one that is sold out doesn't help the customer.
+        var (min, max) = (query.MinPrice ?? 0, query.MaxPrice ?? ProductRules.MaxPrice);
+        var (onSale, inStock) = (query.OnSale, query.InStock);
+        return products.Where(product => product.Variants.Any(variant =>
+            variant.IsActive
+            && variant.Price >= min
+            && variant.Price <= max
+            && (!onSale || variant.CompareAtPrice != null)
+            && (!inStock || variant.Stock!.OnHandQuantity > variant.Stock.ReservedQuantity)));
     }
 
     private IQueryable<Product> Search(IQueryable<Product> products, IReadOnlyList<string> words)
@@ -176,7 +171,7 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
                 product.Variants
                     .Where(variant => variant.IsActive)
                     .OrderBy(variant => variant.DisplayOrder)
-                    .Select(variant => new VariantResponse(
+                    .Select(variant => VariantResponse.From(
                         variant.Id,
                         variant.Sku,
                         variant.Price,
@@ -194,7 +189,9 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
                                 pair.attribute.NameAr,
                                 pair.value.Value,
                                 pair.value.ValueAr))
-                            .ToList()))
+                            .ToList(),
+                        variant.Stock!.OnHandQuantity - variant.Stock.ReservedQuantity,
+                        variant.Stock.LowStockThreshold))
                     .ToList(),
                 product.Images
                     .OrderBy(image => image.DisplayOrder)
@@ -226,7 +223,9 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
             .OrderBy(variant => variant.Price)
             .ThenBy(variant => variant.DisplayOrder)
             .Select(variant => variant.CompareAtPrice)
-            .FirstOrDefault());
+            .FirstOrDefault(),
+        product.Variants.Any(variant =>
+            variant.IsActive && variant.Stock!.OnHandQuantity > variant.Stock.ReservedQuantity));
 
     /// <summary>The category and its visible subcategories, or nothing when customers can't see it.</summary>
     private async Task<IReadOnlyList<int>> GetVisibleBranchAsync(int id, CancellationToken cancellationToken)

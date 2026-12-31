@@ -29,6 +29,9 @@
           [compareAt]="product.compareAtPrice"
           [from]="product.maxPrice > product.price"
         />
+        @if (!product.inStock) {
+          <p class="out">{{ i18n.t('stock.out') }}</p>
+        }
       </article>
     </li>
   }

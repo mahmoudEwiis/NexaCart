@@ -37,17 +37,19 @@ export class ProductFiltersForm {
     minPrice: ['', amount],
     maxPrice: ['', amount],
     onSale: false,
+    inStock: false,
   });
   protected readonly submission = formSubmission(this.form, async () => this.apply());
 
   constructor() {
     effect(() => {
-      const { brandIds, minPrice, maxPrice, onSale } = this.filters();
+      const { brandIds, minPrice, maxPrice, onSale, inStock } = this.filters();
       this.brandIds.set(brandIds);
       this.form.reset({
         minPrice: String(minPrice ?? ''),
         maxPrice: String(maxPrice ?? ''),
         onSale,
+        inStock,
       });
     });
   }
@@ -59,12 +61,13 @@ export class ProductFiltersForm {
   }
 
   private apply(): void {
-    const { minPrice, maxPrice, onSale } = this.form.getRawValue();
+    const { minPrice, maxPrice, onSale, inStock } = this.form.getRawValue();
     this.applied.emit({
       brandIds: this.brandIds(),
       minPrice: minPrice === '' ? null : Number(minPrice),
       maxPrice: maxPrice === '' ? null : Number(maxPrice),
       onSale,
+      inStock,
     });
   }
 }

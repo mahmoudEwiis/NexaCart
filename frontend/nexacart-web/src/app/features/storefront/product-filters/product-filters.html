@@ -1,5 +1,6 @@
 <form [formGroup]="form" (ngSubmit)="submission.submit()">
   <app-checkbox-field name="onSale" label="list.onSale" [control]="form.controls.onSale" />
+  <app-checkbox-field name="inStock" label="list.inStock" [control]="form.controls.inStock" />
 
   <fieldset>
     <legend>{{ t('list.price') }}</legend>

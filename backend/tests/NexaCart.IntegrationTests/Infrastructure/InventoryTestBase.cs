@@ -141,8 +141,8 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
         return [.. result.Data.GetProperty("items").EnumerateArray()];
     }
 
-    private object Variant(int? id, string sku, string size) =>
-        new { id, sku, price = 100, attributes = new[] { new { attributeId = _sizeId, value = size } } };
+    protected object Variant(int? id, string sku, string size, decimal price = 100) =>
+        new { id, sku, price, attributes = new[] { new { attributeId = _sizeId, value = size } } };
 
     private static string NewName() => $"I{Guid.NewGuid():N}".ToUpperInvariant();
 }

@@ -1,0 +1,138 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('admin.inventory') }}</h1>
+  <a pButton severity="secondary" routerLink="history">{{ t('inventory.history') }}</a>
+</div>
+
+<nav class="views" [attr.aria-label]="t('inventory.views')">
+  <a pButton [text]="low()" routerLink="." [attr.aria-current]="low() ? null : 'page'">{{
+    t('inventory.all')
+  }}</a>
+  <a
+    pButton
+    [text]="!low()"
+    routerLink="."
+    [queryParams]="{ view: 'low' }"
+    [attr.aria-current]="low() ? 'page' : null"
+    >{{ t('inventory.low') }}</a
+  >
+</nav>
+
+@if (low()) {
+  <p class="soft">{{ t('inventory.low.hint') }}</p>
+} @else {
+  <search>
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-text-field
+        name="search"
+        label="product.search"
+        [required]="false"
+        [control]="form.controls.search"
+      />
+      <app-select-field
+        name="status"
+        label="product.status"
+        [required]="false"
+        [options]="statusOptions()"
+        [control]="form.controls.status"
+      />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('product.find') }}</button>
+        @if (filtered()) {
+          <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+        }
+      </div>
+    </form>
+  </search>
+}
+
+<p class="success" role="status">{{ message() }}</p>
+@if (stock.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="stock.reload()" />
+} @else if (stock.hasValue()) {
+  <p class="soft" role="status">{{ t('inventory.count', { count: stock.value().totalCount }) }}</p>
+  @if (stock.value().items.length > 0) {
+    <ul class="list">
+      @for (item of stock.value().items; track item.variantId) {
+        <li class="row">
+          <div class="thumbnail">
+            @if (item.image) {
+              <img [src]="item.image.smallUrl" alt="" loading="lazy" />
+            } @else {
+              <i class="pi pi-box" aria-hidden="true"></i>
+            }
+          </div>
+          <div class="text">
+            <p id="stock-{{ item.variantId }}">
+              <bdi class="name">{{ i18n.nameOf(item.product) }}</bdi>
+              @for (value of item.attributes; track value.attributeId) {
+                <span aria-hidden="true"> · </span>
+                <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi>
+              }
+            </p>
+            <p class="soft">
+              <bdi>{{ item.sku }}</bdi>
+            </p>
+            <p class="quantities">
+              <span class="badge {{ item.status }}">{{
+                t(`inventory.status.${item.status}`)
+              }}</span>
+              @if (!item.isActive) {
+                <span class="badge inactive">{{ t('inventory.notForSale') }}</span>
+              }
+              <span
+                >{{ t('inventory.available') }}: <strong>{{ item.available }}</strong></span
+              >
+              <span>{{ t('inventory.onHand') }}: {{ item.onHand }}</span>
+              <span>{{ t('inventory.reserved') }}: {{ item.reserved }}</span>
+            </p>
+          </div>
+          <div class="buttons">
+            @if (canAdjust()) {
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [attr.aria-describedby]="'stock-' + item.variantId"
+                (click)="adjust(item)"
+              >
+                {{ t('inventory.adjust') }}
+              </button>
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [attr.aria-describedby]="'stock-' + item.variantId"
+                (click)="setThreshold(item)"
+              >
+                {{ t('inventory.thresholdOf', { quantity: item.lowStockThreshold }) }}
+              </button>
+            }
+            <a
+              pButton
+              severity="secondary"
+              [text]="true"
+              routerLink="history"
+              [queryParams]="{ variantId: item.variantId }"
+              [attr.aria-describedby]="'stock-' + item.variantId"
+              >{{ t('inventory.changes') }}</a
+            >
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="stock.value().page"
+      [totalPages]="stock.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>
+      {{ t(low() ? 'inventory.low.none' : filtered() ? 'product.noMatch' : 'product.none') }}
+    </p>
+  }
+}
+
+<app-adjustment-dialog />
+<app-threshold-dialog />

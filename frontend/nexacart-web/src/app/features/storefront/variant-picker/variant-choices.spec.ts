@@ -10,6 +10,8 @@ const variant = (id: number, color: string, size: string): StoreVariant => ({
     { attributeId: 1, name: 'Color', nameAr: null, value: color, valueAr: null },
     { attributeId: 2, name: 'Size', nameAr: null, value: size, valueAr: null },
   ],
+  stock: 'InStock',
+  quantityLeft: null,
 });
 
 const blackM = variant(1, 'Black', 'M');
@@ -40,6 +42,18 @@ describe('variant choices', () => {
         ],
       ],
     ]);
+  });
+
+  it('marks the values that lead to a variant that is sold out', () => {
+    const soldOut = { ...blackL, stock: 'OutOfStock' as const };
+    const marked = (selected: StoreVariant) =>
+      choicesOf([blackM, soldOut, whiteM], selected).flatMap(({ options }) =>
+        options.filter((option) => option.soldOut).map((option) => option.value.value),
+      );
+
+    expect(marked(blackM)).toEqual(['L']);
+    // Black with the other size is still there, but this keeps the size.
+    expect(marked(soldOut)).toEqual(['Black', 'L']);
   });
 
   it('keeps the other choices when that variant exists', () => {

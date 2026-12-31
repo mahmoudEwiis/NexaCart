@@ -67,7 +67,10 @@ export class ProductPage {
     this.relatedProducts.hasValue() ? this.relatedProducts.value() : [],
   );
 
-  protected readonly variant = linkedSignal(() => this.loaded()?.variants[0]);
+  protected readonly variant = linkedSignal(() => {
+    const variants = this.loaded()?.variants;
+    return variants?.find(({ stock }) => stock !== 'OutOfStock') ?? variants?.[0];
+  });
   protected readonly description = computed(() => {
     const product = this.loaded();
     return product ? this.i18n.textOf(product.description, product.descriptionAr) : null;

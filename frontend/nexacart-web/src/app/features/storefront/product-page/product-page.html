@@ -26,6 +26,13 @@
 
       <div role="status">
         <app-price class="price" [price]="chosen.price" [compareAt]="chosen.compareAtPrice" />
+        <p class="stock" [class.out]="chosen.stock === 'OutOfStock'">
+          {{
+            chosen.quantityLeft
+              ? t('stock.left', { count: chosen.quantityLeft })
+              : t(chosen.stock === 'OutOfStock' ? 'stock.out' : 'stock.in')
+          }}
+        </p>
         <p class="soft sku">
           {{ t('productPage.sku') }} <bdi>{{ chosen.sku }}</bdi>
         </p>

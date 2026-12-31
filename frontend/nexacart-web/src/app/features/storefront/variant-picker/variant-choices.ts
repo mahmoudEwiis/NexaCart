@@ -5,6 +5,8 @@ export interface VariantOption {
   readonly selected: boolean;
   /** Whether a variant has it together with the other values that are selected. */
   readonly fits: boolean;
+  /** Whether choosing it leads to a variant that is out of stock. */
+  readonly soldOut: boolean;
 }
 
 /** One attribute, such as Color, with its values. */
@@ -46,6 +48,7 @@ export function choicesOf(
             valueOf(variant, attributeId) === value.value &&
             likeness(selected, variant, attributeId) === selected.attributes.length - 1,
         ),
+        soldOut: choose(variants, selected, value).stock === 'OutOfStock',
       })),
     };
   });

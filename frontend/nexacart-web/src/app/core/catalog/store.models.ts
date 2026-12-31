@@ -1,3 +1,4 @@
+import { StockStatus } from '../inventory/inventory.models';
 import { StoredImage } from './catalog.models';
 import { CatalogReference, ProductImage } from './product.models';
 
@@ -25,6 +26,8 @@ export interface StoreProductSummary extends CatalogLink {
   readonly price: number;
   readonly maxPrice: number;
   readonly compareAtPrice: number | null;
+  /** Whether at least one variant can be bought right now. */
+  readonly inStock: boolean;
 }
 
 /** What a customer chooses, such as the color black. */
@@ -42,6 +45,9 @@ export interface StoreVariant {
   readonly price: number;
   readonly compareAtPrice: number | null;
   readonly attributes: readonly VariantAttribute[];
+  readonly stock: StockStatus;
+  /** Only known when there are few. */
+  readonly quantityLeft: number | null;
 }
 
 export interface StoreProduct extends CatalogLink {
@@ -66,6 +72,8 @@ export interface ProductFilters {
   readonly maxPrice: number | null;
   /** Only the products with a reduced price. */
   readonly onSale: boolean;
+  /** Only the products that can be bought right now. */
+  readonly inStock: boolean;
 }
 
 export interface StoreQuery extends Partial<ProductFilters> {

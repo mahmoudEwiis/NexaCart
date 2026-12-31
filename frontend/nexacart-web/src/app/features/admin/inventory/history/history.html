@@ -1,0 +1,105 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('inventory.history') }}</h1>
+  <a pButton severity="secondary" routerLink="/admin/inventory">{{ t('inventory.back') }}</a>
+</div>
+
+<search>
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <app-select-field
+      name="type"
+      label="inventory.change"
+      [required]="false"
+      [options]="typeOptions()"
+      [control]="form.controls.type"
+    />
+    <app-text-field
+      name="from"
+      type="date"
+      label="inventory.from"
+      [required]="false"
+      [control]="form.controls.from"
+    />
+    <app-text-field
+      name="to"
+      type="date"
+      label="inventory.to"
+      [required]="false"
+      [control]="form.controls.to"
+    />
+    <div class="buttons">
+      <button pButton type="submit">{{ t('product.find') }}</button>
+      @if (filtered()) {
+        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+      }
+    </div>
+  </form>
+</search>
+
+@if (changes.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="changes.reload()" />
+} @else if (changes.hasValue()) {
+  @if (variantId() && changes.value().items[0]; as first) {
+    <p>
+      {{ t('inventory.onlyVariant') }} <bdi class="name">{{ i18n.nameOf(first.product) }}</bdi> ·
+      <bdi>{{ first.sku }}</bdi>
+    </p>
+  }
+  <p class="soft" role="status">
+    {{ t('inventory.changeCount', { count: changes.value().totalCount }) }}
+  </p>
+  @if (changes.value().items.length > 0) {
+    <ul class="list">
+      @for (change of changes.value().items; track change.id) {
+        <li class="row change">
+          <div class="text">
+            <p class="name">{{ t(`inventory.type.${change.type}`) }}</p>
+            <p>
+              <bdi>{{ i18n.nameOf(change.product) }}</bdi>
+              <span aria-hidden="true"> · </span>
+              <bdi>{{ change.sku }}</bdi>
+            </p>
+            @if (change.reason; as reason) {
+              <p>
+                {{ t('field.reason') }}: <bdi>{{ reason }}</bdi>
+              </p>
+            }
+            <p class="soft">
+              <time [attr.datetime]="change.createdAt">{{
+                i18n.formatDateTime(change.createdAt)
+              }}</time>
+              <span aria-hidden="true"> · </span>
+              <bdi>{{ change.userName ?? t('inventory.system') }}</bdi>
+              @if (change.orderId; as orderId) {
+                <span aria-hidden="true"> · </span>
+                {{ t('inventory.order', { id: orderId }) }}
+              }
+            </p>
+          </div>
+          <div class="quantities">
+            @if (change.onHandChange) {
+              <span
+                >{{ t('inventory.onHand') }}:
+                <strong dir="ltr">{{ signed(change.onHandChange) }}</strong>
+                {{ t('inventory.after', { quantity: change.onHandAfter }) }}</span
+              >
+            }
+            @if (change.reservedChange) {
+              <span
+                >{{ t('inventory.reserved') }}:
+                <strong dir="ltr">{{ signed(change.reservedChange) }}</strong>
+                {{ t('inventory.after', { quantity: change.reservedAfter }) }}</span
+              >
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="changes.value().page"
+      [totalPages]="changes.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>{{ t(filtered() ? 'inventory.noChangeMatches' : 'inventory.noChanges') }}</p>
+  }
+}
