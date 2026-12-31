@@ -19,6 +19,7 @@ import { StoreProductSummary } from '../../../core/catalog/store.models';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { WishlistService } from '../../../core/wishlist/wishlist.service';
+import { ToastService } from '../../../core/toast/toast.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Pager } from '../../../shared/components/pager/pager';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
@@ -31,6 +32,7 @@ import { ProductGrid } from '../../../shared/components/product-grid/product-gri
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Wishlist {
+  private readonly toast = inject(ToastService);
   private readonly wishlist = inject(WishlistService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
@@ -57,7 +59,6 @@ export class Wishlist {
   });
 
   protected readonly busy = signal(false);
-  protected readonly moved = signal(false);
   protected readonly error = signal<TranslationKey | null>(null);
 
   protected remove(product: StoreProductSummary): Promise<void> {
@@ -67,7 +68,7 @@ export class Wishlist {
   protected async moveToCart(product: StoreProductSummary, variantId: number): Promise<void> {
     await this.takeOut(async () => {
       await this.cart.add(variantId, 1);
-      this.moved.set(true);
+      this.toast.success('cart.added', {}, { label: 'cart.view', url: '/cart' });
       await this.wishlist.set(product.id, false);
     });
   }
@@ -78,7 +79,6 @@ export class Wishlist {
 
   private async takeOut(change: () => Promise<void>): Promise<void> {
     this.busy.set(true);
-    this.moved.set(false);
     this.error.set(null);
     try {
       await change();

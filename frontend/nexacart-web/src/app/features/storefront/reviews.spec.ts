@@ -10,6 +10,7 @@ import { StoreProduct } from '../../core/catalog/store.models';
 import { I18nService } from '../../core/i18n/services/i18n.service';
 import { AdminReview, MyReview, Review } from '../../core/reviews/review.models';
 import { customer, loginAs, productManager } from '../../testing/users';
+import { answerQuestion, controlOf, shownToasts } from '../../testing/controls';
 
 const shirt: StoreProduct = {
   id: 5,
@@ -143,8 +144,7 @@ describe('reviews', () => {
   const url = () => TestBed.inject(Router).url;
   const textOf = (selector: string) =>
     page.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`main :is(input, select, textarea)[name="${name}"]`)!;
+  const field = (name: string) => controlOf<HTMLInputElement>(page, name)!;
   const changes = () => calls.filter((call) => /^(POST|PUT|DELETE) (products|admin)/.test(call));
 
   function fill(name: string, value: string): void {
@@ -209,7 +209,7 @@ describe('reviews', () => {
       answers['POST products/5/reviews'] = pending;
       await submit('app-own-review form.box');
       expect(changes()).toEqual(['POST products/5/reviews {"rating":4,"comment":"Soft"}']);
-      expect(textOf('app-own-review [role="status"]')).toContain('after the store has read it');
+      expect(shownToasts()[0]).toContain('after the store has read it');
       expect(textOf('app-own-review article')).toContain('Waiting for approval');
     });
 
@@ -230,9 +230,7 @@ describe('reviews', () => {
 
       answers[MINE] = { canReview: true, review: null };
       await press('Delete');
-      const dialog = page.querySelector<HTMLDialogElement>('app-own-review dialog')!;
-      dialog.returnValue = 'confirmed';
-      dialog.close();
+      await answerQuestion(true);
       await settle();
       expect(changes().at(-1)).toBe('DELETE products/5/reviews/mine');
       expect(textOf('app-own-review')).toContain('Write a review');

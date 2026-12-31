@@ -23,7 +23,7 @@ import { SettingsPage } from '../settings-page';
   selector: 'app-general-settings',
   imports: [ReactiveFormsModule, ButtonDirective, ConfirmDialog, LoadError, TextField],
   templateUrl: './general.html',
-  styleUrl: '../../../../shared/styles/page.scss',
+  styleUrl: './general.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeneralSettings extends SettingsPage {
@@ -39,21 +39,25 @@ export class GeneralSettings extends SettingsPage {
     returnWindowDays: ['', [notEmpty, returnWindow]],
   });
 
-  protected readonly submission = formSubmission(this.form, async () => {
-    const values = this.form.getRawValue();
-    this.show(
-      await firstValueFrom(
-        this.service.save({
-          taxRate: Number(values.taxRate),
-          freeShippingThreshold: values.freeShippingThreshold
-            ? Number(values.freeShippingThreshold)
-            : null,
-          paymentWindowMinutes: Number(values.paymentWindowMinutes),
-          returnWindowDays: Number(values.returnWindowDays),
-        }),
-      ),
-    );
-  });
+  protected readonly submission = formSubmission(
+    this.form,
+    async () => {
+      const values = this.form.getRawValue();
+      this.show(
+        await firstValueFrom(
+          this.service.save({
+            taxRate: Number(values.taxRate),
+            freeShippingThreshold: values.freeShippingThreshold
+              ? Number(values.freeShippingThreshold)
+              : null,
+            paymentWindowMinutes: Number(values.paymentWindowMinutes),
+            returnWindowDays: Number(values.returnWindowDays),
+          }),
+        ),
+      );
+    },
+    'settings.saved',
+  );
 
   constructor() {
     super();

@@ -129,6 +129,16 @@ The store also runs as one site on a Windows hosting with IIS, ASP.NET Core 10 a
 
 If the site answers with an error, **Logs → Event logs** says why. For a new version, do steps 1 and 4 again. Images and keys are in the folder `private`, which a new version doesn't touch.
 
+### Demo products
+
+This fills a store with 1000 made-up products, with pictures, sizes, prices, offers and stock, in 6 departments:
+
+```powershell
+node scripts/demo-products.mjs https://store.example.com
+```
+
+Without an address, it fills the store on this computer. It asks for the email and password of an employee, except for the store on this computer when `appsettings.Local.json` has them. It needs Node.js 24, Chrome, and `npm ci` in `frontend/nexacart-web`. Add `--count 50` for fewer products. If it stops, start it again, and it goes on with those that are missing. Products that were in stock can't be deleted, only archived, so try it on a store that you can empty.
+
 ## Getting started for development
 
 You need:

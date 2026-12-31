@@ -8,17 +8,7 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 /** Asks signed-in users to confirm their email until they do. */
 @Component({
   selector: 'app-email-reminder',
-  template: `
-    @if (visible()) {
-      <aside class="bar">
-        <p>{{ t('auth.reminder.text', { email: session.user()!.email }) }}</p>
-        @if (result() !== 'auth.reminder.sent') {
-          <button type="button" (click)="resend()">{{ t('auth.reminder.resend') }}</button>
-        }
-        <p role="status">{{ result() ? t(result()!) : '' }}</p>
-      </aside>
-    }
-  `,
+  templateUrl: './email-reminder.html',
   styleUrl: './email-reminder.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -13,6 +13,7 @@ const LOOKS = [
     drawer: null,
     account: 'My account',
     delete: 'Delete',
+    status: 'Status',
   },
   {
     name: 'Arabic on a phone',
@@ -22,6 +23,7 @@ const LOOKS = [
     drawer: 'فتح القائمة',
     account: 'حسابي',
     delete: 'حذف',
+    status: 'الحالة',
   },
 ];
 
@@ -73,20 +75,49 @@ class Inspector {
   }
 
   /** Checks what a button opens, and closes it with the keyboard. */
-  async open(path: string, button: string, role: 'dialog' | 'menu'): Promise<void> {
+  async open(path: string, button: string, role: 'dialog' | 'alertdialog' | 'menu'): Promise<void> {
     this.path = `${path} (${button})`;
     await this.page.goto(path);
     await this.page.getByRole('button', { name: button }).first().click();
     const opened = this.page.getByRole(role);
     await expect(opened).toBeVisible();
-    // While it fades in, its colors are not the real ones.
-    await this.page.evaluate(() =>
-      Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
-    );
+    await this.settle();
     // A menu opens at the end of the page, outside of its regions, but gets the focus.
     await this.check(role === 'menu' ? ['region'] : []);
     await this.page.keyboard.press('Escape');
     await expect(opened).toBeHidden();
+  }
+
+  /** Checks the list of choices of a field. */
+  async openChoices(path: string, label: string): Promise<void> {
+    this.path = `${path} (${label})`;
+    await this.page.goto(path);
+    await this.page.getByRole('combobox', { name: label }).click();
+    await expect(this.page.getByRole('listbox')).toBeVisible();
+    await this.settle();
+    await this.check();
+    await this.page.keyboard.press('Escape');
+    await expect(this.page.getByRole('listbox')).toBeHidden();
+  }
+
+  /** Deletes an item of a list, and checks the message about it. */
+  async delete(path: string, name: string, button: string): Promise<void> {
+    this.path = `${path} (message)`;
+    await this.page.goto(path);
+    const item = this.page.getByRole('listitem').filter({ hasText: name });
+    await item.getByRole('button', { name: button }).click();
+    await this.page.getByRole('alertdialog').getByRole('button', { name: button }).click();
+    await expect(this.page.getByRole('alert')).toBeVisible();
+    await expect(this.page.getByRole('alertdialog')).toBeHidden();
+    await this.settle();
+    await this.check(['region']);
+  }
+
+  /** While something fades in, its colors are not the real ones. */
+  private async settle(): Promise<void> {
+    await this.page.evaluate(() =>
+      Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+    );
   }
 
   finish(): void {
@@ -164,8 +195,9 @@ for (const look of LOOKS) {
     const category = await api.send<{ id: number }>('POST', 'admin/categories', {
       name: `Category ${uniqueName()}`,
     });
+    const brandName = `Brand ${uniqueName()}`;
     const brand = await api.send<{ id: number }>('POST', 'admin/brands', {
-      name: `Brand ${uniqueName()}`,
+      name: brandName,
     });
 
     const inspector = new Inspector(page);
@@ -198,7 +230,9 @@ for (const look of LOOKS) {
       '/admin/settings',
       '/admin/settings/shipping',
     ]);
-    await inspector.open('/admin/brands', look.delete, 'dialog');
+    await inspector.open('/admin/brands', look.delete, 'alertdialog');
+    await inspector.openChoices('/admin/products', look.status);
+    await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {
       await inspector.open('/admin/brands', look.drawer, 'dialog');
     }

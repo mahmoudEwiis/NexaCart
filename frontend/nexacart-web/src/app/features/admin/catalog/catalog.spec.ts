@@ -10,6 +10,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { brand, category } from '../../../testing/catalog';
 import { loginAs, productManager } from '../../../testing/users';
+import { answerQuestion, controlOf } from '../../../testing/controls';
 
 const manager: User = {
   ...productManager,
@@ -83,8 +84,8 @@ describe('categories and brands', () => {
     await harness.fixture.whenStable();
   }
 
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`:is(input, select, textarea)[name="${name}"]`)!;
+  const field = <T extends HTMLElement = HTMLInputElement>(name: string) =>
+    controlOf<T>(page, name)!;
 
   function fill(name: string, value: string): void {
     field(name).value = value;
@@ -112,9 +113,7 @@ describe('categories and brands', () => {
   }
 
   async function confirm(): Promise<void> {
-    const dialog = page.querySelector<HTMLDialogElement>('main dialog')!;
-    dialog.returnValue = 'confirmed';
-    dialog.dispatchEvent(new Event('close'));
+    await answerQuestion(true);
     await settle();
   }
 
@@ -179,8 +178,12 @@ describe('categories and brands', () => {
   it('moves a category to the top level', async () => {
     await open('/admin/categories/2');
     expect(field('displayOrder').value).toBe('3');
-    const options = [...field('parentId').querySelectorAll('option')].map((o) => o.textContent);
-    expect(options).toEqual(["None, it's a main category", 'Fashion', 'Home']);
+    const { options } = field<HTMLSelectElement>('parentId');
+    expect([...options].map(({ label }) => label)).toEqual([
+      "None, it's a main category",
+      'Fashion',
+      'Home',
+    ]);
 
     fill('parentId', '');
     await submit();

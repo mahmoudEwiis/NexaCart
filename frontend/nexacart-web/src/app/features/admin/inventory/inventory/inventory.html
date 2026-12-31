@@ -45,7 +45,6 @@
   </search>
 }
 
-<p class="success" role="status">{{ message() }}</p>
 @if (stock.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="stock.reload()" />
 } @else if (stock.hasValue()) {

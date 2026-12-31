@@ -31,7 +31,6 @@
   </form>
 </search>
 
-<p class="success" role="status">{{ saved() ? t('orders.saved') : '' }}</p>
 @if (error(); as text) {
   <p class="alert" role="alert">{{ t(text) }}</p>
 }

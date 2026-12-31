@@ -10,6 +10,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { InventoryItem, StockChange } from '../../../core/inventory/inventory.models';
 import { loginAs, productManager } from '../../../testing/users';
+import { controlOf, shownToasts } from '../../../testing/controls';
 
 const product = { id: 5, name: 'Shirt', nameAr: 'قميص' };
 const shirt: InventoryItem = {
@@ -139,8 +140,7 @@ describe('inventory', () => {
   const textOf = (element: Element | null | undefined) =>
     element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
   const rows = () => [...page.querySelectorAll('.row')].map(textOf);
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`:is(input, select)[name="${name}"]`)!;
+  const field = (name: string) => controlOf<HTMLInputElement>(page, name)!;
   const errorOf = (name: string) => textOf(page.querySelector(`#${name}-error`));
   const adjustments = () => post.mock.calls.filter(([path]) => path[0] === 'admin');
   const isOpen = () => page.querySelector('dialog[open]') !== null;
@@ -223,7 +223,7 @@ describe('inventory', () => {
         ],
       ]);
       expect(isOpen()).toBe(false);
-      expect(textOf(page.querySelector('.success'))).toBe('Saved. SHIRT-M: 5 can be sold now.');
+      expect(shownToasts()).toEqual(['Saved. SHIRT-M: 5 can be sold now.']);
       expect(loads('admin/inventory')).toBe(2);
     });
 

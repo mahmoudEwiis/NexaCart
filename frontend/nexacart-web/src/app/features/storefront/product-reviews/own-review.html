@@ -1,0 +1,86 @@
+@if (!session.user()) {
+  <p class="soft">
+    {{ t('review.onlyBuyers') }}
+    <a class="link" routerLink="/login" [queryParams]="{ returnUrl: address() }">{{
+      t('review.signIn')
+    }}</a>
+  </p>
+} @else if (mine.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="mine.reload()" />
+} @else if (mine.hasValue()) {
+  @let own = mine.value().review;
+  @if (error(); as text) {
+    <p class="alert" role="alert">{{ t(text) }}</p>
+  }
+  @if (editing()) {
+    <form class="box" [formGroup]="form" (ngSubmit)="submission.submit()">
+      <h3>{{ t(own ? 'review.edit' : 'review.write') }}</h3>
+      @if (submission.error(); as text) {
+        <p class="alert" role="alert">{{ t(text) }}</p>
+      }
+      <app-rating-field name="rating" label="field.rating" [control]="form.controls.rating" />
+      <app-textarea-field
+        name="comment"
+        label="field.review"
+        hint="field.review.hint"
+        [required]="false"
+        [control]="form.controls.comment"
+      />
+      <div class="buttons">
+        <button
+          pButton
+          type="submit"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="submission.busy()"
+        >
+          {{ t('review.send') }}
+        </button>
+        <button pButton type="button" severity="secondary" (click)="cancel()">
+          {{ t('form.cancel') }}
+        </button>
+      </div>
+    </form>
+  } @else if (own) {
+    <article class="box">
+      <header>
+        <h3>{{ t('review.yours') }}</h3>
+        <app-review-status [status]="own.status" />
+      </header>
+      <app-rating [value]="own.rating" />
+      @if (own.comment) {
+        <p class="comment" dir="auto">{{ own.comment }}</p>
+      }
+      @if (own.answer) {
+        <p>
+          <span class="soft">{{ t('return.answer') }}</span>&ngsp;
+          <bdi>{{ own.answer }}</bdi>
+        </p>
+      }
+      <div class="buttons">
+        <button pButton type="button" severity="secondary" (click)="write(own)">
+          {{ t('form.edit') }}
+        </button>
+        <button
+          pButton
+          type="button"
+          severity="danger"
+          [text]="true"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="busy()"
+          (click)="remove()"
+        >
+          {{ t('form.delete') }}
+        </button>
+      </div>
+    </article>
+  } @else if (mine.value().canReview) {
+    <button pButton type="button" severity="secondary" (click)="write(null)">
+      {{ t('review.write') }}
+    </button>
+  } @else {
+    <p class="soft">{{ t('review.onlyBuyers') }}</p>
+  }
+}
+<app-confirm-dialog heading="review.delete.ask" action="form.delete">
+  <p>{{ t('review.delete.text') }}</p>
+</app-confirm-dialog>

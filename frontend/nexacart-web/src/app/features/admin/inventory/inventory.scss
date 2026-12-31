@@ -28,23 +28,18 @@
 }
 
 .badge.LowStock {
-  background: #fff4d6;
-  color: #6b4a00;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .badge.OutOfStock {
-  background: #fdecea;
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
 .badge.inactive {
   background: var(--canvas);
   color: var(--ink-soft);
-}
-
-/* Takes no room, but stays on the page: screen readers only announce what changes in an existing element. */
-.success:empty {
-  position: absolute;
 }
 
 .row.change {

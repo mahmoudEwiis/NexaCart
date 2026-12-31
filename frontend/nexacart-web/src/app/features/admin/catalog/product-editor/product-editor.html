@@ -1,0 +1,31 @@
+<h1>
+  @if (current(); as product) {
+    <bdi>{{ i18n.nameOf(product) }}</bdi>
+  } @else {
+    {{ t(id() ? 'product.edit' : 'product.add') }}
+  }
+</h1>
+@if (data.error(); as error) {
+  <app-load-error [error]="error" (retry)="data.reload()" />
+} @else if (data.hasValue()) {
+  @if (data.value().product; as product) {
+    <app-product-images [productId]="product.id" [initial]="product.images" />
+  } @else {
+    <p class="soft">{{ t('product.imagesLater') }}</p>
+  }
+  <app-product-form
+    [product]="data.value().product"
+    [brands]="data.value().brands"
+    [categories]="data.value().categories"
+    [attributes]="data.value().attributes"
+    (saved)="show($event)"
+  />
+}
+
+<app-confirm-dialog
+  heading="product.leave"
+  action="product.leave.action"
+  icon="pi-exclamation-triangle"
+>
+  <p>{{ t('product.leave.text') }}</p>
+</app-confirm-dialog>

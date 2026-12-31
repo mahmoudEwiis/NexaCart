@@ -1,0 +1,31 @@
+<!-- Only a click needs this: the keyboard reaches the choice itself. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<label [id]="name() + '-label'" [attr.for]="name()" (click)="select.focus()">{{
+  t(label())
+}}</label>
+<p-select
+  #select
+  optionLabel="label"
+  optionValue="value"
+  filterBy="label"
+  [fluid]="true"
+  [inputId]="name()"
+  [ariaLabelledBy]="name() + '-label'"
+  [ariaFilterLabel]="t('search.label')"
+  [formControl]="control()"
+  [options]="choices()"
+  [placeholder]="placeholder() ? t('form.choose') : undefined"
+  [filter]="searchable()"
+  [resetFilterOnHide]="true"
+  [invalid]="error() !== null"
+  [pt]="attributes()"
+  (onBlur)="announceError()"
+/>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ t(text) }}
+  </p>
+}

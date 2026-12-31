@@ -21,6 +21,7 @@ import { MAX_IMAGES, ProductImage } from '../../../../core/catalog/product.model
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import en from '../../../../core/i18n/translations/en.json';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { IMAGE_TYPES, ImageChange, imageFile } from '../../../../shared/forms/image-change';
 
@@ -39,6 +40,7 @@ interface Problem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductImages {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(ProductAdminService);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly injector = inject(Injector);
@@ -94,6 +96,7 @@ export class ProductImages {
   protected async makePrimary(image: ProductImage): Promise<void> {
     // The button that was pressed is about to disappear.
     if (await this.change(this.service.setPrimaryImage(this.productId(), image.id))) {
+      this.toast.success('form.deleted');
       this.heading().nativeElement.focus();
     }
   }

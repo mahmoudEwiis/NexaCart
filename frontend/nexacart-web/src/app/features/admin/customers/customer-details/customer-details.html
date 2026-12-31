@@ -15,7 +15,6 @@
     }}</span>
   </header>
 
-  <p class="success" role="status">{{ saved() ? t('orders.saved') : '' }}</p>
   @if (error(); as message) {
     <p class="alert" role="alert">{{ t(message) }}</p>
   }

@@ -1,6 +1,8 @@
 <label [attr.for]="name()">{{ caption() }}</label>
 <div class="box">
   <input
+    pInputText
+    [fluid]="true"
     [id]="name()"
     [attr.name]="name()"
     [type]="inputType()"
@@ -13,12 +15,15 @@
     [attr.dir]="direction()"
     [attr.aria-invalid]="error() !== null"
     [attr.aria-describedby]="describedBy()"
+    [invalid]="error() !== null"
     (blur)="announceError()"
   />
   @if (type() === 'password') {
     <button
+      pButton
       type="button"
-      class="icon-button"
+      severity="secondary"
+      [text]="true"
       [attr.aria-pressed]="revealed()"
       [attr.aria-label]="t('form.showPassword')"
       [title]="t('form.showPassword')"
@@ -32,5 +37,7 @@
   <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
 }
 @if (error(); as text) {
-  <p class="error" id="{{ name() }}-error">{{ t(text) }}</p>
+  <p class="error" id="{{ name() }}-error">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ t(text) }}
+  </p>
 }

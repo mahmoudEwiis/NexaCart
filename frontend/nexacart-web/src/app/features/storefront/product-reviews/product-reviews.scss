@@ -60,15 +60,6 @@ li {
   text-underline-offset: 0.25em;
 }
 
-.success:focus {
-  outline: none;
-}
-
-/* Stays on the page, so screen readers notice its text, but takes no room. */
-.success:empty {
-  margin-block-end: -1rem;
-}
-
 /* Starts where the page does, also when the text itself runs from left to right. */
 :host-context([dir='rtl']) .comment {
   text-align: right;

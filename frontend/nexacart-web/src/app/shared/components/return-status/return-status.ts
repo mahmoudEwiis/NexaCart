@@ -4,23 +4,8 @@ import { ReturnStatus } from '../../../core/orders/return.models';
 
 @Component({
   selector: 'app-return-status',
-  template: `{{ t(key()) }}`,
-  styles: `
-    :host {
-      display: inline-block;
-      padding: 0.125rem 0.625rem;
-      border-radius: 1rem;
-      background: var(--brand-soft);
-      color: var(--brand-strong);
-      font-size: 0.8125rem;
-      font-weight: 500;
-    }
-
-    :host(.stopped) {
-      background: #fdecea;
-      color: var(--danger);
-    }
-  `,
+  templateUrl: './return-status.html',
+  styleUrl: './return-status.scss',
   host: { '[class.stopped]': "status() === 'Rejected' || status() === 'Cancelled'" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

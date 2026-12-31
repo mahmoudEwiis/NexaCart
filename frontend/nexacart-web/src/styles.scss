@@ -4,22 +4,28 @@
 :root {
   color-scheme: light;
 
-  --brand: #0b5d4b;
-  --brand-strong: #07493b;
-  --brand-soft: #e6f2ee;
-  --accent: #ffc53d;
-  --ink: #17231f;
-  --ink-soft: #55645e;
-  --line: #dce4e0;
+  --brand: #2340f0;
+  --brand-strong: #1a30b8;
+  --brand-soft: #ecefff;
+  /* For offers and counts, with --ink on it. White is too hard to read there. */
+  --accent: #ff6b42;
+  --ink: #10131a;
+  --ink-soft: #5a6272;
+  --line: #e4e6ed;
   /* Dark enough to show where a field is. */
-  --line-strong: #7f8d87;
-  --danger: #a3291f;
+  --line-strong: #868e9f;
+  --danger: #b0330f;
+  --danger-soft: #ffe1d9;
+  --warning: #744a00;
+  --warning-soft: #fff0cf;
+  --success: #0c5c40;
+  --success-soft: #dff3ea;
   --surface: #ffffff;
-  --canvas: #f5f8f6;
+  --canvas: #f6f7fb;
 
   --page-width: 78rem;
   --gutter: clamp(1rem, 4vw, 2rem);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
   /* Multiply horizontal movement by this, so it follows the reading direction. */
   --inline-direction: 1;
@@ -67,7 +73,7 @@ html {
 body {
   background: var(--canvas);
   color: var(--ink);
-  font-family: 'Readex Pro Variable', system-ui, sans-serif;
+  font-family: 'Alexandria Variable', system-ui, sans-serif;
   line-height: 1.6;
 }
 
@@ -133,5 +139,43 @@ main:focus {
     font-weight: 600;
     line-height: 1.25rem;
     text-align: center;
+  }
+}
+
+/* The parts that PrimeNG draws itself, where its theme has no setting for them. */
+/* Fields that stand next to each other are as high as each other. */
+.p-inputtext,
+.p-select-label {
+  line-height: 1.5;
+}
+
+/* Also below the mouse. */
+.p-inputtext.p-invalid:not(:focus) {
+  border-color: var(--danger);
+}
+
+.p-toast {
+  max-inline-size: calc(100dvw - 40px);
+}
+
+.p-confirmdialog {
+  max-inline-size: calc(100dvw - 2 * var(--gutter));
+
+  .p-dialog-title {
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .p-confirmdialog-content,
+  .p-dialog-content {
+    align-items: center;
+  }
+
+  .p-dialog-footer > * {
+    flex: 1;
+  }
+
+  .p-dialog-footer .p-button {
+    inline-size: 100%;
   }
 }

@@ -24,7 +24,8 @@ test('a visitor orders with cash, and the store delivers it', async ({ page, emp
     await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();
     await page.getByLabel("Recipient's name").fill('Sara Ali');
     await page.getByLabel('Mobile number').fill('01012345678');
-    await page.getByLabel('Governorate').selectOption('Cairo');
+    await page.getByRole('combobox', { name: 'Governorate' }).click();
+    await page.getByRole('option', { name: 'Cairo', exact: true }).click();
     await page.getByLabel('City or district').fill('Nasr City');
     await page.getByLabel('Street').fill('Makram Ebeid');
     await page.getByLabel('Building number').fill('12');

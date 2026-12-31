@@ -10,6 +10,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { Coupon, CouponDetails, CouponSummary } from '../../../core/coupons/coupon.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { loginAs, productManager } from '../../../testing/users';
+import { answerQuestion, controlOf } from '../../../testing/controls';
 
 /** The first moment of a day here, wherever the tests run. */
 const midnight = (month: number, day: number) => new Date(2027, month - 1, day).toISOString();
@@ -141,8 +142,7 @@ describe('coupons of the store', () => {
   const clean = (element?: Element | null) => element?.textContent.replace(/\s+/g, ' ').trim();
   const text = (selector: string) => clean(main().querySelector(selector));
   const url = () => TestBed.inject(Router).url;
-  const field = (name: string) =>
-    main().querySelector<HTMLInputElement>(`:is(input, select)[name="${name}"]`)!;
+  const field = (name: string) => controlOf<HTMLInputElement>(main(), name)!;
 
   async function fill(values: Record<string, string>): Promise<void> {
     for (const [name, value] of Object.entries(values)) {
@@ -289,8 +289,7 @@ describe('coupons of the store', () => {
 
     // The page isn't stable while it waits for an answer about leaving.
     const leaving = harness.navigateByUrl('/admin/coupons');
-    await vi.waitFor(() => expect(main().querySelector('dialog[open]')).not.toBeNull());
-    main().querySelector('dialog')!.close('');
+    await answerQuestion(false);
     await leaving;
     expect(url()).toBe('/admin/coupons/new');
   });

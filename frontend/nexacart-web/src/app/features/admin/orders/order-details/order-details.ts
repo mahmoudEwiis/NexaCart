@@ -16,6 +16,7 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminOrder, AdminPayment, Refund } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { addressOf, hasInvoice } from '../../../../core/orders/order.models';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { AddressLines } from '../../../../shared/components/address-lines/address-lines';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { OrderItems } from '../../../../shared/components/order-items/order-items';
@@ -52,6 +53,7 @@ import { RefundDialog } from '../refund-dialog/refund-dialog';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderDetails {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(AdminOrderService);
   private readonly session = inject(SessionService);
   protected readonly i18n = inject(I18nService);
@@ -86,8 +88,6 @@ export class OrderDetails {
       ...(canCollectPayment ? (['Cash'] as const) : []),
     ];
   });
-  /** Whether this order was just changed here. */
-  protected readonly saved = linkedSignal({ source: this.id, computation: () => false });
 
   /** What became of the refund that was just asked for. */
   protected readonly refunded = linkedSignal<string, Refund | null>({
@@ -96,7 +96,6 @@ export class OrderDetails {
   });
 
   protected async refund(payment: AdminPayment): Promise<void> {
-    this.saved.set(false);
     this.refunded.set(null);
     const refund = await this.refundDialog().open(payment, payment.refundable);
     if (refund) {
@@ -109,12 +108,11 @@ export class OrderDetails {
   }
 
   protected async run(action: OrderAction, details: AdminOrder): Promise<void> {
-    this.saved.set(false);
     this.refunded.set(null);
     const changed = await this.dialog().open(action, details);
     if (changed) {
       this.details.set(changed);
-      this.saved.set(true);
+      this.toast.success('orders.saved');
       // The button that was pressed may be gone.
       this.heading()?.nativeElement.focus();
     } else {

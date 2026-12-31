@@ -30,7 +30,7 @@ import { RolePicker } from '../role-picker/role-picker';
     TextField,
   ],
   templateUrl: './employee-editor.html',
-  styleUrl: '../../../../shared/styles/page.scss',
+  styleUrl: './employee-editor.scss',
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

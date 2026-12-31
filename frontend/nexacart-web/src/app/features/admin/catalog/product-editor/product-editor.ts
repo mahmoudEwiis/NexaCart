@@ -27,36 +27,8 @@ import { ProductImages } from '../product-images/product-images';
 @Component({
   selector: 'app-product-editor',
   imports: [ConfirmDialog, LoadError, ProductForm, ProductImages],
-  template: `
-    <h1>
-      @if (current(); as product) {
-        <bdi>{{ i18n.nameOf(product) }}</bdi>
-      } @else {
-        {{ t(id() ? 'product.edit' : 'product.add') }}
-      }
-    </h1>
-    @if (data.error(); as error) {
-      <app-load-error [error]="error" (retry)="data.reload()" />
-    } @else if (data.hasValue()) {
-      @if (data.value().product; as product) {
-        <app-product-images [productId]="product.id" [initial]="product.images" />
-      } @else {
-        <p class="soft">{{ t('product.imagesLater') }}</p>
-      }
-      <app-product-form
-        [product]="data.value().product"
-        [brands]="data.value().brands"
-        [categories]="data.value().categories"
-        [attributes]="data.value().attributes"
-        (saved)="show($event)"
-      />
-    }
-
-    <app-confirm-dialog heading="product.leave" action="product.leave.action">
-      <p>{{ t('product.leave.text') }}</p>
-    </app-confirm-dialog>
-  `,
-  styleUrl: '../../../../shared/styles/page.scss',
+  templateUrl: './product-editor.html',
+  styleUrl: './product-editor.scss',
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

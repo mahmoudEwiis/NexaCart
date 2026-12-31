@@ -14,6 +14,7 @@ import {
   AdminPayment,
 } from '../../../core/orders/admin-order.models';
 import { loginAs, productManager } from '../../../testing/users';
+import { controlOf, shownToasts } from '../../../testing/controls';
 
 const row: AdminOrderSummary = {
   id: 31,
@@ -187,8 +188,7 @@ describe('orders of the store', () => {
   const url = () => TestBed.inject(Router).url;
   const textOf = (element: Element | null | undefined) =>
     element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`:is(input, select, textarea)[name="${name}"]`);
+  const field = (name: string) => controlOf<HTMLInputElement>(page, name);
   const errorOf = (name: string) => textOf(page.querySelector(`[id="${name}-error"]`));
   const isOpen = () => page.querySelector('dialog[open]') !== null;
   const buttons = () =>
@@ -431,7 +431,7 @@ describe('orders of the store', () => {
       });
       expect(isOpen()).toBe(false);
       expect(buttons()).toEqual(['Mark as delivered', 'Mark as returned']);
-      expect(textOf(page.querySelector('.success'))).toBe('Saved.');
+      expect(shownToasts()).toEqual(['Saved.']);
       expect(document.activeElement?.tagName).toBe('H1');
     });
 
@@ -482,7 +482,7 @@ describe('orders of the store', () => {
       await press('Back');
       expect(buttons()).toEqual([]);
       expect(textOf(page.querySelector('app-order-status'))).toBe('Cancelled');
-      expect(textOf(page.querySelector('.success'))).toBe('');
+      expect(shownToasts()).toEqual([]);
     });
 
     it('corrects the shipment', async () => {

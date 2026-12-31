@@ -27,7 +27,7 @@ internal static class EmailTemplate
             ? ""
             : $"""
                 <p style="margin:24px 0">
-                  <a href="{WebUtility.HtmlEncode(link)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#0b5d4b;color:#ffffff;text-decoration:none">{WebUtility.HtmlEncode(content.Button)}</a>
+                  <a href="{WebUtility.HtmlEncode(link)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#2340f0;color:#ffffff;text-decoration:none">{WebUtility.HtmlEncode(content.Button)}</a>
                 </p>
                 """;
         var html = $"""

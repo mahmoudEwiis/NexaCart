@@ -11,6 +11,7 @@ import { I18nService } from '../../core/i18n/services/i18n.service';
 import { Order, OrderItem } from '../../core/orders/order.models';
 import { AdminReturn, ReturnRequest } from '../../core/orders/return.models';
 import { customer, loginAs, productManager } from '../../testing/users';
+import { answerQuestion, controlOf } from '../../testing/controls';
 
 const shirt: OrderItem = {
   id: 1,
@@ -151,8 +152,7 @@ describe('returns', () => {
   const url = () => TestBed.inject(Router).url;
   const textOf = (selector: string) =>
     page.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
-  const field = (name: string) =>
-    page.querySelector<HTMLSelectElement>(`:is(input, select, textarea)[name="${name}"]`)!;
+  const field = (name: string) => controlOf<HTMLSelectElement>(page, name)!;
   const posts = () => calls.filter((call) => /^POST (admin\/)?(returns|payments)/.test(call));
 
   function choose(name: string, index: number): void {
@@ -211,7 +211,7 @@ describe('returns', () => {
 
       await submit('app-return-page form');
       expect(textOf('[id="reason-error"]')).toBe('Fill in this field.');
-      choose('reason', 2);
+      choose('reason', 1);
       await submit('app-return-page form');
       expect(textOf('.alert')).toBe('Choose at least one piece.');
       expect(posts()).toEqual([]);
@@ -227,7 +227,7 @@ describe('returns', () => {
     it('need words for another reason', async () => {
       await open('/account/orders/40/return');
       choose('quantities.2', 1);
-      choose('reason', 5);
+      choose('reason', 4);
       await submit('app-return-page form');
       expect(textOf('[id="comment-error"]')).toBe('Fill in this field.');
       expect(posts()).toEqual([]);
@@ -273,9 +273,7 @@ describe('returns', () => {
       answers[mine] = list({ ...requested, status: 'Cancelled', canCancel: false });
       answers['GET orders/40'] = delivered;
       await press('Keep the items');
-      const dialog = page.querySelector<HTMLDialogElement>('app-order-returns dialog')!;
-      dialog.returnValue = 'confirmed';
-      dialog.close();
+      await answerQuestion(true);
       await settle();
 
       expect(posts()).toEqual(['POST returns/6/cancel']);

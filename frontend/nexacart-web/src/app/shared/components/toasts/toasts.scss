@@ -1,0 +1,46 @@
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1rem 2.5rem rgb(16 19 26 / 16%);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 0.75rem;
+  background: var(--success-soft);
+  color: var(--success);
+
+  .failed & {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+p {
+  flex: 1;
+  min-inline-size: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.icon-button {
+  flex: none;
+  color: var(--ink-soft);
+}

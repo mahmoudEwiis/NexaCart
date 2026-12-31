@@ -9,6 +9,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { ShippingRate, StoreSettings } from '../../../core/settings/settings.models';
 import { loginAs, productManager } from '../../../testing/users';
+import { answerQuestion, shownToasts } from '../../../testing/controls';
 
 const settings: StoreSettings = {
   taxRate: 14,
@@ -109,7 +110,7 @@ describe('settings', () => {
       paymentWindowMinutes: 30,
       returnWindowDays: 14,
     });
-    expect(page.querySelector('main .success')?.textContent).toContain('Saved.');
+    expect(shownToasts()).toEqual(['Saved.']);
   });
 
   it('explains values that can not be right', async () => {
@@ -133,19 +134,14 @@ describe('settings', () => {
 
     const url = () => TestBed.inject(Router).url;
     const leave = () => TestBed.inject(Router).navigateByUrl('/admin/settings/shipping');
-    const dialog = () => page.querySelector<HTMLDialogElement>('app-confirm-dialog dialog')!;
-    // The navigation waits for the answer, so the page isn't stable until then.
-    const question = () => new Promise((resolve) => setTimeout(resolve));
     const staying = leave();
-    await question();
-    expect(dialog().open).toBe(true);
-    dialog().close('');
+    // The navigation waits for the answer.
+    await answerQuestion(false);
     await staying;
     expect(url()).toBe('/admin/settings');
 
     const leaving = leave();
-    await question();
-    dialog().close('confirmed');
+    await answerQuestion(true);
     await leaving;
     expect(url()).toBe('/admin/settings/shipping');
   });
@@ -173,7 +169,7 @@ describe('settings', () => {
     });
     expect(page.querySelector('main')?.textContent).toContain('You deliver to 3 of 3');
     expect(field('fillPrice')).toBeNull();
-    expect(page.querySelector('main .success')?.textContent).toContain('Saved.');
+    expect(shownToasts()).toEqual(['Saved.']);
   });
 
   it('stops the delivery where the price is removed', async () => {

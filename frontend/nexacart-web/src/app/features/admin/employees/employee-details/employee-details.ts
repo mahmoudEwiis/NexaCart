@@ -23,6 +23,7 @@ import { PERMISSION_GROUPS, roleNameOf } from '../../../../core/employees/permis
 import { RoleService } from '../../../../core/employees/role.service';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { formSubmission } from '../../../../shared/forms/form-submission';
 import { atLeastOne, localPhoneNumber } from '../../../../shared/forms/validators';
@@ -41,14 +42,11 @@ import { RolePicker } from '../role-picker/role-picker';
     RolePicker,
   ],
   templateUrl: './employee-details.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../../../shared/styles/order.scss',
-    '../../customers/customer-details/customer-details.scss',
-  ],
+  styleUrl: './employee-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeDetails {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(EmployeeService);
   private readonly roleService = inject(RoleService);
   private readonly session = inject(SessionService);
@@ -84,17 +82,12 @@ export class EmployeeDetails {
     roleIds: [[] as readonly number[], atLeastOne],
   });
   protected readonly submission = formSubmission(this.form, async () => {
-    this.clear();
+    this.error.set(null);
     const { roleIds } = this.form.getRawValue();
     this.show(await firstValueFrom(this.service.setRoles(Number(this.id()), roleIds)));
   });
 
   protected readonly busy = signal(false);
-  /** What was just done here. */
-  protected readonly done = linkedSignal<string, TranslationKey | null>({
-    source: this.id,
-    computation: () => null,
-  });
   protected readonly error = linkedSignal<string, TranslationKey | null>({
     source: this.id,
     computation: () => null,
@@ -117,12 +110,12 @@ export class EmployeeDetails {
   protected resend(employee: EmployeeSummary): Promise<void> {
     return this.run(async () => {
       await firstValueFrom(this.service.resendInvitation(employee.id));
-      this.done.set('employees.resent');
+      this.toast.success('employees.resent');
     });
   }
 
   protected async deactivate(employee: EmployeeSummary): Promise<void> {
-    this.clear();
+    this.error.set(null);
     const changed = await this.dialog().open(employee.fullName, (reason) =>
       this.service.deactivate(employee.id, reason),
     );
@@ -135,7 +128,7 @@ export class EmployeeDetails {
     if (this.busy()) {
       return;
     }
-    this.clear();
+    this.error.set(null);
     this.busy.set(true);
     try {
       await work();
@@ -146,14 +139,9 @@ export class EmployeeDetails {
     }
   }
 
-  private clear(): void {
-    this.done.set(null);
-    this.error.set(null);
-  }
-
   private show(changed: Employee): void {
     this.details.set(changed);
-    this.done.set('orders.saved');
+    this.toast.success('orders.saved');
     // The button that was pressed may be gone.
     this.heading()?.nativeElement.focus();
   }

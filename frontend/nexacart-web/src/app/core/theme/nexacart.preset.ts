@@ -1,45 +1,106 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
-/** PrimeNG's Aura theme in the store's green. The same green is --brand in styles.scss. */
+/** PrimeNG's Aura theme in the look of the store. The colors are the same as the variables in styles.scss. */
 export const NexaCartPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '#eef7f4',
-      100: '#d5ebe4',
-      200: '#add8cb',
-      300: '#7dbfac',
-      400: '#4c9f89',
-      500: '#0b5d4b',
-      600: '#095343',
-      700: '#07493b',
-      800: '#063a2f',
-      900: '#052e26',
-      950: '#021a15',
+      50: '#ecefff',
+      100: '#dbe0ff',
+      200: '#bcc5ff',
+      300: '#929fff',
+      400: '#6475ff',
+      500: '#2340f0',
+      600: '#1d36d0',
+      700: '#1a30b8',
+      800: '#17278f',
+      900: '#141f6b',
+      950: '#0c1240',
+    },
+    focusRing: { width: '3px', style: 'solid', color: '#2340f0', offset: '2px' },
+    formField: {
+      paddingX: '1rem',
+      paddingY: '0.6875rem',
+      borderRadius: '0.75rem',
+    },
+    list: {
+      padding: '0.375rem',
+      option: { padding: '0.625rem 0.75rem', borderRadius: '0.5rem' },
+    },
+    overlay: {
+      select: { borderRadius: '0.875rem' },
+      popover: { borderRadius: '0.875rem' },
+      modal: { borderRadius: '1.5rem', padding: '1.5rem' },
+    },
+    colorScheme: {
+      light: {
+        text: { color: '#10131a', hoverColor: '#10131a', mutedColor: '#5a6272' },
+        formField: {
+          color: '#10131a',
+          // Dark enough to show where a field is.
+          borderColor: '#868e9f',
+          hoverBorderColor: '#5a6272',
+          focusBorderColor: '#2340f0',
+          invalidBorderColor: '#b0330f',
+          placeholderColor: '#5a6272',
+          invalidPlaceholderColor: '#5a6272',
+          iconColor: '#5a6272',
+          shadow: 'none',
+        },
+        list: {
+          option: {
+            color: '#10131a',
+            focusBackground: '#f3f4f8',
+            focusColor: '#10131a',
+            selectedBackground: '#ecefff',
+            selectedFocusBackground: '#dbe0ff',
+            selectedColor: '#1a30b8',
+            selectedFocusColor: '#1a30b8',
+          },
+        },
+      },
     },
   },
   components: {
     button: {
+      root: { label: { fontWeight: '600' } },
       colorScheme: {
         light: {
-          // The same red as --danger. Aura's is too light to read on white.
           root: {
+            // The same red as --danger. Aura's is too light to read on white.
             danger: {
-              background: '#a3291f',
-              hoverBackground: '#8a2119',
-              activeBackground: '#721a13',
-              borderColor: '#a3291f',
-              hoverBorderColor: '#8a2119',
-              activeBorderColor: '#721a13',
+              background: '#b0330f',
+              hoverBackground: '#942a0c',
+              activeBackground: '#7a220a',
+              borderColor: '#b0330f',
+              hoverBorderColor: '#942a0c',
+              activeBorderColor: '#7a220a',
+            },
+            secondary: {
+              background: '#ebedf3',
+              hoverBackground: '#dfe2eb',
+              activeBackground: '#d3d7e3',
+              borderColor: '#ebedf3',
+              hoverBorderColor: '#dfe2eb',
+              activeBorderColor: '#d3d7e3',
+              color: '#10131a',
+              hoverColor: '#10131a',
+              activeColor: '#10131a',
             },
           },
           text: {
-            danger: { color: '#a3291f' },
+            danger: { color: '#b0330f' },
             // The same as --ink-soft. Aura's is too light on the background of the page.
-            secondary: { color: '#55645e' },
+            secondary: { color: '#5a6272' },
           },
         },
       },
+    },
+    checkbox: {
+      root: { width: '1.375rem', height: '1.375rem', borderRadius: '0.4375rem' },
+    },
+    toast: {
+      root: { width: '24rem', borderRadius: '1rem', borderWidth: '0', transitionDuration: '0.2s' },
     },
   },
 });

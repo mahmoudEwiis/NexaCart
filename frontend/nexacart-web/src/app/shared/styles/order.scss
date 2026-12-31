@@ -38,11 +38,6 @@ ol {
   list-style: none;
 }
 
-/* Takes no room, but stays on the page: screen readers only announce what changes in an existing element. */
-.success:empty {
-  position: absolute;
-}
-
 .notice {
   gap: 0.75rem;
   padding: 1.25rem;

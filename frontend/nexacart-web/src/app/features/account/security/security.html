@@ -26,7 +26,6 @@
     <button pButton type="submit" loadingIcon="pi pi-spin pi-spinner" [loading]="submission.busy()">
       {{ t('security.change') }}
     </button>
-    <p class="success" role="status">{{ submission.succeeded() ? t('security.changed') : '' }}</p>
   </form>
 </section>
 

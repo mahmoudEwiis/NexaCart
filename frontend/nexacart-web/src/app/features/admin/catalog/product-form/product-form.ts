@@ -100,21 +100,25 @@ export class ProductForm implements OnInit {
 
   private version = '';
 
-  protected readonly submission = formSubmission(this.form as FormGroup, async () => {
-    const product = this.product();
-    const details = this.read();
-    try {
-      const saved = await firstValueFrom(
-        product
-          ? this.service.update(product.id, this.version, details)
-          : this.service.add(details),
-      );
-      this.fill(saved);
-      this.saved.emit(saved);
-    } catch (error) {
-      throw asFieldError(error, { slug_taken: 'slug' });
-    }
-  });
+  protected readonly submission = formSubmission(
+    this.form as FormGroup,
+    async () => {
+      const product = this.product();
+      const details = this.read();
+      try {
+        const saved = await firstValueFrom(
+          product
+            ? this.service.update(product.id, this.version, details)
+            : this.service.add(details),
+        );
+        this.fill(saved);
+        this.saved.emit(saved);
+      } catch (error) {
+        throw asFieldError(error, { slug_taken: 'slug' });
+      }
+    },
+    'product.saved',
+  );
 
   ngOnInit(): void {
     const product = this.product();

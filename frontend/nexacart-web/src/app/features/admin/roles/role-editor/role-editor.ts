@@ -21,6 +21,7 @@ import { roleNameOf } from '../../../../core/employees/permissions';
 import { RoleService } from '../../../../core/employees/role.service';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { TextField } from '../../../../shared/components/text-field/text-field';
@@ -47,6 +48,7 @@ import { PermissionPicker } from '../permission-picker/permission-picker';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoleEditor implements CanLeave {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(RoleService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
@@ -113,6 +115,7 @@ export class RoleEditor implements CanLeave {
     }
     try {
       await firstValueFrom(this.service.delete(role.id));
+      this.toast.success('form.deleted');
       this.form.markAsPristine();
       await this.router.navigateByUrl('/admin/roles');
     } catch (failure) {

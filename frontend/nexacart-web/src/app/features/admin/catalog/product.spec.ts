@@ -11,6 +11,7 @@ import { Product, ProductSummary } from '../../../core/catalog/product.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { brand, category } from '../../../testing/catalog';
 import { loginAs, productManager } from '../../../testing/users';
+import { answerQuestion, controlOf, question, shownToasts } from '../../../testing/controls';
 
 const all: readonly Permission[] = [
   'dashboard.read',
@@ -145,8 +146,7 @@ describe('products', () => {
     await harness.fixture.whenStable();
   }
 
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`:is(input, select, textarea)[name="${name}"]`)!;
+  const field = (name: string) => controlOf<HTMLInputElement>(page, name)!;
 
   function fill(name: string, value: string): void {
     field(name).value = value;
@@ -166,12 +166,10 @@ describe('products', () => {
   }
 
   /** The page isn't stable while it waits for an answer about leaving. */
-  const opened = () => vi.waitFor(() => expect(page.querySelector('dialog[open]')).not.toBeNull());
+  const opened = () => question();
 
   async function answer(value: string): Promise<void> {
-    const dialog = [...page.querySelectorAll('dialog')].find((element) => element.open)!;
-    dialog.returnValue = value;
-    dialog.close();
+    await answerQuestion(value === 'confirmed');
     await settle();
   }
 
@@ -273,7 +271,7 @@ describe('products', () => {
       }),
     );
     expect(page.querySelector('h1')?.textContent).toContain('Saved shirt');
-    expect(page.querySelector('.success')?.textContent).toContain('was saved');
+    expect(shownToasts()[0]).toContain('was saved');
 
     await submit();
     expect(put.mock.lastCall![1]).toMatchObject({ version: 'v2' });

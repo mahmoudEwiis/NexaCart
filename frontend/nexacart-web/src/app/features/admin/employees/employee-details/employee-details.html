@@ -21,11 +21,6 @@
     }}</span>
   </header>
 
-  <p class="success" role="status">
-    @if (done(); as message) {
-      {{ t(message) }}
-    }
-  </p>
   @if (error(); as message) {
     <p class="alert" role="alert">{{ t(message) }}</p>
   }

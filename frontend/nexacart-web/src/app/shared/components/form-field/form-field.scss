@@ -1,60 +1,15 @@
+/* Shared by all fields. The controls themselves get their look from the theme of PrimeNG. */
 :host {
   display: grid;
   /* Otherwise a select grows with its longest option. */
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 0.375rem;
 }
 
 label {
+  font-size: 0.9375rem;
   font-weight: 500;
-}
-
-.box {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-
-  &:has([aria-invalid='true']) {
-    border-color: var(--danger);
-  }
-
-  &:has(:is(input, select, textarea):focus-visible) {
-    outline: 3px solid var(--brand);
-    outline-offset: 1px;
-  }
-}
-
-input,
-select,
-textarea {
-  flex: 1;
-  min-inline-size: 0;
-  block-size: 2.875rem;
-  padding-inline: 0.875rem;
-  border: 0;
-  border-radius: inherit;
-  outline: none;
-  background: transparent;
-  color: inherit;
-  /* Below 16 pixels, iPhones zoom in on the focused field. */
-  font: inherit;
-}
-
-textarea {
-  block-size: auto;
-  min-block-size: 6.5rem;
-  padding-block: 0.625rem;
-  resize: vertical;
-}
-
-select {
-  /* The arrow stands at the edge of the text, not of the box. */
-  margin-inline-end: 0.875rem;
-  /* Browsers indent the text of a select a little by themselves. */
-  padding-inline: 0.625rem 0;
-  cursor: pointer;
 }
 
 /* Starts beside the label, even when the text itself runs from left to right. */
@@ -73,4 +28,8 @@ select {
 
 .error {
   color: var(--danger);
+
+  i {
+    font-size: inherit;
+  }
 }

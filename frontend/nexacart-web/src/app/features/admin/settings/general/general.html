@@ -46,12 +46,13 @@
         {{ t('form.save') }}
       </button>
     </div>
-    <p class="success" role="status">
-      {{ submission.succeeded() ? t('settings.saved') : '' }}
-    </p>
   </form>
 }
 
-<app-confirm-dialog heading="product.leave" action="product.leave.action">
+<app-confirm-dialog
+  heading="product.leave"
+  action="product.leave.action"
+  icon="pi-exclamation-triangle"
+>
   <p>{{ t('settings.leave.text') }}</p>
 </app-confirm-dialog>

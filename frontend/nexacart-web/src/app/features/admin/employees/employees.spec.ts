@@ -10,6 +10,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { Employee, EmployeeSummary, Role } from '../../../core/employees/employee.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { loginAs, productManager } from '../../../testing/users';
+import { answerQuestion, controlOf, shownToasts } from '../../../testing/controls';
 
 const omar: EmployeeSummary = {
   id: 21,
@@ -134,8 +135,7 @@ describe('employees and roles', () => {
   const url = () => TestBed.inject(Router).url;
   const textOf = (element: Element | null | undefined) =>
     element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`:is(input, select, textarea)[name="${name}"]`);
+  const field = (name: string) => controlOf<HTMLInputElement>(page, name);
   const box = (label: string) =>
     [...page.querySelectorAll('label')]
       .find((element) => textOf(element) === label)!
@@ -236,7 +236,7 @@ describe('employees and roles', () => {
       await press('Send the invitation again');
 
       expect(post).toHaveBeenLastCalledWith(['admin', 'users', 21, 'invitation']);
-      expect(textOf(page.querySelector('.success'))).toBe('The invitation is on its way.');
+      expect(shownToasts().at(-1)).toBe('The invitation is on its way.');
     });
   });
 
@@ -252,7 +252,7 @@ describe('employees and roles', () => {
       await submit('app-employee-details section form');
 
       expect(put).toHaveBeenCalledWith(['admin', 'users', 21, 'roles'], { roleIds: [9] });
-      expect(textOf(page.querySelector('.success'))).toBe('Saved.');
+      expect(shownToasts().at(-1)).toBe('Saved.');
     });
 
     it('deactivates with a reason and activates again', async () => {
@@ -350,7 +350,7 @@ describe('employees and roles', () => {
       await TestBed.inject(Router).navigateByUrl('/admin/roles/10');
       await settle();
       await press('Delete the role');
-      page.querySelector<HTMLDialogElement>('dialog[open]')!.close('confirmed');
+      await answerQuestion(true);
       await settle();
 
       expect(remove).toHaveBeenCalledWith(['admin', 'roles', 10]);

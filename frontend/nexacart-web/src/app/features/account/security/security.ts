@@ -17,7 +17,7 @@ import { newPassword, notEmpty } from '../../../shared/forms/validators';
   selector: 'app-security',
   imports: [ReactiveFormsModule, ButtonDirective, LoadError, TextField],
   templateUrl: './security.html',
-  styleUrl: '../../../shared/styles/page.scss',
+  styleUrl: './security.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Security {
@@ -32,16 +32,20 @@ export class Security {
     newPassword: ['', newPassword],
   });
 
-  protected readonly submission = formSubmission(this.form, async () => {
-    try {
-      await this.account.changePassword(this.form.getRawValue());
-    } catch (error) {
-      throw asFieldError(error, { wrong_password: 'currentPassword' });
-    }
-    this.form.reset();
-    // Changing the password signed them out.
-    this.devices.reload();
-  });
+  protected readonly submission = formSubmission(
+    this.form,
+    async () => {
+      try {
+        await this.account.changePassword(this.form.getRawValue());
+      } catch (error) {
+        throw asFieldError(error, { wrong_password: 'currentPassword' });
+      }
+      this.form.reset();
+      // Changing the password signed them out.
+      this.devices.reload();
+    },
+    'security.changed',
+  );
 
   protected readonly devices = rxResource({ stream: () => this.account.getDevices() });
   protected readonly signingOut = signal(false);

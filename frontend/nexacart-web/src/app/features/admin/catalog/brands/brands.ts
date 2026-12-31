@@ -17,6 +17,7 @@ import { BrandAdminService } from '../../../../core/catalog/brand-admin.service'
 import { Brand } from '../../../../core/catalog/catalog.models';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { TextField } from '../../../../shared/components/text-field/text-field';
@@ -25,10 +26,11 @@ import { TextField } from '../../../../shared/components/text-field/text-field';
   selector: 'app-brands',
   imports: [RouterLink, ButtonDirective, ConfirmDialog, LoadError, TextField],
   templateUrl: './brands.html',
-  styleUrls: ['../../../../shared/styles/page.scss', '../catalog-list.scss'],
+  styleUrl: './brands.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Brands {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(BrandAdminService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
@@ -60,6 +62,7 @@ export class Brands {
     this.error.set(null);
     try {
       await firstValueFrom(this.service.delete(brand.id));
+      this.toast.success('form.deleted');
       // The button that was pressed is about to disappear.
       this.heading().nativeElement.focus();
     } catch (error) {

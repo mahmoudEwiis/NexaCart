@@ -12,7 +12,7 @@ import { localPhoneNumber, notEmpty, phoneNumber } from '../../../shared/forms/v
   selector: 'app-profile',
   imports: [ReactiveFormsModule, ButtonDirective, SelectField, TextField],
   templateUrl: './profile.html',
-  styleUrl: '../../../shared/styles/page.scss',
+  styleUrl: './profile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Profile {
@@ -33,8 +33,12 @@ export class Profile {
     language: [this.user.language as string],
   });
 
-  protected readonly submission = formSubmission(this.form, () => {
-    const { fullName, phoneNumber, language } = this.form.getRawValue();
-    return this.session.updateProfile({ fullName, phoneNumber, language: language as Language });
-  });
+  protected readonly submission = formSubmission(
+    this.form,
+    () => {
+      const { fullName, phoneNumber, language } = this.form.getRawValue();
+      return this.session.updateProfile({ fullName, phoneNumber, language: language as Language });
+    },
+    'profile.saved',
+  );
 }

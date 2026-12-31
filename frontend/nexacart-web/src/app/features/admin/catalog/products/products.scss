@@ -7,8 +7,8 @@
 }
 
 .badge.draft {
-  background: #fff4d6;
-  color: #6b4a00;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .badge.archived {

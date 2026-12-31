@@ -15,6 +15,7 @@ import { AttributeAdminService } from '../../../../core/catalog/attribute-admin.
 import { ProductAttribute } from '../../../../core/catalog/product.models';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { AttributeDialog } from '../attribute-dialog/attribute-dialog';
@@ -24,10 +25,11 @@ import { AttributeDialog } from '../attribute-dialog/attribute-dialog';
   selector: 'app-attributes',
   imports: [RouterLink, ButtonDirective, AttributeDialog, ConfirmDialog, LoadError],
   templateUrl: './attributes.html',
-  styleUrls: ['../../../../shared/styles/page.scss', '../catalog-list.scss'],
+  styleUrl: './attributes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Attributes {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(AttributeAdminService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
@@ -57,6 +59,7 @@ export class Attributes {
     this.error.set(null);
     try {
       await firstValueFrom(this.service.delete(attribute.id));
+      this.toast.success('form.deleted');
       // The button that was pressed is about to disappear.
       this.heading().nativeElement.focus();
     } catch (error) {

@@ -1,0 +1,50 @@
+import { Injectable, inject } from '@angular/core';
+import { MessageService, ToastMessageOptions } from 'primeng/api';
+import { TranslationKey } from '../i18n/models/translation.models';
+import { I18nService, TranslationParams } from '../i18n/services/i18n.service';
+
+export interface ToastLink {
+  readonly label: TranslationKey;
+  readonly url: string;
+}
+
+/** In milliseconds. The page itself also shows what changed, so nothing is lost with the message. */
+const LIFE = 6000;
+
+/** Short messages in the corner of the screen, about what was just done. */
+@Injectable({ providedIn: 'root' })
+export class ToastService {
+  private readonly t = inject(I18nService).t;
+
+  /** For the component that shows them. PrimeNG only passes on what comes after somebody listens. */
+  readonly messages = new MessageService();
+  private waiting: ToastMessageOptions[] | null = [];
+
+  success(text: TranslationKey, params: TranslationParams = {}, link?: ToastLink): void {
+    this.show({
+      severity: 'success',
+      summary: this.t(text, params),
+      life: LIFE,
+      data: link && { label: this.t(link.label), url: link.url },
+    });
+  }
+
+  /** Stays until the user closes it. */
+  error(text: TranslationKey, params: TranslationParams = {}): void {
+    this.show({ severity: 'error', summary: this.t(text, params), sticky: true });
+  }
+
+  /** The component is only downloaded after the first page, so there may be messages already. */
+  start(): void {
+    this.messages.addAll(this.waiting ?? []);
+    this.waiting = null;
+  }
+
+  private show(message: ToastMessageOptions): void {
+    if (this.waiting) {
+      this.waiting.push(message);
+    } else {
+      this.messages.add(message);
+    }
+  }
+}

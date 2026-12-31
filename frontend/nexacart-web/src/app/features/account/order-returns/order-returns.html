@@ -1,0 +1,47 @@
+@let items = requests.hasValue() ? requests.value().items : [];
+@if (items.length > 0 || order().returnBefore || requests.error()) {
+  <section aria-labelledby="returns-heading">
+    <h2 id="returns-heading" #heading tabindex="-1">{{ t('return.title') }}</h2>
+    @if (requests.error(); as loadError) {
+      <app-load-error [error]="loadError" (retry)="requests.reload()" />
+    }
+    @if (error(); as text) {
+      <p class="alert" role="alert">{{ t(text) }}</p>
+    }
+    @for (request of items; track request.id) {
+      <article class="box">
+        <header>
+          <app-return-status [status]="request.status" />
+          <bdi class="soft">{{ i18n.formatDateTime(request.createdAt) }}</bdi>
+        </header>
+        <p>{{ t(explanation(request)) }}</p>
+        <app-return-lines [request]="request" />
+        @if (request.canCancel) {
+          <div class="buttons">
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              loadingIcon="pi pi-spin pi-spinner"
+              [loading]="busy()"
+              (click)="cancel(request)"
+            >
+              {{ t('return.cancel') }}
+            </button>
+          </div>
+        }
+      </article>
+    }
+    @if (order().returnBefore; as returnBefore) {
+      <p class="soft">
+        {{ t('return.before', { time: i18n.formatDateTime(returnBefore) }) }}
+      </p>
+      <div class="buttons">
+        <a pButton severity="secondary" routerLink="return">{{ t('return.new') }}</a>
+      </div>
+    }
+  </section>
+}
+<app-confirm-dialog heading="return.cancel.ask" action="return.cancel" icon="pi-undo">
+  <p>{{ t('return.cancel.text') }}</p>
+</app-confirm-dialog>

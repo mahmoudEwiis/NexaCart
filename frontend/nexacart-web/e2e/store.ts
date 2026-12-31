@@ -120,7 +120,7 @@ export class Employee {
     }
     await dialog.getByRole('button', { name: action }).click();
     await expect(dialog).toBeHidden();
-    await expect(this.page.getByText('Saved.')).toBeVisible();
+    await expect(this.page.getByRole('alert').getByText('Saved.').last()).toBeVisible();
   }
 }
 

@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { ButtonDirective } from 'primeng/button';
+import { InputText } from 'primeng/inputtext';
 import { FormField } from '../form-field/form-field';
 
 @Component({
   selector: 'app-text-field',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ButtonDirective, InputText],
   templateUrl: './text-field.html',
-  styleUrl: '../form-field/form-field.scss',
+  styleUrl: './text-field.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TextField extends FormField {

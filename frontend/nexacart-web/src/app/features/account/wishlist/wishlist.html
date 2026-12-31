@@ -1,12 +1,5 @@
 <h1 #heading tabindex="-1">{{ t('store.wishlist') }}</h1>
 
-<div role="status">
-  @if (moved()) {
-    <p class="success">
-      {{ t('cart.added') }} <a routerLink="/cart">{{ t('cart.view') }}</a>
-    </p>
-  }
-</div>
 @if (error(); as text) {
   <p class="alert" role="alert">{{ t(text) }}</p>
 }

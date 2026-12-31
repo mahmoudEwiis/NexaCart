@@ -1,0 +1,23 @@
+<p-toast [position]="position()">
+  <ng-template #headless let-message let-close="closeFn">
+    <div class="toast" [class.failed]="message.severity === 'error'">
+      <span class="icon" aria-hidden="true">
+        <i class="pi {{ message.severity === 'error' ? 'pi-times' : 'pi-check' }}"></i>
+      </span>
+      <p>
+        {{ message.summary }}
+        @if (message.data; as link) {
+          <a [routerLink]="link.url" (click)="close($event)">{{ link.label }}</a>
+        }
+      </p>
+      <button
+        type="button"
+        class="icon-button"
+        [attr.aria-label]="t('form.close')"
+        (click)="close($event)"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </div>
+  </ng-template>
+</p-toast>

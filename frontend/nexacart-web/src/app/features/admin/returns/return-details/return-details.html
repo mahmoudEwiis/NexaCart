@@ -14,7 +14,6 @@
     <app-return-status [status]="request.status" />
   </header>
 
-  <p class="success" role="status">{{ saved() ? t('orders.saved') : '' }}</p>
   <app-refund-result [refund]="refunded()" />
   @if (order.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="order.reload()" />

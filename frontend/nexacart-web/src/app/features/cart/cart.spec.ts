@@ -11,6 +11,7 @@ import { CartService } from '../../core/cart/cart.service';
 import { StoreProduct } from '../../core/catalog/store.models';
 import { I18nService } from '../../core/i18n/services/i18n.service';
 import { customer, loginAs } from '../../testing/users';
+import { answerQuestion, shownToasts } from '../../testing/controls';
 
 const item = (id: number, changes: Partial<CartItem> = {}): CartItem => ({
   id,
@@ -213,13 +214,12 @@ describe('cart', () => {
       expect(document.activeElement).toBe(page.querySelector('main h1'));
 
       await press('Empty the cart', page.querySelector('.summary')!);
-      const dialog = page.querySelector<HTMLDialogElement>('main dialog')!;
-      dialog.close('');
+      await answerQuestion(false);
       await settle();
       expect(rows()).toHaveLength(1);
 
       await press('Empty the cart', page.querySelector('.summary')!);
-      dialog.close('confirmed');
+      await answerQuestion(true);
       await settle();
       expect(cartCalls().at(-1)).toBe('DELETE cart');
       expect(page.textContent).toContain('Your cart is empty.');
@@ -338,7 +338,7 @@ describe('cart', () => {
       await press('Add to cart');
 
       expect(cartCalls().at(-1)).toBe('POST cart/items {"variantId":21,"quantity":3}');
-      expect(text('app-add-to-cart .added')).toBe('Added to your cart. View the cart');
+      expect(shownToasts()).toEqual(['Added to your cart.']);
       expect(badge()).toBe('3');
     });
 

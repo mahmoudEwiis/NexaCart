@@ -21,6 +21,7 @@ import { TranslationKey } from '../../../../core/i18n/models/translation.models'
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminReviewService } from '../../../../core/reviews/admin-review.service';
 import { AdminReview, REVIEW_STATUSES } from '../../../../core/reviews/review.models';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Pager } from '../../../../shared/components/pager/pager';
 import { Rating } from '../../../../shared/components/rating/rating';
@@ -56,6 +57,7 @@ const STARS = [5, 4, 3, 2, 1];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminReviews {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(AdminReviewService);
   private readonly router = inject(Router);
   protected readonly i18n = inject(I18nService);
@@ -111,7 +113,6 @@ export class AdminReviews {
   });
 
   protected readonly busy = signal<number | null>(null);
-  protected readonly saved = signal(false);
   protected readonly error = signal<TranslationKey | null>(null);
 
   constructor() {
@@ -122,7 +123,6 @@ export class AdminReviews {
   }
 
   protected apply(): void {
-    this.saved.set(false);
     const { search, status, rating } = this.form.getRawValue();
     // Without a page, because the old one may not exist in the new list.
     void this.router.navigate([], {
@@ -138,7 +138,6 @@ export class AdminReviews {
     if (this.busy() !== null) {
       return;
     }
-    this.saved.set(false);
     this.error.set(null);
     this.busy.set(review.id);
     try {
@@ -154,7 +153,6 @@ export class AdminReviews {
   }
 
   protected async reject(review: AdminReview): Promise<void> {
-    this.saved.set(false);
     this.error.set(null);
     if (await this.dialog().open(review)) {
       this.finish();
@@ -163,7 +161,7 @@ export class AdminReviews {
   }
 
   private finish(): void {
-    this.saved.set(true);
+    this.toast.success('orders.saved');
     // The button that was pressed is gone.
     this.heading().nativeElement.focus();
   }

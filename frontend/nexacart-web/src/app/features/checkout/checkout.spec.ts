@@ -11,6 +11,7 @@ import { I18nService } from '../../core/i18n/services/i18n.service';
 import { Order, OrderPreview, OrderSummary } from '../../core/orders/order.models';
 import { Address } from '../../core/shipping/address.models';
 import { customer, loginAs } from '../../testing/users';
+import { controlOf, shownToasts } from '../../testing/controls';
 
 const cairo = { id: 1, nameEn: 'Cairo', nameAr: 'القاهرة' };
 
@@ -199,7 +200,7 @@ describe('checkout and orders', () => {
   }
 
   function fill(name: string, value: string): void {
-    const field = main().querySelector<HTMLInputElement>(`:is(input, select)[name="${name}"]`)!;
+    const field = controlOf(main(), name)!;
     field.value = value;
     field.dispatchEvent(new Event(field.tagName === 'SELECT' ? 'change' : 'input'));
   }
@@ -463,7 +464,7 @@ describe('checkout and orders', () => {
 
       expect(placed()).toEqual(['POST orders/40/cancel {"reason":"Too slow"}']);
       expect(text('app-order-status')).toBe('Cancelled');
-      expect(text('.success')).toBe('Your order was cancelled.');
+      expect(shownToasts()).toEqual(['Your order was cancelled.']);
       expect(document.activeElement?.tagName).toBe('H1');
       const labels = [...main().querySelectorAll('app-order-page > .buttons > *')];
       expect(labels.map((element) => element.textContent.trim())).toEqual(['Order again']);

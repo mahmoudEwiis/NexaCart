@@ -13,7 +13,6 @@
     <app-order-status [status]="details.status" />
   </header>
 
-  <p class="success" role="status">{{ cancelled() ? t('order.cancel.done') : '' }}</p>
   @if (error(); as text) {
     <p class="alert" role="alert">{{ t(text) }}</p>
   }

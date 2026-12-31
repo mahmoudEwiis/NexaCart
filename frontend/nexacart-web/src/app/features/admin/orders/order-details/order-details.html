@@ -14,7 +14,6 @@
     <app-order-status [status]="order.status" />
   </header>
 
-  <p class="success" role="status">{{ saved() ? t('orders.saved') : '' }}</p>
   <app-refund-result [refund]="refunded()" />
   @if (actions().length > 0 || hasInvoice(order)) {
     <div class="buttons">

@@ -11,6 +11,7 @@ import { Customer, CustomerSummary } from '../../../core/customers/customer.mode
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { AdminOrderSummary } from '../../../core/orders/admin-order.models';
 import { loginAs, productManager } from '../../../testing/users';
+import { controlOf, shownToasts } from '../../../testing/controls';
 
 const sara: CustomerSummary = {
   id: 7,
@@ -119,8 +120,7 @@ describe('customers of the store', () => {
 
   const textOf = (element: Element | null | undefined) =>
     element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`:is(input, select, textarea)[name="${name}"]`);
+  const field = (name: string) => controlOf<HTMLInputElement>(page, name);
   const isOpen = () => page.querySelector('dialog[open]') !== null;
   const buttons = () =>
     [...page.querySelectorAll('app-customer-details > .buttons button')].map(textOf);
@@ -219,7 +219,7 @@ describe('customers of the store', () => {
         reason: 'Refuses every order',
       });
       expect(isOpen()).toBe(false);
-      expect(textOf(page.querySelector('.success'))).toBe('Saved.');
+      expect(shownToasts()).toEqual(['Saved.']);
       expect(textOf(page.querySelector('.notice'))).toContain('Refuses every order');
       expect(buttons()).toEqual(['Activate the account']);
       expect(document.activeElement?.tagName).toBe('H1');

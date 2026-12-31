@@ -15,6 +15,7 @@ import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Address } from '../../../core/shipping/address.models';
 import { AddressService } from '../../../core/shipping/address.service';
+import { ToastService } from '../../../core/toast/toast.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadError } from '../../../shared/components/load-error/load-error';
@@ -23,10 +24,11 @@ import { LoadError } from '../../../shared/components/load-error/load-error';
   selector: 'app-addresses',
   imports: [RouterLink, ButtonDirective, AddressLines, ConfirmDialog, LoadError],
   templateUrl: './addresses.html',
-  styleUrl: '../../../shared/styles/page.scss',
+  styleUrl: './addresses.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Addresses {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(AddressService);
   protected readonly t = inject(I18nService).t;
 
@@ -39,21 +41,22 @@ export class Addresses {
   protected readonly toDelete = signal<Address | null>(null);
 
   protected makeDefault(address: Address): Promise<void> {
-    return this.change(this.service.setDefault(address.id));
+    return this.change(this.service.setDefault(address.id), 'orders.saved');
   }
 
   protected async delete(address: Address): Promise<void> {
     this.toDelete.set(address);
     if (await this.confirmation().ask()) {
-      await this.change(this.service.delete(address.id));
+      await this.change(this.service.delete(address.id), 'form.deleted');
     }
   }
 
-  private async change(request: Observable<void>): Promise<void> {
+  private async change(request: Observable<void>, done: TranslationKey): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
     try {
       await firstValueFrom(request);
+      this.toast.success(done);
       // The button that was pressed is about to disappear.
       this.heading().nativeElement.focus();
     } catch (error) {

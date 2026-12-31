@@ -1,0 +1,24 @@
+<label [attr.for]="name()">{{ t(label()) }}</label>
+<textarea
+  pTextarea
+  dir="auto"
+  rows="4"
+  [fluid]="true"
+  [id]="name()"
+  [attr.name]="name()"
+  [formControl]="control()"
+  [attr.autocomplete]="autocomplete()"
+  [attr.required]="required() ? '' : null"
+  [attr.aria-invalid]="error() !== null"
+  [attr.aria-describedby]="describedBy()"
+  [invalid]="error() !== null"
+  (blur)="announceError()"
+></textarea>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ t(text) }}
+  </p>
+}

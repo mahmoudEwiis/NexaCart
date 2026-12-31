@@ -20,6 +20,7 @@ import { CustomerService } from '../../../../core/customers/customer.service';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Pager } from '../../../../shared/components/pager/pager';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
@@ -39,6 +40,7 @@ import { DeactivateDialog } from '../../deactivate-dialog/deactivate-dialog';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerDetails {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(CustomerService);
   private readonly orderService = inject(AdminOrderService);
   private readonly session = inject(SessionService);
@@ -77,8 +79,6 @@ export class CustomerDetails {
   );
 
   protected readonly busy = signal(false);
-  /** Whether this customer was just changed here. */
-  protected readonly saved = linkedSignal({ source: this.id, computation: () => false });
   protected readonly error = linkedSignal<string, TranslationKey | null>({
     source: this.id,
     computation: () => null,
@@ -88,7 +88,7 @@ export class CustomerDetails {
     if (this.busy()) {
       return;
     }
-    this.clear();
+    this.error.set(null);
     this.busy.set(true);
     try {
       this.show(await firstValueFrom(this.service.activate(customer.id)));
@@ -100,7 +100,7 @@ export class CustomerDetails {
   }
 
   protected async deactivate(customer: CustomerSummary): Promise<void> {
-    this.clear();
+    this.error.set(null);
     const changed = await this.dialog().open(customer.fullName, (reason) =>
       this.service.deactivate(customer.id, reason),
     );
@@ -109,14 +109,9 @@ export class CustomerDetails {
     }
   }
 
-  private clear(): void {
-    this.saved.set(false);
-    this.error.set(null);
-  }
-
   private show(changed: Customer): void {
     this.details.set(changed);
-    this.saved.set(true);
+    this.toast.success('orders.saved');
     // The button that was pressed is gone.
     this.heading()?.nativeElement.focus();
   }

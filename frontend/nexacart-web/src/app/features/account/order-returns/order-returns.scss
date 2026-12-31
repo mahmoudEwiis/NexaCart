@@ -1,0 +1,16 @@
+@use '../../../shared/styles/page';
+@use '../../../shared/styles/order';
+
+:host {
+  display: contents;
+}
+
+article {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+
+h2:focus {
+  outline: none;
+}

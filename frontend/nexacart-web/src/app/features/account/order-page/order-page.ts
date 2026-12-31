@@ -6,7 +6,6 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   signal,
   untracked,
   viewChild,
@@ -21,6 +20,7 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { Order, addressOf, hasInvoice } from '../../../core/orders/order.models';
 import { OrderService } from '../../../core/orders/order.service';
+import { ToastService } from '../../../core/toast/toast.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { OrderItems } from '../../../shared/components/order-items/order-items';
@@ -48,10 +48,11 @@ import { OrderReturns } from '../order-returns/order-returns';
     ShipmentLines,
   ],
   templateUrl: './order-page.html',
-  styleUrls: ['../../../shared/styles/page.scss', '../../../shared/styles/order.scss'],
+  styleUrl: './order-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderPage {
+  private readonly toast = inject(ToastService);
   private readonly orders = inject(OrderService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
@@ -79,8 +80,6 @@ export class OrderPage {
   );
   protected readonly busy = signal(false);
   protected readonly error = signal<TranslationKey | null>(null);
-  /** Whether this order was just cancelled here. */
-  protected readonly cancelled = linkedSignal({ source: this.id, computation: () => false });
 
   constructor() {
     // Whoever sees the order, also after an email, knows what the notifications say.
@@ -113,7 +112,7 @@ export class OrderPage {
     const order = await this.dialog()!.open();
     if (order) {
       this.order.set(order);
-      this.cancelled.set(true);
+      this.toast.success('order.cancel.done');
       // The button that was pressed is gone.
       this.heading()?.nativeElement.focus();
     } else {

@@ -9,6 +9,7 @@ import { SessionService } from '../../core/auth/services/session.service';
 import { I18nService } from '../../core/i18n/services/i18n.service';
 import { Address } from '../../core/shipping/address.models';
 import { customer, loginAs } from '../../testing/users';
+import { answerQuestion, controlOf, question, shownToasts } from '../../testing/controls';
 
 const cairo = { id: 1, nameEn: 'Cairo', nameAr: 'القاهرة' };
 const giza = { id: 2, nameEn: 'Giza', nameAr: 'الجيزة' };
@@ -85,8 +86,7 @@ describe('account area', () => {
     await harness.fixture.whenStable();
   }
 
-  const field = (name: string) =>
-    page.querySelector<HTMLInputElement>(`:is(input, select)[name="${name}"]`)!;
+  const field = (name: string) => controlOf<HTMLInputElement>(page, name)!;
 
   function fill(name: string, value: string): void {
     field(name).value = value;
@@ -106,11 +106,8 @@ describe('account area', () => {
     await settle();
   }
 
-  async function answerDialog(value: string): Promise<void> {
-    const dialog = page.querySelector<HTMLDialogElement>('app-confirm-dialog dialog')!;
-    expect(dialog.open).toBe(true);
-    dialog.returnValue = value;
-    dialog.dispatchEvent(new Event('close'));
+  async function answerDialog(yes: boolean): Promise<void> {
+    await answerQuestion(yes);
     await settle();
   }
 
@@ -133,12 +130,7 @@ describe('account area', () => {
       language: 'ar',
     });
     expect(TestBed.inject(SessionService).user()?.fullName).toBe('Sara Hassan');
-    const status = () => page.querySelector('main [role="status"]')?.textContent;
-    expect(status()).toContain('were saved');
-
-    fill('fullName', 'Sara');
-    await settle();
-    expect(status()).toBe('');
+    expect(shownToasts()).toEqual(['Your changes were saved.']);
   });
 
   it('lists the addresses with the default marked', async () => {
@@ -166,13 +158,13 @@ describe('account area', () => {
     await open('/account/addresses');
 
     await press('Delete');
-    expect(page.querySelector('app-confirm-dialog')?.textContent).toContain('Abbas El Akkad');
-    await answerDialog('');
+    expect((await question()).textContent).toContain('Abbas El Akkad');
+    await answerDialog(false);
     expect(remove).not.toHaveBeenCalled();
 
     // The dialog has a button with the same text, but it comes after the ones of the cards.
     await press('Delete');
-    await answerDialog('confirmed');
+    await answerDialog(true);
     expect(remove).toHaveBeenCalledWith(['addresses', 5]);
   });
 
@@ -249,7 +241,7 @@ describe('account area', () => {
     });
     expect(field('newPassword').value).toBe('');
     expect(page.querySelector('#newPassword-error')).toBeNull();
-    expect(page.querySelector('main [role="status"]')?.textContent).toContain('was changed');
+    expect(shownToasts()[0]).toContain('was changed');
     expect(get).toHaveBeenCalledWith(['auth', 'sessions']);
   });
 

@@ -22,6 +22,7 @@ import {
 } from '../../../../core/catalog/category-tree';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 
@@ -29,10 +30,11 @@ import { LoadError } from '../../../../shared/components/load-error/load-error';
   selector: 'app-categories',
   imports: [NgTemplateOutlet, RouterLink, ButtonDirective, ConfirmDialog, LoadError],
   templateUrl: './categories.html',
-  styleUrls: ['../../../../shared/styles/page.scss', '../catalog-list.scss'],
+  styleUrl: './categories.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Categories {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(CategoryAdminService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
@@ -65,6 +67,7 @@ export class Categories {
     this.error.set(null);
     try {
       await firstValueFrom(this.service.delete(category.id));
+      this.toast.success('form.deleted');
       // The button that was pressed is about to disappear.
       this.heading().nativeElement.focus();
     } catch (error) {

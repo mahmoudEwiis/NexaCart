@@ -1,54 +1,66 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  afterNextRender,
+  computed,
   inject,
   input,
-  viewChild,
 } from '@angular/core';
-import { ButtonDirective } from 'primeng/button';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialog as PrimeConfirmDialog } from 'primeng/confirmdialog';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 
-const CONFIRMED = 'confirmed';
-
-/** Asks before something that can't be undone. A modal dialog, so the browser handles focus and Escape. */
+/** Asks before something that can't be undone. */
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [ButtonDirective],
-  template: `
-    <dialog #dialog aria-labelledby="confirm-heading">
-      <form method="dialog">
-        <h1 id="confirm-heading">{{ t(heading()) }}</h1>
-        <ng-content />
-        <div class="buttons">
-          <button pButton severity="secondary" value="" autofocus>{{ t('form.cancel') }}</button>
-          <button pButton severity="danger" value="${CONFIRMED}">{{ t(action()) }}</button>
-        </div>
-      </form>
-    </dialog>
-  `,
+  imports: [PrimeConfirmDialog],
+  templateUrl: './confirm-dialog.html',
   styleUrl: './confirm-dialog.scss',
+  // Its own, so a page can have several of these.
+  providers: [ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmDialog {
-  protected readonly t = inject(I18nService).t;
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly document = inject(DOCUMENT);
+  private readonly t = inject(I18nService).t;
 
   readonly heading = input.required<TranslationKey>();
   /** Says what happens, such as "Delete", instead of "Yes". */
   readonly action = input.required<TranslationKey>();
+  readonly icon = input('pi-trash');
+
+  /** Without this, the cross has no name for screen readers. */
+  protected readonly attributes = computed(() => ({
+    pcCloseButton: { root: { 'aria-label': this.t('form.close') } },
+  }));
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // PrimeNG also leaves the role on an empty element, where screen readers would find a dialog without a name.
+    afterNextRender(() => host.querySelector('p-dialog')?.removeAttribute('role'));
+  }
 
   /** Resolves to false when the user cancels, in any way. */
   ask(): Promise<boolean> {
-    const dialog = this.dialog().nativeElement;
-    // Escape leaves the answer of the last time in place.
-    dialog.returnValue = '';
-    dialog.showModal();
-    return new Promise((resolve) =>
-      dialog.addEventListener('close', () => resolve(dialog.returnValue === CONFIRMED), {
-        once: true,
-      }),
-    );
+    const opener = this.document.activeElement as HTMLElement | null;
+    return new Promise((resolve) => {
+      const answer = (value: boolean) => {
+        // PrimeNG leaves the focus in the dialog that is gone.
+        opener?.focus();
+        resolve(value);
+      };
+      this.confirmation.confirm({
+        header: this.t(this.heading()),
+        closeOnEscape: true,
+        rejectButtonProps: { label: this.t('form.cancel'), severity: 'secondary' },
+        acceptButtonProps: { label: this.t(this.action()), severity: 'danger' },
+        accept: () => answer(true),
+        reject: () => answer(false),
+      });
+    });
   }
 }

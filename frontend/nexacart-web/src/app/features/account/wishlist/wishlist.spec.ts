@@ -9,6 +9,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { StoreProductSummary } from '../../../core/catalog/store.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { customer, loginAs } from '../../../testing/users';
+import { shownToasts } from '../../../testing/controls';
 
 const product = (id: number, changes: Partial<StoreProductSummary> = {}): StoreProductSummary => ({
   id,
@@ -198,7 +199,7 @@ describe('wishlist', () => {
       await press('Move to cart');
 
       expect(changes()).toEqual(['POST cart/items', 'DELETE wishlist/2']);
-      expect(page.querySelector('main .success')?.textContent).toContain('Added to your cart.');
+      expect(shownToasts()).toEqual(['Added to your cart.']);
       expect(document.activeElement).toBe(page.querySelector('main h1'));
       expect(page.querySelector('main')?.textContent).toContain("haven't saved any products");
     });
@@ -210,7 +211,7 @@ describe('wishlist', () => {
 
       expect(changes()).toEqual(['POST cart/items']);
       expect(page.querySelector('main .alert')?.textContent).toContain("aren't that many left");
-      expect(page.querySelector('main .success')).toBeNull();
+      expect(shownToasts()).toEqual([]);
       expect(cards()).toHaveLength(3);
     });
 

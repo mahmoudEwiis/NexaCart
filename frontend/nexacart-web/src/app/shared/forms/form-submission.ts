@@ -1,15 +1,13 @@
 import { ElementRef, Signal, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormControl, FormGroup } from '@angular/forms';
 import { ApiError, errorKey } from '../../core/api/models/api-error';
 import { TranslationKey } from '../../core/i18n/models/translation.models';
+import { ToastService } from '../../core/toast/toast.service';
 
 export interface FormSubmission {
   readonly busy: Signal<boolean>;
   /** Why the last attempt failed, unless a field explains it. */
   readonly error: Signal<TranslationKey | null>;
-  /** True after the form was sent, until it changes. */
-  readonly succeeded: Signal<boolean>;
   submit(): Promise<void>;
   /** Forgets the last attempt, for a form that is used again. */
   clear(): void;
@@ -17,21 +15,26 @@ export interface FormSubmission {
 
 /**
  * Sends a form once at a time, and shows the fields that the server rejected. Fields inside groups and arrays need their
- * path as their name, such as "variants.0.sku". Call it while the component is created.
+ * path as their name, such as "variants.0.sku". Call it while the component is created. With a text for it, a toast says
+ * that the form was saved.
  */
-export function formSubmission(form: FormGroup, send: () => Promise<void>): FormSubmission {
+export function formSubmission(
+  form: FormGroup,
+  send: () => Promise<void>,
+  saved?: TranslationKey,
+): FormSubmission {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  const toast = saved ? inject(ToastService) : null;
   const busy = signal(false);
   const error = signal<TranslationKey | null>(null);
-
-  const succeeded = signal(false);
-  form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => succeeded.set(false));
 
   // Moving the focus there makes screen readers say what is wrong.
   const focusFirstInvalid = () => {
     const name = firstInvalid(form);
     host
-      .querySelector<HTMLElement>(`:is(input, select, textarea, button)[name="${name}"]`)
+      .querySelector<HTMLElement>(
+        `:is(input, select, textarea, button, [role="combobox"])[name="${name}"]`,
+      )
       ?.focus();
   };
 
@@ -41,7 +44,6 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
     }
 
     error.set(null);
-    succeeded.set(false);
     form.markAllAsTouched();
     if (form.invalid) {
       focusFirstInvalid();
@@ -51,7 +53,9 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
     busy.set(true);
     try {
       await send();
-      succeeded.set(true);
+      if (saved) {
+        toast?.success(saved);
+      }
     } catch (failure) {
       const fields = failure instanceof ApiError ? failure.fields : [];
       const known = fields.filter(({ field }) => controlAt(form, field));
@@ -73,12 +77,8 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
   return {
     busy: busy.asReadonly(),
     error: error.asReadonly(),
-    succeeded: succeeded.asReadonly(),
     submit,
-    clear: () => {
-      error.set(null);
-      succeeded.set(false);
-    },
+    clear: () => error.set(null),
   };
 }
 

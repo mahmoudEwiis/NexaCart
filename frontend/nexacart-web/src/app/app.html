@@ -1,0 +1,5 @@
+<router-outlet />
+<!-- Nobody needs it before they do something, so the first page doesn't wait for it. -->
+@defer (on idle) {
+  <app-toasts />
+}

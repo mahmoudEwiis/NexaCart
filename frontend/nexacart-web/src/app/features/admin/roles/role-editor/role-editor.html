@@ -52,7 +52,12 @@
   </form>
 }
 
-<app-confirm-dialog #leaving heading="product.leave" action="product.leave.action">
+<app-confirm-dialog
+  #leaving
+  heading="product.leave"
+  action="product.leave.action"
+  icon="pi-exclamation-triangle"
+>
   <p>{{ t('roles.leave.text') }}</p>
 </app-confirm-dialog>
 <app-confirm-dialog #deletion heading="roles.delete" action="form.delete">

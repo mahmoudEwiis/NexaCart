@@ -37,13 +37,8 @@ form {
 .alert {
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
-  background: #fdecea;
+  background: var(--danger-soft);
   color: var(--danger);
-}
-
-.success {
-  color: var(--brand);
-  font-weight: 500;
 }
 
 .cards {

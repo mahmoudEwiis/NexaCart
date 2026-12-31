@@ -21,7 +21,7 @@ dd {
 }
 
 .badge.inactive {
-  background: #fdecea;
+  background: var(--danger-soft);
   color: var(--danger);
 }
 

@@ -53,20 +53,24 @@ export class ShippingPrices extends SettingsPage {
   protected readonly form = this.fb.group({
     rates: new FormArray<FormGroup<{ price: FormControl<string> }>>([]),
   });
-  protected readonly submission = formSubmission(this.form, async () => {
-    const prices = this.form.getRawValue().rates;
-    this.rates.set(
-      await firstValueFrom(
-        this.service.saveShippingRates(
-          this.rates().map(({ governorate }, index) => ({
-            governorateId: governorate.id,
-            price: prices[index].price === '' ? null : Number(prices[index].price),
-          })),
+  protected readonly submission = formSubmission(
+    this.form,
+    async () => {
+      const prices = this.form.getRawValue().rates;
+      this.rates.set(
+        await firstValueFrom(
+          this.service.saveShippingRates(
+            this.rates().map(({ governorate }, index) => ({
+              governorateId: governorate.id,
+              price: prices[index].price === '' ? null : Number(prices[index].price),
+            })),
+          ),
         ),
-      ),
-    );
-    this.show();
-  });
+      );
+      this.show();
+    },
+    'settings.saved',
+  );
 
   protected readonly fillForm = this.fb.group({ fillPrice: ['', [notEmpty, shippingPrice]] });
   protected readonly fillSubmission = formSubmission(this.fillForm, () => {

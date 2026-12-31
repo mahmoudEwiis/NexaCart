@@ -6,7 +6,6 @@ import {
   effect,
   inject,
   input,
-  signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -17,6 +16,7 @@ import { SessionService } from '../../../../core/auth/services/session.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { InventoryItem, STOCK_STATUSES } from '../../../../core/inventory/inventory.models';
 import { InventoryService } from '../../../../core/inventory/inventory.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
@@ -39,14 +39,11 @@ import { ThresholdDialog } from '../threshold-dialog/threshold-dialog';
     ThresholdDialog,
   ],
   templateUrl: './inventory.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../catalog/catalog-list.scss',
-    '../inventory.scss',
-  ],
+  styleUrl: './inventory.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Inventory {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(InventoryService);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
@@ -90,12 +87,6 @@ export class Inventory {
   });
 
   protected readonly canAdjust = computed(() => this.session.can('inventory.adjust'));
-  /** The last change, for the language that is chosen now. */
-  private readonly changed = signal<InventoryItem | null>(null);
-  protected readonly message = computed(() => {
-    const item = this.changed();
-    return item ? this.t('inventory.saved', { sku: item.sku, quantity: item.available }) : '';
-  });
 
   constructor() {
     effect(() => {
@@ -124,7 +115,7 @@ export class Inventory {
     if (!item) {
       return;
     }
-    this.changed.set(item);
+    this.toast.success('inventory.saved', { sku: item.sku, quantity: item.available });
     if (this.low() || this.filter().status) {
       // The row that was pressed may not belong to this list any more.
       this.heading().nativeElement.focus();

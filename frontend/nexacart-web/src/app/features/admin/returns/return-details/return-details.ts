@@ -17,6 +17,7 @@ import { AdminPayment, Refund } from '../../../../core/orders/admin-order.models
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { AdminReturnService } from '../../../../core/orders/admin-return.service';
 import { AdminReturn, ReturnRequest } from '../../../../core/orders/return.models';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { ReturnLines } from '../../../../shared/components/return-lines/return-lines';
 import { ReturnStatusBadge } from '../../../../shared/components/return-status/return-status';
@@ -44,14 +45,11 @@ const ACTIONS: Partial<Readonly<Record<ReturnRequest['status'], readonly ReturnA
     ReturnStatusBadge,
   ],
   templateUrl: './return-details.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../../../shared/styles/order.scss',
-    '../../orders/order-details/order-details.scss',
-  ],
+  styleUrl: './return-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReturnDetails {
+  private readonly toast = inject(ToastService);
   private readonly service = inject(AdminReturnService);
   private readonly orders = inject(AdminOrderService);
   private readonly session = inject(SessionService);
@@ -105,20 +103,17 @@ export class ReturnDetails {
       : undefined,
   );
 
-  /** Whether this return was just changed here. */
-  protected readonly saved = linkedSignal({ source: this.id, computation: () => false });
   protected readonly refunded = linkedSignal<string, Refund | null>({
     source: this.id,
     computation: () => null,
   });
 
   protected async run(action: ReturnAction, details: AdminReturn): Promise<void> {
-    this.saved.set(false);
     this.refunded.set(null);
     const changed = await this.dialog().open(action, details);
     if (changed) {
       this.details.set(changed);
-      this.saved.set(true);
+      this.toast.success('orders.saved');
       // The button that was pressed is gone.
       this.heading()?.nativeElement.focus();
     } else {
@@ -128,7 +123,6 @@ export class ReturnDetails {
   }
 
   protected async refund(payment: AdminPayment, request: ReturnRequest): Promise<void> {
-    this.saved.set(false);
     this.refunded.set(null);
     const amount = Math.min(this.owed(), payment.refundable);
     const refund = await this.refundDialog().open(payment, amount, request.id);
