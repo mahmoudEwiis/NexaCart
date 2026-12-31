@@ -43,6 +43,15 @@ describe('ApiService', () => {
       .flush({ success: true, message: '', data: null });
   });
 
+  it('uploads a file in a form', () => {
+    const file = new File(['x'], 'logo.png', { type: 'image/png' });
+    api.upload('PUT', ['admin', 'brands', 7, 'logo'], file).subscribe();
+
+    const { request } = http.expectOne('/api/v1/admin/brands/7/logo');
+    expect(request.method).toBe('PUT');
+    expect((request.body as FormData).get('file')).toEqual(file);
+  });
+
   it('accepts an answer without a body', async () => {
     const result = firstValueFrom(api.delete(['products', 7]));
 

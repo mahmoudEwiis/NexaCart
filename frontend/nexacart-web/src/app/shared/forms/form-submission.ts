@@ -27,7 +27,9 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
   // Moving the focus there makes screen readers say what is wrong.
   const focusFirstInvalid = () => {
     const name = Object.keys(form.controls).find((key) => form.controls[key].invalid);
-    host.querySelector<HTMLElement>(`:is(input, select, textarea)[name="${name}"]`)?.focus();
+    host
+      .querySelector<HTMLElement>(`:is(input, select, textarea, button)[name="${name}"]`)
+      ?.focus();
   };
 
   const submit = async () => {
@@ -73,9 +75,11 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
   };
 }
 
-/** Moves an error with this code to a field, when the server says it about the whole request. */
-export function asFieldError(error: unknown, code: string, field: string): unknown {
-  return error instanceof ApiError && error.code === code
-    ? new ApiError(error.status, code, [{ field, code, message: error.message }])
-    : error;
+/** Moves errors that the server reports for the whole request to a field. Takes the field of each code. */
+export function asFieldError(error: unknown, fieldOf: Readonly<Record<string, string>>): unknown {
+  if (!(error instanceof ApiError) || !(error.code in fieldOf)) {
+    return error;
+  }
+  const { status, code, message } = error;
+  return new ApiError(status, code, [{ field: fieldOf[code], code, message }]);
 }

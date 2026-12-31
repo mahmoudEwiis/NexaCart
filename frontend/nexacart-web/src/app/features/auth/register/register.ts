@@ -38,7 +38,7 @@ export class Register {
     try {
       await this.account.register(registration);
     } catch (error) {
-      throw asFieldError(error, 'email_taken', 'email');
+      throw asFieldError(error, { email_taken: 'email' });
     }
 
     try {

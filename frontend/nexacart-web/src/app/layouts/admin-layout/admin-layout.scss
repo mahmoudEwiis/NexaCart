@@ -96,3 +96,18 @@ main {
     }
   }
 }
+
+/* No room for the title on phones. Every page has its own heading below. */
+@media (max-width: 29.99rem) {
+  header {
+    gap: 0;
+
+    p {
+      display: none;
+    }
+  }
+
+  .menu-button {
+    margin-inline-end: auto;
+  }
+}

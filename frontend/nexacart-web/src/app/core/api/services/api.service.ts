@@ -8,6 +8,7 @@ const API_URL = '/api/v1';
 
 /** In milliseconds. */
 const REQUEST_TIMEOUT = 30_000;
+const UPLOAD_TIMEOUT = 180_000;
 
 /** The parts of a path below the API. Each one is encoded, so an id can never change the path. */
 export type ApiPath = readonly [string, ...(string | number)[]];
@@ -40,10 +41,21 @@ export class ApiService {
     return this.request<T>('DELETE', path);
   }
 
+  /** Sends a file in a form, and allows for a slow connection. */
+  upload<T>(method: 'POST' | 'PUT', path: ApiPath, file: File): Observable<T> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.request<T>(method, path, { body, timeout: UPLOAD_TIMEOUT });
+  }
+
   private request<T>(
     method: string,
     path: ApiPath,
-    { body, query }: { body?: unknown; query?: ApiQuery } = {},
+    {
+      body,
+      query,
+      timeout = REQUEST_TIMEOUT,
+    }: { body?: unknown; query?: ApiQuery; timeout?: number } = {},
   ): Observable<T> {
     const url = [API_URL, ...path.map(encodeURIComponent)].join('/');
     return (
@@ -51,7 +63,7 @@ export class ApiService {
         .request<ApiResponse<T> | null>(method, url, {
           body,
           params: toParams(query),
-          timeout: REQUEST_TIMEOUT,
+          timeout,
         })
         // 204 No Content has no body.
         .pipe(map((response) => response?.data as T))

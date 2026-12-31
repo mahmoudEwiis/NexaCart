@@ -3,6 +3,13 @@ import { permissionGuard, signedInGuard } from '../../core/auth/guards/auth.guar
 import { ADMIN_NAVIGATION } from '../../core/navigation/admin-navigation';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 import { comingSoon } from '../../shared/pages/coming-soon/coming-soon.routes';
+import { brandRoutes, categoryRoutes } from './catalog/catalog.routes';
+
+/** The pages that are built, by their path in the menu. */
+const PAGES: Readonly<Record<string, Routes>> = {
+  categories: categoryRoutes,
+  brands: brandRoutes,
+};
 
 export const adminRoutes: Routes = [
   {
@@ -17,7 +24,9 @@ export const adminRoutes: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
           ...ADMIN_NAVIGATION.flatMap((group) => group.items).map((item) => ({
-            ...comingSoon(item.path, item.label),
+            ...(item.path in PAGES
+              ? { path: item.path, children: PAGES[item.path] }
+              : comingSoon(item.path, item.label)),
             canActivate: [permissionGuard(...item.permissions)],
           })),
           {

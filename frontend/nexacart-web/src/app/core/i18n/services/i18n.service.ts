@@ -6,10 +6,14 @@ export type Language = 'en' | 'ar';
 export type TranslationParams = Readonly<Record<string, string | number>>;
 
 /** Data that the store keeps in both languages. */
-export interface LocalizedName {
-  readonly nameEn: string;
-  readonly nameAr: string;
-}
+export type LocalizedName =
+  | { readonly nameEn: string; readonly nameAr: string }
+  | {
+      /** In English. */
+      readonly name: string;
+      /** Null until someone translates it. */
+      readonly nameAr: string | null;
+    };
 
 const STORAGE_KEY = 'language';
 
@@ -44,7 +48,8 @@ export class I18nService {
   }
 
   nameOf(item: LocalizedName): string {
-    return this.language() === 'ar' ? item.nameAr : item.nameEn;
+    const english = 'nameEn' in item ? item.nameEn : item.name;
+    return (this.language() === 'ar' && item.nameAr) || english;
   }
 
   formatDateTime(value: string): string {

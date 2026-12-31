@@ -1,0 +1,92 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('admin.categories') }}</h1>
+  <a pButton routerLink="new">{{ t('category.add') }}</a>
+</div>
+
+@if (error(); as text) {
+  <p class="alert" role="alert">{{ t(text) }}</p>
+}
+@if (categories.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="categories.reload()" />
+} @else if (categories.hasValue()) {
+  @if (tree().length > 0) {
+    <ul class="list">
+      <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ $implicit: tree() }" />
+    </ul>
+  } @else {
+    <p>{{ t('category.none') }}</p>
+  }
+}
+
+<!-- Uses itself for the subcategories, so screen readers also get a list inside a list. -->
+<ng-template #level let-nodes>
+  @for (node of nodes; track node.category.id) {
+    <li>
+      <div class="row" [style.--level]="node.path.length">
+        <div class="thumbnail">
+          @if (node.category.image; as image) {
+            <img [src]="image.smallUrl" alt="" loading="lazy" />
+          } @else {
+            <i class="pi pi-th-large" aria-hidden="true"></i>
+          }
+        </div>
+        <div class="text">
+          <p class="name" id="category-{{ node.category.id }}">
+            <bdi>{{ i18n.nameOf(node.category) }}</bdi>
+          </p>
+          @if (hiddenReason(node); as reason) {
+            <span class="badge">{{ t(reason) }}</span>
+          }
+        </div>
+        <div class="buttons">
+          @if (node.path.length < maxDepth) {
+            <a
+              pButton
+              severity="secondary"
+              routerLink="new"
+              [text]="true"
+              [queryParams]="{ parentId: node.category.id }"
+              [attr.aria-describedby]="'category-' + node.category.id"
+              >{{ t('category.addBelow') }}</a
+            >
+          }
+          <a
+            pButton
+            severity="secondary"
+            [text]="true"
+            [routerLink]="[node.category.id]"
+            [attr.aria-describedby]="'category-' + node.category.id"
+            >{{ t('form.edit') }}</a
+          >
+          <button
+            pButton
+            type="button"
+            severity="danger"
+            [text]="true"
+            [disabled]="busy()"
+            [attr.aria-describedby]="'category-' + node.category.id"
+            (click)="delete(node.category)"
+          >
+            {{ t('form.delete') }}
+          </button>
+        </div>
+      </div>
+      @if (node.children.length > 0) {
+        <ul>
+          <ng-container
+            [ngTemplateOutlet]="level"
+            [ngTemplateOutletContext]="{ $implicit: node.children }"
+          />
+        </ul>
+      }
+    </li>
+  }
+</ng-template>
+
+<app-confirm-dialog heading="category.delete" action="form.delete">
+  @if (toDelete(); as category) {
+    <p>
+      <bdi>{{ i18n.nameOf(category) }}</bdi>
+    </p>
+  }
+</app-confirm-dialog>

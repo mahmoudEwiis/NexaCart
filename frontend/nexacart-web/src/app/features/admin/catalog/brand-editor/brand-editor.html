@@ -1,0 +1,21 @@
+<h1>{{ t(id() ? 'brand.edit' : 'brand.add') }}</h1>
+@if (data.error(); as error) {
+  <app-load-error [error]="error" (retry)="data.reload()" />
+} @else if (!data.isLoading()) {
+  <form [formGroup]="form" (ngSubmit)="submission.submit()">
+    @if (submission.error(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <app-catalog-fields
+      imageLabel="field.logo"
+      activeHint="brand.active.hint"
+      [exists]="id() !== undefined"
+      [controls]="form.controls"
+      [image]="data.value()?.logo ?? null"
+    />
+    <div class="buttons">
+      <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+      <a pButton severity="secondary" routerLink="/admin/brands">{{ t('form.cancel') }}</a>
+    </div>
+  </form>
+}

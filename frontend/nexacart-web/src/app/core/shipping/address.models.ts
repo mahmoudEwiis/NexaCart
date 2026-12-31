@@ -1,7 +1,7 @@
-import { LocalizedName } from '../i18n/services/i18n.service';
-
-export interface Governorate extends LocalizedName {
+export interface Governorate {
   readonly id: number;
+  readonly nameEn: string;
+  readonly nameAr: string;
 }
 
 export interface AddressDetails {

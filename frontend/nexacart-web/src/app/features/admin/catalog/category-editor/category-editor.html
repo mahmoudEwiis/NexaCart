@@ -1,0 +1,36 @@
+<h1>{{ t(id() ? 'category.edit' : 'category.add') }}</h1>
+@if (data.error(); as error) {
+  <app-load-error [error]="error" (retry)="data.reload()" />
+} @else if (data.hasValue()) {
+  <form [formGroup]="form" (ngSubmit)="submission.submit()">
+    @if (submission.error(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <app-catalog-fields
+      imageLabel="field.image"
+      activeHint="category.active.hint"
+      [exists]="id() !== undefined"
+      [controls]="form.controls"
+      [image]="data.value().category?.image ?? null"
+    >
+      <app-select-field
+        name="parentId"
+        label="field.parentId"
+        [required]="false"
+        [options]="parentOptions()"
+        [control]="form.controls.parentId"
+      />
+      <app-text-field
+        name="displayOrder"
+        type="digits"
+        label="field.displayOrder"
+        hint="field.displayOrder.hint"
+        [control]="form.controls.displayOrder"
+      />
+    </app-catalog-fields>
+    <div class="buttons">
+      <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+      <a pButton severity="secondary" routerLink="/admin/categories">{{ t('form.cancel') }}</a>
+    </div>
+  </form>
+}

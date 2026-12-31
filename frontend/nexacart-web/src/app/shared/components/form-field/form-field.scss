@@ -18,14 +18,15 @@ label {
     border-color: var(--danger);
   }
 
-  &:has(:is(input, select):focus-visible) {
+  &:has(:is(input, select, textarea):focus-visible) {
     outline: 3px solid var(--brand);
     outline-offset: 1px;
   }
 }
 
 input,
-select {
+select,
+textarea {
   flex: 1;
   min-inline-size: 0;
   block-size: 2.875rem;
@@ -39,6 +40,13 @@ select {
   font: inherit;
 }
 
+textarea {
+  block-size: auto;
+  min-block-size: 6.5rem;
+  padding-block: 0.625rem;
+  resize: vertical;
+}
+
 select {
   /* The arrow stands at the edge of the text, not of the box. */
   margin-inline-end: 0.875rem;
@@ -48,7 +56,7 @@ select {
 }
 
 /* Starts beside the label, even when the text itself runs from left to right. */
-:host-context([dir='rtl']) input {
+:host-context([dir='rtl']) :is(input, textarea) {
   text-align: right;
 }
 

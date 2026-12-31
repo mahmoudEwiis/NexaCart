@@ -1,0 +1,77 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { ButtonDirective } from 'primeng/button';
+import { firstValueFrom } from 'rxjs';
+import { errorKey } from '../../../../core/api/models/api-error';
+import { Category } from '../../../../core/catalog/catalog.models';
+import { CategoryAdminService } from '../../../../core/catalog/category-admin.service';
+import {
+  CategoryNode,
+  MAX_CATEGORY_DEPTH,
+  toCategoryTree,
+} from '../../../../core/catalog/category-tree';
+import { TranslationKey } from '../../../../core/i18n/models/translation.models';
+import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
+
+@Component({
+  selector: 'app-categories',
+  imports: [NgTemplateOutlet, RouterLink, ButtonDirective, ConfirmDialog, LoadError],
+  templateUrl: './categories.html',
+  styleUrls: ['../../../../shared/styles/page.scss', '../catalog-list.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Categories {
+  private readonly service = inject(CategoryAdminService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
+  protected readonly maxDepth = MAX_CATEGORY_DEPTH;
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly confirmation = viewChild.required(ConfirmDialog);
+
+  protected readonly categories = rxResource({ stream: () => this.service.getAll() });
+  protected readonly tree = computed(() => toCategoryTree(this.categories.value() ?? []));
+  protected readonly busy = signal(false);
+  protected readonly error = signal<TranslationKey | null>(null);
+  protected readonly toDelete = signal<Category | null>(null);
+
+  /** Why customers don't see the category, if they don't. */
+  protected hiddenReason({ category, path }: CategoryNode): TranslationKey | null {
+    if (!category.isActive) {
+      return 'catalog.hidden';
+    }
+    return path.every((ancestor) => ancestor.isActive) ? null : 'catalog.hiddenByParent';
+  }
+
+  protected async delete(category: Category): Promise<void> {
+    this.toDelete.set(category);
+    if (!(await this.confirmation().ask())) {
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      await firstValueFrom(this.service.delete(category.id));
+      // The button that was pressed is about to disappear.
+      this.heading().nativeElement.focus();
+    } catch (error) {
+      this.error.set(errorKey(error));
+    } finally {
+      this.busy.set(false);
+      this.categories.reload();
+    }
+  }
+}

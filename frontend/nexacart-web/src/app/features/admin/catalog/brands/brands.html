@@ -1,0 +1,73 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('admin.brands') }}</h1>
+  <a pButton routerLink="new">{{ t('brand.add') }}</a>
+</div>
+
+@if (error(); as text) {
+  <p class="alert" role="alert">{{ t(text) }}</p>
+}
+@if (brands.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="brands.reload()" />
+} @else if (brands.hasValue()) {
+  @if (brands.value().length > 0) {
+    <search>
+      <app-text-field name="search" label="brand.search" [required]="false" [control]="search" />
+    </search>
+    <ul class="list">
+      @for (brand of matches(); track brand.id) {
+        <li class="row">
+          <div class="thumbnail">
+            @if (brand.logo) {
+              <img [src]="brand.logo.smallUrl" alt="" loading="lazy" />
+            } @else {
+              <i class="pi pi-tag" aria-hidden="true"></i>
+            }
+          </div>
+          <div class="text">
+            <p class="name" id="brand-{{ brand.id }}">
+              <bdi>{{ i18n.nameOf(brand) }}</bdi>
+            </p>
+            @if (!brand.isActive) {
+              <span class="badge">{{ t('catalog.hidden') }}</span>
+            }
+          </div>
+          <div class="buttons">
+            <a
+              pButton
+              severity="secondary"
+              [text]="true"
+              [routerLink]="[brand.id]"
+              [attr.aria-describedby]="'brand-' + brand.id"
+              >{{ t('form.edit') }}</a
+            >
+            <button
+              pButton
+              type="button"
+              severity="danger"
+              [text]="true"
+              [disabled]="busy()"
+              [attr.aria-describedby]="'brand-' + brand.id"
+              (click)="delete(brand)"
+            >
+              {{ t('form.delete') }}
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="row">
+          <p class="text">{{ t('brand.noMatch') }}</p>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>{{ t('brand.none') }}</p>
+  }
+}
+
+<app-confirm-dialog heading="brand.delete" action="form.delete">
+  @if (toDelete(); as brand) {
+    <p>
+      <bdi>{{ i18n.nameOf(brand) }}</bdi>
+    </p>
+  }
+</app-confirm-dialog>

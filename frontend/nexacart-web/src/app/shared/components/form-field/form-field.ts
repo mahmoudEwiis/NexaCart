@@ -10,15 +10,16 @@ const ANNOUNCEMENT_DELAY = 500;
 
 /** What every labelled field does: it explains what is wrong once the user has left it. */
 @Directive()
-export abstract class FormField {
+export abstract class FormField<T = string> {
   private readonly announcer = inject(LiveAnnouncer);
   protected readonly t = inject(I18nService).t;
 
-  readonly control = input.required<FormControl<string>>();
+  readonly control = input.required<FormControl<T>>();
   readonly label = input.required<TranslationKey>();
-  /** Also the id, so it must be unique on the page. Browsers use it to fill the field in. */
+  /** Also the id, so it must be unique on the page. */
   readonly name = input.required<string>();
-  readonly autocomplete = input.required<string>();
+  /** What browsers fill in. Set it whenever the field is about the user. */
+  readonly autocomplete = input('off');
   readonly hint = input<TranslationKey>();
   readonly required = input(true);
 
@@ -53,7 +54,7 @@ export abstract class FormField {
   }
 }
 
-function messageOf(control: FormControl<string>): TranslationKey | null {
+function messageOf(control: FormControl<unknown>): TranslationKey | null {
   const code = Object.keys(control.errors ?? {})[0];
   if (!code) {
     return null;

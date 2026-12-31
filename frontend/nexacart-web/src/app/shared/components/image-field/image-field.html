@@ -1,0 +1,42 @@
+<p class="label" id="{{ name() }}-label">{{ t(label()) }}</p>
+<div class="picker">
+  <div class="preview">
+    @if (shown(); as url) {
+      <img [src]="url" alt="" />
+    } @else {
+      <i class="pi pi-image" aria-hidden="true"></i>
+    }
+  </div>
+  <!-- The button stands for this input, whose own text is in the language of the browser. -->
+  <input #picker type="file" hidden [accept]="accept" (change)="choose(picker)" />
+  <button
+    #button
+    pButton
+    type="button"
+    severity="secondary"
+    [id]="name()"
+    [attr.name]="name()"
+    [attr.aria-labelledby]="name() + '-label ' + name()"
+    [attr.aria-describedby]="describedBy()"
+    (click)="picker.click()"
+  >
+    {{ t(shown() ? 'image.replace' : 'image.choose') }}
+  </button>
+  @if (shown()) {
+    <button
+      pButton
+      type="button"
+      severity="danger"
+      [text]="true"
+      (click)="remove(); button.focus()"
+    >
+      {{ t('image.remove') }}
+    </button>
+  }
+</div>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">{{ t(text) }}</p>
+}

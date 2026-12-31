@@ -12,7 +12,7 @@ import { localPhoneNumber, notEmpty, phoneNumber } from '../../../shared/forms/v
   selector: 'app-profile',
   imports: [ReactiveFormsModule, ButtonDirective, SelectField, TextField],
   templateUrl: './profile.html',
-  styleUrl: '../account-page.scss',
+  styleUrl: '../../../shared/styles/page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Profile {

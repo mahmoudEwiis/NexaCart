@@ -17,7 +17,7 @@ import { newPassword, notEmpty } from '../../../shared/forms/validators';
   selector: 'app-security',
   imports: [ReactiveFormsModule, ButtonDirective, LoadError, TextField],
   templateUrl: './security.html',
-  styleUrl: '../account-page.scss',
+  styleUrl: '../../../shared/styles/page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Security {
@@ -36,7 +36,7 @@ export class Security {
     try {
       await this.account.changePassword(this.form.getRawValue());
     } catch (error) {
-      throw asFieldError(error, 'wrong_password', 'currentPassword');
+      throw asFieldError(error, { wrong_password: 'currentPassword' });
     }
     this.form.reset();
     // Changing the password signed them out.

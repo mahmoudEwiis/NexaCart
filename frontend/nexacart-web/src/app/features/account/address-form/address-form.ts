@@ -23,7 +23,7 @@ import { localPhoneNumber, notEmpty, phoneNumber } from '../../../shared/forms/v
   selector: 'app-address-form',
   imports: [ReactiveFormsModule, ButtonDirective, SelectField, TextField],
   templateUrl: './address-form.html',
-  styleUrl: '../account-page.scss',
+  styleUrl: '../../../shared/styles/page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressForm implements OnInit {

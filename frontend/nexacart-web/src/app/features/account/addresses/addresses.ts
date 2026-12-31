@@ -23,7 +23,7 @@ import { localPhoneNumber } from '../../../shared/forms/validators';
   selector: 'app-addresses',
   imports: [RouterLink, ButtonDirective, ConfirmDialog, LoadError],
   templateUrl: './addresses.html',
-  styleUrl: '../account-page.scss',
+  styleUrl: '../../../shared/styles/page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Addresses {

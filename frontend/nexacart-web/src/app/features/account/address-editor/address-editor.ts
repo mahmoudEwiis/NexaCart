@@ -24,7 +24,7 @@ import { AddressForm } from '../address-form/address-form';
       />
     }
   `,
-  styleUrl: '../account-page.scss',
+  styleUrl: '../../../shared/styles/page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressEditor {
