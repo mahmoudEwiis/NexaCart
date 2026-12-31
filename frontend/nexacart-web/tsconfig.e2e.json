@@ -1,0 +1,10 @@
+/* The tests in a real browser. Playwright compiles them itself; this only checks their types. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "e2e/**/*.ts"],
+  "references": []
+}

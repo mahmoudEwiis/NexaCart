@@ -18,6 +18,11 @@ dist/
 .angular/
 coverage/
 
+# Tests in a browser
+frontend/nexacart-web/e2e/.data/
+playwright-report/
+test-results/
+
 # Local configuration and secrets
 .env
 .env.*
