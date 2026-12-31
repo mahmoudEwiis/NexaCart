@@ -1,16 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Payments;
-using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Payments;
 
 internal sealed class PaymentService(
-    ApplicationDbContext db, PaymentGateways gateways, IOptions<EmailOptions> web, TimeProvider clock) : IPaymentService
+    ApplicationDbContext db, PaymentGateways gateways, PaymentLinks links, TimeProvider clock) : IPaymentService
 {
     public async Task<PaymentResponse> CheckoutAsync(int userId, int orderId, CancellationToken cancellationToken)
     {
@@ -56,8 +54,8 @@ internal sealed class PaymentService(
             found.Payment.ExpiresAt);
     }
 
-    /// <summary>Two clicks at the same moment have to end at the same payment.</summary>
-    private static string LockName(int orderId) => $"payment:{orderId}";
+    /// <summary>Whatever happens to the payments of an order happens one after the other.</summary>
+    public static string LockName(int orderId) => $"payment:{orderId}";
 
     /// <summary>Returns the pending payment of the order, or a new one, with what the provider has to know.</summary>
     private async Task<(Payment Payment, PaymentSessionRequest Request)> StartAsync(
@@ -99,7 +97,7 @@ internal sealed class PaymentService(
             payment.Currency,
             order.Number,
             customer,
-            $"{web.Value.WebBaseUrl.TrimEnd('/')}/account/orders/{orderId}",
+            links.Order(orderId),
             expiresAt));
     }
 }

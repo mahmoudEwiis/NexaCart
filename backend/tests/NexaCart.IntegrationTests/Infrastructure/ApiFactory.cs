@@ -65,6 +65,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Email:PickupDirectory", "unused");
         builder.UseSetting("Email:LinkCooldownSeconds", "0");
         builder.UseSetting("Images:Directory", _uploads.FullName);
+        // The tests decide themselves when to look for unpaid orders.
+        builder.UseSetting("Payments:DeadlineCheckSeconds", "3600");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailSender>(Emails);

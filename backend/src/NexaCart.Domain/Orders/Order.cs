@@ -88,6 +88,15 @@ public sealed class Order : IAuditable
     /// <summary>Whether it has to be paid online before the store does anything.</summary>
     public bool IsWaitingForPayment => PaymentMethod == PaymentMethod.Online && Status == OrderStatus.Pending;
 
+    /// <summary>
+    /// Whether an online payment that arrives now confirms it. That is also possible after the time was over, but not
+    /// when somebody cancelled it on purpose. Needs the history.
+    /// </summary>
+    public bool CanBePaidOnline => IsWaitingForPayment
+        || (PaymentMethod == PaymentMethod.Online
+            && PaidAt is null
+            && _history[^1] is { NewStatus: OrderStatus.Cancelled, ChangedByUserId: null });
+
     /// <summary>Whether the customer can still change their mind.</summary>
     public bool CanBeCancelledByCustomer =>
         OrderLifecycle.Find(Status, OrderStatus.Cancelled, PaymentMethod, OrderActor.Customer) is not null;
@@ -154,6 +163,19 @@ public sealed class Order : IAuditable
         });
         Status = status;
         return effect;
+    }
+
+    /// <summary>Records that the online payment arrived. The stock has to follow in the same transaction.</summary>
+    /// <returns>What has to happen to the stock.</returns>
+    public OrderStockEffect ConfirmPayment(DateTimeOffset now)
+    {
+        if (!CanBePaidOnline)
+        {
+            throw new InvalidStateException("order_not_payable", $"The order is {Status} and can't be paid");
+        }
+
+        PaidAt = now;
+        return ChangeStatus(OrderStatus.Confirmed, OrderActor.System, userId: null, note: null, now);
     }
 
     /// <summary>Says who brings the order. Can be corrected until it arrives.</summary>

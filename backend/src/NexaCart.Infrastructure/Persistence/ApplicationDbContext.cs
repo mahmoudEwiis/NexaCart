@@ -62,6 +62,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
+
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)

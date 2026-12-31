@@ -16,6 +16,8 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(payment => payment.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(payment => payment.ProviderReference)
             .HasMaxLength(PaymentRules.ProviderReferenceMaxLength).IsUnicode(false);
+        builder.Property(payment => payment.TransactionReference)
+            .HasMaxLength(PaymentRules.ProviderReferenceMaxLength).IsUnicode(false);
         builder.Property(payment => payment.CheckoutUrl).HasMaxLength(PaymentRules.CheckoutUrlMaxLength);
 
         builder.HasIndex(payment => payment.Reference).IsUnique();
@@ -29,6 +31,26 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.HasOne<Order>().WithMany()
             .HasForeignKey(payment => payment.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PaymentEventConfiguration : IEntityTypeConfiguration<PaymentEvent>
+{
+    public void Configure(EntityTypeBuilder<PaymentEvent> builder)
+    {
+        builder.ToTable("PaymentEvents");
+        builder.Property(stored => stored.Provider).HasMaxLength(PaymentRules.ProviderMaxLength).IsUnicode(false);
+        builder.Property(stored => stored.ProviderEventId).HasMaxLength(PaymentRules.EventIdMaxLength).IsUnicode(false);
+        builder.Property(stored => stored.Outcome).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+        builder.Property(stored => stored.Currency).HasMaxLength(3).IsFixedLength().IsUnicode(false);
+        builder.Property(stored => stored.TransactionReference)
+            .HasMaxLength(PaymentRules.ProviderReferenceMaxLength).IsUnicode(false);
+
+        // The last line of defence against doing what a message says twice.
+        builder.HasIndex(stored => new { stored.Provider, stored.ProviderEventId }).IsUnique();
+        builder.HasOne<Payment>().WithMany()
+            .HasForeignKey(stored => stored.PaymentId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

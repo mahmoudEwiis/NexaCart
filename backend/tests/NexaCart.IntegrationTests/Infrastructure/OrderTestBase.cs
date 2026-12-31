@@ -25,11 +25,15 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
 
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
+        await CleanUpAsync();
         // The other tests start with a store that delivers nowhere.
         await ResetStoreAsync(shippingPrice: null);
         await DisposeAsync();
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>For what a test class started itself.</summary>
+    protected virtual ValueTask CleanUpAsync() => ValueTask.CompletedTask;
 
     protected Task ResetStoreAsync(decimal? shippingPrice, decimal? freeShippingThreshold = null) =>
         WithDatabaseAsync(async db =>

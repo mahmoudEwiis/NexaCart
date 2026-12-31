@@ -76,6 +76,21 @@ internal sealed class CouponLedger(ApplicationDbContext db, TimeProvider clock)
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Counts an order again whose coupon was released, or throws when others used it up. The order keeps its price, so
+    /// it doesn't matter whether the coupon is still valid, or exists.
+    /// </summary>
+    public async Task RedeemAgainAsync(
+        string code, int userId, int orderId, decimal discount, CancellationToken cancellationToken)
+    {
+        var coupon = await db.Coupons.AsNoTracking()
+            .SingleOrDefaultAsync(coupon => coupon.Code == code, cancellationToken);
+        if (coupon is not null)
+        {
+            await RedeemAsync(coupon, userId, orderId, discount, cancellationToken);
+        }
+    }
+
     /// <summary>Lets the coupon of an order be used again. Does nothing without a coupon, or the second time.</summary>
     public async Task ReleaseAsync(int orderId, CancellationToken cancellationToken)
     {

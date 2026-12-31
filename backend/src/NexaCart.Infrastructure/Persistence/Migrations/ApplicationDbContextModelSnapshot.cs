@@ -900,6 +900,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_Orders_Number");
 
+                    b.HasIndex("ReservationExpiresAt")
+                        .HasFilter("[Status] = 'Pending' AND [ReservationExpiresAt] IS NOT NULL");
+
                     b.HasIndex("Status");
 
                     b.HasIndex("UserId");
@@ -1046,6 +1049,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Provider")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1060,11 +1066,19 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Reference")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset?>("RefundDueAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<string>("TransactionReference")
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
@@ -1088,6 +1102,64 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0");
                         });
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Payments.PaymentEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("ProviderEventId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("TransactionReference")
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("Provider", "ProviderEventId")
+                        .IsUnique();
+
+                    b.ToTable("PaymentEvents", (string)null);
                 });
 
             modelBuilder.Entity("NexaCart.Domain.Settings.StoreSettings", b =>
@@ -2148,6 +2220,15 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.HasOne("NexaCart.Domain.Orders.Order", null)
                         .WithMany()
                         .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Payments.PaymentEvent", b =>
+                {
+                    b.HasOne("NexaCart.Domain.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

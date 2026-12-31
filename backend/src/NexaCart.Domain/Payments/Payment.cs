@@ -27,13 +27,21 @@ public sealed class Payment : IAuditable
 
     public decimal Amount { get; private init; }
     public string Currency { get; private init; } = null!;
-    public PaymentStatus Status { get; private init; }
+    public PaymentStatus Status { get; private set; }
 
     /// <summary>What the provider calls it. Null until the provider answered.</summary>
     public string? ProviderReference { get; private set; }
 
     /// <summary>The page of the provider where the customer pays. Null until the provider answered.</summary>
     public string? CheckoutUrl { get; private set; }
+
+    /// <summary>What the provider calls the money that moved. A refund needs it.</summary>
+    public string? TransactionReference { get; private set; }
+
+    public DateTimeOffset? PaidAt { get; private set; }
+
+    /// <summary>Since when the money has to go back, because the order can't have it. Null when it doesn't.</summary>
+    public DateTimeOffset? RefundDueAt { get; private set; }
 
     /// <summary>When the order stops waiting for it.</summary>
     public DateTimeOffset ExpiresAt { get; private init; }
@@ -68,5 +76,32 @@ public sealed class Payment : IAuditable
 
         ProviderReference = providerReference;
         CheckoutUrl = checkoutUrl;
+    }
+
+    /// <summary>Money that arrived counts, whatever we heard before.</summary>
+    public void MarkPaid(string? transactionReference, DateTimeOffset now)
+    {
+        Status = PaymentStatus.Paid;
+        TransactionReference = transactionReference;
+        PaidAt = now;
+    }
+
+    /// <summary>Changes nothing when it is already paid, because messages can arrive in any order.</summary>
+    public void Fail()
+    {
+        if (Status == PaymentStatus.Pending)
+        {
+            Status = PaymentStatus.Failed;
+        }
+    }
+
+    public void RequireRefund(DateTimeOffset now)
+    {
+        if (Status != PaymentStatus.Paid)
+        {
+            throw new InvalidOperationException("Only a payment that arrived can go back.");
+        }
+
+        RefundDueAt ??= now;
     }
 }

@@ -1,4 +1,5 @@
 using NexaCart.Application.Common.Exceptions;
+using NexaCart.Domain.Payments;
 
 namespace NexaCart.Application.Payments;
 
@@ -25,6 +26,16 @@ public sealed record PayingCustomer(string FullName, string? Email, string Phone
 /// <param name="CheckoutUrl">The page where the customer pays. Card details never pass through the store.</param>
 public sealed record PaymentSession(string ProviderReference, string CheckoutUrl);
 
+/// <summary>What a provider says about a payment, once its signature was checked.</summary>
+/// <param name="EventId">The same when the provider sends the message again, and different for any other.</param>
+/// <param name="Reference">Ours, from the session.</param>
+/// <param name="Outcome">Paid or Failed.</param>
+/// <param name="Amount">In the currency, not in its hundredths.</param>
+/// <param name="Currency">Such as EGP.</param>
+/// <param name="TransactionReference">What the provider calls the money that moved.</param>
+public sealed record PaymentNotification(
+    string EventId, Guid Reference, PaymentStatus Outcome, decimal Amount, string Currency, string? TransactionReference);
+
 /// <summary>A company that takes online payments. Everything that only one of them does stays behind this.</summary>
 public interface IPaymentGateway
 {
@@ -33,4 +44,8 @@ public interface IPaymentGateway
 
     /// <exception cref="ServiceUnavailableException">The provider didn't answer, or refused.</exception>
     Task<PaymentSession> CreateSessionAsync(PaymentSessionRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Checks who sent a message before believing it. Returns null when it says nothing about a payment.</summary>
+    /// <exception cref="UnauthorizedException">The signature is missing or wrong.</exception>
+    PaymentNotification? ReadNotification(PaymentWebhook webhook);
 }

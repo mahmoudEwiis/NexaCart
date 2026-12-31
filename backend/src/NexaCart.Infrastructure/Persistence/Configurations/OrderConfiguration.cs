@@ -34,6 +34,9 @@ internal sealed class OrderConfiguration
         builder.HasIndex(order => new { order.UserId, order.IdempotencyKey }).IsUnique();
         builder.HasIndex(order => order.UserId);
         builder.HasIndex(order => order.Status);
+        // For the orders that have to be paid soon, which are few.
+        builder.HasIndex(order => order.ReservationExpiresAt)
+            .HasFilter($"[Status] = '{nameof(OrderStatus.Pending)}' AND [ReservationExpiresAt] IS NOT NULL");
 
         builder.HasOne<ApplicationUser>().WithMany()
             .HasForeignKey(order => order.UserId)

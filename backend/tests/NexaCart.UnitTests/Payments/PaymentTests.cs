@@ -28,6 +28,23 @@ public class PaymentTests
         Assert.Equal(("first", "https://pay.example/first"), (payment.ProviderReference, payment.CheckoutUrl));
     }
 
+    [Fact]
+    public void Money_that_arrived_counts_whatever_the_order_of_the_messages()
+    {
+        var payment = Payment.Start(orderId: 5, "Fake", 560, Expiry);
+        Assert.Throws<InvalidOperationException>(() => payment.RequireRefund(Expiry));
+
+        payment.Fail();
+        Assert.Equal(PaymentStatus.Failed, payment.Status);
+        payment.MarkPaid("txn", Expiry);
+        payment.Fail();
+        Assert.Equal((PaymentStatus.Paid, "txn", Expiry), (payment.Status, payment.TransactionReference, payment.PaidAt));
+
+        payment.RequireRefund(Expiry);
+        payment.RequireRefund(Expiry.AddDays(1));
+        Assert.Equal(Expiry, payment.RefundDueAt);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]

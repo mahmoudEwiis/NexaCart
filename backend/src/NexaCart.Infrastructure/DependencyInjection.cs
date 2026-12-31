@@ -111,6 +111,7 @@ public static class DependencyInjection
 
         services.AddOptions<PaymentOptions>()
             .Bind(configuration.GetSection(PaymentOptions.SectionName))
+            .ValidateDataAnnotations()
             .Validate<IEnumerable<IPaymentGateway>>(
                 (options, gateways) => string.IsNullOrEmpty(options.Provider)
                     || gateways.Any(gateway => gateway.Name == options.Provider),
@@ -122,7 +123,12 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
         services.AddSingleton<PaymentGateways>();
+        services.AddSingleton<PaymentLinks>();
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IPaymentWebhooks, PaymentWebhooks>();
+        services.AddScoped<IFakePayments, FakePayments>();
+        services.AddScoped<IPaymentDeadlines, PaymentDeadlines>();
+        services.AddHostedService<PaymentDeadlineWatcher>();
 
         services.AddOptions<ImageOptions>()
             .Bind(configuration.GetSection(ImageOptions.SectionName))

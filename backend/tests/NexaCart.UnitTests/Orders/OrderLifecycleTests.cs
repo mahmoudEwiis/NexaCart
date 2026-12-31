@@ -14,6 +14,7 @@ public class OrderLifecycleTests
             (Pending, Confirmed, Employee, [CashOnDelivery], OrderStockEffect.None),
             (Pending, Confirmed, OrderActor.System, [Online], OrderStockEffect.None),
             (Pending, Cancelled, OrderActor.System, [Online], OrderStockEffect.Release),
+            (Cancelled, Confirmed, OrderActor.System, [Online], OrderStockEffect.Reserve),
             (Pending, Cancelled, Customer, [CashOnDelivery, Online], OrderStockEffect.Release),
             (Pending, Cancelled, Employee, [CashOnDelivery, Online], OrderStockEffect.Release),
             (Confirmed, Cancelled, Customer, [CashOnDelivery, Online], OrderStockEffect.Release),

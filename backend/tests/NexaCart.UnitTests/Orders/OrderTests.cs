@@ -143,6 +143,22 @@ public class OrderTests
         Assert.False(NewOrder(PaymentMethod.CashOnDelivery).IsWaitingForPayment);
     }
 
+    [Fact]
+    public void Late_payment_confirms_an_order_that_only_ran_out_of_time()
+    {
+        var late = NewOrder(PaymentMethod.Online);
+        late.ChangeStatus(OrderStatus.Cancelled, OrderActor.System, userId: null, note: null, Start.AddHours(1));
+        Assert.Equal(OrderStockEffect.Reserve, late.ConfirmPayment(Start.AddHours(2)));
+        Assert.Equal((OrderStatus.Confirmed, Start.AddHours(2)), (late.Status, late.PaidAt));
+        Assert.False(late.CanBePaidOnline);
+
+        var unwanted = NewOrder(PaymentMethod.Online);
+        unwanted.ChangeStatus(OrderStatus.Cancelled, OrderActor.Customer, CustomerId, note: null, Start);
+        Assert.Throws<InvalidStateException>(() => unwanted.ConfirmPayment(Start));
+        Assert.Null(unwanted.PaidAt);
+        Assert.False(NewOrder(PaymentMethod.CashOnDelivery).CanBePaidOnline);
+    }
+
     [Theory]
     [InlineData(PaymentMethod.Online, false)]
     [InlineData(PaymentMethod.CashOnDelivery, true)]

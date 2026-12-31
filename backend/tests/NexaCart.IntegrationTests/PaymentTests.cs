@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -193,6 +192,49 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
         Assert.Throws<OptionsValidationException>(() => app.CreateClient());
     }
 
+    [Theory]
+    [InlineData("true", "Paid", "Confirmed")]
+    [InlineData("false", "Failed", "Pending")]
+    public async Task Fake_page_reports_what_was_chosen(string succeeds, string payment, string order)
+    {
+        var customer = await NewCustomerAsync();
+        var orderId = await PlaceOnlineAsync(customer);
+        var started = await CheckoutAsync(customer, orderId);
+        var page = new Uri(new Uri(UrlOf(started)!).AbsolutePath, UriKind.Relative);
+        using var browser = Factory.CreateClient(
+            new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var shown = await browser.GetAsync(page, Cancellation);
+        Assert.Equal("text/html", shown.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("160.00 EGP", await shown.Content.ReadAsStringAsync(Cancellation), StringComparison.Ordinal);
+
+        using var form = new FormUrlEncodedContent([new("succeeds", succeeds)]);
+        using var answer = await browser.PostAsync(page, form, Cancellation);
+        Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
+        Assert.Equal($"http://localhost:4300/account/orders/{orderId}", answer.Headers.Location?.ToString());
+
+        var read = await GetAsync($"{Payments}/{Id(started.Data)}", customer.Token);
+        Assert.Equal(payment, read.Data.GetProperty("status").GetString());
+        Assert.Null(UrlOf(read));
+        Assert.Equal(
+            order, (await GetAsync($"{Orders}/{orderId}", customer.Token)).Data.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task Fake_page_only_exists_with_the_fake_provider()
+    {
+        var customer = await NewCustomerAsync();
+        var started = await CheckoutAsync(customer, await PlaceOnlineAsync(customer));
+        var path = new Uri(UrlOf(started)!).AbsolutePath;
+        await using var app = WithGateway(new TestGateway());
+
+        AssertError(
+            await SendAsync(new HttpRequestMessage(HttpMethod.Get, path), app),
+            HttpStatusCode.NotFound,
+            "payment_not_found");
+        AssertError(await GetAsync($"{path}0", null), HttpStatusCode.NotFound, "payment_not_found");
+    }
+
     private async Task<int> PlaceOnlineAsync(Customer customer)
     {
         await AddToCartAsync(customer, await AddForSaleAsync(stock: 5));
@@ -221,22 +263,4 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
 
     private static IEnumerable<string?> MethodsOf(AuthResult preview) =>
         preview.Data.GetProperty("paymentMethods").EnumerateArray().Select(method => method.GetString());
-
-    private sealed class TestGateway : IPaymentGateway
-    {
-        public string Name => "Test";
-
-        public bool IsDown { get; set; }
-
-        public ConcurrentQueue<PaymentSessionRequest> Requests { get; } = new();
-
-        public Task<PaymentSession> CreateSessionAsync(
-            PaymentSessionRequest request, CancellationToken cancellationToken)
-        {
-            Requests.Enqueue(request);
-            return IsDown
-                ? throw PaymentErrors.ProviderUnavailable()
-                : Task.FromResult(new PaymentSession($"test-{request.Reference:N}", "https://pay.example/session"));
-        }
-    }
 }

@@ -8,6 +8,9 @@ public enum OrderStockEffect
     /// <summary>Others can buy what was reserved.</summary>
     Release,
 
+    /// <summary>What was released has to be reserved again.</summary>
+    Reserve,
+
     /// <summary>What was reserved leaves the store.</summary>
     Deduct,
 
@@ -32,6 +35,9 @@ public static class OrderLifecycle
             // The time to pay is over.
             (OrderStatus.Pending, OrderStatus.Cancelled, OrderActor.System)
                 when paymentMethod == PaymentMethod.Online => OrderStockEffect.Release,
+            // The payment came after all.
+            (OrderStatus.Cancelled, OrderStatus.Confirmed, OrderActor.System)
+                when paymentMethod == PaymentMethod.Online => OrderStockEffect.Reserve,
             (OrderStatus.Pending or OrderStatus.Confirmed, OrderStatus.Cancelled, OrderActor.Customer) =>
                 OrderStockEffect.Release,
             (OrderStatus.Pending or OrderStatus.Confirmed or OrderStatus.Processing,

@@ -9,6 +9,6 @@ public enum PaymentStatus
     /// <summary>The provider confirmed that the money arrived.</summary>
     Paid,
 
-    /// <summary>It can't be paid any more. The customer needs a new one.</summary>
+    /// <summary>It was refused, or its order was cancelled. If the money comes anyway, it becomes Paid.</summary>
     Failed
 }

@@ -10,5 +10,9 @@ internal sealed class PaymentGateways(IEnumerable<IPaymentGateway> gateways, IOp
     public IPaymentGateway? Active =>
         string.IsNullOrEmpty(options.Value.Provider) ? null : Get(options.Value.Provider);
 
+    /// <summary>For names from outside, whatever their case. Null when there is no such gateway.</summary>
+    public IPaymentGateway? Find(string name) =>
+        gateways.SingleOrDefault(gateway => gateway.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
     public IPaymentGateway Get(string name) => gateways.Single(gateway => gateway.Name == name);
 }

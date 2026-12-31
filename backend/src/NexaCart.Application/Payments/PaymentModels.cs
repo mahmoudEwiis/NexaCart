@@ -7,6 +7,7 @@ public static class PaymentRules
 {
     public const int ProviderMaxLength = 20;
     public const int ProviderReferenceMaxLength = 200;
+    public const int EventIdMaxLength = 200;
     public const int CheckoutUrlMaxLength = 2000;
 }
 

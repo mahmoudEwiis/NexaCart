@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. The API can start online payments with a test provider that takes no money. Next comes their confirmation.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. The API takes online payments with a test provider that takes no money, confirms paid orders and cancels unpaid ones. Next comes a real payment provider.
 
 | Part | Built with |
 |---|---|
@@ -236,11 +236,15 @@ A product has up to 10 images, one of them primary. A category has one image, an
 |---|---|
 | `POST /api/v1/payments/checkout` | Returns the page where a waiting online order can be paid |
 | `GET /api/v1/payments/{id}` | Returns one of the customer's payments |
+| `POST /api/v1/payments/webhooks/{provider}` | Where the provider reports what happened, with its signature |
 
 - `Payments:Provider` names the provider. Without it, customers can only pay in cash.
-- During development it is `Fake`, which takes no money. The API refuses to start with it anywhere else.
+- During development it is `Fake`, which takes no money. Its page has a button to pay and one to decline. The API refuses to start with it anywhere else.
 - An online order has to be paid within the time in the store's settings, 30 minutes at first.
 - Asking again while a payment is pending returns the same payment, so nobody pays twice.
+- Only a signed message of the provider confirms an order. Coming back from its page proves nothing. The same message counts once.
+- An order that isn't paid in time is cancelled, and others can buy what it reserved. `Payments:DeadlineCheckSeconds` says how often the API looks, 60 by default.
+- A payment that comes later brings the order back if its stock and coupon are still there. Otherwise it is marked for a refund, as is the payment of an order that somebody cancelled.
 
 ## API responses
 
