@@ -1,3 +1,5 @@
+using NexaCart.Domain.Inventory;
+
 namespace NexaCart.Domain.Catalog;
 
 /// <summary>What customers buy, such as the black T-shirt in size M.</summary>
@@ -19,6 +21,9 @@ public sealed class ProductVariant
 
     /// <summary>The place in the list the employee arranged, so sizes stay in the order S, M, L.</summary>
     public int DisplayOrder { get; set; }
+
+    /// <summary>Every variant has one, starting empty. Null when it was not loaded.</summary>
+    public InventoryItem? Stock { get; init; }
 
     public List<VariantAttributeValue> AttributeValues { get; } = [];
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Domain.Catalog;
+using NexaCart.Domain.Inventory;
 using NexaCart.Domain.Shipping;
 using NexaCart.Infrastructure.Auditing;
 using NexaCart.Infrastructure.Identity;
@@ -32,6 +33,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
 
     public DbSet<AttributeDefinition> ProductAttributes => Set<AttributeDefinition>();
+
+    public DbSet<InventoryItem> Inventories => Set<InventoryItem>();
+
+    public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

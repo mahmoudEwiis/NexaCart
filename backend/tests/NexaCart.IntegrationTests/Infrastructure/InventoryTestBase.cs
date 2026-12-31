@@ -1,0 +1,148 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using NexaCart.Application.Inventory;
+using NexaCart.Application.Users;
+using NexaCart.Infrastructure.Persistence;
+
+namespace NexaCart.IntegrationTests.Infrastructure;
+
+/// <summary>Adds products and moves their stock, both as an employee and for orders.</summary>
+public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(factory), IAsyncLifetime
+{
+    protected const string Inventory = "/api/v1/admin/inventory";
+    protected const string Products = "/api/v1/admin/products";
+
+    private static int _lastOrderId;
+
+    private int _sizeId;
+
+    protected sealed record AddedProduct(int Id, string Name, string Version, IReadOnlyList<int> VariantIds);
+
+    protected AuthResult Login { get; private set; } = null!;
+
+    protected string Token => Login.AccessToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        Login = await SignInAsAsync(Roles.StoreManager);
+        var size = await SendToAsync(
+            HttpMethod.Post, "/api/v1/admin/product-attributes", Token, new { name = NewName() });
+        _sizeId = size.Data.GetProperty("id").GetInt32();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        GC.SuppressFinalize(this);
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Every test uses orders of its own.</summary>
+    protected static int NewOrderId() => Interlocked.Increment(ref _lastOrderId);
+
+    /// <summary>The SKUs are the product's name and the size.</summary>
+    protected async Task<AddedProduct> AddProductAsync(params string[] sizes)
+    {
+        var name = NewName();
+        var added = await SendToAsync(HttpMethod.Post, Products, Token, new
+        {
+            name,
+            variants = sizes.Select(size => Variant(null, $"{name}-{size}", size))
+        });
+        Assert.Equal(HttpStatusCode.Created, added.Status);
+        return new AddedProduct(
+            added.Data.GetProperty("id").GetInt32(),
+            name,
+            added.Data.GetProperty("version").GetString()!,
+            [.. added.Data.GetProperty("variants").EnumerateArray().Select(variant => variant.GetProperty("id").GetInt32())]);
+    }
+
+    /// <summary>Keeps these variants, and adds a new one for every null.</summary>
+    protected Task<AuthResult> UpdateProductAsync(AddedProduct product, params int?[] variantIds) => SendToAsync(
+        HttpMethod.Put,
+        $"{Products}/{product.Id}",
+        Token,
+        new
+        {
+            name = product.Name,
+            version = product.Version,
+            variants = variantIds.Select((id, index) => Variant(id, $"{product.Name}-NEW{index}", $"New {index}"))
+        });
+
+    protected async Task<int> AddVariantAsync(int stock = 0)
+    {
+        var variantId = (await AddProductAsync("S")).VariantIds[0];
+        if (stock > 0)
+        {
+            await ReceiveAsync(variantId, stock);
+        }
+
+        return variantId;
+    }
+
+    protected Task<AuthResult> AdjustAsync(int variantId, string? type, int quantity, string? reason = null) =>
+        SendToAsync(HttpMethod.Post, $"{Inventory}/adjustments", Token, new { variantId, type, quantity, reason });
+
+    protected async Task ReceiveAsync(int variantId, int quantity) =>
+        Assert.Equal(HttpStatusCode.OK, (await AdjustAsync(variantId, "StockReceived", quantity)).Status);
+
+    protected Task ReserveAsync(int orderId, params (int VariantId, int Quantity)[] items) => MoveOrderAsync(stock =>
+        stock.ReserveAsync(
+            orderId, [.. items.Select(item => new OrderStockItem(item.VariantId, item.Quantity))], Cancellation));
+
+    /// <summary>Does what a request that changes an order does: its own connection and transaction.</summary>
+    protected async Task MoveOrderAsync(Func<IOrderStock, Task> action)
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var stock = scope.ServiceProvider.GetRequiredService<IOrderStock>();
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync(Cancellation);
+            await action(stock);
+            await transaction.CommitAsync(Cancellation);
+        });
+    }
+
+    protected Task<List<JsonElement>> ListAsync(string query) => ReadItemsAsync($"{Inventory}?{query}");
+
+    protected Task<List<JsonElement>> TransactionsAsync(string query) =>
+        ReadItemsAsync($"{Inventory}/transactions?pageSize=100&{query}");
+
+    protected async Task AssertStockAsync(int variantId, int onHand, int reserved)
+    {
+        await WithDatabaseAsync(async db =>
+        {
+            var stock = await db.Inventories.SingleAsync(item => item.ProductVariantId == variantId, Cancellation);
+            Assert.Equal((onHand, reserved), (stock.OnHandQuantity, stock.ReservedQuantity));
+        });
+
+        // The history always adds up to the stock.
+        var transactions = await TransactionsAsync($"variantId={variantId}");
+        Assert.Equal(onHand, transactions.Sum(transaction => transaction.GetProperty("onHandChange").GetInt32()));
+        Assert.Equal(reserved, transactions.Sum(transaction => transaction.GetProperty("reservedChange").GetInt32()));
+    }
+
+    protected static void AssertStock(JsonElement item, int onHand, int reserved)
+    {
+        Assert.Equal(onHand, item.GetProperty("onHand").GetInt32());
+        Assert.Equal(reserved, item.GetProperty("reserved").GetInt32());
+        Assert.Equal(onHand - reserved, item.GetProperty("available").GetInt32());
+    }
+
+    protected static int VariantId(JsonElement item) => item.GetProperty("variantId").GetInt32();
+
+    private async Task<List<JsonElement>> ReadItemsAsync(string path)
+    {
+        var result = await GetAsync(path, Token);
+        Assert.Equal(HttpStatusCode.OK, result.Status);
+        return [.. result.Data.GetProperty("items").EnumerateArray()];
+    }
+
+    private object Variant(int? id, string sku, string size) =>
+        new { id, sku, price = 100, attributes = new[] { new { attributeId = _sizeId, value = size } } };
+
+    private static string NewName() => $"I{Guid.NewGuid():N}".ToUpperInvariant();
+}

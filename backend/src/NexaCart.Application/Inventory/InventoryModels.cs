@@ -1,0 +1,150 @@
+using FluentValidation;
+using NexaCart.Application.Catalog;
+using NexaCart.Application.Common.Models;
+using NexaCart.Application.Images;
+using NexaCart.Domain.Inventory;
+
+namespace NexaCart.Application.Inventory;
+
+public static class InventoryRules
+{
+    /// <summary>For one adjustment. Catches a price or a barcode typed in the wrong field.</summary>
+    public const int MaxQuantity = 100_000;
+
+    public const int ReasonMaxLength = 300;
+
+    /// <summary>What employees can do by hand. The other types belong to orders.</summary>
+    public static IReadOnlyList<InventoryTransactionType> AdjustmentTypes { get; } =
+    [
+        InventoryTransactionType.StockReceived,
+        InventoryTransactionType.StockAdjustmentIncrease,
+        InventoryTransactionType.StockAdjustmentDecrease
+    ];
+}
+
+public enum StockStatus
+{
+    InStock,
+
+    /// <summary>Something is left, but no more than the threshold.</summary>
+    LowStock,
+
+    /// <summary>Nothing can be sold. Some may still be on hand, reserved for orders.</summary>
+    OutOfStock
+}
+
+public sealed record InventoryQuery : PageRequest
+{
+    /// <summary>A part of the product's name, in either language, or of the SKU.</summary>
+    public string? Search { get; init; }
+
+    public int? ProductId { get; init; }
+
+    public StockStatus? Status { get; init; }
+}
+
+public sealed class InventoryQueryValidator : PageRequestValidator<InventoryQuery>
+{
+    public InventoryQueryValidator()
+    {
+        RuleFor(query => query.Search).MaximumLength(ProductRules.NameMaxLength);
+        RuleFor(query => query.Status).IsInEnum();
+    }
+}
+
+public sealed record LowStockQuery : PageRequest;
+
+public sealed class LowStockQueryValidator : PageRequestValidator<LowStockQuery>;
+
+/// <summary>Includes transactions from FromDate up to, but not including, ToDate.</summary>
+public sealed record InventoryTransactionQuery : PageRequest
+{
+    public int? VariantId { get; init; }
+
+    public int? ProductId { get; init; }
+
+    public InventoryTransactionType? Type { get; init; }
+
+    public int? OrderId { get; init; }
+
+    public DateTimeOffset? FromDate { get; init; }
+
+    public DateTimeOffset? ToDate { get; init; }
+}
+
+public sealed class InventoryTransactionQueryValidator : PageRequestValidator<InventoryTransactionQuery>
+{
+    public InventoryTransactionQueryValidator()
+    {
+        RuleFor(query => query.Type).IsInEnum();
+        RuleFor(query => query.ToDate).GreaterThan(query => query.FromDate).When(query => query.FromDate is not null);
+    }
+}
+
+/// <summary>The quantity is always positive. The reason is optional for received stock only.</summary>
+public sealed record StockAdjustmentRequest(
+    int VariantId, InventoryTransactionType? Type, int Quantity, string? Reason = null);
+
+public sealed class StockAdjustmentRequestValidator : AbstractValidator<StockAdjustmentRequest>
+{
+    public StockAdjustmentRequestValidator()
+    {
+        RuleFor(request => request.VariantId).GreaterThan(0);
+        RuleFor(request => request.Type).Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(type => InventoryRules.AdjustmentTypes.Contains(type!.Value))
+            .WithErrorCode("adjustment_type")
+            .WithMessage($"Use one of: {string.Join(", ", InventoryRules.AdjustmentTypes)}.");
+        RuleFor(request => request.Quantity).InclusiveBetween(1, InventoryRules.MaxQuantity);
+        RuleFor(request => request.Reason).MaximumLength(InventoryRules.ReasonMaxLength);
+        RuleFor(request => request.Reason).NotEmpty()
+            .When(request => request.Type is not InventoryTransactionType.StockReceived);
+    }
+}
+
+/// <summary>With zero, the variant is never low: it is either in stock or out of stock.</summary>
+public sealed record LowStockThresholdRequest(int? Threshold);
+
+public sealed class LowStockThresholdRequestValidator : AbstractValidator<LowStockThresholdRequest>
+{
+    public LowStockThresholdRequestValidator() =>
+        RuleFor(request => request.Threshold).NotNull().InclusiveBetween(0, InventoryRules.MaxQuantity);
+}
+
+/// <summary>
+/// Available is what can be sold: on hand, but not reserved. IsActive is false when the variant or its product isn't
+/// sold any more, and UpdatedAt is when a quantity last changed.
+/// </summary>
+public sealed record InventoryItemResponse(
+    int VariantId,
+    string Sku,
+    CatalogReference Product,
+    ImageResponse? Image,
+    IReadOnlyList<VariantAttributeResponse> Attributes,
+    bool IsActive,
+    int OnHand,
+    int Reserved,
+    int Available,
+    int LowStockThreshold,
+    StockStatus Status,
+    DateTimeOffset? UpdatedAt);
+
+/// <summary>
+/// The changes are negative when stock was taken away. The user is null when the system did it.
+/// </summary>
+public sealed record InventoryTransactionResponse(
+    long Id,
+    int VariantId,
+    string Sku,
+    CatalogReference Product,
+    InventoryTransactionType Type,
+    int Quantity,
+    int OnHandChange,
+    int ReservedChange,
+    int OnHandAfter,
+    int ReservedAfter,
+    int? OrderId,
+    string? Reason,
+    int? UserId,
+    string? UserName,
+    DateTimeOffset CreatedAt);

@@ -275,6 +275,7 @@
   "validation.attribute_name_taken": "There is already an attribute with this name.",
   "error.product_not_found": "This product doesn't exist anymore.",
   "error.product_changed": "Someone else changed this product. Copy what you need, then reload the page.",
+  "error.variant_has_history": "This has stock movements, so it can't be deleted. Archive the product, or turn off “Available to buy” for the variant.",
   "error.catalog_changed": "A brand, category or attribute was just deleted. Reload the page.",
   "error.no_active_variant": "A published product needs at least one variant that is available to buy.",
   "error.sku_taken": "Another product uses one of these SKUs.",

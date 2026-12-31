@@ -4,7 +4,9 @@ using NexaCart.Application.Auditing;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
+using NexaCart.Application.Inventory;
 using NexaCart.Domain.Catalog;
+using NexaCart.Domain.Inventory;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
@@ -90,6 +92,8 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
                     db.Products.Where(other => other.Id != id).Select(other => other.Slug), request, ct);
             }
 
+            await EnsureHaveNoHistoryAsync(
+                product.Variants.Where(variant => request.Variants.All(kept => kept.Id != variant.Id)), ct);
             await ReleaseSkusAsync(product, request, ct);
             await ApplyAsync(request, product, ct);
             return await SaveChangedAsync(product, ct);
@@ -119,6 +123,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         await SaveAsync(async ct =>
         {
             var product = await FindAsync(id, ct);
+            await EnsureHaveNoHistoryAsync(product.Variants, ct);
             imageKeys = await db.ProductImages
                 .Where(image => image.ProductId == id)
                 .Select(image => image.ImageKey)
@@ -287,7 +292,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
             var sku = request.Sku.ToUpperInvariant();
             var variant = request.Id is { } id
                 ? existing.GetValueOrDefault(id) ?? throw CatalogErrors.UnknownVariant()
-                : new ProductVariant { Sku = sku };
+                : new ProductVariant { Sku = sku, Stock = new InventoryItem() };
             variant.Sku = sku;
             variant.Price = request.Price;
             variant.CompareAtPrice = request.CompareAtPrice;
@@ -337,6 +342,23 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         if (taken.Count > 0)
         {
             throw CatalogErrors.SkuTaken([.. skus.Index().Where(sku => taken.Contains(sku.Item))]);
+        }
+    }
+
+    /// <summary>The stock movements must stay readable, so what they belong to can't be deleted.</summary>
+    private async Task EnsureHaveNoHistoryAsync(
+        IEnumerable<ProductVariant> deleted, CancellationToken cancellationToken)
+    {
+        var ids = deleted.Select(variant => variant.Id).ToList();
+        var used = await db.ProductVariants
+            .Where(variant => ids.Contains(variant.Id)
+                && db.InventoryTransactions.Any(transaction => transaction.ProductVariantId == variant.Id))
+            .OrderBy(variant => variant.DisplayOrder)
+            .Select(variant => variant.Sku)
+            .ToListAsync(cancellationToken);
+        if (used.Count > 0)
+        {
+            throw InventoryErrors.VariantHasHistory(used);
         }
     }
 
@@ -399,6 +421,10 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         catch (DbUpdateException exception) when (exception.IsDuplicateIn(ProductVariantConfiguration.SkuIndex))
         {
             throw CatalogErrors.SkuTaken(exception);
+        }
+        catch (DbUpdateException exception) when (exception.IsViolationOf(InventoryConfiguration.TransactionVariantKey))
+        {
+            throw InventoryErrors.VariantHasHistory(exception);
         }
         catch (DbUpdateException exception) when (exception.IsForeignKeyViolation())
         {
