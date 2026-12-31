@@ -16,6 +16,8 @@ function answerTo(path: string): unknown {
   switch (path) {
     case 'status':
       return { name: 'NexaCart API', version: '1.2.3' };
+    case 'cart':
+      return { items: [], itemCount: 0, subtotal: 0, canCheckout: false, coupon: null };
     case 'products':
     case 'wishlist':
     case 'notifications':

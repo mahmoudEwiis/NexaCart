@@ -1,13 +1,15 @@
-<dialog #dialog [attr.aria-label]="t('app.mainNavigation')">
-  <div class="panel">
-    <button
-      type="button"
-      class="icon-button"
-      [attr.aria-label]="t('app.closeMenu')"
-      (click)="close()"
-    >
-      <i class="pi pi-times" aria-hidden="true"></i>
-    </button>
-    <ng-content />
-  </div>
-</dialog>
+<p-drawer
+  appendTo="body"
+  [visible]="visible()"
+  (visibleChange)="$event || close()"
+  [position]="position()"
+  [blockScroll]="true"
+  [ariaCloseLabel]="t('app.closeMenu')"
+  [closeButtonProps]="{ severity: 'secondary', text: true, rounded: true, autofocus: true }"
+  [pt]="attributes()"
+>
+  <ng-template #header><app-brand /></ng-template>
+  <!-- The links inside are what the keyboard uses. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div (click)="closeOnLink($event)"><ng-content /></div>
+</p-drawer>

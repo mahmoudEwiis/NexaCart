@@ -15,6 +15,8 @@ export class WishlistService {
   private readonly ids = signal<ReadonlySet<number>>(new Set());
   private loading: Promise<void> = Promise.resolve();
 
+  readonly count = computed(() => this.ids().size);
+
   constructor() {
     effect(() => {
       const userId = this.userId();

@@ -1,0 +1,50 @@
+footer {
+  background: var(--ink);
+  color: #fff;
+
+  --focus-ring: #fff;
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2.5rem;
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+  padding: 2.25rem var(--gutter);
+}
+
+.about {
+  display: grid;
+  gap: 0.5rem;
+}
+
+p {
+  color: #b4bac8;
+  font-size: 0.875rem;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+a {
+  display: block;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.9375rem;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  nav {
+    margin-inline: -0.625rem;
+  }
+}

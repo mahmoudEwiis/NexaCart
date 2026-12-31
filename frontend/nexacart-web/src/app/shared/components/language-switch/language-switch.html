@@ -1,0 +1,12 @@
+<button
+  type="button"
+  [class.icon-button]="iconOnly()"
+  [attr.lang]="other().language"
+  [attr.aria-label]="iconOnly() ? other().name : null"
+  (click)="switch()"
+>
+  <i class="pi pi-globe" aria-hidden="true"></i>
+  @if (!iconOnly()) {
+    {{ other().name }}
+  }
+</button>

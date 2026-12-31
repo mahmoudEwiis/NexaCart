@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
@@ -8,36 +9,17 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 /** A link to sign in for guests, and a menu for signed-in users. */
 @Component({
   selector: 'app-account-menu',
-  imports: [Menu, RouterLink],
-  template: `
-    @if (session.user()) {
-      <button
-        type="button"
-        class="icon-button"
-        aria-haspopup="menu"
-        [attr.aria-label]="t('store.account')"
-        [title]="t('store.account')"
-        (click)="menu.toggle($event)"
-      >
-        <i class="pi pi-user" aria-hidden="true"></i>
-      </button>
-      <p-menu #menu [model]="items()" [popup]="true" appendTo="body" />
-    } @else {
-      <a
-        class="icon-button"
-        routerLink="/login"
-        [attr.aria-label]="t('auth.signIn')"
-        [title]="t('auth.signIn')"
-      >
-        <i class="pi pi-user" aria-hidden="true"></i>
-      </a>
-    }
-  `,
+  imports: [Menu, NgTemplateOutlet, RouterLink],
+  templateUrl: './account-menu.html',
+  styleUrl: './account-menu.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountMenu {
   protected readonly session = inject(SessionService);
   protected readonly t = inject(I18nService).t;
+
+  /** With its name below the icon, for the bar at the bottom of phones. */
+  readonly labeled = input(false);
 
   protected readonly items = computed<MenuItem[]>(() => [
     {

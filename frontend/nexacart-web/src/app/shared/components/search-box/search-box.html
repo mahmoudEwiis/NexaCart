@@ -1,0 +1,26 @@
+<search>
+  <form (submit)="$event.preventDefault(); find(box.value)">
+    <input
+      #box
+      pInputText
+      type="search"
+      name="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      dir="auto"
+      maxlength="200"
+      [value]="current()"
+      [attr.aria-label]="t('search.label')"
+      [placeholder]="t('search.placeholder')"
+    />
+    <button
+      pButton
+      type="submit"
+      severity="secondary"
+      [text]="true"
+      [attr.aria-label]="t('search.submit')"
+    >
+      <i class="pi pi-search" aria-hidden="true"></i>
+    </button>
+  </form>
+</search>

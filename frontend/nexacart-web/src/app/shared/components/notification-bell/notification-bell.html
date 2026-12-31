@@ -1,0 +1,13 @@
+<a
+  class="icon-button"
+  routerLink="/account/notifications"
+  [attr.aria-label]="
+    unread() ? t('notifications.withCount', { count: unread() }) : t('account.notifications')
+  "
+  [title]="t('account.notifications')"
+>
+  <i class="pi pi-bell" aria-hidden="true"></i>
+  @if (unread(); as count) {
+    <p-badge class="count" aria-hidden="true" [value]="count | count" />
+  }
+</a>

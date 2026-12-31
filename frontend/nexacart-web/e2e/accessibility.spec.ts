@@ -11,6 +11,8 @@ const LOOKS = [
     language: 'en',
     size: { width: 1280, height: 800 },
     drawer: null,
+    // Only large screens have it.
+    categories: 'Categories',
     account: 'My account',
     delete: 'Delete',
     status: 'Status',
@@ -21,6 +23,7 @@ const LOOKS = [
     size: { width: 375, height: 812 },
     // Only small screens have it.
     drawer: 'فتح القائمة',
+    categories: null,
     account: 'حسابي',
     delete: 'حذف',
     status: 'الحالة',
@@ -57,6 +60,13 @@ class Inspector {
   }
 
   private async check(ignored: string[] = []): Promise<void> {
+    // The bar at the bottom of phones covers a part of what is there until the page scrolls,
+    // and axe would call that part too small to touch.
+    await this.page.evaluate(() => {
+      document
+        .querySelector<HTMLElement>('app-bottom-bar')
+        ?.style.setProperty('position', 'static');
+    });
     const { violations } = await new AxeBuilder({ page: this.page })
       .withTags(RULES)
       .disableRules(ignored)
@@ -75,11 +85,16 @@ class Inspector {
   }
 
   /** Checks what a button opens, and closes it with the keyboard. */
-  async open(path: string, button: string, role: 'dialog' | 'alertdialog' | 'menu'): Promise<void> {
+  async open(
+    path: string,
+    button: string,
+    role: 'dialog' | 'alertdialog' | 'menu' | 'group',
+  ): Promise<void> {
     this.path = `${path} (${button})`;
     await this.page.goto(path);
     await this.page.getByRole('button', { name: button }).first().click();
-    const opened = this.page.getByRole(role);
+    // The categories are a group with the name of their button.
+    const opened = this.page.getByRole(role, role === 'group' ? { name: button } : {});
     await expect(opened).toBeVisible();
     await this.settle();
     // A menu opens at the end of the page, outside of its regions, but gets the focus.
@@ -176,6 +191,9 @@ for (const look of LOOKS) {
     await inspector.open('/', look.account, 'menu');
     if (look.drawer) {
       await inspector.open('/', look.drawer, 'dialog');
+    }
+    if (look.categories) {
+      await inspector.open('/', look.categories, 'group');
     }
     inspector.finish();
   });

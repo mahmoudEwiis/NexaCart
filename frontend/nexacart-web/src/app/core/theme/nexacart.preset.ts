@@ -96,6 +96,18 @@ export const NexaCartPreset = definePreset(Aura, {
         },
       },
     },
+    badge: {
+      root: { minWidth: '1.25rem', height: '1.25rem', padding: '0 0.25rem', fontSize: '0.75rem' },
+      colorScheme: {
+        // White is too hard to read on this.
+        light: { primary: { background: '#ff6b42', color: '#10131a' } },
+      },
+    },
+    drawer: {
+      root: { borderColor: 'transparent' },
+      header: { padding: '1rem 1.25rem' },
+      content: { padding: '0 0.75rem 1.25rem' },
+    },
     checkbox: {
       root: { width: '1.375rem', height: '1.375rem', borderRadius: '0.4375rem' },
     },

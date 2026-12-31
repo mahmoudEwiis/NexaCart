@@ -1,0 +1,14 @@
+:host {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  display: block;
+  border-block-start: 1px solid var(--line);
+  background: var(--surface);
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0.25rem 0.25rem max(0.25rem, env(safe-area-inset-bottom));
+}

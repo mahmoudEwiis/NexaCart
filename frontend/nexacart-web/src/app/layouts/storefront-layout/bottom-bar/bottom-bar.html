@@ -1,0 +1,19 @@
+<nav [attr.aria-label]="t('app.quickNavigation')">
+  @for (link of links(); track link.section) {
+    <a
+      class="place"
+      [routerLink]="link.path"
+      [attr.aria-current]="section() === link.section ? 'page' : null"
+      [attr.aria-label]="link.name"
+    >
+      <span class="icon">
+        <i class="pi {{ link.icon }}" aria-hidden="true"></i>
+        @if (link.count) {
+          <p-badge class="count" aria-hidden="true" [value]="link.count | count" />
+        }
+      </span>
+      {{ t(link.label) }}
+    </a>
+  }
+  <app-account-menu [labeled]="true" />
+</nav>

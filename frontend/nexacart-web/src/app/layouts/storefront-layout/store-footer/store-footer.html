@@ -1,0 +1,18 @@
+<footer>
+  <div class="content">
+    <div class="about">
+      <app-brand />
+      <p>{{ t('app.tagline') }}</p>
+    </div>
+    <nav [attr.aria-label]="t('app.footerNavigation')">
+      <ul>
+        @for (link of links; track link.section) {
+          <li>
+            <a [routerLink]="link.path" [queryParams]="link.query">{{ t(link.label) }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+    <p class="rights">{{ t('app.rights', { year }) }}</p>
+  </div>
+</footer>

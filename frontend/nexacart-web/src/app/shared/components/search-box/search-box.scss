@@ -1,0 +1,31 @@
+form {
+  position: relative;
+}
+
+input {
+  inline-size: 100%;
+  /* Not "inline", because the text decides about the direction of the field itself. */
+  padding-left: 3.25rem;
+  text-overflow: ellipsis;
+}
+
+/* Over the start of the field, and after it for the keyboard. */
+button {
+  position: absolute;
+  inset-block: 0.125rem;
+  inset-inline-start: 0.125rem;
+  inline-size: 2.75rem;
+}
+
+:host-context([dir='rtl']) input {
+  padding-right: 3.25rem;
+  padding-left: 1rem;
+  text-align: right;
+}
+
+/* The search is always there on phones, so it is quieter. */
+@media (max-width: 47.99rem) {
+  input:not(:focus) {
+    background: var(--canvas);
+  }
+}

@@ -1,27 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Badge } from 'primeng/badge';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { CountPipe } from '../../pipes/count.pipe';
 
 /** Opens the notifications, and shows how many are unread. */
 @Component({
   selector: 'app-notification-bell',
-  imports: [RouterLink],
-  template: `
-    <a
-      class="icon-button"
-      routerLink="/account/notifications"
-      [attr.aria-label]="
-        unread() ? t('notifications.withCount', { count: unread() }) : t('account.notifications')
-      "
-      [title]="t('account.notifications')"
-    >
-      <i class="pi pi-bell" aria-hidden="true"></i>
-      @if (unread(); as count) {
-        <span class="count" aria-hidden="true">{{ count > 99 ? '99+' : count }}</span>
-      }
-    </a>
-  `,
+  imports: [Badge, CountPipe, RouterLink],
+  templateUrl: './notification-bell.html',
+  styleUrl: './notification-bell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationBell {

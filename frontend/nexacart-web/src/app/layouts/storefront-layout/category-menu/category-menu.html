@@ -1,0 +1,59 @@
+<button
+  pButton
+  type="button"
+  severity="secondary"
+  aria-controls="category-menu"
+  [attr.aria-expanded]="open()"
+  (click)="toggle($event)"
+>
+  <i class="pi pi-th-large" aria-hidden="true"></i>
+  {{ t('store.categories') }}
+  <i class="pi pi-chevron-down arrow" [class.up]="open()" aria-hidden="true"></i>
+</button>
+
+<p-popover
+  appendTo="self"
+  styleClass="category-popover"
+  [pt]="attributes()"
+  (onShow)="open.set(true)"
+  (onHide)="open.set(false)"
+>
+  <div class="panel">
+    @if (navigation.categories.error(); as error) {
+      <app-load-error [error]="error" (retry)="navigation.categories.reload()" />
+    } @else if (navigation.categories.hasValue()) {
+      <ul class="groups">
+        @for (category of navigation.categories.value(); track category.id) {
+          <li>
+            <a class="main" [routerLink]="['/categories', category.slug]" (click)="close()">
+              <bdi>{{ i18n.nameOf(category) }}</bdi>
+            </a>
+            @if (category.children.length > 0) {
+              <ul>
+                @for (child of category.children; track child.id) {
+                  <li>
+                    <a [routerLink]="['/categories', child.slug]" (click)="close()">
+                      <bdi>{{ i18n.nameOf(child) }}</bdi>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        } @empty {
+          <li>{{ t('list.noCategories') }}</li>
+        }
+      </ul>
+    } @else {
+      <div class="groups" aria-hidden="true">
+        @for (place of [1, 2, 3, 4]; track place) {
+          <p-skeleton height="6rem" borderRadius="0.75rem" />
+        }
+      </div>
+    }
+    <a class="all" routerLink="/categories" (click)="close()">
+      {{ t('store.allCategories') }}
+      <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</p-popover>

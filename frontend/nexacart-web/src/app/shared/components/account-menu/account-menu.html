@@ -1,0 +1,29 @@
+@if (session.user()) {
+  <button
+    type="button"
+    aria-haspopup="menu"
+    [class]="labeled() ? 'place' : 'icon-button'"
+    [attr.aria-label]="t('store.account')"
+    [title]="t('store.account')"
+    (click)="menu.toggle($event)"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+  <p-menu #menu [model]="items()" [popup]="true" appendTo="body" />
+} @else {
+  <a
+    routerLink="/login"
+    [class]="labeled() ? 'place' : 'icon-button'"
+    [attr.aria-label]="labeled() ? null : t('auth.signIn')"
+    [title]="t('auth.signIn')"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+}
+
+<ng-template #content>
+  <span class="icon"><i class="pi pi-user" aria-hidden="true"></i></span>
+  @if (labeled()) {
+    {{ t(session.user() ? 'store.account' : 'auth.signIn') }}
+  }
+</ng-template>

@@ -1,22 +1,6 @@
 <button type="button" class="skip-link" (click)="main.focus()">{{ t('app.skipToContent') }}</button>
 
-<ng-template #navigation>
-  <ul class="links">
-    @for (link of links; track link.path) {
-      <li>
-        <a
-          [routerLink]="link.path"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-        >
-          <i class="pi {{ link.icon }}" aria-hidden="true"></i>
-          {{ t(link.label) }}
-        </a>
-      </li>
-    }
-  </ul>
-</ng-template>
+<app-top-bar />
 
 <header>
   <div class="bar">
@@ -25,7 +9,7 @@
       class="icon-button menu-button"
       aria-haspopup="dialog"
       [attr.aria-label]="t('app.openMenu')"
-      (click)="drawer.open()"
+      (click)="navigation.loadCategories(); drawer.open()"
     >
       <i class="pi pi-bars" aria-hidden="true"></i>
     </button>
@@ -33,28 +17,43 @@
     <a routerLink="/" class="home-link"><app-brand /></a>
 
     <nav class="inline-nav" [attr.aria-label]="t('app.mainNavigation')">
-      <ng-container [ngTemplateOutlet]="navigation" />
+      <app-category-menu />
+      @for (link of headerLinks; track link.section) {
+        <a
+          [routerLink]="link.path"
+          [queryParams]="link.query"
+          [attr.aria-current]="navigation.section() === link.section ? 'page' : null"
+        >
+          {{ t(link.label) }}
+        </a>
+      }
     </nav>
 
     <app-search-box />
 
     <div class="actions">
-      <app-language-switch />
-      <app-account-menu />
+      <app-language-switch class="phone-only" [iconOnly]="true" />
       @if (user()) {
         <app-notification-bell />
       }
+      <app-account-menu class="wide-only" />
       <a
-        class="icon-button wishlist"
-        [class.in-menu]="user()"
+        class="icon-button wide-only"
         routerLink="/account/wishlist"
-        [attr.aria-label]="t('store.wishlist')"
+        [attr.aria-label]="
+          wishlistCount()
+            ? t('wishlist.withCount', { count: wishlistCount() })
+            : t('store.wishlist')
+        "
         [title]="t('store.wishlist')"
       >
         <i class="pi pi-heart" aria-hidden="true"></i>
+        @if (wishlistCount(); as count) {
+          <p-badge class="count" aria-hidden="true" [value]="count | count" />
+        }
       </a>
       <a
-        class="icon-button"
+        class="icon-button wide-only"
         routerLink="/cart"
         [attr.aria-label]="
           cartCount() ? t('cart.withCount', { count: cartCount() }) : t('store.cart')
@@ -63,7 +62,7 @@
       >
         <i class="pi pi-shopping-cart" aria-hidden="true"></i>
         @if (cartCount(); as count) {
-          <span class="count" aria-hidden="true">{{ count > 99 ? '99+' : count }}</span>
+          <p-badge class="count" aria-hidden="true" [value]="count | count" />
         }
       </a>
     </div>
@@ -74,8 +73,32 @@
 <app-cart-changes />
 
 <app-nav-drawer #drawer>
-  <nav [attr.aria-label]="t('app.mainNavigation')">
-    <ng-container [ngTemplateOutlet]="navigation" />
+  <nav class="drawer-nav" [attr.aria-label]="t('app.mainNavigation')">
+    <ul>
+      @for (link of drawerLinks; track link.section) {
+        <li>
+          <a
+            [routerLink]="link.path"
+            [queryParams]="link.query"
+            [attr.aria-current]="navigation.section() === link.section ? 'page' : null"
+          >
+            <i class="pi {{ link.icon }}" aria-hidden="true"></i>
+            {{ t(link.label) }}
+          </a>
+        </li>
+      }
+    </ul>
+    @if (navigation.categories.hasValue()) {
+      <ul class="categories">
+        @for (category of navigation.categories.value(); track category.id) {
+          <li>
+            <a [routerLink]="['/categories', category.slug]">
+              <bdi>{{ i18n.nameOf(category) }}</bdi>
+            </a>
+          </li>
+        }
+      </ul>
+    }
   </nav>
 </app-nav-drawer>
 
@@ -83,10 +106,5 @@
   <router-outlet />
 </main>
 
-<footer>
-  <div class="bar">
-    <app-brand />
-    <p>{{ t('app.tagline') }}</p>
-    <p class="rights">{{ t('app.rights', { year }) }}</p>
-  </div>
-</footer>
+<app-store-footer />
+<app-bottom-bar />

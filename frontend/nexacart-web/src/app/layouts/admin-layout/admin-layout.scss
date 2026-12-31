@@ -70,7 +70,7 @@ main {
   padding: 1.5rem var(--gutter);
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 64rem) {
   :host {
     grid-template: auto 1fr / 16.5rem minmax(0, 1fr);
   }
