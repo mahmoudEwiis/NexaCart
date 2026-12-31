@@ -46,7 +46,10 @@
         />
       }
 
-      <app-add-to-cart [variant]="chosen" />
+      <div class="actions">
+        <app-add-to-cart [variant]="chosen" />
+        <app-save-button [product]="item" [withText]="true" />
+      </div>
 
       @if (description(); as text) {
         <section>

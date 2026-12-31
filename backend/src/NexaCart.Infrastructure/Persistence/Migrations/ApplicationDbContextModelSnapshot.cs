@@ -929,6 +929,24 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NexaCart.Domain.Wishlists.WishlistItem", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("UserId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("WishlistItems", (string)null);
+                });
+
             modelBuilder.Entity("NexaCart.Infrastructure.Auditing.AuditLogEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -1507,6 +1525,21 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Governorate");
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Wishlists.WishlistItem", b =>
+                {
+                    b.HasOne("NexaCart.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NexaCart.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NexaCart.Infrastructure.Auditing.AuditLogEntry", b =>

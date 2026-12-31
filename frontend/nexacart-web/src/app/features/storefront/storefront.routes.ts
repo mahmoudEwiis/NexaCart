@@ -51,7 +51,7 @@ export const storefrontRoutes: Routes = [
         path: 'account',
         canActivate: [signedInGuard],
         runGuardsAndResolvers: 'always',
-        children: [comingSoon('wishlist', 'store.wishlist'), ...accountRoutes],
+        children: accountRoutes,
       },
       {
         // Shown by permissionGuard in place of the page that was asked for.

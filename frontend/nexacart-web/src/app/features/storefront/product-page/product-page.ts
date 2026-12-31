@@ -17,6 +17,7 @@ import { Breadcrumbs } from '../../../shared/components/breadcrumbs/breadcrumbs'
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Price } from '../../../shared/components/price/price';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
+import { SaveButton } from '../../../shared/components/save-button/save-button';
 import { restoreScroll } from '../../../shared/routing/restore-scroll';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import { ProductGallery } from '../product-gallery/product-gallery';
@@ -33,6 +34,7 @@ import { VariantPicker } from '../variant-picker/variant-picker';
     Price,
     ProductGallery,
     ProductGrid,
+    SaveButton,
     VariantPicker,
   ],
   templateUrl: './product-page.html',

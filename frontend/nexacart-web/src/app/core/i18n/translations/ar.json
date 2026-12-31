@@ -403,5 +403,12 @@
   "error.variant_unavailable": "لم يعد هذا المنتج معروضًا للبيع.",
   "error.cart_quantity_limit": "يمكنك شراء 10 قطع كحد أقصى من المنتج نفسه. قد يكون في سلتك بعضها بالفعل.",
   "error.cart_full": "يمكن أن تضم السلة 50 منتجًا مختلفًا كحد أقصى. احذف منتجًا أولًا.",
-  "error.cart_item_not_found": "لم يعد هذا المنتج في سلتك."
+  "error.cart_item_not_found": "لم يعد هذا المنتج في سلتك.",
+  "wishlist.save": "حفظ في المفضلة",
+  "wishlist.saveProduct": "حفظ {name} في المفضلة",
+  "wishlist.empty": "لم تحفظ أي منتجات بعد.",
+  "wishlist.moveToCart": "نقل إلى السلة",
+  "wishlist.choose": "اختر النوع",
+  "wishlist.remove": "إزالة",
+  "error.wishlist_full": "المفضلة ممتلئة. احذف منتجًا أولًا."
 }

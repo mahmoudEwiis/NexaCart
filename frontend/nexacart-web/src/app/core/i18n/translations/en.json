@@ -403,5 +403,12 @@
   "error.variant_unavailable": "This is no longer sold.",
   "error.cart_quantity_limit": "You can buy up to 10 of the same item. Your cart may already have some.",
   "error.cart_full": "Your cart can have up to 50 different items. Remove one first.",
-  "error.cart_item_not_found": "This item isn't in your cart anymore."
+  "error.cart_item_not_found": "This item isn't in your cart anymore.",
+  "wishlist.save": "Save to wishlist",
+  "wishlist.saveProduct": "Save {name} to wishlist",
+  "wishlist.empty": "You haven't saved any products yet.",
+  "wishlist.moveToCart": "Move to cart",
+  "wishlist.choose": "Choose options",
+  "wishlist.remove": "Remove",
+  "error.wishlist_full": "Your wishlist is full. Remove a product first."
 }

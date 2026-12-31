@@ -54,6 +54,11 @@ h1 {
   font-size: 0.875rem;
 }
 
+.actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
 .description {
   max-inline-size: 65ch;
   white-space: pre-line;

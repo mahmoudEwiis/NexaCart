@@ -15,7 +15,7 @@
           }
         </div>
         <div class="name" role="heading" [attr.aria-level]="headingLevel()">
-          <a [routerLink]="['/products', product.slug]">
+          <a [id]="'product-' + product.id" [routerLink]="['/products', product.slug]">
             <bdi>{{ i18n.nameOf(product) }}</bdi>
           </a>
         </div>
@@ -31,6 +31,16 @@
         />
         @if (!product.inStock) {
           <p class="out">{{ i18n.t('stock.out') }}</p>
+        }
+        @if (actions(); as template) {
+          <div class="actions">
+            <ng-container
+              [ngTemplateOutlet]="template"
+              [ngTemplateOutletContext]="{ $implicit: product }"
+            />
+          </div>
+        } @else {
+          <app-save-button class="save" [product]="product" />
         }
       </article>
     </li>

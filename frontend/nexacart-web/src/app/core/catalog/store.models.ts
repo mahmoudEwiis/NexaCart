@@ -28,6 +28,8 @@ export interface StoreProductSummary extends CatalogLink {
   readonly compareAtPrice: number | null;
   /** Whether at least one variant can be bought right now. */
   readonly inStock: boolean;
+  /** The only variant, or null when the customer has to choose one. */
+  readonly variantId: number | null;
 }
 
 /** What a customer chooses, such as the color black. */

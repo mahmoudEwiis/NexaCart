@@ -1,0 +1,65 @@
+<h1 #heading tabindex="-1">{{ t('store.wishlist') }}</h1>
+
+<div role="status">
+  @if (moved()) {
+    <p class="success">
+      {{ t('cart.added') }} <a routerLink="/cart">{{ t('cart.view') }}</a>
+    </p>
+  }
+</div>
+@if (error(); as text) {
+  <p class="alert" role="alert">{{ t(text) }}</p>
+}
+@if (products.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="products.reload()" />
+} @else if (shown(); as list) {
+  @if (list.items.length > 0) {
+    <app-product-grid [products]="list.items" [leading]="true" [actions]="actions" />
+    <app-pager [page]="list.page" [totalPages]="list.totalPages" (moved)="focusHeading()" />
+  } @else if (list.totalCount > 0) {
+    <!-- The address has a page after the last one. -->
+    <a class="link" [routerLink]="[]" (click)="focusHeading()">{{ t('list.firstPage') }}</a>
+  } @else {
+    <p>{{ t('wishlist.empty') }}</p>
+    <div class="buttons">
+      <a pButton routerLink="/products">{{ t('home.browse') }}</a>
+    </div>
+  }
+}
+
+<ng-template #actions let-product>
+  <div class="actions">
+    @if (product.inStock) {
+      @if (product.variantId; as variantId) {
+        <button
+          pButton
+          type="button"
+          [disabled]="busy()"
+          [attr.aria-describedby]="'product-' + product.id"
+          (click)="moveToCart(product, variantId)"
+        >
+          {{ t('wishlist.moveToCart') }}
+        </button>
+      } @else {
+        <a
+          pButton
+          severity="secondary"
+          [routerLink]="['/products', product.slug]"
+          [attr.aria-describedby]="'product-' + product.id"
+          >{{ t('wishlist.choose') }}</a
+        >
+      }
+    }
+    <button
+      pButton
+      type="button"
+      severity="danger"
+      [text]="true"
+      [disabled]="busy()"
+      [attr.aria-describedby]="'product-' + product.id"
+      (click)="remove(product)"
+    >
+      {{ t('wishlist.remove') }}
+    </button>
+  </div>
+</ng-template>

@@ -63,7 +63,8 @@ public sealed record CatalogLink(int Id, string Name, string? NameAr, string Slu
 
 /// <summary>
 /// A product in a list. The price is the lowest one, with the price it was reduced from, if any. The two prices are the
-/// same when all variants cost the same. It is in stock while at least one variant is.
+/// same when all variants cost the same. It is in stock while at least one variant is. VariantId is the only variant, or
+/// null when the customer has to choose one.
 /// </summary>
 public sealed record ProductSummary(
     int Id,
@@ -75,7 +76,8 @@ public sealed record ProductSummary(
     decimal Price,
     decimal MaxPrice,
     decimal? CompareAtPrice,
-    bool InStock);
+    bool InStock,
+    int? VariantId);
 
 /// <summary>Everything the page of a product shows. The variants are the ones on sale, in the order to show them.</summary>
 public sealed record ProductDetails(

@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, TemplateRef, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StoreProductSummary } from '../../../core/catalog/store.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Price } from '../price/price';
+import { SaveButton } from '../save-button/save-button';
 
 /** About the first row, which is on the screen right away. */
 const FIRST_ROW = 4;
@@ -10,7 +12,7 @@ const FIRST_ROW = 4;
 /** Products as cards, each one a link to its page. */
 @Component({
   selector: 'app-product-grid',
-  imports: [RouterLink, Price],
+  imports: [NgTemplateOutlet, RouterLink, Price, SaveButton],
   templateUrl: './product-grid.html',
   styleUrl: './product-grid.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,4 +26,6 @@ export class ProductGrid {
   readonly leading = input(false);
   /** Below the heading that the grid belongs to. */
   readonly headingLevel = input<2 | 3>(2);
+  /** What can be done with each product, in place of saving it to the wishlist. */
+  readonly actions = input<TemplateRef<{ $implicit: StoreProductSummary }>>();
 }

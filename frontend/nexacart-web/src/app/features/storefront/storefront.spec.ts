@@ -45,6 +45,7 @@ const summary = (id: number, changes: Partial<StoreProductSummary> = {}): StoreP
   maxPrice: 250,
   compareAtPrice: null,
   inStock: true,
+  variantId: null,
   ...changes,
 });
 

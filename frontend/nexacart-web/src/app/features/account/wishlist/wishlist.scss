@@ -1,0 +1,15 @@
+.success a,
+.link {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.link {
+  justify-self: start;
+  color: var(--brand);
+}
+
+.actions {
+  display: grid;
+  gap: 0.25rem;
+}

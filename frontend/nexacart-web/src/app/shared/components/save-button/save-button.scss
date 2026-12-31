@@ -1,0 +1,41 @@
+/* Cards let presses through around it. */
+button,
+p {
+  pointer-events: auto;
+}
+
+.icon-button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+.pi-heart-fill {
+  color: var(--danger);
+}
+
+p {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: var(--danger);
+  font-size: 0.875rem;
+}

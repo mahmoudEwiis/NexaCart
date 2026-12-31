@@ -9,7 +9,8 @@ using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Catalog;
 
-internal sealed class StoreProductService(ApplicationDbContext db, ImageStore images) : IStoreProductService
+internal sealed class StoreProductService(
+    ApplicationDbContext db, StoreProducts storeProducts, ImageStore images) : IStoreProductService
 {
     private const int MaxRelated = 8;
 
@@ -29,7 +30,7 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
         var page = await Sort(products, query.Sort, words)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(ToSummary(images.BaseUrl))
+            .Select(storeProducts.ToSummary())
             .ToListAsync(cancellationToken);
 
         return new PagedResult<ProductSummary>(page, query.Page, query.PageSize, totalCount);
@@ -44,7 +45,7 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
     public async Task<IReadOnlyList<ProductSummary>> GetRelatedAsync(int id, CancellationToken cancellationToken)
     {
         var visibleIds = (await GetVisibleCategoriesAsync(cancellationToken)).Visible();
-        var categoryIds = await Visible()
+        var categoryIds = await storeProducts.Visible()
             .Where(product => product.Id == id)
             .Select(product => product.Categories
                 .Where(category => visibleIds.Contains(category.Id))
@@ -53,25 +54,19 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.ProductNotFound();
 
-        return await Visible()
+        return await storeProducts.Visible()
             .Where(product => product.Id != id
                 && product.Categories.Any(category => categoryIds.Contains(category.Id)))
             .OrderByDescending(product => product.Categories.Count(category => categoryIds.Contains(category.Id)))
             .ThenByDescending(product => product.Id)
             .Take(MaxRelated)
-            .Select(ToSummary(images.BaseUrl))
+            .Select(storeProducts.ToSummary())
             .ToListAsync(cancellationToken);
     }
 
-    private IQueryable<Product> Visible() => db.Products
-        .AsNoTracking()
-        .Where(product => product.IsActive
-            && product.IsPublished
-            && product.Variants.Any(variant => variant.IsActive));
-
     private IQueryable<Product> Filter(ProductQuery query)
     {
-        var products = Visible();
+        var products = storeProducts.Visible();
 
         if (query.BrandIds is { Count: > 0 } brandIds)
         {
@@ -147,7 +142,7 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
         var baseUrl = images.BaseUrl;
         var visibleIds = (await GetVisibleCategoriesAsync(cancellationToken)).Visible();
 
-        return await Visible()
+        return await storeProducts.Visible()
             .Where(match)
             .Select(product => new ProductDetails(
                 product.Id,
@@ -203,29 +198,6 @@ internal sealed class StoreProductService(ApplicationDbContext db, ImageStore im
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.ProductNotFound();
     }
-
-    private Expression<Func<Product, ProductSummary>> ToSummary(string baseUrl) => product => new ProductSummary(
-        product.Id,
-        product.Name,
-        product.NameAr,
-        product.Slug,
-        ImageResponse.From(
-            baseUrl,
-            product.Images.Where(image => image.IsPrimary).Select(image => image.ImageKey).FirstOrDefault()),
-        db.Brands
-            .Where(brand => brand.Id == product.BrandId && brand.IsActive)
-            .Select(brand => new CatalogLink(brand.Id, brand.Name, brand.NameAr, brand.Slug))
-            .FirstOrDefault(),
-        product.Variants.Where(variant => variant.IsActive).Min(variant => variant.Price),
-        product.Variants.Where(variant => variant.IsActive).Max(variant => variant.Price),
-        product.Variants
-            .Where(variant => variant.IsActive)
-            .OrderBy(variant => variant.Price)
-            .ThenBy(variant => variant.DisplayOrder)
-            .Select(variant => variant.CompareAtPrice)
-            .FirstOrDefault(),
-        product.Variants.Any(variant =>
-            variant.IsActive && variant.Stock!.OnHandQuantity > variant.Stock.ReservedQuantity));
 
     /// <summary>The category and its visible subcategories, or nothing when customers can't see it.</summary>
     private async Task<IReadOnlyList<int>> GetVisibleBranchAsync(int id, CancellationToken cancellationToken)

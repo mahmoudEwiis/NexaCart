@@ -11,6 +11,7 @@ using NexaCart.Application.Catalog;
 using NexaCart.Application.Inventory;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
+using NexaCart.Application.Wishlists;
 using NexaCart.Infrastructure.Auditing;
 using NexaCart.Infrastructure.Carts;
 using NexaCart.Infrastructure.Catalog;
@@ -21,6 +22,7 @@ using NexaCart.Infrastructure.Inventory;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Interceptors;
 using NexaCart.Infrastructure.Shipping;
+using NexaCart.Infrastructure.Wishlists;
 
 namespace NexaCart.Infrastructure;
 
@@ -81,12 +83,14 @@ public static class DependencyInjection
         services.AddScoped<IBrandService, BrandService>();
         services.AddScoped<IProductAttributeService, ProductAttributeService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<StoreProducts>();
         services.AddScoped<IStoreProductService, StoreProductService>();
         services.AddScoped<IProductImageService, ProductImageService>();
         services.AddScoped<StockLedger>();
         services.AddScoped<IOrderStock, OrderStock>();
         services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<ICartService, CartService>();
+        services.AddScoped<IWishlistService, WishlistService>();
 
         services.AddOptions<ImageOptions>()
             .Bind(configuration.GetSection(ImageOptions.SectionName))

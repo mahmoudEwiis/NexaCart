@@ -19,15 +19,15 @@ article {
   border-radius: var(--radius);
   background: var(--surface);
 
-  > :not(.media) {
+  > :not(.media, .save) {
     padding-inline: 0.875rem;
   }
 
-  &:has(a:hover) {
+  &:has(.name a:hover) {
     border-color: var(--brand);
   }
 
-  &:has(a:focus-visible) {
+  &:has(.name a:focus-visible) {
     outline: 3px solid var(--brand);
     outline-offset: 2px;
   }
@@ -78,6 +78,24 @@ p {
 .out {
   color: var(--danger);
   font-weight: 500;
+}
+
+/* Both are above the link that covers the card. */
+.actions {
+  position: relative;
+  align-self: end;
+  margin-block-start: 0.5rem;
+}
+
+.save {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline: 0.5rem;
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  /* Next to the button, the card can still be pressed. */
+  pointer-events: none;
 }
 
 @media (min-width: 48rem) {
