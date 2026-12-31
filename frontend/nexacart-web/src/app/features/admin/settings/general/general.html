@@ -1,0 +1,50 @@
+<h2>{{ t('settings.general') }}</h2>
+@if (data.error(); as error) {
+  <app-load-error [error]="error" (retry)="data.reload()" />
+} @else if (data.hasValue()) {
+  <form [formGroup]="form" (ngSubmit)="submission.submit()">
+    @if (submission.error(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <app-text-field
+      name="taxRate"
+      type="decimal"
+      label="field.taxRate"
+      hint="field.taxRate.hint"
+      [control]="form.controls.taxRate"
+    />
+    <app-text-field
+      name="freeShippingThreshold"
+      type="decimal"
+      label="field.freeShippingThreshold"
+      hint="field.freeShippingThreshold.hint"
+      [required]="false"
+      [control]="form.controls.freeShippingThreshold"
+    />
+    <app-text-field
+      name="paymentWindowMinutes"
+      type="digits"
+      label="field.paymentWindow"
+      hint="field.paymentWindow.hint"
+      [control]="form.controls.paymentWindowMinutes"
+    />
+    <app-text-field
+      name="returnWindowDays"
+      type="digits"
+      label="field.returnWindow"
+      hint="field.returnWindow.hint"
+      [control]="form.controls.returnWindowDays"
+    />
+    <p class="soft">{{ t('settings.newOrdersOnly') }}</p>
+    <div class="buttons">
+      <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+    </div>
+    <p class="success" role="status">
+      {{ submission.succeeded() ? t('settings.saved') : '' }}
+    </p>
+  </form>
+}
+
+<app-confirm-dialog heading="product.leave" action="product.leave.action">
+  <p>{{ t('settings.leave.text') }}</p>
+</app-confirm-dialog>

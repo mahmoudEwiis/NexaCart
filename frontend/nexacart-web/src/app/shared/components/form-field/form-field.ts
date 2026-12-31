@@ -16,6 +16,9 @@ export abstract class FormField<T = string> {
 
   readonly control = input.required<FormControl<T>>();
   readonly label = input.required<TranslationKey>();
+  /** Shown in place of the label, for fields named after something in the data. */
+  readonly labelText = input<string>();
+  protected readonly caption = computed(() => this.labelText() ?? this.t(this.label()));
   /** Also the id, so it must be unique on the page. */
   readonly name = input.required<string>();
   /** What browsers fill in. Set it whenever the field is about the user. */
@@ -53,7 +56,7 @@ export abstract class FormField<T = string> {
     const error = this.error();
     if (error) {
       this.announcement = setTimeout(
-        () => void this.announcer.announce(`${this.t(this.label())}: ${this.t(error)}`),
+        () => void this.announcer.announce(`${this.caption()}: ${this.t(error)}`),
         ANNOUNCEMENT_DELAY,
       );
     }

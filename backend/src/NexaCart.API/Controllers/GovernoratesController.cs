@@ -10,7 +10,7 @@ namespace NexaCart.API.Controllers;
 [AllowAnonymous]
 public sealed class GovernoratesController(IAddressService addresses) : ApiControllerBase
 {
-    /// <summary>Lists the governorates the store delivers to, in English and Arabic.</summary>
+    /// <summary>Lists all governorates, in English and Arabic. See shipping for where the store delivers.</summary>
     [HttpGet]
     [ProducesResponseType<ApiResponse<IReadOnlyList<GovernorateResponse>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>

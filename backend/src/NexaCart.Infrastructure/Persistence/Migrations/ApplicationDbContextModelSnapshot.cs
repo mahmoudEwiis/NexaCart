@@ -680,6 +680,42 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NexaCart.Domain.Settings.StoreSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("FreeShippingThreshold")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("PaymentWindowMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReturnWindowDays")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TaxRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StoreSettings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_StoreSettings_Single", "[Id] = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            PaymentWindowMinutes = 30,
+                            ReturnWindowDays = 14,
+                            TaxRate = 14m
+                        });
+                });
+
             modelBuilder.Entity("NexaCart.Domain.Shipping.Address", b =>
                 {
                     b.Property<int>("Id")
@@ -926,6 +962,23 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                             Id = 27,
                             NameAr = "جنوب سيناء",
                             NameEn = "South Sinai"
+                        });
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Shipping.ShippingRate", b =>
+                {
+                    b.Property<int>("GovernorateId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("GovernorateId");
+
+                    b.ToTable("ShippingRates", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ShippingRates_Price", "[Price] >= 0");
                         });
                 });
 
@@ -1521,6 +1574,17 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.HasOne("NexaCart.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Governorate");
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Shipping.ShippingRate", b =>
+                {
+                    b.HasOne("NexaCart.Domain.Shipping.Governorate", "Governorate")
+                        .WithOne()
+                        .HasForeignKey("NexaCart.Domain.Shipping.ShippingRate", "GovernorateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

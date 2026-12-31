@@ -1,0 +1,51 @@
+<h2>{{ t('settings.shipping') }}</h2>
+<p class="soft">{{ t('settings.shipping.hint') }}</p>
+@if (data.error(); as error) {
+  <app-load-error [error]="error" (retry)="data.reload()" />
+} @else if (data.hasValue()) {
+  @if (delivered() === 0) {
+    <p class="alert">{{ t('settings.shipping.nowhere') }}</p>
+  } @else {
+    <p>{{ t('settings.shipping.count', { count: delivered(), total: rates().length }) }}</p>
+  }
+
+  @if (delivered() < rates().length) {
+    <form class="fill" [formGroup]="fillForm" (ngSubmit)="fillSubmission.submit()">
+      <app-text-field
+        name="fillPrice"
+        type="decimal"
+        label="field.fillPrice"
+        [control]="fillForm.controls.fillPrice"
+      />
+      <button pButton type="submit" severity="secondary">{{ t('settings.shipping.fill') }}</button>
+    </form>
+  }
+
+  <form class="prices" [formGroup]="form" (ngSubmit)="submission.submit()">
+    @if (submission.error(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <div class="grid">
+      @for (rate of rates(); track rate.governorate.id; let index = $index) {
+        <app-text-field
+          type="decimal"
+          label="field.shippingPrice"
+          [labelText]="i18n.nameOf(rate.governorate)"
+          [name]="'rates.' + index + '.price'"
+          [required]="false"
+          [control]="form.controls.rates.at(index).controls.price"
+        />
+      }
+    </div>
+    <div class="buttons">
+      <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+    </div>
+    <p class="success" role="status">
+      {{ submission.succeeded() ? t('settings.saved') : '' }}
+    </p>
+  </form>
+}
+
+<app-confirm-dialog heading="product.leave" action="product.leave.action">
+  <p>{{ t('settings.leave.text') }}</p>
+</app-confirm-dialog>

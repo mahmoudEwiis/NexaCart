@@ -9,6 +9,7 @@ using NexaCart.Application.Auth;
 using NexaCart.Application.Carts;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Inventory;
+using NexaCart.Application.Settings;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
 using NexaCart.Application.Wishlists;
@@ -21,6 +22,7 @@ using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Inventory;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Interceptors;
+using NexaCart.Infrastructure.Settings;
 using NexaCart.Infrastructure.Shipping;
 using NexaCart.Infrastructure.Wishlists;
 
@@ -79,6 +81,8 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAddressService, AddressService>();
+        services.AddScoped<IShippingService, ShippingService>();
+        services.AddScoped<IStoreSettingsService, StoreSettingsService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IBrandService, BrandService>();
         services.AddScoped<IProductAttributeService, ProductAttributeService>();

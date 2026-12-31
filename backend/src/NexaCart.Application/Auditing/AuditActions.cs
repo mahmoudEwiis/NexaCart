@@ -9,4 +9,6 @@ public static class AuditActions
     public const string PasswordChanged = "password.changed";
     public const string PasswordReset = "password.reset";
     public const string ProductDeleted = "product.deleted";
+    public const string SettingsChanged = "settings.changed";
+    public const string ShippingRatesChanged = "shipping-rates.changed";
 }

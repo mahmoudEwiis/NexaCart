@@ -1,8 +1,9 @@
 import { AbstractControl, ValidatorFn, Validators } from '@angular/forms';
 
 /**
- * The same rules as UserRules.cs, CatalogRules.cs, ProductRules.cs and InventoryRules.cs in the API, with the same codes, so a field
- * shows one text whether the browser or the server rejected it. Every rule except notEmpty accepts an empty value.
+ * The same rules as UserRules.cs, CatalogRules.cs, ProductRules.cs, InventoryRules.cs, ShippingModels.cs and
+ * StoreSettingsModels.cs in the API, with the same codes, so a field shows one text whether the browser or the server
+ * rejected it. Every rule except notEmpty accepts an empty value.
  */
 const rule =
   (code: string, isValid: (value: string) => boolean): ValidatorFn =>
@@ -43,6 +44,26 @@ export const stockThreshold = rule(
   'stock_threshold',
   (value) => isWholeNumber(value) && Number(value) <= 100_000,
 );
+
+const between = (value: string, lowest: number, highest: number): boolean =>
+  isWholeNumber(value) && Number(value) >= lowest && Number(value) <= highest;
+
+/** Zero is a price here: delivery can be free. */
+export const shippingPrice = rule(
+  'shipping_price',
+  (value) => /^\d{1,5}(\.\d{1,2})?$/.test(value) && Number(value) <= 10_000,
+);
+
+export const taxRate = rule(
+  'tax_rate',
+  (value) => /^\d{1,3}(\.\d{1,2})?$/.test(value) && Number(value) <= 100,
+);
+
+/** In minutes. */
+export const paymentWindow = rule('payment_window', (value) => between(value, 5, 1440));
+
+/** In days. */
+export const returnWindow = rule('return_window', (value) => between(value, 0, 365));
 
 export const maximumLength = (length: number): ValidatorFn =>
   rule('maximum_length', (value) => value.trim().length <= length);

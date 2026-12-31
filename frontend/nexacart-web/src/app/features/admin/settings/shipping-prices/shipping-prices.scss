@@ -1,0 +1,29 @@
+.fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem;
+  max-inline-size: none;
+
+  app-text-field {
+    inline-size: min(100%, 16rem);
+  }
+}
+
+@media (min-width: 30rem) {
+  .fill button {
+    /* Beside the field, below its label. */
+    margin-block-start: 1.875rem;
+  }
+}
+
+.prices {
+  max-inline-size: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}

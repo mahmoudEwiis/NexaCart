@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using NexaCart.Domain.Carts;
 using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Inventory;
+using NexaCart.Domain.Settings;
 using NexaCart.Domain.Shipping;
 using NexaCart.Domain.Wishlists;
 using NexaCart.Infrastructure.Auditing;
@@ -21,6 +22,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<AuditLogEntry> AuditLogs => Set<AuditLogEntry>();
 
     public DbSet<Governorate> Governorates => Set<Governorate>();
+
+    public DbSet<ShippingRate> ShippingRates => Set<ShippingRate>();
+
+    public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
 
     public DbSet<Address> Addresses => Set<Address>();
 
