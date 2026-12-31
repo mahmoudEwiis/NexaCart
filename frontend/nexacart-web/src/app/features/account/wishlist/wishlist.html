@@ -18,6 +18,8 @@
       <a pButton routerLink="/products">{{ t('home.browse') }}</a>
     </div>
   }
+} @else {
+  <app-product-grid-skeleton [count]="4" />
 }
 
 <ng-template #actions let-product>

@@ -37,6 +37,12 @@ meter {
   }
 }
 
+/* The color of the filled stars. */
+.pi-star-fill {
+  color: #b86e00;
+  font-size: 0.8125rem;
+}
+
 .soft {
   color: var(--ink-soft);
 }

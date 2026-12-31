@@ -1,7 +1,41 @@
-<section class="hero">
-  <h1>{{ t('app.tagline') }}</h1>
-  <p>{{ t('home.intro') }}</p>
-  <a routerLink="/products">{{ t('home.browse') }}</a>
+<section class="featured" [attr.aria-label]="t('home.featured')">
+  <div class="hero">
+    <div class="text">
+      <h1>{{ t('app.tagline') }}</h1>
+      <p>{{ t('home.intro') }}</p>
+      <div class="buttons">
+        <a pButton severity="secondary" class="shop" routerLink="/products">
+          <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+          {{ t('home.browse') }}
+        </a>
+        <a
+          pButton
+          severity="secondary"
+          class="outlined"
+          routerLink="/products"
+          [queryParams]="{ onSale: true }"
+          >{{ t('home.seeOffers') }}</a
+        >
+      </div>
+    </div>
+    <div class="picture">
+      <img src="/images/watch.svg" alt="" width="400" height="400" fetchpriority="high" />
+    </div>
+  </div>
+  <a class="promo warm" routerLink="/products" [queryParams]="{ onSale: true }">
+    <span class="promo-title">{{ t('home.promo.offers') }}</span>
+    <span class="more">
+      {{ t('home.viewAllOffers') }} <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </span>
+    <img src="/images/sneaker.svg" alt="" width="400" height="400" />
+  </a>
+  <a class="promo cool" routerLink="/categories">
+    <span class="promo-title">{{ t('home.promo.categories') }}</span>
+    <span class="more">
+      {{ t('store.allCategories') }} <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </span>
+    <img src="/images/lamp.svg" alt="" width="400" height="400" />
+  </a>
 </section>
 
 @if (content.error(); as error) {
@@ -12,6 +46,9 @@
     <section>
       <div class="heading">
         <h2>{{ t('store.categories') }}</h2>
+        <a class="more" routerLink="/categories">
+          {{ t('store.allCategories') }} <i class="pi pi-arrow-right" aria-hidden="true"></i>
+        </a>
       </div>
       <app-category-grid [categories]="loaded.categories" />
     </section>
@@ -21,23 +58,38 @@
       <div class="heading">
         <h2>{{ t('home.offers') }}</h2>
         @if (loaded.offers.totalPages > 1) {
-          <a routerLink="/products" [queryParams]="{ onSale: true }">{{
-            t('home.viewAllOffers')
-          }}</a>
+          <a class="more" routerLink="/products" [queryParams]="{ onSale: true }">
+            {{ t('home.viewAllOffers') }} <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
         }
       </div>
       <app-product-grid [products]="loaded.offers.items" [headingLevel]="3" />
     </section>
   }
+  <ul class="reasons" [attr.aria-label]="t('home.reasons')">
+    @for (reason of reasons; track reason.name) {
+      <li>
+        <span class="icon"><i class="pi {{ reason.icon }}" aria-hidden="true"></i></span>
+        <div>
+          <p class="reason">{{ t(`home.reason.${reason.name}`) }}</p>
+          <p class="soft">{{ t(`home.reason.${reason.name}.text`) }}</p>
+        </div>
+      </li>
+    }
+  </ul>
   @if (loaded.newest.items.length > 0) {
     <section>
       <div class="heading">
         <h2>{{ t('home.newest') }}</h2>
         @if (loaded.newest.totalPages > 1) {
-          <a routerLink="/products">{{ t('home.viewAllNewest') }}</a>
+          <a class="more" routerLink="/products">
+            {{ t('home.viewAllNewest') }} <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
         }
       </div>
       <app-product-grid [products]="loaded.newest.items" [headingLevel]="3" />
     </section>
   }
+} @else {
+  <app-product-grid-skeleton />
 }

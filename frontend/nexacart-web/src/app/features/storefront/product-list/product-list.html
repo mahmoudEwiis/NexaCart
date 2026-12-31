@@ -109,6 +109,8 @@
         } @else {
           <p>{{ t(filtered() || search() ? 'list.noMatch' : 'list.none') }}</p>
         }
+      } @else {
+        <app-product-grid-skeleton />
       }
     </div>
   </div>

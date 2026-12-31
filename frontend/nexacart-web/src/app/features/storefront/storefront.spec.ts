@@ -169,8 +169,26 @@ describe('storefront', () => {
 
       const headings = [...page.querySelectorAll('main h2')].map((h) => h.textContent);
       expect(headings).toEqual(['Categories', 'Offers', 'New arrivals']);
+      expect(page.querySelector('main app-product-grid-skeleton')).toBeNull();
       expect(page.querySelector('main a[href="/categories/fashion"]')).not.toBeNull();
       expect(get).toHaveBeenCalledWith(['products'], { onSale: true, pageSize: 8, sort: 'Newest' });
+    });
+
+    it('shows where the products will be while they load', async () => {
+      const products = new Subject<unknown>();
+      const answer = get.getMockImplementation()!;
+      get.mockImplementation((path) => (path[0] === 'products' ? products : answer(path)));
+      // It only settles once everything is there.
+      harness = await RouterTestingHarness.create('/');
+      page = harness.fixture.nativeElement as HTMLElement;
+      await vi.waitFor(() => expect(text('main [role="status"]')).toBe('Loading…'));
+      expect(page.querySelectorAll('main app-product-grid-skeleton .card')).toHaveLength(8);
+
+      products.next(answers['products']);
+      products.complete();
+      await settle();
+      expect(page.querySelector('main app-product-grid-skeleton')).toBeNull();
+      expect(page.querySelectorAll('main article')).toHaveLength(4);
     });
 
     it('leaves out what is empty', async () => {
@@ -207,7 +225,8 @@ describe('storefront', () => {
         price.textContent.replace(/\s+/g, ' ').trim(),
       );
       expect(prices[0]).toBe('From EGP 199');
-      expect(prices[1]).toBe('Price EGP 200 Old price EGP 300 33% off');
+      expect(prices[1]).toBe('Price EGP 200 Old price EGP 300');
+      expect(text('.saving')).toBe('33% off');
       expect(page.querySelector('article a')?.getAttribute('href')).toBe('/products/product-1');
       expect(page.querySelector('article img')?.getAttribute('fetchpriority')).toBe('high');
       const soldOut = [...page.querySelectorAll('article')].map(

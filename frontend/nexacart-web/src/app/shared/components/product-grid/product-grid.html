@@ -1,8 +1,8 @@
-<ul>
+<ul class="grid">
   @for (product of products(); track product.id) {
     <li>
       <article>
-        <div class="media">
+        <div class="media" [class.sold-out]="!product.inStock">
           @if (product.image; as image) {
             <img
               [src]="image.smallUrl"
@@ -14,26 +14,37 @@
             <i class="pi pi-image" aria-hidden="true"></i>
           }
         </div>
-        <div class="name" role="heading" [attr.aria-level]="headingLevel()">
-          <a [id]="'product-' + product.id" [routerLink]="['/products', product.slug]">
-            <bdi>{{ i18n.nameOf(product) }}</bdi>
-          </a>
+        <div class="info">
+          <div class="text">
+            @if (product.brand; as brand) {
+              <p class="brand">
+                <bdi>{{ i18n.nameOf(brand) }}</bdi>
+              </p>
+            }
+            <div class="name" role="heading" [attr.aria-level]="headingLevel()">
+              <a [id]="'product-' + product.id" [routerLink]="['/products', product.slug]">
+                <bdi>{{ i18n.nameOf(product) }}</bdi>
+              </a>
+            </div>
+            @if (product.rating; as rating) {
+              <app-rating [value]="rating" [count]="product.reviewCount" [compact]="true" />
+            }
+            <app-price
+              class="price"
+              [price]="product.price"
+              [compareAt]="product.compareAtPrice"
+              [from]="product.maxPrice > product.price"
+              [withSaving]="false"
+            />
+          </div>
+          @if (!actions() && product.inStock) {
+            <app-quick-add [product]="product" />
+          }
         </div>
-        @if (product.brand; as brand) {
-          <p>
-            <bdi>{{ i18n.nameOf(brand) }}</bdi>
-          </p>
-        }
-        @if (product.rating; as rating) {
-          <app-rating [value]="rating" [count]="product.reviewCount" />
-        }
-        <app-price
-          [price]="product.price"
-          [compareAt]="product.compareAtPrice"
-          [from]="product.maxPrice > product.price"
-        />
         @if (!product.inStock) {
-          <p class="out">{{ i18n.t('stock.out') }}</p>
+          <p-tag class="tag out" severity="secondary" [value]="i18n.t('stock.out')" />
+        } @else if (savingOf(product.price, product.compareAtPrice); as percent) {
+          <p-tag class="tag saving" [value]="i18n.t('price.saving', { percent })" />
         }
         @if (actions(); as template) {
           <div class="actions">

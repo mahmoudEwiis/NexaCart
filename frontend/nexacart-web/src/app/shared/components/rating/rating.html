@@ -1,0 +1,20 @@
+@if (compact()) {
+  <i class="pi pi-star-fill" aria-hidden="true"></i>
+  <span class="cdk-visually-hidden">{{ text() }}</span>
+} @else {
+  <meter
+    min="0"
+    [max]="max"
+    [value]="value()"
+    [style.--stars]="value()"
+    [attr.aria-label]="t('rating.label')"
+    [attr.aria-valuetext]="text()"
+  >
+    {{ text() }}
+  </meter>
+}
+@if (count(); as reviews) {
+  <span aria-hidden="true"
+    ><bdi>{{ value().toFixed(1) }}</bdi> <span class="soft"> ({{ reviews }})</span></span
+  >
+}

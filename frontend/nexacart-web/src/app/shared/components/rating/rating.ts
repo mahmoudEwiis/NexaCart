@@ -5,23 +5,7 @@ import { MAX_RATING } from '../../../core/reviews/review.models';
 /** Stars that can't be changed: of one review, or the average of a product with the number of its reviews. */
 @Component({
   selector: 'app-rating',
-  template: `
-    <meter
-      min="0"
-      [max]="max"
-      [value]="value()"
-      [style.--stars]="value()"
-      [attr.aria-label]="t('rating.label')"
-      [attr.aria-valuetext]="text()"
-    >
-      {{ text() }}
-    </meter>
-    @if (count(); as reviews) {
-      <span aria-hidden="true"
-        ><bdi>{{ value().toFixed(1) }}</bdi> <span class="soft"> ({{ reviews }})</span></span
-      >
-    }
-  `,
+  templateUrl: './rating.html',
   styleUrl: './rating.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,6 +16,9 @@ export class Rating {
   readonly value = input.required<number>();
   /** Of the reviews behind an average. */
   readonly count = input<number>();
+
+  /** One star in place of five, for small places. */
+  readonly compact = input(false);
 
   protected readonly text = computed(() => {
     const stars = this.t('rating.of', { stars: this.value() });

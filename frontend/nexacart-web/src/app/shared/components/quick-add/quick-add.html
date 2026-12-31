@@ -1,0 +1,23 @@
+@if (product().variantId; as variantId) {
+  <button
+    pButton
+    type="button"
+    severity="contrast"
+    [attr.aria-label]="label()"
+    [attr.aria-disabled]="busy() || null"
+    [title]="label()"
+    (click)="add(variantId)"
+  >
+    <i class="pi {{ busy() ? 'pi-spin pi-spinner' : 'pi-plus' }}" aria-hidden="true"></i>
+  </button>
+} @else {
+  <a
+    pButton
+    severity="secondary"
+    [routerLink]="['/products', product().slug]"
+    [attr.aria-label]="label()"
+    [title]="label()"
+  >
+    <i class="pi pi-arrow-right" aria-hidden="true"></i>
+  </a>
+}

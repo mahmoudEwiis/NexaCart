@@ -7,23 +7,8 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 @Component({
   selector: 'app-load-error',
   imports: [ButtonDirective],
-  template: `
-    <p role="alert">{{ t(errorKey(error())) }}</p>
-    <button pButton type="button" severity="secondary" (click)="retry.emit()">
-      {{ t('app.retry') }}
-    </button>
-  `,
-  styles: `
-    :host {
-      display: grid;
-      justify-items: start;
-      gap: 0.75rem;
-    }
-
-    p {
-      color: var(--danger);
-    }
-  `,
+  templateUrl: './load-error.html',
+  styleUrl: './load-error.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoadError {

@@ -1,0 +1,19 @@
+<span class="now">
+  @if (from()) {
+    {{ i18n.t('price.from') }}&ngsp;
+  } @else if (compareAt()) {
+    <span class="cdk-visually-hidden">{{ i18n.t('price.now') }}</span>&ngsp;
+  }
+  <bdi>{{ i18n.formatPrice(price()) }}</bdi> </span
+>&ngsp;
+@if (compareAt(); as old) {
+  <span class="old">
+    <span class="cdk-visually-hidden">{{ i18n.t('price.old') }}</span>&ngsp;
+    <s
+      ><bdi>{{ i18n.formatPrice(old) }}</bdi></s
+    > </span
+  >&ngsp;
+  @if (withSaving() && percent(); as saving) {
+    <p-tag [value]="i18n.t('price.saving', { percent: saving })" />
+  }
+}

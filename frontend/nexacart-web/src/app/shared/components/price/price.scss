@@ -1,0 +1,15 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.625rem;
+}
+
+.now {
+  font-weight: 700;
+}
+
+.old {
+  color: var(--ink-soft);
+  font-size: 0.875em;
+}

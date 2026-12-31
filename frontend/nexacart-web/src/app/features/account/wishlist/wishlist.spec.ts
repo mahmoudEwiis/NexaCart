@@ -144,7 +144,7 @@ describe('wishlist', () => {
       await pressHeart(0);
 
       expect(pressed()).toEqual(['false', 'true']);
-      expect(cards()[0].querySelector('[role="alert"]')?.textContent).toContain('full');
+      expect(shownToasts().at(-1)).toContain('full');
     });
 
     it('asks guests to sign in, and brings them back', async () => {

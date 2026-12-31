@@ -26,6 +26,7 @@ import { Breadcrumbs } from '../../../shared/components/breadcrumbs/breadcrumbs'
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Pager } from '../../../shared/components/pager/pager';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
+import { ProductGridSkeleton } from '../../../shared/components/product-grid-skeleton/product-grid-skeleton';
 import { NotFound } from '../../../shared/pages/not-found/not-found';
 import { restoreScroll } from '../../../shared/routing/restore-scroll';
 import { ProductFiltersForm } from '../product-filters/product-filters';
@@ -45,6 +46,7 @@ import { ProductFiltersForm } from '../product-filters/product-filters';
     Pager,
     ProductFiltersForm,
     ProductGrid,
+    ProductGridSkeleton,
   ],
   templateUrl: './product-list.html',
   styleUrls: ['../../../shared/styles/page.scss', './product-list.scss'],

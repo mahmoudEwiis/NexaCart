@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.p-button {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+}
+
+:host-context([dir='rtl']) .pi-arrow-right {
+  rotate: 180deg;
+}

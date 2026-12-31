@@ -22,11 +22,12 @@ import { WishlistService } from '../../../core/wishlist/wishlist.service';
 import { ToastService } from '../../../core/toast/toast.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Pager } from '../../../shared/components/pager/pager';
+import { ProductGridSkeleton } from '../../../shared/components/product-grid-skeleton/product-grid-skeleton';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
 
 @Component({
   selector: 'app-wishlist',
-  imports: [RouterLink, ButtonDirective, LoadError, Pager, ProductGrid],
+  imports: [RouterLink, ButtonDirective, LoadError, Pager, ProductGrid, ProductGridSkeleton],
   templateUrl: './wishlist.html',
   styleUrls: ['../../../shared/styles/page.scss', './wishlist.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

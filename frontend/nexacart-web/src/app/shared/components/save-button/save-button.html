@@ -1,0 +1,16 @@
+<button
+  pButton
+  type="button"
+  [severity]="withText() ? 'primary' : 'secondary'"
+  [text]="withText()"
+  [class.icon-only]="!withText()"
+  [attr.aria-pressed]="saved()"
+  [attr.aria-label]="withText() ? null : label()"
+  [title]="withText() ? '' : t('wishlist.save')"
+  (click)="toggle()"
+>
+  <i class="pi {{ saved() ? 'pi-heart-fill' : 'pi-heart' }}" aria-hidden="true"></i>
+  @if (withText()) {
+    {{ t('wishlist.save') }}
+  }
+</button>

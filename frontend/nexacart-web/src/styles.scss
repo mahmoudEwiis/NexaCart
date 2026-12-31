@@ -23,7 +23,7 @@
   --surface: #ffffff;
   --canvas: #f6f7fb;
 
-  --page-width: 78rem;
+  --page-width: 84rem;
   --gutter: clamp(1rem, 4vw, 2rem);
   --radius: 0.75rem;
 
@@ -206,6 +206,13 @@ main:focus {
     .p-toast {
       margin-block-end: 3.75rem;
     }
+  }
+}
+
+/* The shimmer goes on for as long as something is loading. */
+@media (prefers-reduced-motion: reduce) {
+  .p-skeleton::after {
+    animation: none;
   }
 }
 

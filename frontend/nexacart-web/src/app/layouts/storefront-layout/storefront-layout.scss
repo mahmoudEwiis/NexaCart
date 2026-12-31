@@ -2,6 +2,7 @@
   display: grid;
   grid-template: auto auto auto auto 1fr auto auto / minmax(0, 1fr);
   min-block-size: 100dvh;
+  background: var(--surface);
 }
 
 .bar {

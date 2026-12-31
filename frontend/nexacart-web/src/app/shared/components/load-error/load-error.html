@@ -1,0 +1,4 @@
+<p role="alert">{{ t(errorKey(error())) }}</p>
+<button pButton type="button" severity="secondary" (click)="retry.emit()">
+  {{ t('app.retry') }}
+</button>

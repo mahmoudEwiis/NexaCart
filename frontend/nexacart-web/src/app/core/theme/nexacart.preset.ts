@@ -108,6 +108,24 @@ export const NexaCartPreset = definePreset(Aura, {
       header: { padding: '1rem 1.25rem' },
       content: { padding: '0 0.75rem 1.25rem' },
     },
+    skeleton: {
+      colorScheme: { light: { root: { background: '#ebedf3' } } },
+    },
+    tag: {
+      root: { fontSize: '0.8125rem', fontWeight: '600', padding: '0.25rem 0.625rem' },
+      colorScheme: {
+        // The same colors as the variables for messages.
+        light: {
+          // For offers.
+          primary: { background: '#ff6b42', color: '#10131a' },
+          secondary: { background: '#ebedf3', color: '#10131a' },
+          success: { background: '#dff3ea', color: '#0c5c40' },
+          info: { background: '#ecefff', color: '#1a30b8' },
+          warn: { background: '#fff0cf', color: '#744a00' },
+          danger: { background: '#ffe1d9', color: '#b0330f' },
+        },
+      },
+    },
     checkbox: {
       root: { width: '1.375rem', height: '1.375rem', borderRadius: '0.4375rem' },
     },

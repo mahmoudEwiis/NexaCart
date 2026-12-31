@@ -159,6 +159,65 @@ describe('cart', () => {
     await settle();
   }
 
+  describe('button on a card', () => {
+    const cards = (...variantIds: (number | null)[]) => ({
+      page: 1,
+      totalPages: 1,
+      totalCount: variantIds.length,
+      items: variantIds.map((variantId, index) => ({
+        id: index + 1,
+        name: `Product ${index + 1}`,
+        nameAr: null,
+        slug: `product-${index + 1}`,
+        image: null,
+        brand: null,
+        price: 100,
+        maxPrice: 100,
+        compareAtPrice: null,
+        inStock: index < 2,
+        variantId,
+        rating: null,
+        reviewCount: 0,
+      })),
+    });
+    const button = () => page.querySelector<HTMLElement>('app-quick-add button')!;
+
+    beforeEach(async () => {
+      answers['GET categories'] = [];
+      answers['GET brands'] = [];
+      answers['GET products'] = cards(11, null, 13);
+      await open('/products');
+    });
+
+    it('adds a product with one variant', async () => {
+      answers['POST cart/items'] = cartOf(item(1, { quantity: 1 }));
+      expect(button().getAttribute('aria-label')).toBe('Add Product 1 to the cart');
+      button().click();
+      await settle();
+
+      expect(cartCalls().at(-1)).toBe('POST cart/items {"variantId":11,"quantity":1}');
+      expect(shownToasts()).toEqual(['Added to your cart.']);
+      expect(badge()).toBe('1');
+    });
+
+    it('says why a product can not be added', async () => {
+      answers['POST cart/items'] = new ApiError(409, 'insufficient_stock');
+      button().click();
+      await settle();
+
+      expect(shownToasts()[0]).toContain("There aren't that many left");
+    });
+
+    it('leads to the choices of the others, and leaves out what is sold out', () => {
+      const actions = [...page.querySelectorAll('app-quick-add')];
+      expect(actions).toHaveLength(2);
+      expect(actions[1].querySelector('a')?.getAttribute('href')).toBe('/products/product-2');
+      expect(actions[1].querySelector('a')?.getAttribute('aria-label')).toBe(
+        'Choose the options of Product 2',
+      );
+    });
+  });
+
   describe('page', () => {
     it('shows the items and the total', async () => {
       await open('/cart');
