@@ -29,6 +29,9 @@ test-results/
 !.env.example
 appsettings.Local.json
 
+# Emails copied out of the containers
+/emails/
+
 # Uploaded files
 uploads/
 

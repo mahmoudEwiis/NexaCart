@@ -1,0 +1,45 @@
+# With a domain as its address, Caddy gets a certificate for it and sends everybody to HTTPS.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# The API sets its own headers. Caddy tells it the real address of the client, and ignores what clients claim.
+	@api path /api/* /uploads/*
+	handle @api {
+		reverse_proxy {$API_ADDRESS:api:8080}
+	}
+
+	handle {
+		root * /srv
+
+		header {
+			X-Content-Type-Options nosniff
+			X-Frame-Options DENY
+			Referrer-Policy strict-origin-when-cross-origin
+			Permissions-Policy "camera=(), geolocation=(), microphone=()"
+			# The rest of the policy is in index.html, where this part has no effect.
+			Content-Security-Policy "frame-ancestors 'none'"
+			-Server
+		}
+
+		@https protocol https
+		header @https Strict-Transport-Security "max-age=2592000"
+
+		# Files with a hash in their name never change. After a release, old ones are missing instead of the start page.
+		@file path_regexp \.[a-z0-9]+$
+		handle @file {
+			@hashed {
+				path_regexp -[A-Z0-9]{8}\.[a-z0-9]+$
+				file
+			}
+			header @hashed Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+
+		# Every other address is a page of the application.
+		handle {
+			header Cache-Control no-cache
+			rewrite * /index.html
+			file_server
+		}
+	}
+}

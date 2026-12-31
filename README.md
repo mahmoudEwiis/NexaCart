@@ -14,7 +14,33 @@ An online store for a single business in Egypt: a storefront for customers and a
 | Web | Angular 21, PrimeNG 21, SCSS |
 | Tests | xUnit, Vitest |
 
-## Getting started
+## Start everything with Docker
+
+You only need [Docker](https://docs.docker.com/get-started/get-docker/) with about 4 GB of memory for it. Copy the settings, and fill in the empty ones that the file explains:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Then start the database, the API and the web application. The first time takes a few minutes:
+
+```powershell
+docker compose up --build --detach
+```
+
+The store is at <http://localhost:8080>, and its management at <http://localhost:8080/admin>. The first employee signs in with `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD`.
+
+Without an SMTP server, emails are only written to files. This copies them to a folder named `emails`:
+
+```powershell
+docker compose cp api:/data/emails emails
+```
+
+To stop, use `docker compose down`. The orders, the images and the keys behind the links in emails stay in volumes. Adding `--volumes` deletes them all.
+
+Start it again with the same command after an update. The database gets its new migrations before the API starts.
+
+## Getting started for development
 
 You need:
 

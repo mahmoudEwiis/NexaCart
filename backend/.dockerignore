@@ -1,0 +1,7 @@
+**/bin
+**/obj
+**/TestResults
+**/emails
+**/uploads
+**/appsettings.Local.json
+tests

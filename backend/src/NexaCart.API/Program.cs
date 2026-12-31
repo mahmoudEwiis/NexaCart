@@ -16,6 +16,13 @@ builder.Services
 
 var app = builder.Build();
 
+// "dotnet NexaCart.API.dll migrate" changes the database to what this release needs, and stops.
+if (args is ["migrate"])
+{
+    await app.Services.MigrateDatabaseAsync();
+    return;
+}
+
 app.UseSecurityHeaders();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
@@ -48,4 +55,4 @@ app.UseAuthorization();
 app.MapControllers().RequireAuthorization();
 app.MapHealthChecks("/health");
 
-app.Run();
+await app.RunAsync();
