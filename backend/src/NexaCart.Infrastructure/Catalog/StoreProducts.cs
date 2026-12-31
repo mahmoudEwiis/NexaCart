@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Images;
 using NexaCart.Domain.Catalog;
+using NexaCart.Domain.Reviews;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 
@@ -44,6 +45,13 @@ internal sealed class StoreProducts(ApplicationDbContext db, ImageStore images)
                 variant.IsActive && variant.Stock!.OnHandQuantity > variant.Stock.ReservedQuantity),
             product.Variants.Count(variant => variant.IsActive) == 1
                 ? product.Variants.Where(variant => variant.IsActive).Select(variant => (int?)variant.Id).FirstOrDefault()
-                : null);
+                : null,
+            (double?)Math.Round(
+                db.ProductReviews
+                    .Where(review => review.ProductId == product.Id && review.Status == ReviewStatus.Approved)
+                    .Average(review => (double?)review.Rating)!.Value,
+                1),
+            db.ProductReviews.Count(review =>
+                review.ProductId == product.Id && review.Status == ReviewStatus.Approved));
     }
 }

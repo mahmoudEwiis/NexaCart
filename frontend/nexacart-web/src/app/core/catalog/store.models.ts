@@ -30,6 +30,9 @@ export interface StoreProductSummary extends CatalogLink {
   readonly inStock: boolean;
   /** The only variant, or null when the customer has to choose one. */
   readonly variantId: number | null;
+  /** The average of the reviews, or null without any. */
+  readonly rating: number | null;
+  readonly reviewCount: number;
 }
 
 /** What a customer chooses, such as the color black. */
@@ -62,6 +65,9 @@ export interface StoreProduct extends CatalogLink {
   /** The ones on sale, in the order to show them. There is always at least one. */
   readonly variants: readonly StoreVariant[];
   readonly images: readonly ProductImage[];
+  /** The average of the reviews, or null without any. */
+  readonly rating: number | null;
+  readonly reviewCount: number;
 }
 
 export type ProductSort = 'newest' | 'best-selling' | 'price-asc' | 'price-desc';
@@ -81,7 +87,12 @@ export interface ProductFilters {
   readonly onSale: boolean;
   /** Only the products that can be bought right now. */
   readonly inStock: boolean;
+  /** Only the products with at least this many stars on average. */
+  readonly minRating: number | null;
 }
+
+/** The lowest ratings that customers can ask for. */
+export const RATING_CHOICES: readonly number[] = [4, 3, 2];
 
 export interface StoreQuery extends Partial<ProductFilters> {
   readonly search?: string;

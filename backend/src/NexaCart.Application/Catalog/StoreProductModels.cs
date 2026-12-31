@@ -2,6 +2,7 @@ using FluentValidation;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
 using NexaCart.Application.Inventory;
+using NexaCart.Domain.Reviews;
 
 namespace NexaCart.Application.Catalog;
 
@@ -37,6 +38,9 @@ public sealed record ProductQuery : PageRequest
     /// <summary>True for only the products that can be bought right now.</summary>
     public bool InStock { get; init; }
 
+    /// <summary>Finds the products with at least this many stars on average.</summary>
+    public int? MinRating { get; init; }
+
     public ProductSort Sort { get; init; }
 }
 
@@ -57,6 +61,7 @@ public sealed class ProductQueryValidator : PageRequestValidator<ProductQuery>
         RuleFor(query => query.MaxPrice)
             .GreaterThanOrEqualTo(query => query.MinPrice)
             .When(query => query.MinPrice is not null);
+        RuleFor(query => query.MinRating).InclusiveBetween(ProductReview.MinRating, ProductReview.MaxRating);
         RuleFor(query => query.Sort).IsInEnum();
     }
 }
@@ -67,7 +72,8 @@ public sealed record CatalogLink(int Id, string Name, string? NameAr, string Slu
 /// <summary>
 /// A product in a list. The price is the lowest one, with the price it was reduced from, if any. The two prices are the
 /// same when all variants cost the same. It is in stock while at least one variant is. VariantId is the only variant, or
-/// null when the customer has to choose one.
+/// null when the customer has to choose one. The rating is the average of the approved reviews, with one decimal, or null
+/// without any.
 /// </summary>
 public sealed record ProductSummary(
     int Id,
@@ -80,7 +86,9 @@ public sealed record ProductSummary(
     decimal MaxPrice,
     decimal? CompareAtPrice,
     bool InStock,
-    int? VariantId);
+    int? VariantId,
+    double? Rating,
+    int ReviewCount);
 
 /// <summary>Everything the page of a product shows. The variants are the ones on sale, in the order to show them.</summary>
 public sealed record ProductDetails(
@@ -95,7 +103,9 @@ public sealed record ProductDetails(
     CatalogLink? Brand,
     IReadOnlyList<CatalogLink> Categories,
     IReadOnlyList<VariantResponse> Variants,
-    IReadOnlyList<ProductImageResponse> Images);
+    IReadOnlyList<ProductImageResponse> Images,
+    double? Rating,
+    int ReviewCount);
 
 /// <summary>How many are left is only told when there are few, so nobody can follow the sales of the store.</summary>
 public sealed record VariantResponse(

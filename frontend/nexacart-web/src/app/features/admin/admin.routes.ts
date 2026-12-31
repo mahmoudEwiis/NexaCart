@@ -8,6 +8,7 @@ import { couponRoutes } from './coupons/coupons.routes';
 import { inventoryRoutes } from './inventory/inventory.routes';
 import { orderRoutes } from './orders/orders.routes';
 import { returnRoutes } from './returns/returns.routes';
+import { reviewRoutes } from './reviews/reviews.routes';
 import { settingsRoutes } from './settings/settings.routes';
 
 /** The pages that are built, by their path in the menu. */
@@ -19,6 +20,7 @@ const PAGES: Readonly<Record<string, Routes>> = {
   orders: orderRoutes,
   returns: returnRoutes,
   coupons: couponRoutes,
+  reviews: reviewRoutes,
   settings: settingsRoutes,
 };
 

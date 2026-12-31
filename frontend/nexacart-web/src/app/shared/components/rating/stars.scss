@@ -1,0 +1,32 @@
+/* On the element: which way its stars go. */
+@mixin direction {
+  --to: to right;
+  --from: left;
+
+  &:dir(rtl) {
+    --to: to left;
+    --from: right;
+  }
+}
+
+/* On the element, or on the track of a range input: five stars in one row, filled from the start up to --stars. */
+@mixin row($offset: 0px) {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3 6.6 7.1.8-5.3 4.8 1.5 7L12 17.6l-6.3 3.6 1.5-7L1.9 9.4 9 8.6z'/%3E%3C/svg%3E");
+  --filled: #b86e00;
+  --empty: #cbd5d1;
+
+  background: linear-gradient(
+    var(--to),
+    var(--filled) calc(#{$offset} + var(--stars) * var(--star-size)),
+    var(--empty) 0
+  );
+  mask: var(--star) var(--from) #{$offset} top 0 / var(--star-size) var(--star-size) repeat-x;
+
+  /* Otherwise the browser removes the colors, and the stars with them. */
+  @media (forced-colors: active) {
+    --filled: CanvasText;
+    --empty: color-mix(in srgb, CanvasText 40%, Canvas);
+
+    forced-color-adjust: none;
+  }
+}

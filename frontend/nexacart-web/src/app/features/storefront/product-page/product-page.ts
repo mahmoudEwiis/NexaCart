@@ -17,10 +17,12 @@ import { Breadcrumbs } from '../../../shared/components/breadcrumbs/breadcrumbs'
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Price } from '../../../shared/components/price/price';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
+import { Rating } from '../../../shared/components/rating/rating';
 import { SaveButton } from '../../../shared/components/save-button/save-button';
 import { restoreScroll } from '../../../shared/routing/restore-scroll';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import { ProductGallery } from '../product-gallery/product-gallery';
+import { ProductReviews } from '../product-reviews/product-reviews';
 import { VariantPicker } from '../variant-picker/variant-picker';
 
 @Component({
@@ -34,6 +36,8 @@ import { VariantPicker } from '../variant-picker/variant-picker';
     Price,
     ProductGallery,
     ProductGrid,
+    ProductReviews,
+    Rating,
     SaveButton,
     VariantPicker,
   ],

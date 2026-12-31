@@ -46,6 +46,8 @@ const summary = (id: number, changes: Partial<StoreProductSummary> = {}): StoreP
   compareAtPrice: null,
   inStock: true,
   variantId: null,
+  rating: null,
+  reviewCount: 0,
   ...changes,
 });
 
@@ -82,6 +84,8 @@ const shirt: StoreProduct = {
       isPrimary: true,
     },
   ],
+  rating: null,
+  reviewCount: 0,
 };
 
 const listOf = (items: readonly StoreProductSummary[], page = 1, totalPages = 1) => ({
@@ -107,6 +111,7 @@ describe('storefront', () => {
       products: listOf([summary(1), summary(2)]),
       'products/slug/shirt': shirt,
       'products/5/related': [summary(9)],
+      'products/5/reviews': listOf([]),
     };
     get.mockReset().mockImplementation((path) => {
       const answer = answers[path.join('/')];
@@ -226,6 +231,7 @@ describe('storefront', () => {
         maxPrice: 500,
         onSale: true,
         inStock: false,
+        minRating: null,
         sort: 'PriceAsc',
         page: 2,
       });
@@ -274,6 +280,20 @@ describe('storefront', () => {
       expect(url()).toBe('/products?inStock=true');
       expect(lastQuery()).toMatchObject({ inStock: true });
       expect(field('inStock').checked).toBe(true);
+    });
+
+    it('can ask for a rating', async () => {
+      answers['products'] = listOf([summary(1, { rating: 4.5, reviewCount: 2 }), summary(2)]);
+      await open('/products?minRating=9');
+      expect(lastQuery()).toMatchObject({ minRating: null });
+      expect(page.querySelectorAll('article app-rating')).toHaveLength(1);
+      expect(text('article app-rating')).toContain('4.5 (2)');
+
+      page.querySelectorAll<HTMLInputElement>('main input[name="minRating"]')[1].click();
+      await submit('main search form');
+      expect(url()).toBe('/products?minRating=4');
+      expect(lastQuery()).toMatchObject({ minRating: 4 });
+      expect(text('.results')).toContain('Clear filters');
     });
 
     it('explains a price that is not a number', async () => {

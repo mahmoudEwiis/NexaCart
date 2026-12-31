@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
-import { ProductFilters, StoreBrand } from '../../../core/catalog/store.models';
+import { ProductFilters, RATING_CHOICES, StoreBrand } from '../../../core/catalog/store.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { CheckboxField } from '../../../shared/components/checkbox-field/checkbox-field';
 import { TextField } from '../../../shared/components/text-field/text-field';
@@ -38,18 +38,22 @@ export class ProductFiltersForm {
     maxPrice: ['', amount],
     onSale: false,
     inStock: false,
+    /** Zero for any. */
+    minRating: 0,
   });
+  protected readonly ratingChoices = [0, ...RATING_CHOICES];
   protected readonly submission = formSubmission(this.form, async () => this.apply());
 
   constructor() {
     effect(() => {
-      const { brandIds, minPrice, maxPrice, onSale, inStock } = this.filters();
+      const { brandIds, minPrice, maxPrice, onSale, inStock, minRating } = this.filters();
       this.brandIds.set(brandIds);
       this.form.reset({
         minPrice: String(minPrice ?? ''),
         maxPrice: String(maxPrice ?? ''),
         onSale,
         inStock,
+        minRating: minRating ?? 0,
       });
     });
   }
@@ -61,13 +65,14 @@ export class ProductFiltersForm {
   }
 
   private apply(): void {
-    const { minPrice, maxPrice, onSale, inStock } = this.form.getRawValue();
+    const { minPrice, maxPrice, onSale, inStock, minRating } = this.form.getRawValue();
     this.applied.emit({
       brandIds: this.brandIds(),
       minPrice: minPrice === '' ? null : Number(minPrice),
       maxPrice: maxPrice === '' ? null : Number(maxPrice),
       onSale,
       inStock,
+      minRating: minRating || null,
     });
   }
 }

@@ -22,6 +22,11 @@
         <h1>
           <bdi>{{ i18n.nameOf(item) }}</bdi>
         </h1>
+        @if (item.rating; as rating) {
+          <a class="rating" [routerLink]="[]" fragment="reviews" (click)="reviews.show()">
+            <app-rating [value]="rating" [count]="item.reviewCount" />
+          </a>
+        }
       </div>
 
       <div role="status">
@@ -59,6 +64,8 @@
       }
     </div>
   </div>
+
+  <app-product-reviews #reviews [product]="item" />
 
   @if (related().length > 0) {
     <section>

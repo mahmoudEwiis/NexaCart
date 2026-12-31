@@ -17,6 +17,7 @@ import { StoreCatalogService, pathTo } from '../../../core/catalog/store-catalog
 import {
   PRODUCT_SORTS,
   ProductFilters,
+  RATING_CHOICES,
   StoreProductSummary,
 } from '../../../core/catalog/store.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
@@ -67,6 +68,7 @@ export class ProductList {
   readonly maxPrice = input<string>();
   readonly onSale = input<string>();
   readonly inStock = input<string>();
+  readonly minRating = input<string>();
   readonly sort = input<string>();
   readonly page = input<string>();
 
@@ -82,11 +84,19 @@ export class ProductList {
       maxPrice: reversed ? min : max,
       onSale: this.onSale() === 'true',
       inStock: this.inStock() === 'true',
+      minRating: RATING_CHOICES.find((stars) => String(stars) === this.minRating()) ?? null,
     };
   });
   protected readonly filtered = computed(() => {
-    const { brandIds, minPrice, maxPrice, onSale, inStock } = this.filters();
-    return brandIds.length > 0 || minPrice !== null || maxPrice !== null || onSale || inStock;
+    const { brandIds, minPrice, maxPrice, onSale, inStock, minRating } = this.filters();
+    return (
+      brandIds.length > 0 ||
+      minPrice !== null ||
+      maxPrice !== null ||
+      minRating !== null ||
+      onSale ||
+      inStock
+    );
   });
   protected readonly currentSort = computed(
     () => PRODUCT_SORTS.find((sort) => sort === this.sort()) ?? 'newest',
@@ -183,7 +193,14 @@ export class ProductList {
     }
   }
 
-  protected apply({ brandIds, minPrice, maxPrice, onSale, inStock }: ProductFilters): void {
+  protected apply({
+    brandIds,
+    minPrice,
+    maxPrice,
+    onSale,
+    inStock,
+    minRating,
+  }: ProductFilters): void {
     this.filtersOpen.set(false);
     // On narrow screens, the button that was pressed is gone now.
     this.focusHeading();
@@ -194,6 +211,7 @@ export class ProductList {
         maxPrice,
         onSale: onSale || null,
         inStock: inStock || null,
+        minRating,
         page: null,
       },
       queryParamsHandling: 'merge',

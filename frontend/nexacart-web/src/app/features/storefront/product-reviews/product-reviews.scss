@@ -1,0 +1,75 @@
+:host {
+  gap: 1rem;
+
+  > button,
+  > .link {
+    justify-self: start;
+  }
+}
+
+h2:focus {
+  outline: none;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.box {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-inline-size: 40rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+form.box {
+  justify-items: stretch;
+  gap: 1.125rem;
+}
+
+header,
+.by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+li {
+  display: grid;
+  gap: 0.375rem;
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.comment {
+  max-inline-size: 65ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.link {
+  color: var(--brand);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.success:focus {
+  outline: none;
+}
+
+/* Stays on the page, so screen readers notice its text, but takes no room. */
+.success:empty {
+  margin-block-end: -1rem;
+}
+
+/* Starts where the page does, also when the text itself runs from left to right. */
+:host-context([dir='rtl']) .comment {
+  text-align: right;
+}

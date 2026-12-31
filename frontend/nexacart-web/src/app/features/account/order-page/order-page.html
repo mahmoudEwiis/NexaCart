@@ -49,7 +49,7 @@
 
   <section aria-labelledby="items-heading">
     <h2 id="items-heading">{{ t('order.items') }}</h2>
-    <app-order-items [items]="details.items" />
+    <app-order-items [items]="details.items" [delivered]="details.status === 'Delivered'" />
   </section>
 
   @if (details.status === 'Delivered') {

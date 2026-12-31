@@ -14,6 +14,7 @@ using NexaCart.Application.Inventory;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Payments;
 using NexaCart.Application.Returns;
+using NexaCart.Application.Reviews;
 using NexaCart.Application.Settings;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
@@ -31,6 +32,7 @@ using NexaCart.Infrastructure.Payments;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Interceptors;
 using NexaCart.Infrastructure.Returns;
+using NexaCart.Infrastructure.Reviews;
 using NexaCart.Infrastructure.Settings;
 using NexaCart.Infrastructure.Shipping;
 using NexaCart.Infrastructure.Wishlists;
@@ -137,6 +139,8 @@ public static class DependencyInjection
         services.AddScoped<ReturnReader>();
         services.AddScoped<IReturnService, ReturnService>();
         services.AddScoped<IReturnAdminService, ReturnAdminService>();
+        services.AddScoped<IReviewService, ReviewService>();
+        services.AddScoped<IReviewAdminService, ReviewAdminService>();
 
         services.AddOptions<ImageOptions>()
             .Bind(configuration.GetSection(ImageOptions.SectionName))

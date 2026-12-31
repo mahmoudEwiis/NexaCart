@@ -22,6 +22,8 @@ const product = (id: number, changes: Partial<StoreProductSummary> = {}): StoreP
   compareAtPrice: null,
   inStock: true,
   variantId: id + 10,
+  rating: null,
+  reviewCount: 0,
   ...changes,
 });
 const pageOf = (items: readonly StoreProductSummary[], page = 1, totalPages = 1) => ({

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { StoreProductSummary } from '../../../core/catalog/store.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Price } from '../price/price';
+import { Rating } from '../rating/rating';
 import { SaveButton } from '../save-button/save-button';
 
 /** About the first row, which is on the screen right away. */
@@ -12,7 +13,7 @@ const FIRST_ROW = 4;
 /** Products as cards, each one a link to its page. */
 @Component({
   selector: 'app-product-grid',
-  imports: [NgTemplateOutlet, RouterLink, Price, SaveButton],
+  imports: [NgTemplateOutlet, RouterLink, Price, Rating, SaveButton],
   templateUrl: './product-grid.html',
   styleUrl: './product-grid.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

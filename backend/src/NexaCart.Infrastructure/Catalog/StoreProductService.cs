@@ -5,6 +5,7 @@ using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
 using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Orders;
+using NexaCart.Domain.Reviews;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 
@@ -73,6 +74,16 @@ internal sealed class StoreProductService(
         {
             products = products.Where(product => db.Brands.Any(brand =>
                 brand.Id == product.BrandId && brand.IsActive && brandIds.Contains(brand.Id)));
+        }
+
+        if (query.MinRating is { } minRating)
+        {
+            // Rounded like the rating that customers see.
+            products = products.Where(product => Math.Round(
+                db.ProductReviews
+                    .Where(review => review.ProductId == product.Id && review.Status == ReviewStatus.Approved)
+                    .Average(review => (double?)review.Rating)!.Value,
+                1) >= minRating);
         }
 
         // One variant has to match all of these: a cheap one that is sold out doesn't help the customer.
@@ -206,7 +217,14 @@ internal sealed class StoreProductService(
                     .ThenBy(image => image.Id)
                     .Select(image => new ProductImageResponse(
                         image.Id, ImageResponse.From(baseUrl, image.ImageKey)!, image.IsPrimary))
-                    .ToList()))
+                    .ToList(),
+                (double?)Math.Round(
+                    db.ProductReviews
+                        .Where(review => review.ProductId == product.Id && review.Status == ReviewStatus.Approved)
+                        .Average(review => (double?)review.Rating)!.Value,
+                    1),
+                db.ProductReviews.Count(review =>
+                    review.ProductId == product.Id && review.Status == ReviewStatus.Approved)))
             .AsSplitQuery()
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.ProductNotFound();

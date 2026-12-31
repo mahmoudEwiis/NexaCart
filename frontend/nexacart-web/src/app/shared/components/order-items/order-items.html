@@ -32,6 +32,13 @@
           {{ t('order.quantity', { count: item.quantity }) }} ×
           <bdi>{{ i18n.formatPrice(item.unitPrice) }}</bdi>
         </p>
+        @if (delivered() && item.slug) {
+          <p>
+            <a class="review" [routerLink]="['/products', item.slug]" fragment="reviews">{{
+              t('review.product')
+            }}</a>
+          </p>
+        }
       </div>
       <bdi class="name">{{ i18n.formatPrice(item.lineTotal) }}</bdi>
     </li>

@@ -22,6 +22,21 @@
     </div>
   </fieldset>
 
+  <fieldset>
+    <legend>{{ t('rating.label') }}</legend>
+    @for (stars of ratingChoices; track stars) {
+      <label>
+        <input
+          type="radio"
+          [value]="stars"
+          [formControl]="form.controls.minRating"
+          name="minRating"
+        />
+        {{ stars ? t('list.minRating', { stars }) : t('rating.any') }}
+      </label>
+    }
+  </fieldset>
+
   @if (brands().length > 0) {
     <fieldset>
       <legend>{{ t('list.brands') }}</legend>

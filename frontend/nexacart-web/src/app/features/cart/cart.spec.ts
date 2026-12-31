@@ -37,6 +37,8 @@ const cartOf = (...items: CartItem[]): Cart => ({
 });
 
 const mug: StoreProduct = {
+  rating: null,
+  reviewCount: 0,
   id: 5,
   name: 'Mug',
   nameAr: null,
@@ -76,6 +78,7 @@ describe('cart', () => {
     answers = {
       'GET cart': cartOf(item(1), item(2, { quantity: 1, lineTotal: 100 })),
       'GET products/slug/mug': mug,
+      'GET products/5/reviews': { items: [], page: 1, totalPages: 0, totalCount: 0 },
       'GET products/5/related': [],
       'POST auth/login': loginAs(customer),
       'POST auth/logout': undefined,

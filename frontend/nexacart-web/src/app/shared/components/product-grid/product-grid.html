@@ -24,6 +24,9 @@
             <bdi>{{ i18n.nameOf(brand) }}</bdi>
           </p>
         }
+        @if (product.rating; as rating) {
+          <app-rating [value]="rating" [count]="product.reviewCount" />
+        }
         <app-price
           [price]="product.price"
           [compareAt]="product.compareAtPrice"

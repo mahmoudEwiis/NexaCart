@@ -36,8 +36,15 @@ li {
 .info {
   overflow-wrap: anywhere;
 
-  a:hover {
+  a:hover,
+  .review {
     text-decoration: underline;
+  }
+
+  .review {
+    color: var(--brand);
+    font-weight: 500;
+    text-underline-offset: 0.25em;
   }
 }
 

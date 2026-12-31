@@ -18,4 +18,6 @@ export class OrderItems {
   readonly items = input.required<readonly OrderItem[]>();
   /** Employees look for the SKU, and don't shop here. */
   readonly forEmployees = input(false);
+  /** The customer has the products, and can say what they think of them. */
+  readonly delivered = input(false);
 }

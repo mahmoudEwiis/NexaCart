@@ -17,6 +17,8 @@ public static class AuditActions
     public const string ReturnApproved = "return.approved";
     public const string ReturnReceived = "return.received";
     public const string ReturnRejected = "return.rejected";
+    public const string ReviewApproved = "review.approved";
+    public const string ReviewRejected = "review.rejected";
     public const string SettingsChanged = "settings.changed";
     public const string ShippingRatesChanged = "shipping-rates.changed";
 }

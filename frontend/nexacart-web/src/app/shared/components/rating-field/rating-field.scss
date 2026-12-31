@@ -1,0 +1,69 @@
+@use '../rating/stars';
+
+/*
+ * The slider starts one star early, where it means that nothing was chosen. That way every star is chosen by pressing
+ * it, without a script.
+ */
+.stars {
+  --star-size: 2.5rem;
+
+  inline-size: calc(var(--star-size) * 5);
+  border-radius: var(--radius);
+
+  &:has(:focus-visible) {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+input {
+  @include stars.direction;
+
+  --clip: inset(0 0 0 var(--star-size));
+
+  display: block;
+  flex: none;
+  appearance: none;
+  inline-size: calc(var(--star-size) * 6);
+  block-size: var(--star-size);
+  margin: 0;
+  margin-inline-start: calc(var(--star-size) * -1);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  cursor: pointer;
+
+  &:dir(rtl) {
+    --clip: inset(0 var(--star-size) 0 0);
+  }
+
+  &::-webkit-slider-runnable-track {
+    @include stars.row(var(--star-size));
+
+    block-size: 100%;
+    clip-path: var(--clip);
+  }
+
+  &::-moz-range-track {
+    @include stars.row(var(--star-size));
+
+    block-size: 100%;
+    clip-path: var(--clip);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--star-size);
+    block-size: 100%;
+    border: 0;
+    background: none;
+  }
+
+  &::-moz-range-thumb {
+    inline-size: var(--star-size);
+    block-size: 100%;
+    border: 0;
+    background: none;
+  }
+}
