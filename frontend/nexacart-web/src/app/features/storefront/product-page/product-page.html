@@ -46,6 +46,8 @@
         />
       }
 
+      <app-add-to-cart [variant]="chosen" />
+
       @if (description(); as text) {
         <section>
           <h2>{{ t('productPage.description') }}</h2>

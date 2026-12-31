@@ -1,0 +1,119 @@
+<h1 #heading tabindex="-1">{{ t('store.cart') }}</h1>
+
+@if (error(); as text) {
+  <p class="alert" role="alert">{{ t(text) }}</p>
+}
+
+@if (service.cart(); as cart) {
+  @if (cart.items.length > 0) {
+    <div class="columns">
+      <ul>
+        @for (item of cart.items; track item.id) {
+          <li [class.unavailable]="item.problem === 'Unavailable'">
+            <div class="media">
+              @if (item.image; as image) {
+                <img [src]="image.smallUrl" alt="" />
+              } @else {
+                <i class="pi pi-image" aria-hidden="true"></i>
+              }
+            </div>
+
+            <div class="info">
+              <p class="name" id="cart-item-{{ item.id }}">
+                @if (item.problem === 'Unavailable') {
+                  <bdi>{{ i18n.nameOf(item.product) }}</bdi>
+                } @else {
+                  <a [routerLink]="['/products', item.product.slug]">
+                    <bdi>{{ i18n.nameOf(item.product) }}</bdi>
+                  </a>
+                }
+              </p>
+              @for (value of item.attributes; track value.attributeId) {
+                <p class="soft">
+                  <bdi>{{ i18n.textOf(value.name, value.nameAr) }}</bdi>:
+                  <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi>
+                </p>
+              }
+              <app-price [price]="item.price" [compareAt]="item.compareAtPrice" />
+              @if (item.problem; as problem) {
+                <p class="problem">
+                  {{ t(`cart.problem.${problem}`, { count: item.maxQuantity }) }}
+                </p>
+              }
+            </div>
+
+            <div class="controls">
+              @if (item.maxQuantity > 0) {
+                <app-quantity-select
+                  #select
+                  [quantity]="item.quantity"
+                  [max]="item.maxQuantity"
+                  [describedBy]="'cart-item-' + item.id"
+                  (quantityChange)="setQuantity(item, $event, select)"
+                />
+              }
+              <button
+                pButton
+                type="button"
+                severity="danger"
+                [text]="true"
+                [disabled]="removing()"
+                [attr.aria-describedby]="'cart-item-' + item.id"
+                (click)="remove(item)"
+              >
+                {{ t('form.remove') }}
+              </button>
+              @if (item.maxQuantity > 0) {
+                <p class="total">
+                  <span class="cdk-visually-hidden">{{ t('cart.lineTotal') }}</span>&ngsp;<bdi>{{
+                    i18n.formatPrice(item.lineTotal)
+                  }}</bdi>
+                </p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+
+      <section class="summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">{{ t('cart.summary') }}</h2>
+        <div role="status">
+          <p class="line">
+            <span>{{ t('cart.itemCount') }}</span>
+            <span>{{ cart.itemCount }}</span>
+          </p>
+          <p class="line subtotal">
+            <span>{{ t('cart.subtotal') }}</span>
+            <bdi>{{ i18n.formatPrice(cart.subtotal) }}</bdi>
+          </p>
+        </div>
+        <p class="soft">{{ t('cart.shippingLater') }}</p>
+        @if (cart.canCheckout) {
+          <a pButton routerLink="/checkout">{{ t('cart.checkout') }}</a>
+        } @else {
+          <p class="problem">{{ t('cart.fixFirst') }}</p>
+        }
+        <a pButton severity="secondary" routerLink="/products">{{ t('cart.continue') }}</a>
+        <button
+          pButton
+          type="button"
+          severity="danger"
+          [text]="true"
+          [disabled]="removing()"
+          (click)="clear()"
+        >
+          {{ t('cart.clear') }}
+        </button>
+      </section>
+    </div>
+  } @else {
+    <p>{{ t('cart.empty') }}</p>
+    <div class="buttons">
+      <a pButton routerLink="/products">{{ t('home.browse') }}</a>
+    </div>
+  }
+} @else if (service.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="service.reload()" />
+}
+
+<app-confirm-dialog heading="cart.clearQuestion" action="cart.clear" />

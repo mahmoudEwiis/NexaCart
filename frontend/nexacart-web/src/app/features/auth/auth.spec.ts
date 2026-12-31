@@ -113,7 +113,8 @@ describe('account pages', () => {
     await open('/register');
     await fillRegistration();
 
-    expect(post.mock.calls.map(([path]) => path[1])).toEqual(['register', 'login']);
+    const paths = post.mock.calls.map(([path]) => path.join('/'));
+    expect(paths).toEqual(['auth/register', 'auth/login', 'cart/merge']);
     expect(post.mock.calls[0][1]).toMatchObject({ language: 'en', phoneNumber: '01012345678' });
     expect(url()).toBe('/');
   });
@@ -143,7 +144,7 @@ describe('account pages', () => {
       token: 'abc_-1',
       newPassword: 'N3w-password',
     });
-    expect(page.querySelector('[role="status"]')?.textContent).toContain('was changed');
+    expect(page.querySelector('main [role="status"]')?.textContent).toContain('was changed');
   });
 
   it.each(['/reset-password', '/verify-email#userId=x&token=abc'])(

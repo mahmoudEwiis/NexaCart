@@ -36,7 +36,17 @@ export const storefrontRoutes: Routes = [
         title: 'store.categories',
         loadComponent: () => import('./product-list/product-list').then((m) => m.ProductList),
       },
-      comingSoon('cart', 'store.cart'),
+      {
+        path: 'cart',
+        title: 'store.cart',
+        loadComponent: () => import('../cart/cart-page/cart-page').then((m) => m.CartPage),
+      },
+      {
+        path: 'checkout',
+        canActivate: [signedInGuard],
+        runGuardsAndResolvers: 'always',
+        children: [comingSoon('', 'cart.checkout')],
+      },
       {
         path: 'account',
         canActivate: [signedInGuard],
