@@ -76,7 +76,7 @@
       </table>
 
       <section class="totals" [attr.aria-label]="t('order.price')">
-        <app-price-breakdown [price]="details" />
+        <app-price-breakdown [price]="details" [coupon]="details.couponCode" />
         <p class="soft">{{ t(`order.payment.${details.paymentMethod}`) }}</p>
       </section>
     } @else {

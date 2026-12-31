@@ -4,6 +4,7 @@ import { ADMIN_NAVIGATION } from '../../core/navigation/admin-navigation';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 import { comingSoon } from '../../shared/pages/coming-soon/coming-soon.routes';
 import { brandRoutes, categoryRoutes, productRoutes } from './catalog/catalog.routes';
+import { couponRoutes } from './coupons/coupons.routes';
 import { inventoryRoutes } from './inventory/inventory.routes';
 import { orderRoutes } from './orders/orders.routes';
 import { settingsRoutes } from './settings/settings.routes';
@@ -15,6 +16,7 @@ const PAGES: Readonly<Record<string, Routes>> = {
   brands: brandRoutes,
   inventory: inventoryRoutes,
   orders: orderRoutes,
+  coupons: couponRoutes,
   settings: settingsRoutes,
 };
 

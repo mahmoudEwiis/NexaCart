@@ -1,5 +1,6 @@
 import { StoredImage } from '../catalog/catalog.models';
 import { CatalogLink, VariantAttribute } from '../catalog/store.models';
+import { CartCoupon } from '../coupons/coupon.models';
 
 /** Of the same variant. The same limit as CartRules.cs in the API. */
 export const MAX_QUANTITY = 10;
@@ -35,6 +36,8 @@ export interface Cart {
   /** Leaves out what is unavailable or out of stock. */
   readonly subtotal: number;
   readonly canCheckout: boolean;
+  /** An order isn't accepted while it has a problem. */
+  readonly coupon: CartCoupon | null;
 }
 
 /** An item, of the guest's cart or of an earlier order, that didn't fit in the customer's cart in full. */

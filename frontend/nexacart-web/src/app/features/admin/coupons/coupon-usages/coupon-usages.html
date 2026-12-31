@@ -1,0 +1,63 @@
+<a class="link" [routerLink]="['/admin/coupons', id()]">{{ t('coupon.backToCoupon') }}</a>
+<h1 #heading tabindex="-1">
+  {{ t('coupon.usages') }}
+  @if (coupon.hasValue()) {
+    <bdi>{{ coupon.value().code }}</bdi>
+  }
+</h1>
+
+@if (usages.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="usages.reload(); coupon.reload()" />
+} @else if (usages.hasValue()) {
+  <p class="soft" role="status">{{ t('orders.count', { count: usages.value().totalCount }) }}</p>
+  @if (usages.value().items.length > 0) {
+    <ul class="list">
+      @for (usage of usages.value().items; track usage.orderId) {
+        <li class="row order">
+          <div class="text">
+            <p>
+              @if (canOpenOrders) {
+                <a class="name" [routerLink]="['/admin/orders', usage.orderId]">
+                  {{ t('order.number') }}&ngsp;
+                  <bdi>{{ usage.orderNumber }}</bdi>
+                </a>
+              } @else {
+                <span class="name">
+                  {{ t('order.number') }}&ngsp;
+                  <bdi>{{ usage.orderNumber }}</bdi>
+                </span>
+              }
+            </p>
+            <p>
+              <bdi>{{ usage.customerName }}</bdi>
+            </p>
+            <p class="soft">
+              <time [attr.datetime]="usage.usedAt">{{ i18n.formatDateTime(usage.usedAt) }}</time>
+            </p>
+          </div>
+          <div class="end">
+            <p>
+              {{ t('order.total') }}&ngsp;
+              <bdi class="name">{{ i18n.formatPrice(usage.grandTotal) }}</bdi>
+            </p>
+            <p class="soft">
+              @if (usage.discountAmount > 0) {
+                {{ t('order.discount') }}&ngsp;
+                <bdi>{{ i18n.formatPrice(usage.discountAmount) }}</bdi>
+              } @else {
+                {{ t('coupon.type.FreeShipping') }}
+              }
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="usages.value().page"
+      [totalPages]="usages.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>{{ t('coupon.noUsages') }}</p>
+  }
+}

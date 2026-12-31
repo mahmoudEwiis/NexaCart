@@ -68,6 +68,7 @@ function messageOf(control: FormControl<unknown>): TranslationKey | null {
   if (!code) {
     return null;
   }
-  const key = `validation.${code}`;
-  return key in en ? (key as TranslationKey) : 'validation.invalid';
+  // Some errors of a whole request belong to a field.
+  const key = [`validation.${code}`, `error.${code}`].find((candidate) => candidate in en);
+  return (key as TranslationKey | undefined) ?? 'validation.invalid';
 }

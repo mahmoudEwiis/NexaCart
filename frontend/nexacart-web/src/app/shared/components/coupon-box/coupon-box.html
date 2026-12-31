@@ -1,0 +1,45 @@
+<h3 #heading id="coupon-heading" tabindex="-1">{{ t('coupon.title') }}</h3>
+@if (coupon(); as applied) {
+  <div class="applied">
+    <p>
+      <bdi class="code">{{ applied.code }}</bdi>
+      @if (!applied.problem) {
+        <span class="works">
+          @if (applied.freeShipping) {
+            {{ t('coupon.type.FreeShipping') }}
+          } @else {
+            {{ t('order.discount') }}&ngsp;
+            <bdi>{{ i18n.formatPrice(applied.discount) }}</bdi>
+          }
+        </span>
+      }
+    </p>
+    <button
+      pButton
+      type="button"
+      severity="danger"
+      [text]="true"
+      aria-describedby="coupon-heading"
+      [disabled]="removing()"
+      (click)="remove()"
+    >
+      {{ t('form.remove') }}
+    </button>
+  </div>
+  @if (applied.problem; as problem) {
+    <p class="problem" role="alert">{{ t(problems[problem]) }} {{ t('coupon.fix') }}</p>
+  }
+  @if (removeError(); as text) {
+    <p class="problem" role="alert">{{ t(text) }}</p>
+  }
+} @else {
+  <form aria-labelledby="coupon-heading" [formGroup]="form" (ngSubmit)="submission.submit()">
+    <app-text-field name="code" type="code" label="coupon.code" [control]="form.controls.code" />
+    <button pButton type="submit" severity="secondary" [loading]="submission.busy()">
+      {{ t('coupon.apply') }}
+    </button>
+  </form>
+  @if (submission.error(); as text) {
+    <p class="problem" role="alert">{{ t(text) }}</p>
+  }
+}

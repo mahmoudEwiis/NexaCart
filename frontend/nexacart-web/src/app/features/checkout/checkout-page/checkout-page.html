@@ -26,8 +26,8 @@
     }
   </section>
 } @else if (cart.cart() && addresses.hasValue()) {
-  <form class="columns" (submit)="$event.preventDefault(); place()">
-    <div class="steps">
+  <div class="columns">
+    <form id="checkout-form" class="steps" (submit)="$event.preventDefault(); place()">
       <fieldset>
         <legend>{{ t('checkout.address') }}</legend>
         @for (address of addresses.value(); track address.id) {
@@ -65,7 +65,7 @@
           </span>
         </label>
       </fieldset>
-    </div>
+    </form>
 
     <section class="summary" aria-labelledby="summary-heading">
       <h2 id="summary-heading">{{ t('checkout.summary') }}</h2>
@@ -94,9 +94,11 @@
       </ul>
       <a class="link" routerLink="/cart">{{ t('checkout.editCart') }}</a>
 
+      <app-coupon-box [coupon]="cart.cart()?.coupon" (changed)="preview.reload()" />
+
       <div class="result" role="status">
         @if (price(); as amounts) {
-          <app-price-breakdown [price]="amounts" />
+          <app-price-breakdown [price]="amounts" [coupon]="couponCode()" />
         } @else if (preview.isLoading()) {
           <p class="soft">{{ t('checkout.calculating') }}</p>
         } @else if (hasProblems()) {
@@ -113,9 +115,16 @@
       @if (error(); as text) {
         <p class="alert" role="alert">{{ t(text) }}</p>
       }
-      <button pButton type="submit" [loading]="busy()" [disabled]="busy() || !price()">
+      <!-- Outside of its form, because a form can't be inside another one, and the coupon has its own. -->
+      <button
+        pButton
+        type="submit"
+        form="checkout-form"
+        [loading]="busy()"
+        [disabled]="busy() || !ready()"
+      >
         {{ t('checkout.place') }}
       </button>
     </section>
-  </form>
+  </div>
 }

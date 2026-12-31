@@ -1,8 +1,8 @@
 import { AbstractControl, ValidatorFn, Validators } from '@angular/forms';
 
 /**
- * The same rules as UserRules.cs, CatalogRules.cs, ProductRules.cs, InventoryRules.cs, ShippingModels.cs and
- * StoreSettingsModels.cs in the API, with the same codes, so a field shows one text whether the browser or the server
+ * The same rules as UserRules.cs, CatalogRules.cs, ProductRules.cs, InventoryRules.cs, ShippingModels.cs,
+ * StoreSettingsModels.cs and CouponModels.cs in the API, with the same codes, so a field shows one text whether the browser or the server
  * rejected it. Every rule except notEmpty accepts an empty value.
  */
 const rule =
@@ -64,6 +64,45 @@ export const paymentWindow = rule('payment_window', (value) => between(value, 5,
 
 /** In days. */
 export const returnWindow = rule('return_window', (value) => between(value, 0, 365));
+
+export const couponCode = rule('coupon_code', (value) =>
+  /^(?=.{3,30}$)[A-Za-z0-9]+([-_][A-Za-z0-9]+)*$/.test(value.trim()),
+);
+
+export const usageLimit = rule(
+  'usage_limit',
+  (value) => /^\d{1,7}$/.test(value) && Number(value) >= 1 && Number(value) <= 1_000_000,
+);
+
+const percentage = rule(
+  'percentage',
+  (value) => /^\d{1,3}(\.\d{1,2})?$/.test(value) && Number(value) > 0 && Number(value) <= 100,
+);
+
+const valueOf = (control: AbstractControl, sibling: string): string =>
+  control.parent?.get(sibling)?.value ?? '';
+
+/** A percentage or a price, by the type in another field of the group. */
+export const discountValue =
+  (typeField: string): ValidatorFn =>
+  (control) =>
+    (valueOf(control, typeField) === 'Percentage' ? percentage : price)(control);
+
+/** For a day that ends a period. Another field of the group has its first day. */
+export const notBefore =
+  (firstField: string): ValidatorFn =>
+  (control: AbstractControl<string>) =>
+    control.value && control.value < valueOf(control, firstField) ? { period: true } : null;
+
+/** For a number that is a part of the one in another field of the group. */
+export const atMost =
+  (totalField: string): ValidatorFn =>
+  (control: AbstractControl<string>) => {
+    const total = valueOf(control, totalField);
+    return control.value && total && Number(control.value) > Number(total)
+      ? { above_total: true }
+      : null;
+  };
 
 export const maximumLength = (length: number): ValidatorFn =>
   rule('maximum_length', (value) => value.trim().length <= length);

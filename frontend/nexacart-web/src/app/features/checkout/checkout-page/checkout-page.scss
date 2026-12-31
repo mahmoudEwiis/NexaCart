@@ -1,12 +1,12 @@
 .columns {
   align-items: start;
+  display: grid;
   gap: 1.5rem;
-  max-inline-size: none;
 }
 
 .steps {
-  display: grid;
   gap: 1.5rem;
+  max-inline-size: none;
 }
 
 fieldset {

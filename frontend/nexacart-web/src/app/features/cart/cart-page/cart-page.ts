@@ -14,13 +14,22 @@ import { CartService } from '../../../core/cart/cart.service';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { CouponBox } from '../../../shared/components/coupon-box/coupon-box';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Price } from '../../../shared/components/price/price';
 import { QuantitySelect } from '../../../shared/components/quantity-select/quantity-select';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, ButtonDirective, ConfirmDialog, LoadError, Price, QuantitySelect],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    ConfirmDialog,
+    CouponBox,
+    LoadError,
+    Price,
+    QuantitySelect,
+  ],
   templateUrl: './cart-page.html',
   styleUrls: ['../../../shared/styles/page.scss', './cart-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

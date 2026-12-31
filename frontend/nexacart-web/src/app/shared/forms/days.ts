@@ -16,6 +16,21 @@ export function toPeriod(
   return from && to && from > to ? { from: to, to: from } : { from, to };
 }
 
+/** The day of a moment where the employee is. */
+export function dayOf(moment: string): string {
+  const date = new Date(moment);
+  return [
+    String(date.getFullYear()).padStart(4, '0'),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+/** A moment of the last day of something that ends at this moment, which can be the first of the next day. */
+export function lastDayBefore(end: string): string {
+  return new Date(new Date(end).getTime() - 1).toISOString();
+}
+
 /** The first moment of a day where the employee is, or of a day after it. */
 export function startOf(day: string, daysLater = 0): string {
   const [year, month, date] = day.split('-').map(Number);

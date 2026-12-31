@@ -20,13 +20,22 @@ import { OrderService } from '../../../core/orders/order.service';
 import { Address } from '../../../core/shipping/address.models';
 import { AddressService } from '../../../core/shipping/address.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
+import { CouponBox } from '../../../shared/components/coupon-box/coupon-box';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { PriceBreakdown } from '../../../shared/components/price-breakdown/price-breakdown';
 import { AddressForm } from '../../account/address-form/address-form';
 
 @Component({
   selector: 'app-checkout-page',
-  imports: [RouterLink, ButtonDirective, AddressForm, AddressLines, LoadError, PriceBreakdown],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    AddressForm,
+    AddressLines,
+    CouponBox,
+    LoadError,
+    PriceBreakdown,
+  ],
   templateUrl: './checkout-page.html',
   styleUrls: ['../../../shared/styles/page.scss', './checkout-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -88,6 +97,16 @@ export class CheckoutPage {
     return error instanceof ApiError && error.code === 'no_delivery';
   });
 
+  /** The one that is in the price. */
+  protected readonly couponCode = computed(() => {
+    const coupon = this.preview.hasValue() ? this.preview.value().cart.coupon : null;
+    return coupon && !coupon.problem ? coupon.code : null;
+  });
+  /** The server doesn't take an order with a coupon that does nothing, so nobody pays more than expected. */
+  protected readonly ready = computed(
+    () => this.price() !== null && !this.preview.isLoading() && !this.cart.cart()?.coupon?.problem,
+  );
+
   protected readonly busy = signal(false);
   protected readonly error = signal<TranslationKey | null>(null);
 
@@ -125,7 +144,7 @@ export class CheckoutPage {
   protected async place(): Promise<void> {
     const addressId = this.addressId();
     const price = this.price();
-    if (this.busy() || addressId === undefined || !price) {
+    if (this.busy() || addressId === undefined || !price || !this.ready()) {
       return;
     }
 

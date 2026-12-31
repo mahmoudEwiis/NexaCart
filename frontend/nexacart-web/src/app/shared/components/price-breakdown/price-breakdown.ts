@@ -11,6 +11,19 @@ import { OrderPrice } from '../../../core/orders/order.models';
       <span>{{ t('cart.subtotal') }}</span>
       <bdi>{{ i18n.formatPrice(amounts.subtotal) }}</bdi>
     </p>
+    @if (coupon() || amounts.discountTotal > 0) {
+      <p class="discount">
+        <span>
+          {{ t('coupon.title') }}&ngsp;
+          <bdi>{{ coupon() }}</bdi>
+        </span>
+        <bdi>{{
+          amounts.discountTotal > 0
+            ? i18n.formatPrice(-amounts.discountTotal)
+            : t('coupon.type.FreeShipping')
+        }}</bdi>
+      </p>
+    }
     <p>
       <span>{{ t('order.shipping') }}</span>
       <bdi>{{
@@ -40,6 +53,11 @@ import { OrderPrice } from '../../../core/orders/order.models';
       gap: 1rem;
     }
 
+    .discount {
+      color: var(--brand);
+      overflow-wrap: anywhere;
+    }
+
     .total {
       font-size: 1.125rem;
       font-weight: 600;
@@ -57,4 +75,6 @@ export class PriceBreakdown {
   protected readonly t = this.i18n.t;
 
   readonly price = input.required<OrderPrice>();
+  /** The code of the coupon that is in the price. */
+  readonly coupon = input<string | null>(null);
 }

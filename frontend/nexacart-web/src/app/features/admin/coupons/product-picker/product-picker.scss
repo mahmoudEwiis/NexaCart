@@ -1,0 +1,51 @@
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+ul {
+  padding: 0.25rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.found {
+  max-block-size: 16rem;
+  overflow-y: auto;
+}
+
+li {
+  overflow-wrap: anywhere;
+
+  & + li {
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+.chosen li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.found label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  outline: revert;
+  accent-color: var(--brand);
+  cursor: inherit;
+}

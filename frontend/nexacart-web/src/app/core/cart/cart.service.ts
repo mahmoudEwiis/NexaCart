@@ -4,7 +4,7 @@ import { ApiService } from '../api/services/api.service';
 import { SessionService } from '../auth/services/session.service';
 import { Cart, CartMergeChange, CartMergeResult } from './cart.models';
 
-const EMPTY: Cart = { items: [], itemCount: 0, subtotal: 0, canCheckout: false };
+const EMPTY: Cart = { items: [], itemCount: 0, subtotal: 0, canCheckout: false, coupon: null };
 
 export interface CartChangeReport {
   /** Where the items came from. */
@@ -98,6 +98,15 @@ export class CartService {
 
   clear(): Promise<void> {
     return this.change(this.api.delete(['cart']).pipe(map(() => EMPTY)));
+  }
+
+  /** Replaces the coupon that the cart had. */
+  applyCoupon(code: string): Promise<void> {
+    return this.change(this.api.put<Cart>(['cart', 'coupon'], { code }));
+  }
+
+  removeCoupon(): Promise<void> {
+    return this.change(this.api.delete<Cart>(['cart', 'coupon']));
   }
 
   dismissMergeChanges(): void {

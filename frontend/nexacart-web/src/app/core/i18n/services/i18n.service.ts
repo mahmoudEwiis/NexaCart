@@ -73,6 +73,13 @@ export class I18nService {
     }).format(new Date(value));
   }
 
+  /** The day of a moment, without its time. */
+  formatDay(value: string): string {
+    return new Intl.DateTimeFormat(LOCALES[this.language()], { dateStyle: 'medium' }).format(
+      new Date(value),
+    );
+  }
+
   /** Runs before the application renders, so users never see the wrong language first. */
   async initialize(): Promise<void> {
     try {

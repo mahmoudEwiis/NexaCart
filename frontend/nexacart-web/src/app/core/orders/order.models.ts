@@ -8,6 +8,8 @@ export type PaymentMethod = 'CashOnDelivery' | 'Online';
 
 export interface OrderPrice {
   readonly subtotal: number;
+  /** What the coupon takes off the products. */
+  readonly discountTotal: number;
   readonly shippingFee: number;
   /** Already in the grand total. */
   readonly taxTotal: number;
@@ -96,6 +98,7 @@ export interface OrderStep {
 export interface Order extends Omit<OrderSummary, 'itemCount'>, OrderPrice {
   readonly items: readonly OrderItem[];
   readonly address: OrderAddress;
+  readonly couponCode: string | null;
   /** The oldest step first. */
   readonly history: readonly OrderStep[];
   /** Null until the order is shipped. */

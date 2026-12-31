@@ -41,12 +41,18 @@ const shirt: CartItem = {
   lineTotal: 200,
   problem: null,
 };
-const cart: Cart = { items: [shirt], itemCount: 2, subtotal: 200, canCheckout: true };
-const empty: Cart = { items: [], itemCount: 0, subtotal: 0, canCheckout: false };
+const cart: Cart = { items: [shirt], itemCount: 2, subtotal: 200, canCheckout: true, coupon: null };
+const empty: Cart = { items: [], itemCount: 0, subtotal: 0, canCheckout: false, coupon: null };
 
 const costing = (shippingFee: number): OrderPreview => ({
   cart,
-  price: { subtotal: 200, shippingFee, taxTotal: 31.93, grandTotal: 200 + shippingFee },
+  price: {
+    subtotal: 200,
+    discountTotal: 0,
+    shippingFee,
+    taxTotal: 31.93,
+    grandTotal: 200 + shippingFee,
+  },
 });
 
 const order: Order = {
@@ -55,6 +61,8 @@ const order: Order = {
   status: 'Confirmed',
   paymentMethod: 'CashOnDelivery',
   subtotal: 200,
+  discountTotal: 0,
+  couponCode: null,
   shippingFee: 0,
   taxTotal: 24.56,
   grandTotal: 200,
@@ -148,6 +156,8 @@ describe('checkout and orders', () => {
               }
               return answer(`POST ${path.join('/')}`, body);
             },
+            put: (path: Path, body?: unknown) => answer(`PUT ${path.join('/')}`, body),
+            delete: (path: Path) => answer(`DELETE ${path.join('/')}`),
           },
         },
       ],
@@ -172,7 +182,7 @@ describe('checkout and orders', () => {
   const text = (selector: string) =>
     main().querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
   const radios = () => [...main().querySelectorAll<HTMLInputElement>('[name="addressId"]')];
-  const submitButton = () => main().querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const submitButton = () => main().querySelector<HTMLButtonElement>('button[form]')!;
   const placed = () => calls.filter((call) => call.startsWith('POST orders'));
 
   async function press(label: string): Promise<void> {
@@ -256,6 +266,43 @@ describe('checkout and orders', () => {
 
     expect(text('.alert')).toContain('The total has changed');
     expect(text('app-price-breakdown .total')).toBe('TotalEGP 290');
+    expect(submitButton().disabled).toBe(false);
+  });
+
+  it('takes a coupon off the price', async () => {
+    const coupon = { code: 'TEN', problem: null, discount: 10, freeShipping: false };
+    await open('/checkout');
+    answers['PUT cart/coupon'] = { ...cart, coupon };
+    answers['GET orders/preview?addressId=5'] = {
+      cart: { ...cart, coupon },
+      price: { ...costing(60).price, discountTotal: 10, grandTotal: 250 },
+    };
+    fill('code', 'ten');
+    await press('Apply');
+
+    expect(text('app-price-breakdown .discount')).toBe('Coupon TEN-EGP 10');
+    // The coupon has its own form, and must not send the order.
+    expect(placed()).toEqual([]);
+    await press('Place order');
+    expect(placed()[0]).toContain('"expectedTotal":250');
+  });
+
+  it('does not order with a coupon that stopped working', async () => {
+    const coupon = { code: 'TEN', problem: 'UsedUp', discount: 0, freeShipping: false };
+    await open('/checkout');
+    answers['POST orders'] = new ApiError(422, 'coupon_used_up');
+    answers['GET cart'] = { ...cart, coupon };
+    answers['GET orders/preview?addressId=5'] = { ...costing(60), cart: { ...cart, coupon } };
+    await press('Place order');
+
+    expect(text('.alert')).toBe('This coupon has been used up.');
+    expect(text('app-coupon-box .problem')).toContain('Remove it to order without it.');
+    expect(main().querySelector('app-price-breakdown .discount')).toBeNull();
+    expect(submitButton().disabled).toBe(true);
+
+    answers['DELETE cart/coupon'] = cart;
+    answers['GET orders/preview?addressId=5'] = costing(60);
+    await press('Remove');
     expect(submitButton().disabled).toBe(false);
   });
 
@@ -359,6 +406,18 @@ describe('checkout and orders', () => {
     expect(text('app-order-items .name')).toBe('قميص');
     expect(text('app-order-items .soft')).toBe('المقاس: S');
     expect(text('app-address-lines')).toContain('القاهرة');
+  });
+
+  it('shows the coupon that an order had', async () => {
+    answers['GET orders/40'] = { ...order, couponCode: 'FREE' };
+    await open('/account/orders/40');
+    expect(text('app-price-breakdown .discount')).toBe('Coupon FREEFree delivery');
+
+    answers['GET orders/40'] = { ...order, couponCode: 'TEN', discountTotal: 10.5 };
+    await harness.navigateByUrl('/account/orders/40/invoice');
+    await settle();
+    const line = page.querySelector('app-invoice app-price-breakdown .discount');
+    expect(line?.textContent.replace(/\s+/g, ' ').trim()).toBe('Coupon TEN-EGP 10.50');
   });
 
   it('explains when an order is not there', async () => {

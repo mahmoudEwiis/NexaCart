@@ -58,6 +58,8 @@ const processing: AdminOrder = {
       additionalDetails: null,
     },
     subtotal: 200,
+    discountTotal: 0,
+    couponCode: null,
     shippingFee: 60,
     taxTotal: 31.93,
     grandTotal: 260,

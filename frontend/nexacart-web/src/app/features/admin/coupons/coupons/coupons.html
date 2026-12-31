@@ -1,0 +1,80 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('admin.coupons') }}</h1>
+  <a pButton routerLink="new">{{ t('coupon.add') }}</a>
+</div>
+
+<search>
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <app-text-field
+      name="search"
+      type="code"
+      label="coupon.code"
+      [required]="false"
+      [control]="form.controls.search"
+    />
+    <app-select-field
+      name="state"
+      label="product.status"
+      [required]="false"
+      [options]="stateOptions()"
+      [control]="form.controls.state"
+    />
+    <div class="buttons">
+      <button pButton type="submit">{{ t('product.find') }}</button>
+      @if (filtered()) {
+        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+      }
+    </div>
+  </form>
+</search>
+
+@if (coupons.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="coupons.reload()" />
+} @else if (coupons.hasValue()) {
+  <p class="soft" role="status">{{ t('coupon.count', { count: coupons.value().totalCount }) }}</p>
+  @if (coupons.value().items.length > 0) {
+    <ul class="list">
+      @for (coupon of coupons.value().items; track coupon.id) {
+        <li class="row order">
+          <div class="text">
+            <p>
+              <a class="name" [routerLink]="[coupon.id]"
+                ><bdi>{{ coupon.code }}</bdi></a
+              >
+            </p>
+            <p>
+              @for (term of termsOf(coupon); track $index) {
+                @if ($index > 0) {
+                  <span aria-hidden="true"> · </span>
+                }
+                <span>{{ term }}</span>
+              }
+            </p>
+            @if (periodOf(coupon); as period) {
+              <p class="soft">{{ period }}</p>
+            }
+          </div>
+          <div class="end">
+            <span class="badge" [class.inactive]="coupon.state !== 'Active'">{{
+              t(`coupon.state.${coupon.state}`)
+            }}</span>
+            <p>
+              {{
+                coupon.totalUsageLimit === null
+                  ? t('coupon.used', { count: coupon.usedCount })
+                  : t('coupon.usedOf', { count: coupon.usedCount, limit: coupon.totalUsageLimit })
+              }}
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="coupons.value().page"
+      [totalPages]="coupons.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>{{ t(filtered() ? 'coupon.noMatches' : 'coupon.none') }}</p>
+  }
+}

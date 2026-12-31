@@ -1,0 +1,68 @@
+<label [attr.for]="name()">{{ caption() }}</label>
+@if (control().value.length > 0) {
+  <ul class="chosen">
+    @for (product of control().value; track product.id) {
+      <li>
+        <bdi id="chosen-{{ product.id }}">{{ i18n.nameOf(product) }}</bdi>
+        <button
+          pButton
+          type="button"
+          severity="danger"
+          [text]="true"
+          [attr.aria-describedby]="'chosen-' + product.id"
+          (click)="remove(product, query)"
+        >
+          {{ t('form.remove') }}
+        </button>
+      </li>
+    }
+  </ul>
+}
+<div class="search">
+  <div class="box">
+    <input
+      #query
+      type="search"
+      autocomplete="off"
+      enterkeyhint="search"
+      dir="auto"
+      [id]="name()"
+      [attr.name]="name()"
+      [attr.aria-invalid]="error() !== null"
+      [attr.aria-describedby]="describedBy()"
+      (keydown.enter)="onEnter($event, query.value)"
+    />
+  </div>
+  <button pButton type="button" severity="secondary" (click)="find(query.value)">
+    {{ t('product.find') }}
+  </button>
+</div>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">{{ t(text) }}</p>
+}
+<div role="status">
+  @if (found.error(); as failure) {
+    <p class="error">{{ t(errorKey(failure)) }}</p>
+  } @else if (found.hasValue()) {
+    @if (found.value().items.length === 0) {
+      <p class="hint">{{ t('coupon.products.noMatches') }}</p>
+    } @else if (more()) {
+      <p class="hint">{{ t('coupon.products.more') }}</p>
+    }
+  }
+</div>
+@if (found.hasValue() && found.value().items.length > 0) {
+  <ul class="found">
+    @for (product of found.value().items; track product.id) {
+      <li>
+        <label>
+          <input type="checkbox" [checked]="has(product.id)" (change)="toggle(product)" />
+          <bdi>{{ i18n.nameOf(product) }}</bdi>
+        </label>
+      </li>
+    }
+  </ul>
+}

@@ -33,6 +33,7 @@ const cartOf = (...items: CartItem[]): Cart => ({
   itemCount: items.reduce((sum, { quantity }) => sum + quantity, 0),
   subtotal: items.reduce((sum, { lineTotal }) => sum + lineTotal, 0),
   canCheckout: items.length > 0 && items.every(({ problem }) => problem === null),
+  coupon: null,
 });
 
 const mug: StoreProduct = {
@@ -251,6 +252,67 @@ describe('cart', () => {
       answers['GET cart'] = cart;
       await press('Try again');
       expect(rows()).toHaveLength(2);
+    });
+
+    describe('coupon', () => {
+      const half = { code: 'HALF', problem: null, discount: 150, freeShipping: false } as const;
+      const items = [item(1), item(2, { quantity: 1, lineTotal: 100 })];
+
+      async function apply(code: string): Promise<void> {
+        const field = page.querySelector<HTMLInputElement>('input[name="code"]')!;
+        field.value = code;
+        field.dispatchEvent(new Event('input'));
+        await press('Apply');
+      }
+
+      it('is applied and removed', async () => {
+        answers['PUT cart/coupon'] = { ...cartOf(...items), coupon: half };
+        answers['DELETE cart/coupon'] = cartOf(...items);
+        await open('/cart');
+        await apply(' half ');
+
+        expect(cartCalls().at(-1)).toBe('PUT cart/coupon {"code":"half"}');
+        expect(
+          [...page.querySelectorAll('.summary .line')].map((line) =>
+            line.textContent.replace(/\s+/g, ' '),
+          ),
+        ).toEqual(['Items3', 'SubtotalEGP 300', 'Discount-EGP 150', 'After the discountEGP 150']);
+        expect(text('app-coupon-box .code')).toBe('HALF');
+        expect(document.activeElement).toBe(page.querySelector('app-coupon-box h3'));
+
+        await press('Remove', page.querySelector('app-coupon-box')!);
+        expect(cartCalls().at(-1)).toBe('DELETE cart/coupon');
+        expect(page.querySelector<HTMLInputElement>('input[name="code"]')!.value).toBe('');
+        expect(text('.summary')).not.toContain('Discount');
+      });
+
+      it('says why it was refused beside the field', async () => {
+        answers['PUT cart/coupon'] = new ApiError(422, 'coupon_expired');
+        await open('/cart');
+        await apply('');
+        expect(text('#code-error')).toBe('Fill in this field.');
+        await apply('OLD');
+
+        expect(text('#code-error')).toBe('This coupon has expired.');
+        expect(document.activeElement).toBe(page.querySelector('input[name="code"]'));
+
+        answers['PUT cart/coupon'] = new ApiError(0, 'network_error');
+        await apply('OLD');
+        expect(text('app-coupon-box [role="alert"]')).toContain("Can't reach the server");
+      });
+
+      it('explains when it stopped working', async () => {
+        answers['GET cart'] = {
+          ...cartOf(...items),
+          coupon: { ...half, problem: 'MinimumNotReached', discount: 0 },
+        };
+        await open('/cart');
+
+        expect(text('app-coupon-box .problem')).toBe(
+          'Your products cost too little for this coupon. Remove it to order without it.',
+        );
+        expect(text('.summary')).not.toContain('After the discount');
+      });
     });
 
     it('asks guests to sign in before the checkout', async () => {

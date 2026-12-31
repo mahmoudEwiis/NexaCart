@@ -86,7 +86,20 @@
             <span>{{ t('cart.subtotal') }}</span>
             <bdi>{{ i18n.formatPrice(cart.subtotal) }}</bdi>
           </p>
+          @if (cart.coupon; as coupon) {
+            @if (coupon.discount > 0) {
+              <p class="line">
+                <span>{{ t('order.discount') }}</span>
+                <bdi>{{ i18n.formatPrice(-coupon.discount) }}</bdi>
+              </p>
+              <p class="line subtotal">
+                <span>{{ t('cart.afterDiscount') }}</span>
+                <bdi>{{ i18n.formatPrice(cart.subtotal - coupon.discount) }}</bdi>
+              </p>
+            }
+          }
         </div>
+        <app-coupon-box [coupon]="cart.coupon" />
         <p class="soft">{{ t('cart.shippingLater') }}</p>
         @if (cart.canCheckout) {
           <a pButton routerLink="/checkout">{{ t('cart.checkout') }}</a>

@@ -40,7 +40,7 @@
   <div class="columns">
     <section class="box" aria-labelledby="price-heading">
       <h2 id="price-heading">{{ t('order.price') }}</h2>
-      <app-price-breakdown [price]="details" />
+      <app-price-breakdown [price]="details" [coupon]="details.couponCode" />
       <p class="soft">{{ t(`order.payment.${details.paymentMethod}`) }}</p>
     </section>
 
