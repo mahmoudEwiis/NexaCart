@@ -247,6 +247,11 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<string>("LogoKey")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -299,6 +304,11 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("int");
+
+                    b.Property<string>("ImageKey")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -402,6 +412,40 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_Products_Slug");
 
                     b.ToTable("Products", (string)null);
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Catalog.ProductImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex(new[] { "ProductId" }, "IX_ProductImages_ProductId_Primary")
+                        .IsUnique()
+                        .HasFilter("[IsPrimary] = 1");
+
+                    b.ToTable("ProductImages", (string)null);
                 });
 
             modelBuilder.Entity("NexaCart.Domain.Catalog.ProductVariant", b =>
@@ -1202,6 +1246,15 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("NexaCart.Domain.Catalog.ProductImage", b =>
+                {
+                    b.HasOne("NexaCart.Domain.Catalog.Product", null)
+                        .WithMany("Images")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("NexaCart.Domain.Catalog.ProductVariant", b =>
                 {
                     b.HasOne("NexaCart.Domain.Catalog.Product", null)
@@ -1286,6 +1339,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Catalog.Product", b =>
                 {
+                    b.Navigation("Images");
+
                     b.Navigation("Variants");
                 });
 

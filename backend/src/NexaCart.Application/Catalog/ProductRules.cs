@@ -13,6 +13,7 @@ public static class ProductRules
     public const int MaxCategories = 20;
     public const int MaxVariants = 100;
     public const int MaxAttributes = 3;
+    public const int MaxImages = 10;
     public const decimal MaxPrice = 9_999_999.99m;
 
     /// <summary>Letters and digits, separated by single hyphens, dots or underscores.</summary>

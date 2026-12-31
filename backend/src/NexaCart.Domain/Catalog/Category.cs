@@ -15,6 +15,10 @@ public sealed class Category : IAuditable
     public required string Slug { get; set; }
     public string? Description { get; set; }
     public string? DescriptionAr { get; set; }
+
+    /// <summary>Where the image is stored, without the address of the storage.</summary>
+    public string? ImageKey { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     /// <summary>Lower numbers come first among the categories with the same parent.</summary>

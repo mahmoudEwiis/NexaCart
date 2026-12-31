@@ -10,6 +10,10 @@ public sealed class Brand : IAuditable
     public required string Slug { get; set; }
     public string? Description { get; set; }
     public string? DescriptionAr { get; set; }
+
+    /// <summary>Where the logo is stored, without the address of the storage.</summary>
+    public string? LogoKey { get; set; }
+
     public bool IsActive { get; set; } = true;
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }

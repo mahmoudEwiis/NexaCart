@@ -1,4 +1,5 @@
 using FluentValidation;
+using NexaCart.Application.Images;
 
 namespace NexaCart.Application.Catalog;
 
@@ -30,6 +31,7 @@ public sealed record CategoryResponse(
     string Slug,
     string? Description,
     string? DescriptionAr,
+    ImageResponse? Image,
     IReadOnlyList<CategoryResponse> Children);
 
 public sealed record AdminCategoryResponse(
@@ -39,6 +41,7 @@ public sealed record AdminCategoryResponse(
     string Slug,
     string? Description,
     string? DescriptionAr,
+    ImageResponse? Image,
     int? ParentId,
     int DisplayOrder,
     bool IsActive,

@@ -13,6 +13,7 @@ using NexaCart.Infrastructure.Auditing;
 using NexaCart.Infrastructure.Catalog;
 using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Identity;
+using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Interceptors;
 using NexaCart.Infrastructure.Shipping;
@@ -76,6 +77,14 @@ public static class DependencyInjection
         services.AddScoped<IBrandService, BrandService>();
         services.AddScoped<IProductAttributeService, ProductAttributeService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IProductImageService, ProductImageService>();
+
+        services.AddOptions<ImageOptions>()
+            .Bind(configuration.GetSection(ImageOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddSingleton<ImageStore>();
 
         services.Configure<SuperAdminOptions>(configuration.GetSection(SuperAdminOptions.SectionName));
         services.AddHostedService<SuperAdminSeeder>();

@@ -1,5 +1,8 @@
 {
   "/api": {
     "target": "http://localhost:5100"
+  },
+  "/uploads": {
+    "target": "http://localhost:5100"
   }
 }

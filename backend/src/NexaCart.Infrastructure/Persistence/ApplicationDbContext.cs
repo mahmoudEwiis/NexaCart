@@ -29,6 +29,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
 
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+
     public DbSet<AttributeDefinition> ProductAttributes => Set<AttributeDefinition>();
 
     protected override void OnModelCreating(ModelBuilder builder)

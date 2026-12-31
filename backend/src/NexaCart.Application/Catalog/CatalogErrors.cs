@@ -48,6 +48,14 @@ public static class CatalogErrors
     public static ConflictException CatalogChanged(Exception innerException) => new(
         "catalog_changed", "A brand, category or attribute was just deleted. Load the product again", innerException);
 
+    public static NotFoundException ImageNotFound() => new("image_not_found", "The image was not found");
+
+    public static BusinessRuleException TooManyImages() =>
+        new("too_many_images", $"A product can have up to {ProductRules.MaxImages} images");
+
+    public static ConflictException ImagesChanged() =>
+        new("images_changed", "The images were changed meanwhile. Load the product again");
+
     // A request that refers to something unknown breaks a rule: the address itself was found.
     public static BusinessRuleException UnknownBrand() => new("brand_not_found", "The brand was not found");
 

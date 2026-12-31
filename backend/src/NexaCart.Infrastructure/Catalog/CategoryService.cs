@@ -2,28 +2,16 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Catalog;
+using NexaCart.Application.Images;
 using NexaCart.Domain.Catalog;
+using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
 
 namespace NexaCart.Infrastructure.Catalog;
 
-internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit) : ICategoryService
+internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, ImageStore images) : ICategoryService
 {
-    private static readonly Expression<Func<Category, AdminCategoryResponse>> ToResponse =
-        category => new AdminCategoryResponse(
-            category.Id,
-            category.Name,
-            category.NameAr,
-            category.Slug,
-            category.Description,
-            category.DescriptionAr,
-            category.ParentId,
-            category.DisplayOrder,
-            category.IsActive,
-            category.CreatedAt,
-            category.UpdatedAt);
-
     public async Task<IReadOnlyList<CategoryResponse>> GetTreeAsync(CancellationToken cancellationToken)
     {
         var categories = await InDisplayOrder().Where(category => category.IsActive).ToListAsync(cancellationToken);
@@ -40,15 +28,16 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit) 
                 category.Slug,
                 category.Description,
                 category.DescriptionAr,
+                ImageResponse.From(images.BaseUrl, category.ImageKey),
                 Below(category.Id)))
         ];
     }
 
     public async Task<IReadOnlyList<AdminCategoryResponse>> GetAllAsync(CancellationToken cancellationToken) =>
-        await InDisplayOrder().Select(ToResponse).ToListAsync(cancellationToken);
+        await InDisplayOrder().Select(ToResponse(images.BaseUrl)).ToListAsync(cancellationToken);
 
     public async Task<AdminCategoryResponse> GetAsync(int id, CancellationToken cancellationToken) =>
-        await db.Categories.Where(category => category.Id == id).Select(ToResponse)
+        await db.Categories.Where(category => category.Id == id).Select(ToResponse(images.BaseUrl))
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.CategoryNotFound();
 
@@ -92,8 +81,34 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit) 
         return await GetAsync(id, cancellationToken);
     }
 
-    public Task DeleteAsync(int id, CancellationToken cancellationToken) =>
-        ChangeAsync(async ct =>
+    public async Task<AdminCategoryResponse> SetImageAsync(
+        int id, ImageUpload upload, CancellationToken cancellationToken)
+    {
+        var category = await FindAsync(id, cancellationToken);
+        var oldKey = category.ImageKey;
+        await images.AddAsync("categories", upload, key =>
+        {
+            category.ImageKey = key;
+            return db.SaveChangesAsync(cancellationToken);
+        }, cancellationToken);
+        await images.RemoveAsync(oldKey);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public async Task<AdminCategoryResponse> RemoveImageAsync(int id, CancellationToken cancellationToken)
+    {
+        var category = await FindAsync(id, cancellationToken);
+        var oldKey = category.ImageKey;
+        category.ImageKey = null;
+        await db.SaveChangesAsync(cancellationToken);
+        await images.RemoveAsync(oldKey);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        string? imageKey = null;
+        await ChangeAsync(async ct =>
         {
             var category = await FindAsync(id, ct);
             if (await db.Categories.AnyAsync(child => child.ParentId == id, ct))
@@ -106,10 +121,28 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit) 
                 throw CatalogErrors.CategoryHasProducts();
             }
 
+            imageKey = category.ImageKey;
             db.Categories.Remove(category);
             audit.Record(AuditActions.CategoryDeleted, "Category", id, new { category.Name, category.Slug });
             return await db.SaveChangesAsync(ct);
         }, cancellationToken);
+        await images.RemoveAsync(imageKey);
+    }
+
+    private static Expression<Func<Category, AdminCategoryResponse>> ToResponse(string baseUrl) =>
+        category => new AdminCategoryResponse(
+            category.Id,
+            category.Name,
+            category.NameAr,
+            category.Slug,
+            category.Description,
+            category.DescriptionAr,
+            ImageResponse.From(baseUrl, category.ImageKey),
+            category.ParentId,
+            category.DisplayOrder,
+            category.IsActive,
+            category.CreatedAt,
+            category.UpdatedAt);
 
     private static void Apply(CategoryRequest request, Category category)
     {

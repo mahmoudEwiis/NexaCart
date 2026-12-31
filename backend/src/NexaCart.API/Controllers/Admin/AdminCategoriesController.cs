@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using NexaCart.API.Authorization;
+using NexaCart.API.Common;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Users;
@@ -46,6 +47,23 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Update(int id, CategoryRequest request, CancellationToken cancellationToken) =>
         Success(await categories.UpdateAsync(id, request, cancellationToken), "The category was saved");
+
+    /// <summary>Replaces the image. It can be a JPEG, PNG or WebP image of up to 10 MB.</summary>
+    [HttpPut("{id:int}/image")]
+    [ImageUpload]
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetImage(int id, IFormFile? file, CancellationToken cancellationToken) =>
+        Success(await categories.SetImageAsync(id, file.ToImageUpload(), cancellationToken), "The image was saved");
+
+    /// <summary>Removes the image.</summary>
+    [HttpDelete("{id:int}/image")]
+    [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveImage(int id, CancellationToken cancellationToken) =>
+        Success(await categories.RemoveImageAsync(id, cancellationToken), "The image was removed");
 
     /// <summary>Deletes a category that has no subcategories or products.</summary>
     [HttpDelete("{id:int}")]

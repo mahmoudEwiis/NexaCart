@@ -1,3 +1,5 @@
+using NexaCart.Application.Images;
+
 namespace NexaCart.Application.Catalog;
 
 public interface ICategoryService
@@ -13,6 +15,11 @@ public interface ICategoryService
     Task<AdminCategoryResponse> CreateAsync(CategoryRequest request, CancellationToken cancellationToken);
 
     Task<AdminCategoryResponse> UpdateAsync(int id, CategoryRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Replaces the image, if there is one.</summary>
+    Task<AdminCategoryResponse> SetImageAsync(int id, ImageUpload upload, CancellationToken cancellationToken);
+
+    Task<AdminCategoryResponse> RemoveImageAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>Only deletes a category without subcategories or products.</summary>
     Task DeleteAsync(int id, CancellationToken cancellationToken);

@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using NexaCart.API.Authorization;
+using NexaCart.API.Common;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Users;
@@ -44,6 +45,23 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(int id, BrandRequest request, CancellationToken cancellationToken) =>
         Success(await brands.UpdateAsync(id, request, cancellationToken), "The brand was saved");
+
+    /// <summary>Replaces the logo. It can be a JPEG, PNG or WebP image of up to 10 MB.</summary>
+    [HttpPut("{id:int}/logo")]
+    [ImageUpload]
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetLogo(int id, IFormFile? file, CancellationToken cancellationToken) =>
+        Success(await brands.SetLogoAsync(id, file.ToImageUpload(), cancellationToken), "The logo was saved");
+
+    /// <summary>Removes the logo.</summary>
+    [HttpDelete("{id:int}/logo")]
+    [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveLogo(int id, CancellationToken cancellationToken) =>
+        Success(await brands.RemoveLogoAsync(id, cancellationToken), "The logo was removed");
 
     /// <summary>Deletes a brand that has no products.</summary>
     [HttpDelete("{id:int}")]

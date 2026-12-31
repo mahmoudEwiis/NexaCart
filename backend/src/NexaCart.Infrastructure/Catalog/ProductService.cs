@@ -3,18 +3,21 @@ using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
+using NexaCart.Application.Images;
 using NexaCart.Domain.Catalog;
+using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
 
 namespace NexaCart.Infrastructure.Catalog;
 
-internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit) : IProductService
+internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, ImageStore images) : IProductService
 {
     public async Task<PagedResult<AdminProductSummary>> GetAllAsync(
         AdminProductQuery query, CancellationToken cancellationToken)
     {
         var products = await FilterAsync(query, cancellationToken);
+        var baseUrl = images.BaseUrl;
         var totalCount = await products.CountAsync(cancellationToken);
         var page = await products
             .OrderByDescending(product => product.Id)
@@ -25,6 +28,9 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit) :
                 product.Name,
                 product.NameAr,
                 product.Slug,
+                ImageResponse.From(
+                    baseUrl,
+                    product.Images.Where(image => image.IsPrimary).Select(image => image.ImageKey).FirstOrDefault()),
                 db.Brands
                     .Where(brand => brand.Id == product.BrandId)
                     .Select(brand => new CatalogReference(brand.Id, brand.Name, brand.NameAr))
@@ -44,7 +50,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit) :
     public async Task<AdminProductResponse> GetAsync(int id, CancellationToken cancellationToken) =>
         await db.Products
             .Where(product => product.Id == id)
-            .Select(ToResponse())
+            .Select(ToResponse(images.BaseUrl))
             .AsSplitQuery()
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.ProductNotFound();
@@ -107,10 +113,16 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit) :
         return await GetAsync(id, cancellationToken);
     }
 
-    public Task DeleteAsync(int id, CancellationToken cancellationToken) =>
-        SaveAsync(async ct =>
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        List<string> imageKeys = [];
+        await SaveAsync(async ct =>
         {
             var product = await FindAsync(id, ct);
+            imageKeys = await db.ProductImages
+                .Where(image => image.ProductId == id)
+                .Select(image => image.ImageKey)
+                .ToListAsync(ct);
             db.Products.Remove(product);
             audit.Record(AuditActions.ProductDeleted, "Product", id, new
             {
@@ -120,8 +132,10 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit) :
             });
             return await db.SaveChangesAsync(ct);
         }, cancellationToken);
+        await images.RemoveAsync(imageKeys);
+    }
 
-    private Expression<Func<Product, AdminProductResponse>> ToResponse() => product => new AdminProductResponse(
+    private Expression<Func<Product, AdminProductResponse>> ToResponse(string baseUrl) => product => new AdminProductResponse(
         product.Id,
         product.Name,
         product.NameAr,
@@ -163,6 +177,12 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit) :
                         pair.value.Value,
                         pair.value.ValueAr))
                     .ToList()))
+            .ToList(),
+        product.Images
+            .OrderBy(image => image.DisplayOrder)
+            .ThenBy(image => image.Id)
+            .Select(image => new ProductImageResponse(
+                image.Id, ImageResponse.From(baseUrl, image.ImageKey)!, image.IsPrimary))
             .ToList(),
         product.CreatedAt,
         product.UpdatedAt,

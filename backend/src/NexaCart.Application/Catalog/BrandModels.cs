@@ -1,3 +1,5 @@
+using NexaCart.Application.Images;
+
 namespace NexaCart.Application.Catalog;
 
 /// <summary>Without a slug, a new brand gets one from its name, and an existing one keeps its own.</summary>
@@ -13,7 +15,7 @@ public sealed class BrandRequestValidator : CatalogItemRequestValidator<BrandReq
 
 /// <summary>What customers see. The Arabic texts are null until someone writes them.</summary>
 public sealed record BrandResponse(
-    int Id, string Name, string? NameAr, string Slug, string? Description, string? DescriptionAr);
+    int Id, string Name, string? NameAr, string Slug, string? Description, string? DescriptionAr, ImageResponse? Logo);
 
 public sealed record AdminBrandResponse(
     int Id,
@@ -22,6 +24,7 @@ public sealed record AdminBrandResponse(
     string Slug,
     string? Description,
     string? DescriptionAr,
+    ImageResponse? Logo,
     bool IsActive,
     DateTimeOffset CreatedAt,
     DateTimeOffset? UpdatedAt);

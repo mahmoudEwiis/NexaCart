@@ -1,5 +1,6 @@
 using FluentValidation;
 using NexaCart.Application.Common.Models;
+using NexaCart.Application.Images;
 
 namespace NexaCart.Application.Catalog;
 
@@ -162,6 +163,7 @@ public sealed record AdminProductSummary(
     string Name,
     string? NameAr,
     string Slug,
+    ImageResponse? Image,
     CatalogReference? Brand,
     bool IsActive,
     bool IsPublished,
@@ -186,6 +188,7 @@ public sealed record AdminProductResponse(
     bool IsActive,
     bool IsPublished,
     IReadOnlyList<AdminVariantResponse> Variants,
+    IReadOnlyList<ProductImageResponse> Images,
     DateTimeOffset CreatedAt,
     DateTimeOffset? UpdatedAt,
     byte[] Version);

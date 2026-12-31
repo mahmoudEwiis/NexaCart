@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API for managing categories, brands and products. Product images and the store pages come next, then the inventory, cart, orders and payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API for managing categories, brands, products and their images. The store pages come next, then the inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -201,6 +201,23 @@ During development, emails are written to `backend/src/NexaCart.API/emails` as `
 - All variants of a product have the same attributes, and each combination of values appears once.
 - A new product is hidden until it is published. An archived one (`isActive: false`) is kept but no longer sold.
 - Saving a product needs the `version` that was read. If someone else saved it since, the answer is `409 product_changed`.
+
+### Images
+
+A product has up to 10 images, one of them primary. A category has one image, and a brand has a logo. Send the file as `file` in a `multipart/form-data` request:
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/v1/admin/products/{id}/images` | Add an image |
+| `PUT /api/v1/admin/products/{id}/images/{imageId}/primary` | Choose the primary image |
+| `PUT /api/v1/admin/products/{id}/images/order` | Arrange the images |
+| `DELETE /api/v1/admin/products/{id}/images/{imageId}` | Delete an image |
+| `PUT` or `DELETE /api/v1/admin/categories/{id}/image` | Replace or remove the image of a category |
+| `PUT` or `DELETE /api/v1/admin/brands/{id}/logo` | Replace or remove the logo of a brand |
+
+- JPEG, PNG and WebP files are accepted, up to 10 MB and 25 megapixels. The content is checked, not the file name.
+- Every image is drawn again and saved as WebP in two sizes, up to 1600 and 400 pixels. Hidden data, such as where a photo was taken, is not kept.
+- During development the files are in `backend/src/NexaCart.API/uploads`. Elsewhere, set `Images__Directory` to a folder that survives a new release.
 
 ## API responses
 

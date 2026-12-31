@@ -26,6 +26,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.GetEnvironmentVariable("NEXACART_TEST_CONNECTION")
         ?? @"Server=.\SQLEXPRESS;Database=NexaCartDb_Tests;Trusted_Connection=True;TrustServerCertificate=True";
 
+    private readonly DirectoryInfo _uploads = Directory.CreateTempSubdirectory("nexacart-tests-");
+
     public SentEmails Emails { get; } = new();
 
     public async ValueTask InitializeAsync()
@@ -43,6 +45,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await db.Database.MigrateAsync();
     }
 
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        _uploads.Delete(recursive: true);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -55,6 +63,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Email:WebBaseUrl", "http://localhost:4300");
         builder.UseSetting("Email:PickupDirectory", "unused");
         builder.UseSetting("Email:LinkCooldownSeconds", "0");
+        builder.UseSetting("Images:Directory", _uploads.FullName);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailSender>(Emails);

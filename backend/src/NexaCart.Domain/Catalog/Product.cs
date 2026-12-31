@@ -37,6 +37,8 @@ public sealed class Product : IAuditable
     /// <summary>At least one. A product without choices has a single variant without attributes.</summary>
     public List<ProductVariant> Variants { get; } = [];
 
+    public List<ProductImage> Images { get; } = [];
+
     /// <summary>Throws when customers couldn't tell the variants apart, or couldn't buy a published product.</summary>
     public void EnsureVariantsAreValid()
     {

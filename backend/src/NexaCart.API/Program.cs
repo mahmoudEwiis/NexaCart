@@ -1,4 +1,5 @@
 using NexaCart.API;
+using NexaCart.API.Common;
 using NexaCart.Application;
 using NexaCart.Infrastructure;
 using Serilog;
@@ -35,6 +36,7 @@ else
     app.UseHttpsRedirection();
 }
 
+app.UseUploadedImages();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

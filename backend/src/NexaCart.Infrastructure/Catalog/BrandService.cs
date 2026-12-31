@@ -2,38 +2,38 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Catalog;
+using NexaCart.Application.Images;
 using NexaCart.Domain.Catalog;
+using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
 
 namespace NexaCart.Infrastructure.Catalog;
 
-internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit) : IBrandService
+internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit, ImageStore images) : IBrandService
 {
-    private static readonly Expression<Func<Brand, AdminBrandResponse>> ToResponse = brand => new AdminBrandResponse(
-        brand.Id,
-        brand.Name,
-        brand.NameAr,
-        brand.Slug,
-        brand.Description,
-        brand.DescriptionAr,
-        brand.IsActive,
-        brand.CreatedAt,
-        brand.UpdatedAt);
-
-    public async Task<IReadOnlyList<BrandResponse>> GetActiveAsync(CancellationToken cancellationToken) =>
-        await db.Brands
+    public async Task<IReadOnlyList<BrandResponse>> GetActiveAsync(CancellationToken cancellationToken)
+    {
+        var baseUrl = images.BaseUrl;
+        return await db.Brands
             .Where(brand => brand.IsActive)
             .OrderBy(brand => brand.Name)
             .Select(brand => new BrandResponse(
-                brand.Id, brand.Name, brand.NameAr, brand.Slug, brand.Description, brand.DescriptionAr))
+                brand.Id,
+                brand.Name,
+                brand.NameAr,
+                brand.Slug,
+                brand.Description,
+                brand.DescriptionAr,
+                ImageResponse.From(baseUrl, brand.LogoKey)))
             .ToListAsync(cancellationToken);
+    }
 
     public async Task<IReadOnlyList<AdminBrandResponse>> GetAllAsync(CancellationToken cancellationToken) =>
-        await db.Brands.OrderBy(brand => brand.Name).Select(ToResponse).ToListAsync(cancellationToken);
+        await db.Brands.OrderBy(brand => brand.Name).Select(ToResponse(images.BaseUrl)).ToListAsync(cancellationToken);
 
     public async Task<AdminBrandResponse> GetAsync(int id, CancellationToken cancellationToken) =>
-        await db.Brands.Where(brand => brand.Id == id).Select(ToResponse).SingleOrDefaultAsync(cancellationToken)
+        await db.Brands.Where(brand => brand.Id == id).Select(ToResponse(images.BaseUrl)).SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.BrandNotFound();
 
     public async Task<AdminBrandResponse> CreateAsync(BrandRequest request, CancellationToken cancellationToken)
@@ -66,6 +66,30 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit) : I
         return await GetAsync(id, cancellationToken);
     }
 
+    public async Task<AdminBrandResponse> SetLogoAsync(
+        int id, ImageUpload upload, CancellationToken cancellationToken)
+    {
+        var brand = await FindAsync(id, cancellationToken);
+        var oldKey = brand.LogoKey;
+        await images.AddAsync("brands", upload, key =>
+        {
+            brand.LogoKey = key;
+            return db.SaveChangesAsync(cancellationToken);
+        }, cancellationToken);
+        await images.RemoveAsync(oldKey);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public async Task<AdminBrandResponse> RemoveLogoAsync(int id, CancellationToken cancellationToken)
+    {
+        var brand = await FindAsync(id, cancellationToken);
+        var oldKey = brand.LogoKey;
+        brand.LogoKey = null;
+        await db.SaveChangesAsync(cancellationToken);
+        await images.RemoveAsync(oldKey);
+        return await GetAsync(id, cancellationToken);
+    }
+
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var brand = await FindAsync(id, cancellationToken);
@@ -79,7 +103,22 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit) : I
         {
             throw CatalogErrors.BrandHasProducts(exception);
         }
+
+        await images.RemoveAsync(brand.LogoKey);
     }
+
+    private static Expression<Func<Brand, AdminBrandResponse>> ToResponse(string baseUrl) =>
+        brand => new AdminBrandResponse(
+            brand.Id,
+            brand.Name,
+            brand.NameAr,
+            brand.Slug,
+            brand.Description,
+            brand.DescriptionAr,
+            ImageResponse.From(baseUrl, brand.LogoKey),
+            brand.IsActive,
+            brand.CreatedAt,
+            brand.UpdatedAt);
 
     private static void Apply(BrandRequest request, Brand brand)
     {

@@ -1,3 +1,5 @@
+using NexaCart.Application.Images;
+
 namespace NexaCart.Application.Catalog;
 
 public interface IBrandService
@@ -13,6 +15,11 @@ public interface IBrandService
     Task<AdminBrandResponse> CreateAsync(BrandRequest request, CancellationToken cancellationToken);
 
     Task<AdminBrandResponse> UpdateAsync(int id, BrandRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Replaces the logo, if there is one.</summary>
+    Task<AdminBrandResponse> SetLogoAsync(int id, ImageUpload upload, CancellationToken cancellationToken);
+
+    Task<AdminBrandResponse> RemoveLogoAsync(int id, CancellationToken cancellationToken);
 
     /// <summary>Only deletes a brand without products.</summary>
     Task DeleteAsync(int id, CancellationToken cancellationToken);
