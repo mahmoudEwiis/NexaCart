@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. They review the products they received, and employees decide which reviews are in the store. Customers are told in the store and by email when the status of an order changes. Employees find customers, see their orders and activate or deactivate their accounts. Managers invite employees and decide with roles what they may do. The dashboard shows the revenue, the orders, the stock and the best-selling products. A real payment provider is still missing.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. They review the products they received, and employees decide which reviews are in the store. Customers are told in the store and by email when the status of an order changes. Employees find customers, see their orders and activate or deactivate their accounts. Managers invite employees and decide with roles what they may do. The dashboard shows the revenue, the orders, the stock and the best-selling products, and reports can be downloaded as Excel files. A real payment provider is still missing.
 
 | Part | Built with |
 |---|---|
@@ -317,6 +317,29 @@ A product has up to 10 images, one of them primary. A category has one image, an
 - Completed, cancelled and returned orders are those of the orders that were placed in these days.
 - Best-selling products leave out cancelled, refused and unpaid online orders, and the pieces that came back.
 - A day starts at midnight in Egypt.
+
+## Reports
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/admin/reports/{type}` | A page of a report, with the totals of all pages |
+| `GET /api/v1/admin/reports/{type}/excel` | The whole report as an Excel file |
+
+The query takes `from` and `to` (at most 366 days, the last 30 without them), `language` (`en` or `ar`), `page` and `pageSize`.
+
+| Type | What it shows | Permission |
+|---|---|---|
+| `sales` | The money and the new orders of every day | `reports.sales` |
+| `orders` | Every order that was placed | `reports.sales` |
+| `products` | What was sold and what came back | `reports.products` |
+| `customers` | Who ordered, and what they paid | `reports.sales` and `customers.read` |
+| `coupons` | How often each coupon was used, and its discounts | `reports.sales` |
+| `inventory` | The stock as it is now | `reports.inventory` |
+
+- The rules are those of the dashboard, so the same days give the same numbers.
+- The amount of a product has the discounts and the returned pieces taken off. Delivery isn't in it.
+- The value of the stock uses today's selling prices, because the store doesn't keep what it paid.
+- Every download is written to the audit log.
 
 ## Notifications
 

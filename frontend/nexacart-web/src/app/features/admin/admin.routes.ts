@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { permissionGuard, signedInGuard } from '../../core/auth/guards/auth.guards';
 import { ADMIN_NAVIGATION } from '../../core/navigation/admin-navigation';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
-import { comingSoon } from '../../shared/pages/coming-soon/coming-soon.routes';
 import { brandRoutes, categoryRoutes, productRoutes } from './catalog/catalog.routes';
 import { couponRoutes } from './coupons/coupons.routes';
 import { customerRoutes } from './customers/customers.routes';
@@ -10,12 +9,13 @@ import { dashboardRoutes } from './dashboard/dashboard.routes';
 import { employeeRoutes } from './employees/employees.routes';
 import { inventoryRoutes } from './inventory/inventory.routes';
 import { orderRoutes } from './orders/orders.routes';
+import { reportRoutes } from './reports/reports.routes';
 import { returnRoutes } from './returns/returns.routes';
 import { reviewRoutes } from './reviews/reviews.routes';
 import { roleRoutes } from './roles/roles.routes';
 import { settingsRoutes } from './settings/settings.routes';
 
-/** The pages that are built, by their path in the menu. */
+/** The pages of the menu, by their path. */
 const PAGES: Readonly<Record<string, Routes>> = {
   dashboard: dashboardRoutes,
   products: productRoutes,
@@ -27,6 +27,7 @@ const PAGES: Readonly<Record<string, Routes>> = {
   customers: customerRoutes,
   coupons: couponRoutes,
   reviews: reviewRoutes,
+  reports: reportRoutes,
   users: employeeRoutes,
   roles: roleRoutes,
   settings: settingsRoutes,
@@ -53,9 +54,8 @@ export const adminRoutes: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
           ...ADMIN_NAVIGATION.flatMap((group) => group.items).map((item) => ({
-            ...(item.path in PAGES
-              ? { path: item.path, children: PAGES[item.path] }
-              : comingSoon(item.path, item.label)),
+            path: item.path,
+            children: PAGES[item.path],
             canActivate: [permissionGuard(...item.permissions)],
           })),
           {

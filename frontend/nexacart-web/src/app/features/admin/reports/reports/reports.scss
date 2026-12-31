@@ -1,0 +1,55 @@
+section {
+  grid-template-columns: minmax(0, 1fr);
+  transition: opacity 0.15s;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.text {
+  text-align: start;
+}
+
+/* Long names must leave room for the numbers. */
+tbody th,
+tbody .text {
+  min-inline-size: 8rem;
+  max-inline-size: 16rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+tfoot {
+  font-weight: 600;
+
+  th,
+  td {
+    border-block-start: 1px solid var(--line-strong);
+  }
+}
+
+.period-error {
+  color: var(--danger);
+
+  /* Takes no room, but stays on the page for screen readers. */
+  &:empty {
+    position: absolute;
+  }
+}
+
+@media (max-width: 30rem) {
+  tbody th,
+  tbody .text {
+    min-inline-size: 7rem;
+    max-inline-size: 9rem;
+  }
+}

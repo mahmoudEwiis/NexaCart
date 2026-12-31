@@ -19,6 +19,7 @@ public static class AuditActions
     public const string PaymentRefunded = "payment.refunded";
     public const string PasswordReset = "password.reset";
     public const string ProductDeleted = "product.deleted";
+    public const string ReportExported = "report.exported";
     public const string ReturnApproved = "return.approved";
     public const string ReturnReceived = "return.received";
     public const string ReturnRejected = "return.rejected";

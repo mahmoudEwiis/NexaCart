@@ -123,6 +123,7 @@ public static class DependencyInjection
         services.AddScoped<ICustomerAdminService, CustomerAdminService>();
         services.AddScoped<SalesReader>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IReportService, ReportService>();
         services.AddScoped<Managers>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IRoleService, RoleService>();

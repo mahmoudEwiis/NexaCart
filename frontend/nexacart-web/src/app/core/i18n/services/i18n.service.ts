@@ -66,6 +66,10 @@ export class I18nService {
     }).format(value);
   }
 
+  formatNumber(value: number): string {
+    return new Intl.NumberFormat(LOCALES[this.language()]).format(value);
+  }
+
   /** Long numbers are shortened, such as 12.5K. */
   formatAmount(value: number): string {
     return new Intl.NumberFormat(LOCALES[this.language()], {

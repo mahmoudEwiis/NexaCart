@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using NexaCart.Application.Common;
+using NexaCart.Application.Catalog;
 using NexaCart.Application.Insights;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Users;
@@ -18,37 +18,37 @@ internal sealed class DashboardService(
     public async Task<DashboardResponse> GetAsync(
         DashboardQuery query, IReadOnlyList<string> permissions, CancellationToken cancellationToken)
     {
-        var to = EgyptTime.DayOf(clock.GetUtcNow());
-        var from = to.AddDays(1 - query.Days);
+        var period = Period.Last(query.Days, clock.GetUtcNow());
         var seesOrders = permissions.Contains(Permissions.OrdersRead);
 
         return new DashboardResponse(
-            from,
-            to,
+            period.From,
+            period.To,
             permissions.Contains(Permissions.SalesReportsRead)
-                ? await GetSalesAsync(from, to, cancellationToken)
+                ? await GetSalesAsync(period, cancellationToken)
                 : null,
-            seesOrders ? await CountOrdersAsync(from, cancellationToken) : null,
+            seesOrders ? await CountOrdersAsync(period, cancellationToken) : null,
             seesOrders
                 ? (await orders.GetAllAsync(
                     new AdminOrdersQuery { PageSize = RecentOrderCount }, cancellationToken)).Items
                 : null,
             permissions.Contains(Permissions.CustomersRead)
-                ? await CountCustomersAsync(from, cancellationToken)
+                ? await CountCustomersAsync(period, cancellationToken)
                 : null,
             permissions.Contains(Permissions.ProductsRead)
                 ? await db.Products.CountAsync(product => product.IsActive && product.IsPublished, cancellationToken)
                 : null,
             permissions.Contains(Permissions.InventoryRead) ? await CountStockAsync(cancellationToken) : null,
             permissions.Contains(Permissions.ProductReportsRead)
-                ? await sales.GetTopProductsAsync(from, to, TopProductCount, cancellationToken)
+                ? await GetTopProductsAsync(period, cancellationToken)
                 : null);
     }
 
-    private async Task<SalesFigures> GetSalesAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    private async Task<SalesFigures> GetSalesAsync(Period period, CancellationToken cancellationToken)
     {
-        var count = to.DayNumber - from.DayNumber + 1;
-        var days = await sales.GetDaysAsync(from.AddDays(-count), to, cancellationToken);
+        var count = period.DayCount;
+        var days = await sales.GetDaysAsync(
+            period with { From = period.From.AddDays(-count) }, cancellationToken);
         var shown = days.Skip(count).ToList();
         return new SalesFigures(
             shown.Sum(day => day.Revenue),
@@ -58,11 +58,9 @@ internal sealed class DashboardService(
             shown);
     }
 
-    private async Task<OrderFigures> CountOrdersAsync(DateOnly from, CancellationToken cancellationToken)
+    private async Task<OrderFigures> CountOrdersAsync(Period period, CancellationToken cancellationToken)
     {
-        var start = EgyptTime.StartOf(from);
-        var counts = await db.Orders
-            .Where(order => order.CreatedAt >= start)
+        var counts = await sales.Placed(period)
             .GroupBy(order => order.Status)
             .Select(group => new { Status = group.Key, Count = group.Count() })
             .ToDictionaryAsync(group => group.Status, group => group.Count, cancellationToken);
@@ -75,13 +73,28 @@ internal sealed class DashboardService(
             await db.Orders.CountAsync(order => order.Status == OrderStatus.Pending, cancellationToken));
     }
 
-    private async Task<CustomerFigures> CountCustomersAsync(DateOnly from, CancellationToken cancellationToken)
+    private async Task<CustomerFigures> CountCustomersAsync(Period period, CancellationToken cancellationToken)
     {
-        var start = EgyptTime.StartOf(from);
+        var start = period.Start;
         return new CustomerFigures(
             await db.Customers().CountAsync(cancellationToken),
             await db.Customers().CountAsync(user => user.CreatedAt >= start, cancellationToken));
     }
+
+    private async Task<IReadOnlyList<SoldProduct>> GetTopProductsAsync(
+        Period period, CancellationToken cancellationToken) =>
+        await sales.Products(period)
+            .Where(row => row.Quantity > 0)
+            .Join(
+                db.Products,
+                row => row.ProductId,
+                product => product.Id,
+                (row, product) => new { product.Id, product.Name, product.NameAr, row.Quantity })
+            .OrderByDescending(row => row.Quantity)
+            .ThenBy(row => row.Id)
+            .Take(TopProductCount)
+            .Select(row => new SoldProduct(new CatalogReference(row.Id, row.Name, row.NameAr), row.Quantity))
+            .ToListAsync(cancellationToken);
 
     /// <summary>The same variants as in the list of what is running low.</summary>
     private async Task<StockFigures> CountStockAsync(CancellationToken cancellationToken)

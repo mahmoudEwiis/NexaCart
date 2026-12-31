@@ -14,7 +14,7 @@ import { scaleOf } from './scale';
 @Component({
   selector: 'app-sales-chart',
   templateUrl: './sales-chart.html',
-  styleUrl: './sales-chart.scss',
+  styleUrls: ['../../../../shared/styles/table.scss', './sales-chart.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SalesChart {

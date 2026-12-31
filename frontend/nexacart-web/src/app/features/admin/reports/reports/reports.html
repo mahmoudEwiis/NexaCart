@@ -1,0 +1,123 @@
+<h1 #heading tabindex="-1">{{ t('admin.reports') }}</h1>
+
+<nav class="views" [attr.aria-label]="t('admin.reports')">
+  @for (type of types(); track type) {
+    <a
+      pButton
+      [text]="true"
+      routerLink="."
+      [queryParams]="{ type, from: period().from, to: period().to }"
+      [attr.aria-current]="type === shownType() ? 'page' : null"
+      >{{ t(`reports.${type}`) }}</a
+    >
+  }
+</nav>
+
+@if (shownType(); as type) {
+  <p class="soft">{{ t(`reports.${type}.hint`) }}</p>
+
+  @if (type !== 'inventory') {
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-text-field
+        name="from"
+        type="date"
+        label="inventory.from"
+        [control]="form.controls.from"
+      />
+      <app-text-field name="to" type="date" label="inventory.to" [control]="form.controls.to" />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('reports.show') }}</button>
+      </div>
+    </form>
+    <p
+      class="period-error"
+      role="alert"
+      [textContent]="periodError() ? t('reports.period.invalid', { count: maxDays }) : ''"
+    ></p>
+  }
+
+  @if (report.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="report.reload()" />
+  } @else if (shown(); as shown) {
+    <section [class.loading]="report.isLoading()" [attr.aria-busy]="report.isLoading()">
+      <div class="header">
+        <p class="soft" role="status">
+          @if (shown.from && shown.to) {
+            {{
+              t('dashboard.fromTo', {
+                from: i18n.formatDate(shown.from),
+                to: i18n.formatDate(shown.to),
+              })
+            }}
+            ·
+          }
+          {{ t('reports.count', { count: shown.rows.totalCount }) }}
+        </p>
+        <button
+          pButton
+          type="button"
+          severity="secondary"
+          [loading]="exporting()"
+          (click)="export()"
+        >
+          <i class="pi pi-download" aria-hidden="true"></i>
+          {{ t('reports.export') }}
+        </button>
+      </div>
+      @if (exportError(); as key) {
+        <p class="alert" role="alert">{{ t(key) }}</p>
+      }
+
+      @if (shown.rows.items.length > 0) {
+        <div class="table" role="region" tabindex="0" [attr.aria-label]="shown.title">
+          <table>
+            <thead>
+              <tr>
+                @for (column of shown.columns; track $index) {
+                  <th scope="col" [class.text]="column.type === 'Text'">{{ column.title }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of shown.rows.items; track $index) {
+                <tr>
+                  @for (column of shown.columns; track $index) {
+                    @if ($first) {
+                      <th scope="row">
+                        <bdi>{{ format(row[$index], column) }}</bdi>
+                      </th>
+                    } @else {
+                      <td [class.text]="column.type === 'Text'">
+                        <bdi>{{ format(row[$index], column) }}</bdi>
+                      </td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                @for (column of shown.columns; track $index) {
+                  @if ($first) {
+                    <th scope="row">{{ t('reports.total') }}</th>
+                  } @else {
+                    <td>
+                      <bdi>{{ format(shown.totals[$index], column) }}</bdi>
+                    </td>
+                  }
+                }
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <app-pager
+          [page]="shown.rows.page"
+          [totalPages]="shown.rows.totalPages"
+          (moved)="heading.focus()"
+        />
+      } @else {
+        <p>{{ t('reports.none') }}</p>
+      }
+    </section>
+  }
+}

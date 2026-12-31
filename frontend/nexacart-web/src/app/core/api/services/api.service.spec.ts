@@ -52,6 +52,35 @@ describe('ApiService', () => {
     expect((request.body as FormData).get('file')).toEqual(file);
   });
 
+  it('downloads a file with its name', async () => {
+    const result = firstValueFrom(
+      api.download(['admin', 'reports', 'sales', 'excel'], { page: 1 }),
+    );
+
+    const content = new Blob(['x']);
+    http.expectOne('/api/v1/admin/reports/sales/excel?page=1').flush(content, {
+      headers: {
+        'Content-Disposition':
+          "attachment; filename=sales-2027-01-01.xlsx; filename*=UTF-8''sales-2027-01-01.xlsx",
+      },
+    });
+
+    expect(await result).toEqual({ content, name: 'sales-2027-01-01.xlsx' });
+  });
+
+  it.each([
+    ['{"code":"forbidden"}', 'forbidden'],
+    ['<html>', 'unexpected_error'],
+  ])('reads why there is no file: %s', async (answer, code) => {
+    const result = firstValueFrom(api.download(['report'])).catch((error: unknown) => error);
+
+    http
+      .expectOne('/api/v1/report')
+      .flush(new Blob([answer]), { status: 403, statusText: 'Forbidden' });
+
+    expect(await result).toMatchObject({ name: 'ApiError', status: 403, code });
+  });
+
   it('accepts an answer without a body', async () => {
     const result = firstValueFrom(api.delete(['products', 7]));
 
