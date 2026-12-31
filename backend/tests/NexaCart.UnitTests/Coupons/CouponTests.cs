@@ -156,6 +156,31 @@ public class CouponTests
         Assert.Equal(new CouponResult(CouponProblem.NoMatchingItems, 0, false), Apply(coupon));
     }
 
+    [Theory]
+    [InlineData("50", "100 100 100", "16.67 16.66 16.67")]
+    [InlineData("0.01", "100 100 100", "0 0.01 0")]
+    [InlineData("0.05", "0.01 0.01 0.01 0.01 0.02", "0.01 0.01 0.01 0 0.02")]
+    [InlineData("300", "100 200", "100 200")]
+    [InlineData("0", "100 200", "0 0")]
+    public void Shares_add_up_to_the_discount(string discount, string totals, string shares)
+    {
+        var items = totals.Split(' ').Select(total => new CouponItem(Shirt, [], Parse(total))).ToList();
+
+        var result = Fixed(1).Share(items, Parse(discount));
+
+        Assert.Equal(shares.Split(' ').Select(Parse), result);
+        Assert.Equal(Parse(discount), result.Sum());
+    }
+
+    [Fact]
+    public void Only_matching_items_share_the_discount()
+    {
+        var coupon = Fixed(30);
+        coupon.Products.Add(new CouponProduct { ProductId = Lamp });
+
+        Assert.Equal([0, 30], coupon.Share(Items(100, 300), 30));
+    }
+
     private static Coupon Percent(decimal value) =>
         new() { Code = "SAVE", DiscountType = CouponDiscountType.Percentage, DiscountValue = value };
 

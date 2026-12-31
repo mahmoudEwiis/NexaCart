@@ -65,7 +65,7 @@ public sealed record OrderSummary(
 
 /// <summary>
 /// The names and prices are those of the moment of the order. Slug and Image belong to the product of today: Slug is
-/// null when customers can't open it any more.
+/// null when customers can't open it any more. LineTotal is without the discount.
 /// </summary>
 public sealed record OrderItemResponse(
     int Id,
@@ -79,6 +79,7 @@ public sealed record OrderItemResponse(
     ImageResponse? Image,
     decimal UnitPrice,
     int Quantity,
+    decimal DiscountAmount,
     decimal LineTotal);
 
 public sealed record OrderAddressResponse(
@@ -107,7 +108,9 @@ public sealed record OrderResponse(
     PaymentMethod PaymentMethod,
     IReadOnlyList<OrderItemResponse> Items,
     OrderAddressResponse Address,
+    string? CouponCode,
     decimal Subtotal,
+    decimal DiscountTotal,
     decimal ShippingFee,
     decimal TaxTotal,
     decimal GrandTotal,

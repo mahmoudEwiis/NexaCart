@@ -11,6 +11,8 @@ public static class CartErrors
     public static BusinessRuleException VariantUnavailable() =>
         new("variant_unavailable", "This is not for sale");
 
+    public static BusinessRuleException Empty() => new("cart_empty", "The cart is empty");
+
     public static BusinessRuleException QuantityLimit() => new(
         "cart_quantity_limit", $"A cart can have up to {CartRules.MaxQuantity} of the same item");
 

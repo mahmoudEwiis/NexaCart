@@ -45,6 +45,18 @@ public sealed class CategoryHierarchy(IReadOnlyCollection<CategoryLink> categori
     /// <summary>Returns the category itself and everything below it.</summary>
     public IReadOnlyList<int> WithDescendants(int id) => [id, .. _children[id].SelectMany(WithDescendants)];
 
+    /// <summary>Returns the category itself and everything above it.</summary>
+    public IReadOnlyList<int> WithAncestors(int id)
+    {
+        List<int> path = [];
+        for (int? next = id; next is { } current; next = _parents[current])
+        {
+            path.Add(current);
+        }
+
+        return path;
+    }
+
     /// <summary>
     /// Returns the categories that can be reached from the top level. When the inactive ones were left out, these are the
     /// ones customers see.

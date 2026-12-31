@@ -2,13 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Carts;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Common.Models;
+using NexaCart.Application.Coupons;
 using NexaCart.Application.Inventory;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Settings;
+using NexaCart.Domain.Coupons;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Shipping;
 using NexaCart.Infrastructure.Carts;
-using NexaCart.Infrastructure.Inventory;
+using NexaCart.Infrastructure.Coupons;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
 
@@ -18,6 +20,8 @@ internal sealed class OrderService(
     ApplicationDbContext db,
     ICartService carts,
     IOrderStock stock,
+    CouponLedger coupons,
+    OrderEffects effects,
     IStoreSettingsService settings,
     OrderReader reader,
     TimeProvider clock) : IOrderService
@@ -30,7 +34,11 @@ internal sealed class OrderService(
     {
         var address = await FindAddressAsync(userId, addressId, cancellationToken);
         var cart = await GetCartAsync(userId, cancellationToken);
-        var price = await CalculateAsync(cart, address, cancellationToken);
+        // A coupon with a problem changes nothing here. The cart says what is wrong with it.
+        var coupon = cart.Coupon is { } applied
+            ? new CouponResult(applied.Problem, applied.Discount, applied.FreeShipping)
+            : null;
+        var price = await CalculateAsync(cart, address, coupon, cancellationToken);
         return new OrderPreviewResponse(cart, cart.CanCheckout ? price : null);
     }
 
@@ -102,7 +110,7 @@ internal sealed class OrderService(
 
                 // Locks the order, so an employee can't ship it at the same moment.
                 await db.SaveChangesAsync(ct);
-                await stock.ApplyAsync(effect, id, ct);
+                await effects.ApplyAsync(order, effect, ct);
                 return id;
             }, cancellationToken);
         }
@@ -144,7 +152,16 @@ internal sealed class OrderService(
             throw OrderErrors.CartHasProblems(cart.Items.Where(item => item.Problem is not null).Select(item => item.Sku));
         }
 
-        var price = await CalculateAsync(cart, address, cancellationToken);
+        // Not from the cart, which doesn't say how much of the discount each item gets.
+        var applied = cart.Coupon is null
+            ? null
+            : await coupons.ApplyAsync(cart.Coupon.Code, userId, cart.Items, cancellationToken);
+        if (applied?.Result.Problem is { } problem)
+        {
+            throw CouponErrors.NotUsable(problem);
+        }
+
+        var price = await CalculateAsync(cart, address, applied?.Result, cancellationToken);
         if (price.GrandTotal != request.ExpectedTotal)
         {
             throw OrderErrors.TotalChanged();
@@ -158,7 +175,8 @@ internal sealed class OrderService(
                 userId,
                 request.PaymentMethod,
                 Copy(address),
-                [.. cart.Items.Select(Copy)]),
+                [.. cart.Items.Select((item, index) => Copy(item, applied?.Shares[index] ?? 0))],
+                applied?.Coupon!.Code),
             price,
             now);
         db.Orders.Add(order);
@@ -169,6 +187,13 @@ internal sealed class OrderService(
             order.Id,
             [.. order.Items.Select(item => new OrderStockItem(item.ProductVariantId, item.Quantity))],
             cancellationToken);
+        if (applied is not null)
+        {
+            // Last, because every other order with this coupon waits from here on.
+            await coupons.RedeemAsync(
+                applied.Coupon!, userId, order.Id, price.DiscountTotal, cancellationToken);
+        }
+
         await db.Carts.Where(stored => stored.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         return (order.Id, true);
     }
@@ -188,7 +213,7 @@ internal sealed class OrderService(
             ?? throw OrderErrors.UnknownAddress();
 
     private async Task<OrderPrice> CalculateAsync(
-        CartResponse cart, Address address, CancellationToken cancellationToken)
+        CartResponse cart, Address address, CouponResult? coupon, CancellationToken cancellationToken)
     {
         var shippingPrice = await db.ShippingRates
             .Where(rate => rate.GovernorateId == address.GovernorateId)
@@ -200,7 +225,9 @@ internal sealed class OrderService(
             [.. cart.Items.Select(item => new OrderLine(item.Price, item.Quantity))],
             shippingPrice,
             rules.FreeShippingThreshold,
-            rules.TaxRate);
+            rules.TaxRate,
+            coupon?.Discount ?? 0,
+            coupon?.FreeShipping ?? false);
     }
 
     private static OrderAddress Copy(Address address) => new()
@@ -215,7 +242,7 @@ internal sealed class OrderService(
         AdditionalDetails = address.AdditionalDetails
     };
 
-    private static OrderItem Copy(CartItemResponse item) => new()
+    private static OrderItem Copy(CartItemResponse item, decimal discount) => new()
     {
         ProductVariantId = item.VariantId,
         Sku = item.Sku,
@@ -228,7 +255,8 @@ internal sealed class OrderService(
             "، ",
             attribute => $"{attribute.NameAr ?? attribute.Name}: {attribute.ValueAr ?? attribute.Value}"),
         UnitPrice = item.Price,
-        Quantity = item.Quantity
+        Quantity = item.Quantity,
+        DiscountAmount = discount
     };
 
     private static string? Describe(

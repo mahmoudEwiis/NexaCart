@@ -55,6 +55,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<CouponCategory> CouponCategories => Set<CouponCategory>();
 
+    public DbSet<CouponUsage> CouponUsages => Set<CouponUsage>();
+
     public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();

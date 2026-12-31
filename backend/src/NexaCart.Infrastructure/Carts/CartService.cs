@@ -4,15 +4,18 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Carts;
 using NexaCart.Application.Catalog;
+using NexaCart.Application.Coupons;
 using NexaCart.Application.Images;
 using NexaCart.Application.Inventory;
 using NexaCart.Domain.Carts;
+using NexaCart.Infrastructure.Coupons;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Carts;
 
-internal sealed class CartService(ApplicationDbContext db, ImageStore images, TimeProvider clock) : ICartService
+internal sealed class CartService(
+    ApplicationDbContext db, ImageStore images, CouponLedger coupons, TimeProvider clock) : ICartService
 {
     private const int TokenLength = 32;
     private const int MaxDeletedAtOnce = 100;
@@ -95,6 +98,43 @@ internal sealed class CartService(ApplicationDbContext db, ImageStore images, Ti
             return SaveAsync(cart, owner.GuestToken, ct);
         }, cancellationToken);
 
+    public Task<SavedCart> ApplyCouponAsync(
+        CartOwner owner, ApplyCouponRequest request, CancellationToken cancellationToken) =>
+        ChangeAsync(owner, async (cart, ct) =>
+        {
+            if (cart is null || cart.Items.Count == 0)
+            {
+                throw CartErrors.Empty();
+            }
+
+            var items = CartResponse.Available(await DescribeItemsAsync(cart, ct));
+            var (coupon, result, _) = await coupons.ApplyAsync(request.Code, cart.UserId, items, ct);
+            if (coupon is null)
+            {
+                throw CouponErrors.UnknownCode();
+            }
+
+            if (result.Problem is { } problem)
+            {
+                throw CouponErrors.NotUsable(problem);
+            }
+
+            cart.CouponCode = coupon.Code;
+            return await SaveAsync(cart, owner.GuestToken, ct);
+        }, cancellationToken);
+
+    public Task<SavedCart> RemoveCouponAsync(CartOwner owner, CancellationToken cancellationToken) =>
+        ChangeAsync(owner, async (cart, ct) =>
+        {
+            if (cart is null)
+            {
+                return new SavedCart(CartResponse.From([]), Token: null);
+            }
+
+            cart.CouponCode = null;
+            return await SaveAsync(cart, owner.GuestToken, ct);
+        }, cancellationToken);
+
     public Task ClearAsync(CartOwner owner, CancellationToken cancellationToken) =>
         ChangeAsync(owner, async (cart, ct) =>
         {
@@ -123,6 +163,7 @@ internal sealed class CartService(ApplicationDbContext db, ImageStore images, Ti
 
             cart ??= NewCart(userId, token: null);
             var changes = await MergeAllAsync([.. guestCart.Items.OrderBy(item => item.Id)], cart, ct);
+            cart.CouponCode ??= guestCart.CouponCode;
             db.Carts.Remove(guestCart);
             var saved = await SaveAsync(cart, token: null, ct);
             return new CartMergeResponse(saved.Cart, changes);
@@ -294,14 +335,28 @@ internal sealed class CartService(ApplicationDbContext db, ImageStore images, Ti
             return CartResponse.From([]);
         }
 
-        var variants = await GetVariantsAsync(cart.Items, cancellationToken);
+        var items = await DescribeItemsAsync(cart, cancellationToken);
+        if (cart.CouponCode is not { } code)
+        {
+            return CartResponse.From(items);
+        }
+
+        var (_, result, _) = await coupons.ApplyAsync(
+            code, cart.UserId, CartResponse.Available(items), cancellationToken);
         return CartResponse.From(
+            items, new CartCouponResponse(code, result.Problem, result.Discount, result.FreeShipping));
+    }
+
+    private async Task<List<CartItemResponse>> DescribeItemsAsync(Cart cart, CancellationToken cancellationToken)
+    {
+        var variants = await GetVariantsAsync(cart.Items, cancellationToken);
+        return
         [
             .. cart.Items
                 .Where(item => variants.ContainsKey(item.ProductVariantId))
                 .OrderBy(item => item.Id)
                 .Select(item => ToResponse(item, variants[item.ProductVariantId]))
-        ]);
+        ];
     }
 
     private static CartItemResponse ToResponse(CartItem item, CartVariant variant) => new(

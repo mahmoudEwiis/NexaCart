@@ -1,7 +1,9 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using NexaCart.API.Common;
+using NexaCart.API.RateLimiting;
 using NexaCart.Application.Auth;
 using NexaCart.Application.Carts;
 using NexaCart.Application.Common.Interfaces;
@@ -50,6 +52,26 @@ public sealed class CartController(ICartService carts, ICurrentUser currentUser)
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RemoveItem(int id, CancellationToken cancellationToken) =>
         Saved(await carts.RemoveItemAsync(GetOwner(), id, cancellationToken), "The item was removed");
+
+    /// <summary>
+    /// Applies a coupon to the cart, instead of the one it had. It is checked again when the order is placed.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPut("coupon")]
+    [EnableRateLimiting(RateLimitingExtensions.CouponsPolicy)]
+    [ProducesResponseType<ApiResponse<CartResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ApplyCoupon(ApplyCouponRequest request, CancellationToken cancellationToken) =>
+        Saved(await carts.ApplyCouponAsync(GetOwner(), request, cancellationToken), "The coupon was applied");
+
+    /// <summary>Removes the coupon, if there is one.</summary>
+    [AllowAnonymous]
+    [HttpDelete("coupon")]
+    [ProducesResponseType<ApiResponse<CartResponse>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> RemoveCoupon(CancellationToken cancellationToken) =>
+        Saved(await carts.RemoveCouponAsync(GetOwner(), cancellationToken), "The coupon was removed");
 
     /// <summary>Empties the cart.</summary>
     [AllowAnonymous]

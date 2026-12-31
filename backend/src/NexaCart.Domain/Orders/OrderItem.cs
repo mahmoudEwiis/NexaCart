@@ -24,5 +24,10 @@ public sealed class OrderItem
     public required decimal UnitPrice { get; init; }
 
     public required int Quantity { get; init; }
+
+    /// <summary>The part of the coupon's discount that belongs to all of these pieces together.</summary>
+    public decimal DiscountAmount { get; init; }
+
+    /// <summary>Without the discount.</summary>
     public decimal LineTotal => UnitPrice * Quantity;
 }

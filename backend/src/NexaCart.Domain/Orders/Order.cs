@@ -9,13 +9,15 @@ namespace NexaCart.Domain.Orders;
 /// <param name="PaymentMethod">How it will be paid.</param>
 /// <param name="Address">Where it goes.</param>
 /// <param name="Items">At least one.</param>
+/// <param name="CouponCode">Null without a coupon.</param>
 public sealed record OrderDetails(
     string Number,
     Guid IdempotencyKey,
     int UserId,
     PaymentMethod PaymentMethod,
     OrderAddress Address,
-    IReadOnlyCollection<OrderItem> Items);
+    IReadOnlyCollection<OrderItem> Items,
+    string? CouponCode = null);
 
 /// <summary>What a customer bought. The amounts are those of the moment it was placed, whatever changes later.</summary>
 public sealed class Order : IAuditable
@@ -40,12 +42,19 @@ public sealed class Order : IAuditable
     public OrderStatus Status { get; private set; }
 
     public decimal Subtotal { get; private init; }
+
+    /// <summary>What the coupon took off the products.</summary>
+    public decimal DiscountTotal { get; private init; }
+
     public decimal ShippingFee { get; private init; }
 
     /// <summary>How much of the grand total is tax.</summary>
     public decimal TaxTotal { get; private init; }
 
     public decimal GrandTotal { get; private init; }
+
+    /// <summary>What it was called when the order was placed. Null without a coupon.</summary>
+    public string? CouponCode { get; private init; }
 
     /// <summary>When the store got the money. Cash can come days after the delivery, with the carrier.</summary>
     public DateTimeOffset? PaidAt { get; private set; }
@@ -77,6 +86,8 @@ public sealed class Order : IAuditable
     {
         ArgumentOutOfRangeException.ThrowIfNotEqual(
             details.Items.Sum(item => item.LineTotal), price.Subtotal, nameof(price));
+        ArgumentOutOfRangeException.ThrowIfNotEqual(
+            details.Items.Sum(item => item.DiscountAmount), price.DiscountTotal, nameof(price));
 
         var order = new Order
         {
@@ -86,7 +97,9 @@ public sealed class Order : IAuditable
             PaymentMethod = details.PaymentMethod,
             Address = details.Address,
             Status = OrderStatus.Pending,
+            CouponCode = details.CouponCode,
             Subtotal = price.Subtotal,
+            DiscountTotal = price.DiscountTotal,
             ShippingFee = price.ShippingFee,
             TaxTotal = price.TaxTotal,
             GrandTotal = price.GrandTotal

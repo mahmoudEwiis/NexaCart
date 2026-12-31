@@ -313,6 +313,29 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
     }
 
     [Fact]
+    public async Task Coupon_of_a_guest_moves_to_a_customer_without_one()
+    {
+        var variantId = await AddForSaleAsync(stock: 9);
+        var (guestCode, ownCode) = (await AddCouponAsync(), await AddCouponAsync());
+        var guest = GuestOf(await AddAsync(new Visitor(), variantId));
+        var applied = await ApplyAsync(guest, guestCode);
+        Assert.Equal(guest, GuestOf(applied));
+        Assert.Equal(guestCode, CouponCodeOf(applied.Data));
+
+        var customer = await NewCustomerAsync();
+        var merged = await MergeAsync(customer with { Cookie = guest.Cookie });
+        Assert.Equal(guestCode, CouponCodeOf(merged.Data.GetProperty("cart")));
+
+        var other = await NewCustomerAsync();
+        await AddAsync(other, variantId);
+        await ApplyAsync(other, ownCode);
+        guest = GuestOf(await AddAsync(new Visitor(), variantId));
+        await ApplyAsync(guest, guestCode);
+        merged = await MergeAsync(other with { Cookie = guest.Cookie });
+        Assert.Equal(ownCode, CouponCodeOf(merged.Data.GetProperty("cart")));
+    }
+
+    [Fact]
     public async Task First_cart_of_a_customer_can_come_from_a_merge()
     {
         var variantId = await AddForSaleAsync(stock: 5);
@@ -376,6 +399,24 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
         await ReceiveAsync(variantId, stock);
         return variantId;
     }
+
+    private async Task<string> AddCouponAsync()
+    {
+        var code = $"C{Guid.NewGuid():N}"[..20].ToUpperInvariant();
+        var added = await SendToAsync(
+            HttpMethod.Post,
+            "/api/v1/admin/coupons",
+            Token,
+            new { code, discountType = "FixedAmount", discountValue = 10 });
+        Assert.Equal(HttpStatusCode.Created, added.Status);
+        return code;
+    }
+
+    private Task<AuthResult> ApplyAsync(Visitor visitor, string code) =>
+        SendAsync(visitor, HttpMethod.Put, "/coupon", new { code });
+
+    private static string? CouponCodeOf(JsonElement cart) =>
+        cart.GetProperty("coupon").GetProperty("code").GetString();
 
     private async Task<Visitor> NewCustomerAsync() => new((await SignInNewUserAsync()).AccessToken);
 

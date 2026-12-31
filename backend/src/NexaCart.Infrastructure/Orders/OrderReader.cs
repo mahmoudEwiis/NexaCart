@@ -55,6 +55,7 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images)
                     ImageResponse.From(images.BaseUrl, products[item.ProductVariantId].ImageKey),
                     item.UnitPrice,
                     item.Quantity,
+                    item.DiscountAmount,
                     item.LineTotal))
             ],
             new OrderAddressResponse(
@@ -66,7 +67,9 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images)
                 order.Address.Street,
                 order.Address.BuildingNumber,
                 order.Address.AdditionalDetails),
+            order.CouponCode,
             order.Subtotal,
+            order.DiscountTotal,
             order.ShippingFee,
             order.TaxTotal,
             order.GrandTotal,

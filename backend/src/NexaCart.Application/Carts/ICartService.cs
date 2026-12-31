@@ -13,6 +13,12 @@ public interface ICartService
 
     Task<SavedCart> RemoveItemAsync(CartOwner owner, int itemId, CancellationToken cancellationToken);
 
+    /// <summary>Only keeps a coupon that works for the cart as it is. Otherwise the cart stays the same.</summary>
+    Task<SavedCart> ApplyCouponAsync(
+        CartOwner owner, ApplyCouponRequest request, CancellationToken cancellationToken);
+
+    Task<SavedCart> RemoveCouponAsync(CartOwner owner, CancellationToken cancellationToken);
+
     Task ClearAsync(CartOwner owner, CancellationToken cancellationToken);
 
     /// <summary>

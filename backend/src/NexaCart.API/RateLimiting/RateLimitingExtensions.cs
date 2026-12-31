@@ -7,12 +7,13 @@ using Microsoft.Extensions.Options;
 namespace NexaCart.API.RateLimiting;
 
 /// <summary>
-/// Slows down guessing across many accounts. The lockout in Identity protects a single account.
+/// Slows down guessing across many accounts, and guessing coupon codes. The lockout in Identity protects a single account.
 /// </summary>
 public static class RateLimitingExtensions
 {
     public const string CredentialsPolicy = "credentials";
     public const string SessionPolicy = "session";
+    public const string CouponsPolicy = "coupons";
 
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services)
     {
@@ -37,6 +38,7 @@ public static class RateLimitingExtensions
             };
             limiter.AddPolicy(CredentialsPolicy, context => PerAddress(context, options => options.CredentialsPerMinute));
             limiter.AddPolicy(SessionPolicy, context => PerAddress(context, options => options.SessionPerMinute));
+            limiter.AddPolicy(CouponsPolicy, context => PerAddress(context, options => options.CouponsPerMinute));
         });
     }
 

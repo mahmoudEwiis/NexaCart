@@ -59,6 +59,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // Every test shares one address, so only the rate limit tests use a real limit.
         builder.UseSetting("RateLimiting:CredentialsPerMinute", "100000");
         builder.UseSetting("RateLimiting:SessionPerMinute", "100000");
+        builder.UseSetting("RateLimiting:CouponsPerMinute", "100000");
         // Development has these in its appsettings; one test runs as production.
         builder.UseSetting("Email:WebBaseUrl", "http://localhost:4300");
         builder.UseSetting("Email:PickupDirectory", "unused");

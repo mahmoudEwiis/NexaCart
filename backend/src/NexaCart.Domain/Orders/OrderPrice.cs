@@ -8,21 +8,31 @@ public readonly record struct OrderLine(decimal UnitPrice, int Quantity)
 
 /// <summary>What a customer pays, in Egyptian pounds.</summary>
 /// <param name="Subtotal">All the products.</param>
+/// <param name="DiscountTotal">What a coupon takes off the products.</param>
 /// <param name="ShippingFee">Zero when the delivery is free.</param>
 /// <param name="TaxTotal">How much of the grand total is tax. It is already in the prices, so it is never added.</param>
-/// <param name="GrandTotal">The products and the delivery.</param>
-public sealed record OrderPrice(decimal Subtotal, decimal ShippingFee, decimal TaxTotal, decimal GrandTotal)
+/// <param name="GrandTotal">The products without the discount, and the delivery.</param>
+public sealed record OrderPrice(
+    decimal Subtotal, decimal DiscountTotal, decimal ShippingFee, decimal TaxTotal, decimal GrandTotal)
 {
     /// <param name="lines">At least one.</param>
     /// <param name="shippingPrice">Of the governorate that the order goes to.</param>
-    /// <param name="freeShippingThreshold">Products for at least this much are delivered for free. Null without such an offer.</param>
+    /// <param name="freeShippingThreshold">Products for at least this much are delivered for free, whatever a coupon takes off. Null without such an offer.</param>
     /// <param name="taxRate">In percent.</param>
+    /// <param name="discount">What a coupon takes off the products.</param>
+    /// <param name="freeShipping">Whether a coupon pays the delivery.</param>
     public static OrderPrice Calculate(
-        IReadOnlyCollection<OrderLine> lines, decimal shippingPrice, decimal? freeShippingThreshold, decimal taxRate)
+        IReadOnlyCollection<OrderLine> lines,
+        decimal shippingPrice,
+        decimal? freeShippingThreshold,
+        decimal taxRate,
+        decimal discount = 0,
+        bool freeShipping = false)
     {
         ArgumentOutOfRangeException.ThrowIfZero(lines.Count, nameof(lines));
         ArgumentOutOfRangeException.ThrowIfNegative(shippingPrice);
         ArgumentOutOfRangeException.ThrowIfNegative(taxRate);
+        ArgumentOutOfRangeException.ThrowIfNegative(discount);
         foreach (var line in lines)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(line.UnitPrice, nameof(lines));
@@ -30,10 +40,11 @@ public sealed record OrderPrice(decimal Subtotal, decimal ShippingFee, decimal T
         }
 
         var subtotal = lines.Sum(line => line.Total);
-        var shippingFee = subtotal >= freeShippingThreshold ? 0 : shippingPrice;
-        var grandTotal = subtotal + shippingFee;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(discount, subtotal);
+        var shippingFee = freeShipping || subtotal >= freeShippingThreshold ? 0 : shippingPrice;
+        var grandTotal = subtotal - discount + shippingFee;
 
-        return new OrderPrice(subtotal, shippingFee, TaxIn(grandTotal, taxRate), grandTotal);
+        return new OrderPrice(subtotal, discount, shippingFee, TaxIn(grandTotal, taxRate), grandTotal);
     }
 
     /// <summary>

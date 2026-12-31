@@ -26,6 +26,15 @@ public sealed class AdminCouponsController(ICouponService coupons) : AdminContro
     public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
         Success(await coupons.GetAsync(id, cancellationToken), "The coupon");
 
+    /// <summary>Returns the orders that have a coupon, the latest first. Cancelled orders don't count.</summary>
+    [HttpGet("{id:int}/usages")]
+    [ProducesResponseType<ApiResponse<PagedResult<CouponUsageResponse>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetUsages(
+        int id, [FromQuery] CouponUsagesQuery query, CancellationToken cancellationToken) =>
+        Success(await coupons.GetUsagesAsync(id, query, cancellationToken), "The usages");
+
     /// <summary>Adds a coupon.</summary>
     [HttpPost]
     [ProducesResponseType<ApiResponse<CouponResponse>>(StatusCodes.Status201Created)]

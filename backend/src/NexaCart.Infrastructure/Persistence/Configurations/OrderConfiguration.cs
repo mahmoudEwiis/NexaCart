@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NexaCart.Application.Catalog;
+using NexaCart.Application.Coupons;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
@@ -19,7 +20,10 @@ internal sealed class OrderConfiguration
     public void Configure(EntityTypeBuilder<Order> builder)
     {
         builder.ToTable("Orders", table => table.HasCheckConstraint(
-            "CK_Orders_GrandTotal", "[GrandTotal] = [Subtotal] + [ShippingFee] AND [ShippingFee] >= 0"));
+            "CK_Orders_GrandTotal",
+            "[GrandTotal] = [Subtotal] - [DiscountTotal] + [ShippingFee] AND [ShippingFee] >= 0 "
+            + "AND [DiscountTotal] >= 0 AND [DiscountTotal] <= [Subtotal]"));
+        builder.Property(order => order.CouponCode).HasMaxLength(CouponRules.CodeMaxLength).IsUnicode(false);
         builder.Property(order => order.Number).HasMaxLength(20).IsUnicode(false);
         builder.Property(order => order.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(order => order.PaymentMethod).HasConversion<string>().HasMaxLength(20).IsUnicode(false);

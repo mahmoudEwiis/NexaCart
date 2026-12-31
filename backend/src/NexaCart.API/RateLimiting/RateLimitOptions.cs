@@ -14,4 +14,8 @@ public sealed class RateLimitOptions
     /// <summary>For refreshing and ending sessions, which every open tab does.</summary>
     [Range(1, 100_000)]
     public int SessionPerMinute { get; init; } = 60;
+
+    /// <summary>For typing coupon codes, so nobody can try them all.</summary>
+    [Range(1, 100_000)]
+    public int CouponsPerMinute { get; init; } = 10;
 }

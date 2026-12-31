@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NexaCart.Application.Coupons;
 using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Coupons;
+using NexaCart.Domain.Orders;
+using NexaCart.Infrastructure.Identity;
 
 namespace NexaCart.Infrastructure.Persistence.Configurations;
 
@@ -20,6 +22,26 @@ internal sealed class CouponConfiguration : IEntityTypeConfiguration<Coupon>
         builder.HasIndex(coupon => coupon.Code).HasDatabaseName(CodeIndex).IsUnique();
         builder.HasMany(coupon => coupon.Products).WithOne().HasForeignKey(link => link.CouponId);
         builder.HasMany(coupon => coupon.Categories).WithOne().HasForeignKey(link => link.CouponId);
+    }
+}
+
+internal sealed class CouponUsageConfiguration : IEntityTypeConfiguration<CouponUsage>
+{
+    public void Configure(EntityTypeBuilder<CouponUsage> builder)
+    {
+        builder.ToTable("CouponUsages");
+        builder.HasIndex(usage => new { usage.CouponId, usage.UserId });
+        // The last line of defence against counting an order twice.
+        builder.HasIndex(usage => usage.OrderId).IsUnique();
+        builder.HasOne<Coupon>().WithMany()
+            .HasForeignKey(usage => usage.CouponId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(usage => usage.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Order>().WithMany()
+            .HasForeignKey(usage => usage.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

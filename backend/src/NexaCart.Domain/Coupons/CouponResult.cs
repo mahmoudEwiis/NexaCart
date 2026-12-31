@@ -18,7 +18,7 @@ public enum CouponProblem
     MinimumNotReached
 }
 
-/// <summary>All the pieces of one product in a cart or an order.</summary>
+/// <summary>Some pieces of one variant in a cart or an order.</summary>
 /// <param name="ProductId">The product, not the variant.</param>
 /// <param name="CategoryIds">Those of the product, and all the categories above them.</param>
 /// <param name="Total">What they cost without the coupon.</param>

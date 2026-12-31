@@ -97,6 +97,20 @@ public sealed class CouponRequestValidator : AbstractValidator<CouponRequest>
     }
 }
 
+/// <summary>The latest first.</summary>
+public sealed record CouponUsagesQuery : PageRequest;
+
+public sealed class CouponUsagesQueryValidator : PageRequestValidator<CouponUsagesQuery>;
+
+/// <summary>An order that has a coupon. The discount is zero for free shipping.</summary>
+public sealed record CouponUsageResponse(
+    int OrderId,
+    string OrderNumber,
+    string CustomerName,
+    decimal DiscountAmount,
+    decimal GrandTotal,
+    DateTimeOffset UsedAt);
+
 /// <summary>Newest first.</summary>
 public sealed record CouponsQuery : PageRequest
 {

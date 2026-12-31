@@ -126,6 +126,11 @@ public class OrderTests
     public void Price_has_to_be_the_price_of_the_items() => Assert.Throws<ArgumentOutOfRangeException>(
         () => Order.Place(Details(PaymentMethod.CashOnDelivery), OrderPrice.Calculate([new(250, 1)], 60, null, 14), Start));
 
+    [Fact]
+    public void Discount_has_to_be_the_discount_of_the_items() => Assert.Throws<ArgumentOutOfRangeException>(
+        () => Order.Place(
+            Details(PaymentMethod.CashOnDelivery), OrderPrice.Calculate([new(250, 2)], 60, null, 14, discount: 10), Start));
+
     private static void Move(Order order, params OrderStatus[] statuses)
     {
         foreach (var status in statuses)

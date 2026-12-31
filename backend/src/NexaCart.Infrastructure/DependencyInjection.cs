@@ -98,7 +98,9 @@ public static class DependencyInjection
         services.AddScoped<IOrderStock, OrderStock>();
         services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<ICartService, CartService>();
+        services.AddScoped<CouponLedger>();
         services.AddScoped<ICouponService, CouponService>();
+        services.AddScoped<OrderEffects>();
         services.AddScoped<OrderReader>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderAdminService, OrderAdminService>();

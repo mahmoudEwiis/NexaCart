@@ -97,6 +97,30 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
             coupon.UpdatedAt);
     }
 
+    public async Task<PagedResult<CouponUsageResponse>> GetUsagesAsync(
+        int id, CouponUsagesQuery query, CancellationToken cancellationToken)
+    {
+        if (!await db.Coupons.AnyAsync(coupon => coupon.Id == id, cancellationToken))
+        {
+            throw CouponErrors.NotFound();
+        }
+
+        var usages = db.CouponUsages.Where(usage => usage.CouponId == id);
+        var totalCount = await usages.CountAsync(cancellationToken);
+        var page = await (
+            from usage in usages
+            join order in db.Orders on usage.OrderId equals order.Id
+            join customer in db.Users on usage.UserId equals customer.Id
+            orderby usage.Id descending
+            select new CouponUsageResponse(
+                order.Id, order.Number, customer.FullName, usage.DiscountAmount, order.GrandTotal, usage.UsedAt))
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<CouponUsageResponse>(page, query.Page, query.PageSize, totalCount);
+    }
+
     public async Task<CouponResponse> CreateAsync(CouponRequest request, CancellationToken cancellationToken)
     {
         var id = await SaveAsync(async ct =>

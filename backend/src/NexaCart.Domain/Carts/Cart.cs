@@ -19,5 +19,8 @@ public sealed class Cart : IAuditable
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
+    /// <summary>What the customer typed last. Whether it still works is decided again every time.</summary>
+    public string? CouponCode { get; set; }
+
     public List<CartItem> Items { get; } = [];
 }

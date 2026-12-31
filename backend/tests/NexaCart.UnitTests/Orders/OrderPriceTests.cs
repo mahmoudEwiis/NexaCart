@@ -42,6 +42,23 @@ public class OrderPriceTests
         Assert.Equal(60, OrderPrice.Calculate([new(950, 1)], 60, freeShippingThreshold: 1000, taxRate: 14).ShippingFee);
 
     [Fact]
+    public void Discount_comes_off_the_products_and_lowers_the_tax()
+    {
+        var price = OrderPrice.Calculate([new(100, 2)], 60, freeShippingThreshold: null, taxRate: 14, discount: 50);
+
+        Assert.Equal(new OrderPrice(200, 50, 60, 25.79m, 210), price);
+    }
+
+    [Fact]
+    public void Only_free_shipping_changes_the_delivery()
+    {
+        // The products reached the threshold, whatever the coupon takes off.
+        Assert.Equal(0, OrderPrice.Calculate([new(1000, 1)], 60, 1000, 14, discount: 500).ShippingFee);
+        Assert.Equal(60, OrderPrice.Calculate([new(100, 1)], 60, 1000, 14, discount: 100).GrandTotal);
+        Assert.Equal(100, OrderPrice.Calculate([new(100, 1)], 60, 1000, 14, freeShipping: true).GrandTotal);
+    }
+
+    [Fact]
     public void Largest_order_does_not_lose_a_piaster()
     {
         var lines = Enumerable.Repeat(new OrderLine(9_999_999.99m, 10), 50).ToList();
@@ -57,6 +74,8 @@ public class OrderPriceTests
         Assert.Throws<ArgumentOutOfRangeException>(() => OrderPrice.Calculate([new(100, 0)], 60, null, 14));
         Assert.Throws<ArgumentOutOfRangeException>(() => OrderPrice.Calculate([new(100, 1)], -1, null, 14));
         Assert.Throws<ArgumentOutOfRangeException>(() => OrderPrice.Calculate([new(100, 1)], 60, null, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => OrderPrice.Calculate([new(100, 1)], 60, null, 14, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => OrderPrice.Calculate([new(100, 1)], 60, null, 14, 100.01m));
     }
 
     // Attributes can't hold decimals.

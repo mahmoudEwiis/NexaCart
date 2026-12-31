@@ -12,6 +12,13 @@ public class CategoryHierarchyTests
         new(5, null), new(6, 5)
     ]);
 
+    [Fact]
+    public void Ancestors_lead_to_the_top()
+    {
+        Assert.Equal([4, 3, 2, 1], _hierarchy.WithAncestors(4));
+        Assert.Equal([5], _hierarchy.WithAncestors(5));
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData(null, 3)]

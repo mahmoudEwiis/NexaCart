@@ -1,6 +1,8 @@
 using FluentValidation;
 using NexaCart.Application.Catalog;
+using NexaCart.Application.Coupons;
 using NexaCart.Application.Images;
+using NexaCart.Domain.Coupons;
 
 namespace NexaCart.Application.Carts;
 
@@ -66,20 +68,44 @@ public sealed record CartItemResponse(
     decimal LineTotal,
     CartItemProblem? Problem);
 
+/// <summary>Replaces the coupon that the cart had. Upper and lower case are the same.</summary>
+public sealed record ApplyCouponRequest(string Code);
+
+public sealed class ApplyCouponRequestValidator : AbstractValidator<ApplyCouponRequest>
+{
+    public ApplyCouponRequestValidator() =>
+        RuleFor(request => request.Code).NotEmpty().MaximumLength(CouponRules.CodeMaxLength);
+}
+
+/// <summary>
+/// The coupon of a cart. Problem says why it does nothing at the moment, and is null when it works. Only an order
+/// uses it, so somebody else can still be faster.
+/// </summary>
+public sealed record CartCouponResponse(string Code, CouponProblem? Problem, decimal Discount, bool FreeShipping);
+
 /// <summary>
 /// ItemCount is the sum of the quantities. Subtotal leaves out what is unavailable or out of stock. The cart can be
-/// ordered when it has items and none of them has a problem.
+/// ordered when it has items and none of them has a problem. The discount of the coupon isn't in the subtotal yet, and an
+/// order isn't accepted while the coupon has a problem.
 /// </summary>
 public sealed record CartResponse(
-    IReadOnlyList<CartItemResponse> Items, int ItemCount, decimal Subtotal, bool CanCheckout)
+    IReadOnlyList<CartItemResponse> Items,
+    int ItemCount,
+    decimal Subtotal,
+    bool CanCheckout,
+    CartCouponResponse? Coupon)
 {
-    public static CartResponse From(IReadOnlyList<CartItemResponse> items) => new(
+    /// <summary>What the subtotal and the coupon count.</summary>
+    public static IReadOnlyList<CartItemResponse> Available(IReadOnlyList<CartItemResponse> items) =>
+        [.. items.Where(item => item.Problem is not (CartItemProblem.Unavailable or CartItemProblem.OutOfStock))];
+
+    public static CartResponse From(
+        IReadOnlyList<CartItemResponse> items, CartCouponResponse? coupon = null) => new(
         items,
         items.Sum(item => item.Quantity),
-        items
-            .Where(item => item.Problem is not (CartItemProblem.Unavailable or CartItemProblem.OutOfStock))
-            .Sum(item => item.LineTotal),
-        items.Count > 0 && items.All(item => item.Problem is null));
+        Available(items).Sum(item => item.LineTotal),
+        items.Count > 0 && items.All(item => item.Problem is null),
+        coupon);
 }
 
 /// <summary>What opens a guest's cart. Belongs in a cookie, not in the response.</summary>

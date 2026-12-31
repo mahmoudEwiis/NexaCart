@@ -84,6 +84,34 @@ public sealed class Coupon : IAuditable
         };
     }
 
+    /// <summary>
+    /// Splits a discount over the items it is for, by what they cost. The parts add up to exactly the discount, and none
+    /// is more than its item costs, so a returned item is worth what was really paid for it.
+    /// </summary>
+    /// <returns>One amount for each item, in the same order.</returns>
+    public IReadOnlyList<decimal> Share(IReadOnlyList<CouponItem> items, decimal discount)
+    {
+        var total = items.Where(IsFor).Sum(item => item.Total);
+        var (cost, shared) = (0m, 0m);
+        List<decimal> shares = [];
+        foreach (var item in items)
+        {
+            if (discount == 0 || !IsFor(item))
+            {
+                shares.Add(0);
+                continue;
+            }
+
+            // Rounds the sum so far instead of the part, so the differences never pile up.
+            cost += item.Total;
+            var sharedSoFar = decimal.Round(discount * cost / total, 2, MidpointRounding.AwayFromZero);
+            shares.Add(sharedSoFar - shared);
+            shared = sharedSoFar;
+        }
+
+        return shares;
+    }
+
     private CouponProblem? FindProblem(
         IReadOnlyCollection<CouponItem> items,
         List<CouponItem> matching,

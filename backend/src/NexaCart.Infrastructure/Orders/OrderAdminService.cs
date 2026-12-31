@@ -1,16 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Common.Models;
-using NexaCart.Application.Inventory;
 using NexaCart.Application.Orders;
 using NexaCart.Domain.Orders;
-using NexaCart.Infrastructure.Inventory;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Orders;
 
 internal sealed class OrderAdminService(
-    ApplicationDbContext db, OrderReader reader, IOrderStock stock, IAuditLog audit, TimeProvider clock)
+    ApplicationDbContext db, OrderReader reader, OrderEffects effects, IAuditLog audit, TimeProvider clock)
     : IOrderAdminService
 {
     public async Task<PagedResult<AdminOrderSummary>> GetAllAsync(
@@ -118,7 +116,7 @@ internal sealed class OrderAdminService(
 
             // Locks the order, so only one of two changes at the same moment gets to the stock.
             await db.SaveChangesAsync(ct);
-            await stock.ApplyAsync(effect, id, ct);
+            await effects.ApplyAsync(order, effect, ct);
         }, cancellationToken);
 
     public Task<AdminOrderResponse> SetShipmentAsync(
