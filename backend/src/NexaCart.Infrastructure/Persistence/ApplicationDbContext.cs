@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Shipping;
 using NexaCart.Infrastructure.Auditing;
 using NexaCart.Infrastructure.Identity;
@@ -19,6 +20,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Governorate> Governorates => Set<Governorate>();
 
     public DbSet<Address> Addresses => Set<Address>();
+
+    public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<Brand> Brands => Set<Brand>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

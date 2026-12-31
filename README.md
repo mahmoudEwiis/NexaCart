@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready. The catalog comes next, then the inventory, cart, orders and payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API for categories and brands. Products come next, then the inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -181,6 +181,20 @@ During development, emails are written to `backend/src/NexaCart.API/emails` as `
 | `Email:Smtp:Host` | Mail server. Files are used when it is empty |
 | `Email:Smtp:Port` | 587 by default |
 | `Email:Smtp:UserName`, `Email:Smtp:Password` | Mail account |
+
+## Catalog
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/categories` | The active categories as a tree |
+| `GET /api/v1/brands` | The active brands |
+| `/api/v1/admin/categories` | Manage categories. Needs `categories.manage` |
+| `/api/v1/admin/brands` | Manage brands. Needs `brands.manage` |
+
+- Categories can be four levels deep, and never form a circle. Hiding one hides everything below it.
+- A category with subcategories can't be deleted.
+- The slug, used in page addresses, is made from the English name when it is left out. Renaming keeps it, so old links work.
+- Arabic names and descriptions are optional.
 
 ## API responses
 

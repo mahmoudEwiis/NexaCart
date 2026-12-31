@@ -1,0 +1,57 @@
+using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
+using NexaCart.API.Authorization;
+using NexaCart.Application.Catalog;
+using NexaCart.Application.Common.Models;
+using NexaCart.Application.Users;
+
+namespace NexaCart.API.Controllers.Admin;
+
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/admin/brands")]
+[HasPermission(Permissions.BrandsManage)]
+public sealed class AdminBrandsController(IBrandService brands) : AdminControllerBase
+{
+    /// <summary>Lists every brand by name.</summary>
+    [HttpGet]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<AdminBrandResponse>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
+        Success(await brands.GetAllAsync(cancellationToken), "Brands");
+
+    /// <summary>Returns one brand.</summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+        Success(await brands.GetAsync(id, cancellationToken), "The brand");
+
+    /// <summary>Adds a brand.</summary>
+    [HttpPost]
+    [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Create(BrandRequest request, CancellationToken cancellationToken)
+    {
+        var brand = await brands.CreateAsync(request, cancellationToken);
+        return CreatedResponse(nameof(Get), new { id = brand.Id }, brand, "The brand was added");
+    }
+
+    /// <summary>Replaces every field of a brand, except the slug when it is left out.</summary>
+    [HttpPut("{id:int}")]
+    [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Update(int id, BrandRequest request, CancellationToken cancellationToken) =>
+        Success(await brands.UpdateAsync(id, request, cancellationToken), "The brand was saved");
+
+    /// <summary>Deletes a brand.</summary>
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        await brands.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
+}

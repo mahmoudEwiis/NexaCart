@@ -16,6 +16,11 @@ internal sealed class IdentityConfiguration :
     IEntityTypeConfiguration<IdentityUserToken<int>>,
     IEntityTypeConfiguration<IdentityRoleClaim<int>>
 {
+    public const string EmailIndex = "EmailIndex";
+
+    /// <summary>Named by Identity. The user name is the email.</summary>
+    public const string UserNameIndex = "UserNameIndex";
+
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
         builder.ToTable("Users");
@@ -24,7 +29,7 @@ internal sealed class IdentityConfiguration :
         builder.Property(user => user.Language).HasMaxLength(2).IsUnicode(false).HasDefaultValue(Languages.English);
 
         // Identity checks for a duplicate email before saving; the index stops two sign-ups at the same moment.
-        builder.HasIndex(user => user.NormalizedEmail).HasDatabaseName("EmailIndex").IsUnique();
+        builder.HasIndex(user => user.NormalizedEmail).HasDatabaseName(EmailIndex).IsUnique();
     }
 
     public void Configure(EntityTypeBuilder<IdentityRole<int>> builder)

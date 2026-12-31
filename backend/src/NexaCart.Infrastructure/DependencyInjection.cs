@@ -6,9 +6,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
+using NexaCart.Application.Catalog;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
 using NexaCart.Infrastructure.Auditing;
+using NexaCart.Infrastructure.Catalog;
 using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Identity;
 using NexaCart.Infrastructure.Persistence;
@@ -70,6 +72,8 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAddressService, AddressService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IBrandService, BrandService>();
 
         services.Configure<SuperAdminOptions>(configuration.GetSection(SuperAdminOptions.SectionName));
         services.AddHostedService<SuperAdminSeeder>();

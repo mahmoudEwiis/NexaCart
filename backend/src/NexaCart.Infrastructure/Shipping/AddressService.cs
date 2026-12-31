@@ -60,7 +60,7 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
                 City = request.City.Trim(),
                 Street = request.Street.Trim(),
                 BuildingNumber = request.BuildingNumber.Trim(),
-                AdditionalDetails = TrimToNull(request.AdditionalDetails),
+                AdditionalDetails = request.AdditionalDetails.TrimToNull(),
                 IsDefault = count == 0
             };
             db.Addresses.Add(address);
@@ -84,7 +84,7 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
             address.City = request.City.Trim();
             address.Street = request.Street.Trim();
             address.BuildingNumber = request.BuildingNumber.Trim();
-            address.AdditionalDetails = TrimToNull(request.AdditionalDetails);
+            address.AdditionalDetails = request.AdditionalDetails.TrimToNull();
             return await db.SaveChangesAsync(ct);
         }, cancellationToken);
 
@@ -147,6 +147,4 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
             throw AddressErrors.GovernorateNotFound();
         }
     }
-
-    private static string? TrimToNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

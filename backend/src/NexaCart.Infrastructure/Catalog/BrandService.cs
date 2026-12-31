@@ -1,0 +1,115 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using NexaCart.Application.Auditing;
+using NexaCart.Application.Catalog;
+using NexaCart.Domain.Catalog;
+using NexaCart.Infrastructure.Persistence;
+using NexaCart.Infrastructure.Persistence.Configurations;
+
+namespace NexaCart.Infrastructure.Catalog;
+
+internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit) : IBrandService
+{
+    private static readonly Expression<Func<Brand, AdminBrandResponse>> ToResponse = brand => new AdminBrandResponse(
+        brand.Id,
+        brand.Name,
+        brand.NameAr,
+        brand.Slug,
+        brand.Description,
+        brand.DescriptionAr,
+        brand.IsActive,
+        brand.CreatedAt,
+        brand.UpdatedAt);
+
+    public async Task<IReadOnlyList<BrandResponse>> GetActiveAsync(CancellationToken cancellationToken) =>
+        await db.Brands
+            .Where(brand => brand.IsActive)
+            .OrderBy(brand => brand.Name)
+            .Select(brand => new BrandResponse(
+                brand.Id, brand.Name, brand.NameAr, brand.Slug, brand.Description, brand.DescriptionAr))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<AdminBrandResponse>> GetAllAsync(CancellationToken cancellationToken) =>
+        await db.Brands.OrderBy(brand => brand.Name).Select(ToResponse).ToListAsync(cancellationToken);
+
+    public async Task<AdminBrandResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+        await db.Brands.Where(brand => brand.Id == id).Select(ToResponse).SingleOrDefaultAsync(cancellationToken)
+            ?? throw CatalogErrors.BrandNotFound();
+
+    public async Task<AdminBrandResponse> CreateAsync(BrandRequest request, CancellationToken cancellationToken)
+    {
+        await EnsureNameIsFreeAsync(null, request, cancellationToken);
+        var brand = new Brand
+        {
+            Name = request.Name.Trim(),
+            Slug = await SlugPicker.PickAsync(db.Brands.Select(other => other.Slug), request, cancellationToken)
+        };
+        Apply(request, brand);
+        db.Brands.Add(brand);
+        await SaveAsync(cancellationToken);
+        return await GetAsync(brand.Id, cancellationToken);
+    }
+
+    public async Task<AdminBrandResponse> UpdateAsync(
+        int id, BrandRequest request, CancellationToken cancellationToken)
+    {
+        var brand = await FindAsync(id, cancellationToken);
+        await EnsureNameIsFreeAsync(id, request, cancellationToken);
+        if (!string.IsNullOrEmpty(request.Slug))
+        {
+            brand.Slug = await SlugPicker.PickAsync(
+                db.Brands.Where(other => other.Id != id).Select(other => other.Slug), request, cancellationToken);
+        }
+
+        Apply(request, brand);
+        await SaveAsync(cancellationToken);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var brand = await FindAsync(id, cancellationToken);
+        db.Brands.Remove(brand);
+        audit.Record(AuditActions.BrandDeleted, "Brand", id, new { brand.Name, brand.Slug });
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static void Apply(BrandRequest request, Brand brand)
+    {
+        brand.Name = request.Name.Trim();
+        brand.NameAr = request.NameAr.TrimToNull();
+        brand.Description = request.Description.TrimToNull();
+        brand.DescriptionAr = request.DescriptionAr.TrimToNull();
+        brand.IsActive = request.IsActive;
+    }
+
+    private async Task<Brand> FindAsync(int id, CancellationToken cancellationToken) =>
+        await db.Brands.SingleOrDefaultAsync(brand => brand.Id == id, cancellationToken)
+            ?? throw CatalogErrors.BrandNotFound();
+
+    private async Task EnsureNameIsFreeAsync(int? id, BrandRequest request, CancellationToken cancellationToken)
+    {
+        var name = request.Name.Trim();
+        if (await db.Brands.AnyAsync(other => other.Name == name && other.Id != id, cancellationToken))
+        {
+            throw CatalogErrors.BrandNameTaken();
+        }
+    }
+
+    /// <summary>Another request can take the name or slug after they were checked.</summary>
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.IsDuplicateIn(BrandConfiguration.NameIndex))
+        {
+            throw CatalogErrors.BrandNameTaken(exception);
+        }
+        catch (DbUpdateException exception) when (exception.IsDuplicateIn(BrandConfiguration.SlugIndex))
+        {
+            throw CatalogErrors.SlugTaken(exception);
+        }
+    }
+}

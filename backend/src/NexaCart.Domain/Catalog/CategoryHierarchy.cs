@@ -1,0 +1,47 @@
+using NexaCart.Domain.Common;
+
+namespace NexaCart.Domain.Catalog;
+
+public sealed record CategoryLink(int Id, int? ParentId);
+
+/// <summary>Decides where a category may be placed.</summary>
+public sealed class CategoryHierarchy(IReadOnlyCollection<CategoryLink> categories)
+{
+    /// <summary>Such as Electronics, Mobiles, Accessories, Chargers. Menus can't show more.</summary>
+    public const int MaxDepth = 4;
+
+    private readonly Dictionary<int, int?> _parents = categories.ToDictionary(link => link.Id, link => link.ParentId);
+    private readonly ILookup<int?, int> _children = categories.ToLookup(link => link.ParentId, link => link.Id);
+
+    /// <summary>Throws when the category can't be below this parent.</summary>
+    /// <param name="categoryId">Null for a category that doesn't exist yet.</param>
+    /// <param name="parentId">Null for the top level.</param>
+    public void EnsureCanPlace(int? categoryId, int? parentId)
+    {
+        var depth = 0;
+        for (var ancestor = parentId; ancestor is { } id; ancestor = _parents[id])
+        {
+            if (!_parents.ContainsKey(id))
+            {
+                throw new BusinessRuleException("parent_not_found", "The parent category was not found");
+            }
+
+            if (id == categoryId)
+            {
+                throw new BusinessRuleException(
+                    "category_cycle", "A category can't be placed below itself or one of its own subcategories");
+            }
+
+            depth++;
+        }
+
+        if (depth + (categoryId is { } moved ? Height(moved) : 1) > MaxDepth)
+        {
+            throw new BusinessRuleException(
+                "category_too_deep", $"Categories can be at most {MaxDepth} levels deep");
+        }
+    }
+
+    /// <summary>The number of levels from the category down to its deepest descendant, itself included.</summary>
+    private int Height(int id) => 1 + _children[id].Select(Height).DefaultIfEmpty().Max();
+}

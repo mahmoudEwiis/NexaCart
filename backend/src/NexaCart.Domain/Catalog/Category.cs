@@ -1,0 +1,25 @@
+using NexaCart.Domain.Common;
+
+namespace NexaCart.Domain.Catalog;
+
+/// <summary>A group of products. Customers only see it while it and everything above it is active.</summary>
+public sealed class Category : IAuditable
+{
+    public int Id { get; private set; }
+
+    /// <summary>Null at the top level.</summary>
+    public int? ParentId { get; set; }
+
+    public required string Name { get; set; }
+    public string? NameAr { get; set; }
+    public required string Slug { get; set; }
+    public string? Description { get; set; }
+    public string? DescriptionAr { get; set; }
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>Lower numbers come first among the categories with the same parent.</summary>
+    public int DisplayOrder { get; set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
+}

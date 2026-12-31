@@ -1,17 +1,15 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
 using NexaCart.Application.Users;
 using NexaCart.Infrastructure.Persistence;
+using NexaCart.Infrastructure.Persistence.Configurations;
 
 namespace NexaCart.Infrastructure.Identity;
 
 internal sealed class UserCreator(ApplicationDbContext db, UserManager<ApplicationUser> users, IAuditLog audit)
 {
-    private const int UniqueIndexViolation = 2601;
-
     /// <summary>Creates the user and assigns the role together, so no user is ever left without a role.</summary>
     /// <param name="template">The values of the new user. It isn't saved itself, because a retry needs a new one.</param>
     /// <param name="password">A password that follows the rules in <see cref="UserRules"/>.</param>
@@ -47,7 +45,8 @@ internal sealed class UserCreator(ApplicationDbContext db, UserManager<Applicati
             }, cancellationToken);
         }
         catch (DbUpdateException exception)
-            when (exception.InnerException is SqlException { Number: UniqueIndexViolation })
+            when (exception.IsDuplicateIn(IdentityConfiguration.EmailIndex)
+                || exception.IsDuplicateIn(IdentityConfiguration.UserNameIndex))
         {
             // Another request registered the same email after Identity checked it.
             throw AuthErrors.EmailTaken(exception);
