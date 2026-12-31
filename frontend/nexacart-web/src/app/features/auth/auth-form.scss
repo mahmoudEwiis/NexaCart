@@ -1,0 +1,20 @@
+/* Shared by the forms of the account pages. */
+form {
+  display: grid;
+  gap: 1.125rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.link {
+  justify-self: start;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

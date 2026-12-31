@@ -1,0 +1,35 @@
+<label [attr.for]="name()">{{ t(label()) }}</label>
+<div class="box">
+  <input
+    [id]="name()"
+    [attr.name]="name()"
+    [type]="inputType()"
+    [formControl]="control()"
+    [attr.autocomplete]="autocomplete()"
+    [attr.required]="required() ? '' : null"
+    [attr.spellcheck]="type() === 'text' ? null : 'false'"
+    [attr.autocapitalize]="type() === 'text' ? null : 'none'"
+    [attr.dir]="direction()"
+    [attr.aria-invalid]="error() !== null"
+    [attr.aria-describedby]="describedBy()"
+    (blur)="announceError()"
+  />
+  @if (type() === 'password') {
+    <button
+      type="button"
+      class="icon-button"
+      [attr.aria-pressed]="revealed()"
+      [attr.aria-label]="t('form.showPassword')"
+      [title]="t('form.showPassword')"
+      (click)="revealed.set(!revealed())"
+    >
+      <i class="pi {{ revealed() ? 'pi-eye-slash' : 'pi-eye' }}" aria-hidden="true"></i>
+    </button>
+  }
+</div>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">{{ t(text) }}</p>
+}

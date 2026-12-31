@@ -14,6 +14,8 @@ import {
 import { providePrimeNG } from 'primeng/config';
 import { routes } from './app.routes';
 import { apiErrorInterceptor } from './core/api/interceptors/api-error.interceptor';
+import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
+import { SessionService } from './core/auth/services/session.service';
 import { I18nService } from './core/i18n/services/i18n.service';
 import { TranslatedTitleStrategy } from './core/i18n/services/translated-title-strategy';
 import { NexaCartPreset } from './core/theme/nexacart.preset';
@@ -26,7 +28,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
-    provideHttpClient(withInterceptors([apiErrorInterceptor])),
+    provideHttpClient(withInterceptors([apiErrorInterceptor, authInterceptor])),
     providePrimeNG({
       theme: {
         preset: NexaCartPreset,
@@ -37,6 +39,8 @@ export const appConfig: ApplicationConfig = {
       },
     }),
     provideAppInitializer(() => inject(I18nService).initialize()),
+    // Doesn't hold up the first page: the pages that need a session wait for it in their guard.
+    provideAppInitializer(() => void inject(SessionService).restore()),
     { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
   ],
 };

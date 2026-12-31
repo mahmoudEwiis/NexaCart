@@ -38,6 +38,7 @@
 
     <div class="actions">
       <app-language-switch />
+      <app-account-menu />
       @for (action of actions; track action.path) {
         <a
           class="icon-button"
@@ -51,6 +52,8 @@
     </div>
   </div>
 </header>
+
+<app-email-reminder />
 
 <app-nav-drawer #drawer>
   <nav [attr.aria-label]="t('app.mainNavigation')">

@@ -1,14 +1,18 @@
 <button type="button" class="skip-link" (click)="main.focus()">{{ t('app.skipToContent') }}</button>
 
 <ng-template #navigation>
-  @for (group of groups; track group.heading) {
+  @for (group of groups(); track group.heading) {
     @if (group.heading; as heading) {
       <h2>{{ t(heading) }}</h2>
     }
     <ul>
       @for (item of group.items; track item.path) {
         <li>
-          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <a
+            [routerLink]="['/admin', item.path]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
             <i class="pi {{ item.icon }}" aria-hidden="true"></i>
             {{ t(item.label) }}
           </a>
@@ -45,6 +49,7 @@
   <p>{{ t('admin.title') }}</p>
   <app-language-switch />
   <a class="store-link" routerLink="/">{{ t('admin.viewStore') }}</a>
+  <app-account-menu />
 </header>
 
 <main #main tabindex="-1">

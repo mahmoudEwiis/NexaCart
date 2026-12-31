@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  background: #fff4d6;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+  padding: 0.5rem var(--gutter);
+  overflow-wrap: anywhere;
+}
+
+button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

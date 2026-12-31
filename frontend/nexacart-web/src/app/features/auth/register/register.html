@@ -1,0 +1,43 @@
+<app-auth-page heading="auth.register.title">
+  <form [formGroup]="form" (ngSubmit)="submission.submit()">
+    @if (submission.error(); as error) {
+      <p class="alert" role="alert">{{ t(error) }}</p>
+    }
+    <app-text-field
+      name="fullName"
+      autocomplete="name"
+      label="field.fullName"
+      [control]="form.controls.fullName"
+    />
+    <app-text-field
+      name="email"
+      type="email"
+      autocomplete="username"
+      label="field.email"
+      [control]="form.controls.email"
+    />
+    <app-text-field
+      name="phoneNumber"
+      type="tel"
+      autocomplete="tel"
+      label="field.phoneNumber"
+      hint="field.phoneNumber.hint"
+      [control]="form.controls.phoneNumber"
+    />
+    <app-text-field
+      name="password"
+      type="password"
+      autocomplete="new-password"
+      label="field.password"
+      hint="field.newPassword.hint"
+      [control]="form.controls.password"
+    />
+    <button pButton type="submit" [loading]="submission.busy()">
+      {{ t('auth.register.title') }}
+    </button>
+  </form>
+  <p>
+    {{ t('auth.register.haveAccount') }}
+    <a class="link" routerLink="/login" queryParamsHandling="preserve">{{ t('auth.signIn') }}</a>
+  </p>
+</app-auth-page>

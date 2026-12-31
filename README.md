@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, and the API for accounts and permissions, are ready. The account pages come next, then the catalog, inventory, cart, orders and payments.
+> **Status:** in development. The foundation, signing in, and permissions are ready. The profile and addresses come next, then the catalog, inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -118,7 +118,7 @@ backend/
     NexaCart.UnitTests
     NexaCart.IntegrationTests
 frontend/nexacart-web/src/app/
-  core/                      API access, translations and theme
+  core/                      API access, sign-in, translations and theme
   layouts/                   Storefront and admin layouts
   features/                  Pages, loaded when they are opened
   shared/                    Components used by several features
@@ -144,6 +144,12 @@ frontend/nexacart-web/src/app/
 - An ended session can't be refreshed, but its last access token works until it expires.
 - Reset links work once, for an hour. Verification links work for a day.
 - Five wrong passwords lock the account for five minutes, and one address can send ten requests a minute that check or create credentials.
+
+In the web application:
+
+- The access token is kept in memory only. After a reload, and when it expires, the application gets a new one with the cookie and repeats the request.
+- Signing in or out in one tab applies to the other tabs.
+- Guards and the admin menu follow the user's permissions. They only decide what to show: the API checks every request.
 
 ### Roles and permissions
 

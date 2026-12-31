@@ -3,7 +3,9 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { I18nService } from '../../core/i18n/services/i18n.service';
 import { NavItem } from '../../core/navigation/nav-item';
+import { AccountMenu } from '../../shared/components/account-menu/account-menu';
 import { Brand } from '../../shared/components/brand/brand';
+import { EmailReminder } from '../../shared/components/email-reminder/email-reminder';
 import { LanguageSwitch } from '../../shared/components/language-switch/language-switch';
 import { NavDrawer } from '../../shared/components/nav-drawer/nav-drawer';
 
@@ -14,7 +16,9 @@ import { NavDrawer } from '../../shared/components/nav-drawer/nav-drawer';
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
+    AccountMenu,
     Brand,
+    EmailReminder,
     LanguageSwitch,
     NavDrawer,
   ],
@@ -33,7 +37,6 @@ export class StorefrontLayout {
   ];
 
   protected readonly actions: readonly NavItem[] = [
-    { path: '/account/profile', label: 'store.account', icon: 'pi-user' },
     { path: '/account/wishlist', label: 'store.wishlist', icon: 'pi-heart' },
     { path: '/cart', label: 'store.cart', icon: 'pi-shopping-cart' },
   ];
