@@ -19,4 +19,24 @@ internal static class TransactionExtensions
             await transaction.CommitAsync(ct);
             return result;
         }, cancellationToken);
+
+    /// <summary>
+    /// Makes other transactions that lock the same name wait until this one ends. Also works for what doesn't exist
+    /// yet, where there is no row to lock.
+    /// </summary>
+    public static async Task LockAsync(
+        this ApplicationDbContext db, string name, CancellationToken cancellationToken)
+    {
+        if (db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException($"'{name}' can only be locked inside a database transaction.");
+        }
+
+        await db.Database.ExecuteSqlAsync($"""
+            DECLARE @result int;
+            EXEC @result = sp_getapplock
+                @Resource = {name}, @LockMode = 'Exclusive', @LockOwner = 'Transaction';
+            IF @result < 0 THROW 50000, 'The lock was not granted.', 1;
+            """, cancellationToken);
+    }
 }

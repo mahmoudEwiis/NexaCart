@@ -74,17 +74,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
     /// </summary>
     private async Task<List<HeldStock>> LockAsync(int orderId, CancellationToken cancellationToken)
     {
-        if (db.Database.CurrentTransaction is null)
-        {
-            throw new InvalidOperationException("Stock only changes inside a database transaction.");
-        }
-
-        await db.Database.ExecuteSqlAsync($"""
-            DECLARE @result int;
-            EXEC @result = sp_getapplock
-                @Resource = {$"order-stock-{orderId}"}, @LockMode = 'Exclusive', @LockOwner = 'Transaction';
-            IF @result < 0 THROW 50000, 'The stock of the order could not be locked.', 1;
-            """, cancellationToken);
+        await db.LockAsync($"order-stock-{orderId}", cancellationToken);
 
         var totals = await db.InventoryTransactions
             .Where(transaction => transaction.ReferenceType == InventoryReferenceType.Order

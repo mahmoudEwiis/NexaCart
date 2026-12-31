@@ -58,6 +58,16 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
             [.. added.Data.GetProperty("variants").EnumerateArray().Select(variant => variant.GetProperty("id").GetInt32())]);
     }
 
+    /// <summary>Adds a product that customers can see.</summary>
+    protected async Task<AddedProduct> AddPublishedAsync(params string[] sizes)
+    {
+        var product = await AddProductAsync(sizes);
+        var published = await SendToAsync(
+            HttpMethod.Patch, $"{Products}/{product.Id}/status", Token, new { isPublished = true });
+        Assert.Equal(HttpStatusCode.OK, published.Status);
+        return product;
+    }
+
     /// <summary>Keeps these variants, and adds a new one for every null.</summary>
     protected Task<AuthResult> UpdateProductAsync(AddedProduct product, params int?[] variantIds) => SendToAsync(
         HttpMethod.Put,

@@ -1,0 +1,23 @@
+namespace NexaCart.Application.Carts;
+
+public interface ICartService
+{
+    /// <summary>Returns the cart with today's prices and stock, or an empty one.</summary>
+    Task<CartResponse> GetAsync(CartOwner owner, CancellationToken cancellationToken);
+
+    /// <summary>Adds a variant. A guest without a cart gets a new one, with a new token.</summary>
+    Task<SavedCart> AddItemAsync(CartOwner owner, AddCartItemRequest request, CancellationToken cancellationToken);
+
+    Task<SavedCart> UpdateItemAsync(
+        CartOwner owner, int itemId, UpdateCartItemRequest request, CancellationToken cancellationToken);
+
+    Task<SavedCart> RemoveItemAsync(CartOwner owner, int itemId, CancellationToken cancellationToken);
+
+    Task ClearAsync(CartOwner owner, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Moves the items of the guest's cart to the customer's. Quantities are added up, but never to more than can be
+    /// ordered. The guest's cart is gone afterwards, so repeating the call changes nothing.
+    /// </summary>
+    Task<CartMergeResponse> MergeAsync(int userId, string? guestToken, CancellationToken cancellationToken);
+}

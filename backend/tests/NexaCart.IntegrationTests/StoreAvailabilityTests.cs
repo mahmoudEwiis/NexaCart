@@ -67,15 +67,6 @@ public sealed class StoreAvailabilityTests(ApiFactory factory) : InventoryTestBa
         Assert.Single(await SearchAsync(product, "&maxPrice=95&inStock=true"));
     }
 
-    private async Task<AddedProduct> AddPublishedAsync(params string[] sizes)
-    {
-        var product = await AddProductAsync(sizes);
-        var published = await SendToAsync(
-            HttpMethod.Patch, $"{Products}/{product.Id}/status", Token, new { isPublished = true });
-        Assert.Equal(HttpStatusCode.OK, published.Status);
-        return product;
-    }
-
     private async Task<List<JsonElement>> SearchAsync(AddedProduct product, string filters = "")
     {
         var result = await GetAsync($"/api/v1/products?search={product.Name}{filters}", accessToken: null);

@@ -6,11 +6,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
+using NexaCart.Application.Carts;
 using NexaCart.Application.Catalog;
 using NexaCart.Application.Inventory;
 using NexaCart.Application.Shipping;
 using NexaCart.Application.Users;
 using NexaCart.Infrastructure.Auditing;
+using NexaCart.Infrastructure.Carts;
 using NexaCart.Infrastructure.Catalog;
 using NexaCart.Infrastructure.Email;
 using NexaCart.Infrastructure.Identity;
@@ -84,6 +86,7 @@ public static class DependencyInjection
         services.AddScoped<StockLedger>();
         services.AddScoped<IOrderStock, OrderStock>();
         services.AddScoped<IInventoryService, InventoryService>();
+        services.AddScoped<ICartService, CartService>();
 
         services.AddOptions<ImageOptions>()
             .Bind(configuration.GetSection(ImageOptions.SectionName))
