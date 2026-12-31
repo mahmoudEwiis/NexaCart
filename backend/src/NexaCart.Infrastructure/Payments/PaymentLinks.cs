@@ -11,5 +11,10 @@ internal sealed class PaymentLinks(IOptions<EmailOptions> web)
     /// <summary>Where the customer goes after paying, or not.</summary>
     public string Order(int orderId) => $"{_baseUrl}/checkout/payment/{orderId}";
 
+    /// <summary>Where a provider reports what happened. Null when the store has no address that it can reach.</summary>
+    public string? Webhook(string provider) => _baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+        ? $"{_baseUrl}/api/v1/payments/webhooks/{provider}"
+        : null;
+
     public string FakePage(string providerReference) => $"{_baseUrl}/api/v1/fake-payments/{providerReference}";
 }

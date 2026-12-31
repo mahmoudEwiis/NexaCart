@@ -47,7 +47,7 @@ public sealed class SmtpOptions
 
     public string? UserName { get; init; }
 
-    /// <summary>Comes from user secrets or environment variables, never from appsettings.</summary>
+    /// <summary>Comes from appsettings.Local.json or environment variables, never from the repository.</summary>
     public string? Password { get; init; }
 
     /// <summary>Only turn this off for a test server on the same machine.</summary>

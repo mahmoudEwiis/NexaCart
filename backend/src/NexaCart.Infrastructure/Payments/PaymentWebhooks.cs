@@ -18,6 +18,9 @@ internal sealed partial class PaymentWebhooks(
     /// <summary>Somebody can change the order at the same moment, but not again and again.</summary>
     private const int MaxAttempts = 5;
 
+    /// <summary>A customer can finish shortly after the deadline. Then the money may have to go back.</summary>
+    private static readonly TimeSpan AskAfterDeadline = TimeSpan.FromHours(1);
+
     private enum Result
     {
         Done,
@@ -30,13 +33,54 @@ internal sealed partial class PaymentWebhooks(
     public async Task ReceiveAsync(string provider, PaymentWebhook webhook, CancellationToken cancellationToken)
     {
         var gateway = gateways.Find(provider) ?? throw PaymentErrors.UnknownProvider();
-        if (gateway.ReadNotification(webhook) is not { } notification)
+        if (gateway.ReadNotification(webhook) is { } notification)
         {
-            return;
+            await TakeAsync(gateway, notification, cancellationToken);
         }
+    }
 
+    public async Task AskAsync(CancellationToken cancellationToken)
+    {
+        // After a refusal, the customer can still try again on the page of the provider.
+        var since = clock.GetUtcNow() - AskAfterDeadline;
+        var open = await db.Payments
+            .Where(payment => (payment.Status == PaymentStatus.Pending || payment.Status == PaymentStatus.Failed)
+                && payment.ProviderReference != null
+                && payment.ExpiresAt > since)
+            .OrderBy(payment => payment.Id)
+            .Select(payment => new { payment.OrderId, payment.Provider, payment.ProviderReference })
+            .ToListAsync(cancellationToken);
+        foreach (var payment in open)
+        {
+            try
+            {
+                var gateway = gateways.Get(payment.Provider);
+                if (await gateway.FindAsync(payment.ProviderReference!, cancellationToken) is { } notification)
+                {
+                    await TakeAsync(gateway, notification, cancellationToken);
+                }
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                // One payment with a problem doesn't keep the others.
+                LogNoAnswer(logger, exception, payment.OrderId);
+            }
+            finally
+            {
+                // What a failed attempt changed must not be saved with the next one.
+                db.ChangeTracker.Clear();
+            }
+        }
+    }
+
+    private async Task TakeAsync(
+        IPaymentGateway gateway, PaymentNotification notification, CancellationToken cancellationToken)
+    {
         var orderId = await db.Payments
-            .Where(payment => payment.Provider == gateway.Name && payment.Reference == notification.Reference)
+            .Where(payment => payment.Provider == gateway.Name
+                && payment.Reference == notification.Reference
+                && (notification.ProviderReference == null
+                    || payment.ProviderReference == notification.ProviderReference))
             .Select(payment => (int?)payment.OrderId)
             .SingleOrDefaultAsync(cancellationToken);
         if (orderId is null)
@@ -166,6 +210,9 @@ internal sealed partial class PaymentWebhooks(
         await effects.ApplyAsync(order, effect, cancellationToken);
         return Result.Done;
     }
+
+    [LoggerMessage(LogLevel.Warning, "Asking about the payment of order {OrderId} failed. It is asked again")]
+    private static partial void LogNoAnswer(ILogger logger, Exception exception, int orderId);
 
     [LoggerMessage(LogLevel.Error, "{Provider} sent event {EventId} about an unknown payment {Reference}")]
     private static partial void LogUnknownPayment(ILogger logger, string provider, string eventId, Guid reference);

@@ -149,8 +149,16 @@ public static class DependencyInjection
                 (options, environment) => options.Provider != FakePaymentGateway.GatewayName
                     || environment.IsDevelopment(),
                 "The fake payment gateway gives everything away, so it only works in development.")
+            .Validate<IOptions<PaymobOptions>>(
+                (options, paymob) => options.Provider != PaymobGateway.GatewayName || paymob.Value.IsComplete,
+                "Payments:Paymob needs the API key, the secret key, the public key, the HMAC secret and the integration "
+                    + "ids of the account. The README shows where they go.")
             .ValidateOnStart();
+        services.AddOptions<PaymobOptions>().Bind(configuration.GetSection(PaymobOptions.SectionName));
+        // Less than RefundService waits before it asks again.
+        services.AddHttpClient(PaymobGateway.GatewayName, client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
+        services.AddSingleton<IPaymentGateway, PaymobGateway>();
         services.AddSingleton<PaymentGateways>();
         services.AddSingleton<PaymentLinks>();
         services.AddScoped<IPaymentService, PaymentService>();

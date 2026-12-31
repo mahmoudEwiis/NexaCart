@@ -11,6 +11,10 @@
     <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Keys of a developer. They never belong into a release. -->
+    <Content Update="appsettings.Local*.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\NexaCart.Application\NexaCart.Application.csproj" />
     <ProjectReference Include="..\NexaCart.Infrastructure\NexaCart.Infrastructure.csproj" />
   </ItemGroup>

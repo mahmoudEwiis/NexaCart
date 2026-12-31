@@ -20,6 +20,8 @@ const env = {
   Jwt__Key: 'end-to-end-tests-only-signing-key-0123456789',
   Email__PickupDirectory: join(files, 'emails'),
   Images__Directory: join(files, 'images'),
+  // Whatever a developer has in appsettings.Local.json.
+  Payments__Provider: 'Fake',
   // All tests come from one address.
   RateLimiting__CredentialsPerMinute: '100000',
   RateLimiting__SessionPerMinute: '100000',

@@ -15,13 +15,13 @@ An online store for a single business in Egypt: a storefront for customers and a
 
 ## What it does
 
-**Customers** search and filter products, collect them in a cart with or without an account, use coupons, and order with cash on delivery. They follow, cancel, repeat and return orders, print invoices, review what they received, and are told about their orders in the store and by email.
+**Customers** search and filter products, collect them in a cart with or without an account, use coupons, and order with cash on delivery or an online payment. They follow, cancel, repeat and return orders, print invoices, review what they received, and are told about their orders in the store and by email.
 
 **Employees** manage the catalog, the stock, delivery prices and coupons. They confirm, ship and deliver orders, record the cash, handle returns and refunds, and decide which reviews are shown. Roles decide what each of them may do, and sensitive actions are written to an audit log. A dashboard and Excel reports show how the store is doing.
 
 Everything is there in English and Arabic, from left to right and from right to left.
 
-> **Online payment** only works with a test provider during development, which takes no money. A real provider is still missing, so a published store takes cash on delivery.
+> **Online payment** works with [Paymob](https://paymob.com), for cards and wallets in Egypt. During development, a test provider that takes no money can stand in for it.
 
 | Part | Built with |
 |---|---|
@@ -118,31 +118,23 @@ dotnet tool restore
 dotnet ef database update -p src/NexaCart.Infrastructure -s src/NexaCart.API
 ```
 
-### 2. Create a signing key
+### 2. Fill in your keys
 
-Access tokens are signed with a key that stays on your machine, outside the repository. From `backend`, once:
-
-```powershell
-dotnet user-secrets set "Jwt:Key" "$(New-Guid)$(New-Guid)" --project src/NexaCart.API
-```
-
-On a server, use the `Jwt__Key` environment variable instead.
-
-To create the first super admin the next time the API starts, also set these. The password needs at least 8 characters, with a letter and a number:
+Keys stay on your machine, in a file that Git ignores. From `backend/src/NexaCart.API`, once:
 
 ```powershell
-dotnet user-secrets set "SuperAdmin:Email" "admin@example.com" --project src/NexaCart.API
+Copy-Item appsettings.Local.example.json appsettings.Local.json
 ```
 
-```powershell
-dotnet user-secrets set "SuperAdmin:Password" "<password>" --project src/NexaCart.API
-```
+Then open `appsettings.Local.json`:
 
-They do nothing once the store has a super admin, so remove the password after that:
+| Setting | Value |
+|---|---|
+| `Jwt:Key` | Signs the access tokens. At least 32 random characters, such as the output of `"$(New-Guid)$(New-Guid)"` |
+| `SuperAdmin` | The first employee, created when the API starts and the store has none. The password needs at least 8 characters, with a letter and a number. Remove it afterwards |
+| `Payments:Provider` | `Fake` takes no money. [`Paymob`](#paymob) needs the keys of an account |
 
-```powershell
-dotnet user-secrets remove "SuperAdmin:Password" --project src/NexaCart.API
-```
+Never write keys into `appsettings.Local.example.json`, because that file is in the repository. The API only reads the local file during development. On a server, use environment variables instead, such as `Jwt__Key`.
 
 ### 3. Run the API
 
@@ -272,7 +264,7 @@ In the web application:
 
 ### Emails
 
-During development, emails are written to `backend/src/NexaCart.API/emails` as `.eml` files, which any mail program opens. To send them for real, set these as user secrets or environment variables:
+During development, emails are written to `backend/src/NexaCart.API/emails` as `.eml` files, which any mail program opens. To send them for real, set these in `appsettings.Local.json` or as environment variables:
 
 | Setting | Value |
 |---|---|
@@ -339,13 +331,31 @@ A product has up to 10 images, one of them primary. A category has one image, an
 | `GET /api/v1/payments/{id}` | Returns one of the customer's payments |
 | `POST /api/v1/payments/webhooks/{provider}` | Where the provider reports what happened, with its signature |
 
-- `Payments:Provider` names the provider. Without it, customers can only pay in cash.
-- During development it is `Fake`, which takes no money. Its page has a button to pay and one to decline. The API refuses to start with it anywhere else.
+- `Payments:Provider` names the provider: `Paymob`, or `Fake` during development. Without it, customers can only pay in cash.
+- `Fake` takes no money. Its page has a button to pay and one to decline. The API refuses to start with it anywhere else.
 - An online order has to be paid within the time in the store's settings, 30 minutes at first.
 - Asking again while a payment is pending returns the same payment, so nobody pays twice.
-- Only a signed message of the provider confirms an order. Coming back from its page proves nothing, so the page at `/checkout/payment/{orderId}` shows what the store knows, and asks again for a minute. The same message counts once.
-- An order that isn't paid in time is cancelled, and others can buy what it reserved. `Payments:CheckSeconds` says how often the API looks, 60 by default.
+- Only the provider can say that an order is paid: with a signed message, or when the API asks it, in case a message got lost. Coming back from its page proves nothing, so the page at `/checkout/payment/{orderId}` shows what the store knows, and asks again for a minute. The same message counts once.
+- An order that isn't paid in time is cancelled, and others can buy what it reserved. `Payments:CheckSeconds` says how often the API looks and asks, 60 by default.
 - A payment that comes later brings the order back if its stock and coupon are still there. Otherwise it is refunded, as is the payment of an order that somebody cancelled. That happens without an employee, in the same rounds.
+
+### Paymob
+
+These come from the [dashboard](https://accept.paymob.com/portal2/en/login) of the account. Choose **Test** at the top first: the secret key, the public key and the integration ids are others for test and live.
+
+| In `appsettings.Local.json` | In `.env` | In the dashboard |
+|---|---|---|
+| `Payments:Provider` | `PAYMENT_PROVIDER` | Write `Paymob` |
+| `Payments:Paymob:ApiKey` | `PAYMOB_API_KEY` | Settings → API Keys |
+| `Payments:Paymob:SecretKey` | `PAYMOB_SECRET_KEY` | Settings → API Keys |
+| `Payments:Paymob:PublicKey` | `PAYMOB_PUBLIC_KEY` | Settings → API Keys |
+| `Payments:Paymob:HmacSecret` | `PAYMOB_HMAC_SECRET` | Settings → API Keys |
+| `Payments:Paymob:IntegrationIds` | `PAYMOB_INTEGRATION_IDS` | Settings → Payment Integrations. With commas between them |
+
+- The API refuses to start with only some of them.
+- [Test cards](https://developers.paymob.com/paymob-docs/need-help/setup-guides/test-credentials) work with a test account, and no money moves.
+- A store with an `https` address tells Paymob where to send its messages with every payment. Paymob can't reach a development machine, so the API asks for the result there, every 10 seconds with the settings of the example file.
+- Paymob would do the same refund twice. When its answer to a refund gets lost, the API first looks how much went back. If somebody also refunded in the dashboard of Paymob, it can't tell, so the refund stays open and the log says why. Refund in the store instead.
 
 ### Returns and refunds
 

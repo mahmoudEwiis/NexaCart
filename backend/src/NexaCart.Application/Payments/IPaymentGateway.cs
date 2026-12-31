@@ -34,15 +34,31 @@ public sealed record PaymentSession(string ProviderReference, string CheckoutUrl
 /// <param name="Amount">In the currency, not in its hundredths.</param>
 /// <param name="Currency">Such as EGP.</param>
 /// <param name="TransactionReference">What the provider calls the money that moved.</param>
+/// <param name="ProviderReference">
+/// What the provider calls the payment. For providers that don't sign our reference: a customer could put the reference
+/// of another order into a signed message.
+/// </param>
 public sealed record PaymentNotification(
-    string EventId, Guid Reference, PaymentStatus Outcome, decimal Amount, string Currency, string? TransactionReference);
+    string EventId,
+    Guid Reference,
+    PaymentStatus Outcome,
+    decimal Amount,
+    string Currency,
+    string? TransactionReference,
+    string? ProviderReference = null);
 
 /// <param name="Reference">Ours. Asking again with the same one must never give the money back twice.</param>
 /// <param name="TransactionReference">What the provider calls the money that arrived.</param>
 /// <param name="Amount">In the currency, not in its hundredths. Can be a part of the payment.</param>
 /// <param name="Currency">Such as EGP.</param>
+/// <param name="Retry">Null the first time. For providers that don't know our reference.</param>
 public sealed record PaymentRefundRequest(
-    Guid Reference, string? TransactionReference, decimal Amount, string Currency);
+    Guid Reference, string? TransactionReference, decimal Amount, string Currency, RefundRetry? Retry = null);
+
+/// <summary>What the store knows of the other refunds of a payment, when it asks for one again.</summary>
+/// <param name="Refunded">What the provider confirmed.</param>
+/// <param name="Waiting">What has no answer either.</param>
+public sealed record RefundRetry(decimal Refunded, decimal Waiting);
 
 /// <summary>A company that takes online payments. Everything that only one of them does stays behind this.</summary>
 public interface IPaymentGateway
@@ -56,6 +72,12 @@ public interface IPaymentGateway
     /// <summary>Checks who sent a message before believing it. Returns null when it says nothing about a payment.</summary>
     /// <exception cref="UnauthorizedException">The signature is missing or wrong.</exception>
     PaymentNotification? ReadNotification(PaymentWebhook webhook);
+
+    /// <summary>
+    /// Asks what happened to a payment, in case a message got lost. Returns null when there is nothing to tell yet.
+    /// </summary>
+    /// <exception cref="ServiceUnavailableException">The provider didn't answer.</exception>
+    Task<PaymentNotification?> FindAsync(string providerReference, CancellationToken cancellationToken);
 
     /// <summary>Gives money back. Returns what the provider calls the refund.</summary>
     /// <exception cref="BusinessRuleException">The provider refused, so nothing went back.</exception>

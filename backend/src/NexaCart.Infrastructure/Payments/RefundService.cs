@@ -69,7 +69,7 @@ internal sealed partial class RefundService(
         if (isNew)
         {
             // From here on the refund exists, so an employee who closes the page doesn't stop it.
-            await SendAsync(id, CancellationToken.None);
+            await SendAsync(id, isRetry: false, CancellationToken.None);
         }
 
         return await Read(db.Refunds.Where(refund => refund.Id == id))
@@ -92,7 +92,7 @@ internal sealed partial class RefundService(
             {
                 if (await StartDueAsync(paymentId, cancellationToken) is { } refundId)
                 {
-                    await SendAsync(refundId, cancellationToken);
+                    await SendAsync(refundId, isRetry: false, cancellationToken);
                 }
             }, cancellationToken);
         }
@@ -106,16 +106,21 @@ internal sealed partial class RefundService(
         {
             await TryAsync(refund.PaymentId, async () =>
             {
-                // Only one of several servers gets it.
+                // Only one of several servers gets it. While another refund of the payment is on its way, nobody can
+                // tell which of them the provider means.
                 var claimed = await db.Refunds
                     .Where(stored => stored.Id == refund.Id
                         && stored.Status == RefundStatus.Pending
-                        && stored.LastTriedAt < lastTry)
+                        && stored.LastTriedAt < lastTry
+                        && !db.Refunds.Any(other => other.PaymentId == stored.PaymentId
+                            && other.Id != stored.Id
+                            && other.Status == RefundStatus.Pending
+                            && other.LastTriedAt >= lastTry))
                     .ExecuteUpdateAsync(
                         set => set.SetProperty(stored => stored.LastTriedAt, clock.GetUtcNow()), cancellationToken);
                 if (claimed > 0)
                 {
-                    await SendAsync(refund.Id, cancellationToken);
+                    await SendAsync(refund.Id, isRetry: true, cancellationToken);
                 }
             }, cancellationToken);
         }
@@ -162,7 +167,7 @@ internal sealed partial class RefundService(
     /// Asks the provider, outside of any transaction, because a slow one must not keep others waiting. Without an
     /// answer the refund stays pending: the money may be on its way.
     /// </summary>
-    private async Task SendAsync(int refundId, CancellationToken cancellationToken)
+    private async Task SendAsync(int refundId, bool isRetry, CancellationToken cancellationToken)
     {
         var found = await (
             from refund in db.Refunds.AsNoTracking()
@@ -174,6 +179,20 @@ internal sealed partial class RefundService(
             return;
         }
 
+        RefundRetry? retry = null;
+        if (isRetry)
+        {
+            var others = await db.Refunds
+                .Where(refund => refund.PaymentId == found.Payment.Id
+                    && refund.Id != refundId
+                    && refund.Status != RefundStatus.Failed)
+                .Select(refund => new { refund.Status, refund.Amount })
+                .ToListAsync(cancellationToken);
+            retry = new RefundRetry(
+                others.Where(refund => refund.Status == RefundStatus.Completed).Sum(refund => refund.Amount),
+                others.Where(refund => refund.Status == RefundStatus.Pending).Sum(refund => refund.Amount));
+        }
+
         string? providerReference = null;
         var refused = false;
         try
@@ -183,7 +202,8 @@ internal sealed partial class RefundService(
                     found.Refund.Reference,
                     found.Payment.TransactionReference,
                     found.Refund.Amount,
-                    found.Payment.Currency),
+                    found.Payment.Currency,
+                    retry),
                 cancellationToken);
         }
         catch (BusinessRuleException exception)

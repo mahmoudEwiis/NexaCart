@@ -130,7 +130,8 @@ public sealed class ApiFoundationTests(ApiFactory factory)
     [Fact]
     public async Task Swagger_is_off_in_production()
     {
-        await using var production = factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        await using var production = factory.WithWebHostBuilder(
+            builder => builder.UseEnvironment("Production").UseSetting("Payments:Provider", ""));
         using var client = production.CreateClient();
 
         using var response = await client.GetAsync(

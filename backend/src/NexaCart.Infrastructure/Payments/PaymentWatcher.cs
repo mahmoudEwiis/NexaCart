@@ -7,7 +7,7 @@ using NexaCart.Application.Payments;
 namespace NexaCart.Infrastructure.Payments;
 
 /// <summary>
-/// Looks for unpaid orders and open refunds again and again. Several servers can do it at the same time.
+/// Looks for open payments, unpaid orders and open refunds again and again. Several servers can do it at the same time.
 /// </summary>
 internal sealed partial class PaymentWatcher(
     IServiceScopeFactory scopes,
@@ -20,6 +20,8 @@ internal sealed partial class PaymentWatcher(
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(options.Value.CheckSeconds), clock);
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
+            // First, so an order that was paid at the last moment isn't cancelled.
+            await RunAsync<IPaymentWebhooks>(webhooks => webhooks.AskAsync(stoppingToken), stoppingToken);
             await RunAsync<IPaymentDeadlines>(async deadlines =>
             {
                 var cancelled = await deadlines.CancelOverdueAsync(stoppingToken);

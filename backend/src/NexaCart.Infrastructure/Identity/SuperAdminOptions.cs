@@ -1,6 +1,6 @@
 namespace NexaCart.Infrastructure.Identity;
 
-/// <summary>The first employee account. Comes from user secrets or environment variables, never from appsettings.</summary>
+/// <summary>The first employee account. Comes from appsettings.Local.json or environment variables, never from the repository.</summary>
 public sealed class SuperAdminOptions
 {
     public const string SectionName = "SuperAdmin";

@@ -67,6 +67,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // The tests send the emails of notifications themselves.
         builder.UseSetting("Email:CheckSeconds", "3600");
         builder.UseSetting("Images:Directory", _uploads.FullName);
+        // Whatever a developer has in appsettings.Local.json.
+        builder.UseSetting("Payments:Provider", "Fake");
+        builder.UseSetting("SuperAdmin:Email", "");
         // The tests decide themselves when to look for unpaid orders.
         builder.UseSetting("Payments:CheckSeconds", "3600");
         builder.ConfigureTestServices(services =>

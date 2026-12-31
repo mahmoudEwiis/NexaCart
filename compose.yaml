@@ -11,6 +11,12 @@ x-api-environment: &api-environment
   Email__Smtp__Port: ${SMTP_PORT:-587}
   Email__Smtp__UserName: ${SMTP_USER:-}
   Email__Smtp__Password: ${SMTP_PASSWORD:-}
+  Payments__Provider: ${PAYMENT_PROVIDER:-}
+  Payments__Paymob__ApiKey: ${PAYMOB_API_KEY:-}
+  Payments__Paymob__SecretKey: ${PAYMOB_SECRET_KEY:-}
+  Payments__Paymob__PublicKey: ${PAYMOB_PUBLIC_KEY:-}
+  Payments__Paymob__HmacSecret: ${PAYMOB_HMAC_SECRET:-}
+  Payments__Paymob__IntegrationIds: ${PAYMOB_INTEGRATION_IDS:-}
   Images__Directory: /data/images
   DataProtection__Directory: /data/keys
 

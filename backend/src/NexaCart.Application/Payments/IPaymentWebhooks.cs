@@ -7,7 +7,7 @@ namespace NexaCart.Application.Payments;
 public sealed record PaymentWebhook(
     ReadOnlyMemory<byte> Body, IReadOnlyDictionary<string, string> Headers, IReadOnlyDictionary<string, string> Query);
 
-/// <summary>Takes what the providers say. This is the only way an online order gets paid.</summary>
+/// <summary>Takes what the providers say. Only they can say that an online order is paid.</summary>
 public interface IPaymentWebhooks
 {
     /// <summary>
@@ -16,4 +16,10 @@ public interface IPaymentWebhooks
     /// the second time, even at the same moment.
     /// </summary>
     Task ReceiveAsync(string provider, PaymentWebhook webhook, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Asks the providers about open payments, and does the same with the answers. A message can get lost, and none
+    /// arrives on a development machine.
+    /// </summary>
+    Task AskAsync(CancellationToken cancellationToken);
 }

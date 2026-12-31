@@ -28,6 +28,12 @@ internal sealed class TestGateway : IPaymentGateway
             : Task.FromResult(new PaymentSession($"test-{request.Reference:N}", "https://pay.example/session"));
     }
 
+    /// <summary>What it tells when the store asks, by what it calls the payment.</summary>
+    public ConcurrentDictionary<string, PaymentNotification> Answers { get; } = new();
+
+    public Task<PaymentNotification?> FindAsync(string providerReference, CancellationToken cancellationToken) =>
+        Task.FromResult(Answers.GetValueOrDefault(providerReference));
+
     public Task<string> RefundAsync(PaymentRefundRequest request, CancellationToken cancellationToken)
     {
         Refunds.Enqueue(request);

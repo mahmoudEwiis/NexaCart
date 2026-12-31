@@ -14,7 +14,7 @@ public sealed class JwtOptions
     [Required]
     public string Audience { get; init; } = "";
 
-    /// <summary>Signs the access tokens. Comes from user secrets or environment variables, never from appsettings.</summary>
+    /// <summary>Signs the access tokens. Comes from appsettings.Local.json or environment variables, never from the repository.</summary>
     [Required(ErrorMessage = "Jwt:Key is missing. The README shows how to create one for development.")]
     [MinLength(32)]
     public string Key { get; init; } = "";
