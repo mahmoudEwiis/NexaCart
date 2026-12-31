@@ -77,6 +77,7 @@ public static class DependencyInjection
         services.AddScoped<IBrandService, BrandService>();
         services.AddScoped<IProductAttributeService, ProductAttributeService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IStoreProductService, StoreProductService>();
         services.AddScoped<IProductImageService, ProductImageService>();
 
         services.AddOptions<ImageOptions>()

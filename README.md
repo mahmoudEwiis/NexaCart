@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API for managing categories, brands, products and their images. The store pages come next, then the inventory, cart, orders and payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API of the catalog: managing categories, brands, products and images, and searching them in the store. The screens for it come next, then the inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -188,6 +188,9 @@ During development, emails are written to `backend/src/NexaCart.API/emails` as `
 |---|---|
 | `GET /api/v1/categories` | The active categories as a tree |
 | `GET /api/v1/brands` | The active brands |
+| `GET /api/v1/products` | The products customers can buy, with search, filters and sorting |
+| `GET /api/v1/products/{id}` or `/products/slug/{slug}` | One product with its variants and images |
+| `GET /api/v1/products/{id}/related` | Up to 8 products from the same categories |
 | `/api/v1/admin/categories` | Manage categories. Needs `categories.manage` |
 | `/api/v1/admin/brands` | Manage brands. Needs `brands.manage` |
 | `/api/v1/admin/products` | Manage products and their variants. Needs `products.read`, `products.create`, `products.update` or `products.delete` |
@@ -201,6 +204,14 @@ During development, emails are written to `backend/src/NexaCart.API/emails` as `
 - All variants of a product have the same attributes, and each combination of values appears once.
 - A new product is hidden until it is published. An archived one (`isActive: false`) is kept but no longer sold.
 - Saving a product needs the `version` that was read. If someone else saved it since, the answer is `409 product_changed`.
+
+### Finding products
+
+`GET /api/v1/products` takes these, all optional: `search`, `categoryId` (with its subcategories), `brandIds` (repeat it for several), `minPrice`, `maxPrice`, `onSale`, `sort` (`newest`, `priceAsc` or `priceDesc`), `page` and `pageSize`.
+
+- A search needs every word somewhere in the name, description, brand or SKU, in either language. Letters that are often swapped in Arabic, such as أ and ا, count as the same.
+- The price of a product in a list is that of its cheapest active variant.
+- Products of a hidden brand or category stay on sale, but don't show it.
 
 ### Images
 

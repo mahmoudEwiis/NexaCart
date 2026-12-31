@@ -45,6 +45,12 @@ public sealed class CategoryHierarchy(IReadOnlyCollection<CategoryLink> categori
     /// <summary>Returns the category itself and everything below it.</summary>
     public IReadOnlyList<int> WithDescendants(int id) => [id, .. _children[id].SelectMany(WithDescendants)];
 
+    /// <summary>
+    /// Returns the categories that can be reached from the top level. When the inactive ones were left out, these are the
+    /// ones customers see.
+    /// </summary>
+    public IReadOnlyList<int> Visible() => [.. _children[null].SelectMany(WithDescendants)];
+
     /// <summary>The number of levels from the category down to its deepest descendant, itself included.</summary>
     private int Height(int id) => 1 + _children[id].Select(Height).DefaultIfEmpty().Max();
 }
