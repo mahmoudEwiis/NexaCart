@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Next come coupons, then online payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees can manage coupons through the API. Next come using them at the checkout and their screens, then online payments.
 
 | Part | Built with |
 |---|---|

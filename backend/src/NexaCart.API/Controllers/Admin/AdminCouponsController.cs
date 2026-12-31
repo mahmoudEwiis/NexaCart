@@ -1,0 +1,50 @@
+using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
+using NexaCart.API.Authorization;
+using NexaCart.Application.Common.Models;
+using NexaCart.Application.Coupons;
+using NexaCart.Application.Users;
+
+namespace NexaCart.API.Controllers.Admin;
+
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/admin/coupons")]
+[HasPermission(Permissions.CouponsManage)]
+public sealed class AdminCouponsController(ICouponService coupons) : AdminControllerBase
+{
+    /// <summary>Returns the coupons that match the filters, the newest first.</summary>
+    [HttpGet]
+    [ProducesResponseType<ApiResponse<PagedResult<CouponSummary>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetAll([FromQuery] CouponsQuery query, CancellationToken cancellationToken) =>
+        Success(await coupons.GetAllAsync(query, cancellationToken), "The coupons");
+
+    /// <summary>Returns a coupon with the products and categories it is limited to.</summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType<ApiResponse<CouponResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+        Success(await coupons.GetAsync(id, cancellationToken), "The coupon");
+
+    /// <summary>Adds a coupon.</summary>
+    [HttpPost]
+    [ProducesResponseType<ApiResponse<CouponResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Create(CouponRequest request, CancellationToken cancellationToken)
+    {
+        var coupon = await coupons.CreateAsync(request, cancellationToken);
+        return CreatedResponse(nameof(Get), new { id = coupon.Id }, coupon, "The coupon was added");
+    }
+
+    /// <summary>Replaces every field of a coupon. Orders that already have it stay as they are.</summary>
+    [HttpPut("{id:int}")]
+    [ProducesResponseType<ApiResponse<CouponResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Update(int id, CouponRequest request, CancellationToken cancellationToken) =>
+        Success(await coupons.UpdateAsync(id, request, cancellationToken), "The coupon was saved");
+}

@@ -121,6 +121,11 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
                 throw CatalogErrors.CategoryHasProducts();
             }
 
+            if (await db.CouponCategories.AnyAsync(link => link.CategoryId == id, ct))
+            {
+                throw CatalogErrors.CategoryHasCoupons();
+            }
+
             imageKey = category.ImageKey;
             db.Categories.Remove(category);
             audit.Record(AuditActions.CategoryDeleted, "Category", id, new { category.Name, category.Slug });
@@ -196,6 +201,10 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
         catch (DbUpdateException exception) when (exception.IsDuplicateIn(CategoryConfiguration.SlugIndex))
         {
             throw CatalogErrors.SlugTaken(exception);
+        }
+        catch (DbUpdateException exception) when (exception.IsViolationOf(CouponCategoryConfiguration.CategoryKey))
+        {
+            throw CatalogErrors.CategoryHasCoupons(exception);
         }
         catch (DbUpdateException exception) when (exception.IsForeignKeyViolation())
         {

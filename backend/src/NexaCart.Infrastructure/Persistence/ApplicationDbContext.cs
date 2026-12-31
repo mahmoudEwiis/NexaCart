@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Domain.Carts;
 using NexaCart.Domain.Catalog;
+using NexaCart.Domain.Coupons;
 using NexaCart.Domain.Inventory;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Settings;
@@ -47,6 +48,12 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
 
     public DbSet<Cart> Carts => Set<Cart>();
+
+    public DbSet<Coupon> Coupons => Set<Coupon>();
+
+    public DbSet<CouponProduct> CouponProducts => Set<CouponProduct>();
+
+    public DbSet<CouponCategory> CouponCategories => Set<CouponCategory>();
 
     public DbSet<Order> Orders => Set<Order>();
 

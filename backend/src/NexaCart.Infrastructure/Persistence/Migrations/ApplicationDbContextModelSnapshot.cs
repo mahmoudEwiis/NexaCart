@@ -594,6 +594,104 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductVariantAttributeValues", (string)null);
                 });
 
+            modelBuilder.Entity("NexaCart.Domain.Coupons.Coupon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DiscountType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<decimal?>("DiscountValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset?>("EndsAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("MaximumDiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinimumOrderAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("PerCustomerUsageLimit")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("StartsAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("TotalUsageLimit")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("UsedCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Coupons_Code");
+
+                    b.ToTable("Coupons", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Coupons_UsedCount", "[UsedCount] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Coupons.CouponCategory", b =>
+                {
+                    b.Property<int>("CouponId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CouponId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("CouponCategories", (string)null);
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Coupons.CouponProduct", b =>
+                {
+                    b.Property<int>("CouponId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CouponId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("CouponProducts", (string)null);
+                });
+
             modelBuilder.Entity("NexaCart.Domain.Inventory.InventoryItem", b =>
                 {
                     b.Property<int>("ProductVariantId")
@@ -1718,6 +1816,38 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("NexaCart.Domain.Coupons.CouponCategory", b =>
+                {
+                    b.HasOne("NexaCart.Domain.Catalog.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_CouponCategories_Categories_CategoryId");
+
+                    b.HasOne("NexaCart.Domain.Coupons.Coupon", null)
+                        .WithMany("Categories")
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Coupons.CouponProduct", b =>
+                {
+                    b.HasOne("NexaCart.Domain.Coupons.Coupon", null)
+                        .WithMany("Products")
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NexaCart.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_CouponProducts_Products_ProductId");
+                });
+
             modelBuilder.Entity("NexaCart.Domain.Inventory.InventoryItem", b =>
                 {
                     b.HasOne("NexaCart.Domain.Catalog.ProductVariant", null)
@@ -1960,6 +2090,13 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Navigation("AttributeValues");
 
                     b.Navigation("Stock");
+                });
+
+            modelBuilder.Entity("NexaCart.Domain.Coupons.Coupon", b =>
+                {
+                    b.Navigation("Categories");
+
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("NexaCart.Domain.Orders.Order", b =>

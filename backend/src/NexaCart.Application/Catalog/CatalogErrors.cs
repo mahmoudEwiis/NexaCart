@@ -21,6 +21,12 @@ public static class CatalogErrors
     public static ConflictException CategoryHasProducts(Exception? innerException = null) =>
         new("category_has_products", "Remove the category from its products first", innerException);
 
+    public static ConflictException CategoryHasCoupons(Exception? innerException = null) =>
+        new("category_has_coupons", "Remove the category from its coupons first", innerException);
+
+    public static ConflictException ProductHasCoupons(Exception? innerException = null) =>
+        new("product_has_coupons", "Remove the product from its coupons first", innerException);
+
     public static ConflictException BrandHasProducts(Exception? innerException = null) =>
         new("brand_has_products", "Remove the brand from its products first", innerException);
 

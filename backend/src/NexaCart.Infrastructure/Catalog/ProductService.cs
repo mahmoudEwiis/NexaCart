@@ -124,6 +124,11 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         {
             var product = await FindAsync(id, ct);
             await EnsureHaveNoHistoryAsync(product.Variants, ct);
+            if (await db.CouponProducts.AnyAsync(link => link.ProductId == id, ct))
+            {
+                throw CatalogErrors.ProductHasCoupons();
+            }
+
             imageKeys = await db.ProductImages
                 .Where(image => image.ProductId == id)
                 .Select(image => image.ImageKey)
@@ -425,6 +430,10 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         catch (DbUpdateException exception) when (exception.IsViolationOf(InventoryConfiguration.TransactionVariantKey))
         {
             throw InventoryErrors.VariantHasHistory(exception);
+        }
+        catch (DbUpdateException exception) when (exception.IsViolationOf(CouponProductConfiguration.ProductKey))
+        {
+            throw CatalogErrors.ProductHasCoupons(exception);
         }
         catch (DbUpdateException exception) when (exception.IsForeignKeyViolation())
         {
