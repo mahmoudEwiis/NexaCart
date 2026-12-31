@@ -182,14 +182,33 @@ async function signIn(browser: Browser, user: Credentials): Promise<Page> {
   return page;
 }
 
+/** The content policy stops code without telling the user, so a test has to look for it. Returns what it stopped. */
+function watchPolicy(page: Page): string[] {
+  const blocked: string[] = [];
+  page.on('console', (message) => {
+    if (/Content Security Policy|TrustedHTML/.test(message.text())) {
+      blocked.push(message.text());
+    }
+  });
+  return blocked;
+}
+
 export const test = base.extend<{ employee: Employee; customer: Customer }>({
+  page: async ({ page }, use) => {
+    const blocked = watchPolicy(page);
+    await use(page);
+    expect(blocked).toEqual([]);
+  },
+
   employee: async ({ browser, request }, use) => {
     const api = await Api.signIn(request, EMPLOYEE);
     await api.send('PUT', 'admin/shipping-rates', {
       rates: [{ governorateId: CAIRO, price: DELIVERY }],
     });
     const page = await signIn(browser, EMPLOYEE);
+    const blocked = watchPolicy(page);
     await use(new Employee(page, api));
+    expect(blocked).toEqual([]);
     await page.context().close();
   },
 
@@ -206,7 +225,9 @@ export const test = base.extend<{ employee: Employee; customer: Customer }>({
       buildingNumber: '12',
     });
     const page = await signIn(browser, account);
+    const blocked = watchPolicy(page);
     await use(new Customer(page, api));
+    expect(blocked).toEqual([]);
     await page.context().close();
   },
 });

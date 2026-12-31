@@ -141,7 +141,14 @@
       <p class="alert" role="alert">{{ t(error) }}</p>
     }
     <div class="buttons">
-      <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+      <button
+        pButton
+        type="submit"
+        loadingIcon="pi pi-spin pi-spinner"
+        [loading]="submission.busy()"
+      >
+        {{ t('form.save') }}
+      </button>
       <a pButton severity="secondary" routerLink="/admin/coupons">{{ t('form.cancel') }}</a>
     </div>
   </form>

@@ -49,7 +49,13 @@
           {{ t('customers.deactivate') }}
         </button>
       } @else {
-        <button pButton type="button" [loading]="busy()" (click)="activate(customer)">
+        <button
+          pButton
+          type="button"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="busy()"
+          (click)="activate(customer)"
+        >
           {{ t('customers.activate') }}
         </button>
       }

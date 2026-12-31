@@ -25,7 +25,12 @@ import { AuthPage } from '../auth-page/auth-page';
           label="field.email"
           [control]="form.controls.email"
         />
-        <button pButton type="submit" [loading]="submission.busy()">
+        <button
+          pButton
+          type="submit"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="submission.busy()"
+        >
           {{ t('auth.forgot.send') }}
         </button>
       </form>

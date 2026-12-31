@@ -51,7 +51,9 @@
     [control]="form.controls.additionalDetails"
   />
   <div class="buttons">
-    <button pButton type="submit" [loading]="submission.busy()">{{ t('address.save') }}</button>
+    <button pButton type="submit" loadingIcon="pi pi-spin pi-spinner" [loading]="submission.busy()">
+      {{ t('address.save') }}
+    </button>
     <button pButton type="button" severity="secondary" (click)="cancelled.emit()">
       {{ t('form.cancel') }}
     </button>

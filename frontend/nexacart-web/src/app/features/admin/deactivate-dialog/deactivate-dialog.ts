@@ -42,7 +42,13 @@ import { maximumLength, notEmpty } from '../../../shared/forms/validators';
           <button pButton type="button" severity="secondary" (click)="dialog.close()">
             {{ t('form.cancel') }}
           </button>
-          <button pButton type="submit" severity="danger" [loading]="submission.busy()">
+          <button
+            pButton
+            type="submit"
+            severity="danger"
+            loadingIcon="pi pi-spin pi-spinner"
+            [loading]="submission.busy()"
+          >
             {{ t('customers.deactivate') }}
           </button>
         </div>

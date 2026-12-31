@@ -31,6 +31,7 @@
       pButton
       type="button"
       [severity]="details.payBefore ? 'secondary' : 'primary'"
+      loadingIcon="pi pi-spin pi-spinner"
       [loading]="busy()"
       (click)="reorder(details)"
     >

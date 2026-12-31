@@ -30,6 +30,8 @@
     [options]="languages"
     [control]="form.controls.language"
   />
-  <button pButton type="submit" [loading]="submission.busy()">{{ t('profile.save') }}</button>
+  <button pButton type="submit" loadingIcon="pi pi-spin pi-spinner" [loading]="submission.busy()">
+    {{ t('profile.save') }}
+  </button>
   <p class="success" role="status">{{ submission.succeeded() ? t('profile.saved') : '' }}</p>
 </form>

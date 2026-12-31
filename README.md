@@ -102,6 +102,33 @@ This replaces everything in the store with the backup, and asks before it starts
 bash scripts/restore.sh backups/20270101-030000
 ```
 
+### On a hosting without Docker
+
+The store also runs as one site on a Windows hosting with IIS, ASP.NET Core 10 and SQL Server. These steps are for the free plan of [MonsterASP.NET](https://www.monsterasp.net/ASP.NET-Freehosting/), which is enough to show the project: it has 256 MB of memory, no backups, and stops the site after 30 minutes without visitors.
+
+1. On your computer, with what [development](#getting-started-for-development) needs, pack the web application and the API into `publish/nexacart.zip`. There are no keys in it.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/pack.ps1
+   ```
+
+2. In the control panel, create a website and an MSSQL database. Copy the **local** connection string of the database, and change `MultipleActiveResultSets=True` in it to `False`.
+3. In the website, open **Scripting → Environment variables** and add:
+
+   | Name | Value |
+   |---|---|
+   | `ConnectionStrings__DefaultConnection` | The connection string |
+   | `Jwt__Key` | At least 32 random characters. Not those of your computer |
+   | `Email__WebBaseUrl` | The address of the site with `https://`, such as `https://store.runasp.net` |
+   | `SuperAdmin__Email`, `SuperAdmin__Password` | The first employee. Remove the password afterwards |
+   | `Email__Smtp__Host`, `Email__Smtp__UserName`, `Email__Smtp__Password`, `Email__From` | An SMTP server, such as `smtp.gmail.com` with an app password. Without one, emails are only written to `private/emails` |
+   | `Payments__Provider`, `Payments__Paymob__…` | Only for [Paymob](#paymob) |
+
+4. In **Files**, upload the ZIP file and unzip it into `/wwwroot`, with both options on: overwrite, and restart the application pool. `web.config` has to be directly in `/wwwroot`. The first start creates the tables.
+5. Ask for HTTPS in a support ticket, once the site shows the store. Nobody stays signed in before that, because the cookies only work with HTTPS. Turn on the redirect to HTTPS afterwards.
+
+If the site answers with an error, **Logs → Event logs** says why. For a new version, do steps 1 and 4 again. Images and keys are in the folder `private`, which a new version doesn't touch.
+
 ## Getting started for development
 
 You need:

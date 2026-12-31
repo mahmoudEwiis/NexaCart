@@ -30,9 +30,10 @@ internal static class ImageProcessor
             throw ImageErrors.TooManyPixels();
         }
 
+        var size = FindSize(codec);
         using var srgb = SKColorSpace.CreateSrgb();
         using var bitmap = new SKBitmap(new SKImageInfo(
-            codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Premul, srgb));
+            size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Premul, srgb));
         if (codec.GetPixels(bitmap.Info, bitmap.GetPixels()) != SKCodecResult.Success)
         {
             throw ImageErrors.Damaged();
@@ -43,6 +44,24 @@ internal static class ImageProcessor
         return (
             Draw(image, codec.EncodedOrigin, ImageRules.LargeSize),
             Draw(image, codec.EncodedOrigin, ImageRules.SmallSize));
+    }
+
+    /// <summary>
+    /// The smallest size that the decoder can give and that is still large enough. The photo of a phone then needs a few
+    /// megabytes instead of fifty. A PNG only comes in full.
+    /// </summary>
+    private static SKSizeI FindSize(SKCodec codec)
+    {
+        for (var eighths = 1; eighths < 8; eighths++)
+        {
+            var size = codec.GetScaledDimensions(eighths / 8f);
+            if (Math.Max(size.Width, size.Height) >= ImageRules.LargeSize)
+            {
+                return size;
+            }
+        }
+
+        return codec.Info.Size;
     }
 
     /// <summary>Makes it fit in a square of this size. Smaller images keep their size.</summary>

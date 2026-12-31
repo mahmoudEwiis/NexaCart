@@ -83,6 +83,7 @@ export type OrderAction = Exclude<OrderStatus, 'Pending'> | 'Shipment' | 'Cash';
             pButton
             type="submit"
             [severity]="reasonNeeded() ? 'danger' : 'primary'"
+            loadingIcon="pi pi-spin pi-spinner"
             [loading]="submission.busy()"
           >
             {{ t(heading()) }}

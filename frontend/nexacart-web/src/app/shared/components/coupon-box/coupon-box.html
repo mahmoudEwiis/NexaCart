@@ -35,7 +35,13 @@
 } @else {
   <form aria-labelledby="coupon-heading" [formGroup]="form" (ngSubmit)="submission.submit()">
     <app-text-field name="code" type="code" label="coupon.code" [control]="form.controls.code" />
-    <button pButton type="submit" severity="secondary" [loading]="submission.busy()">
+    <button
+      pButton
+      type="submit"
+      severity="secondary"
+      loadingIcon="pi pi-spin pi-spinner"
+      [loading]="submission.busy()"
+    >
       {{ t('coupon.apply') }}
     </button>
   </form>

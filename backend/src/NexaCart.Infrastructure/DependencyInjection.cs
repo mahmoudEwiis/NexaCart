@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
@@ -86,9 +89,10 @@ public static class DependencyInjection
         // They sign the links in emails. Containers lose their files with every release, so there they need a folder.
         if (configuration["DataProtection:Directory"] is { Length: > 0 } keys)
         {
-            services.AddDataProtection()
-                .SetApplicationName("NexaCart")
-                .PersistKeysToFileSystem(new DirectoryInfo(keys));
+            services.AddDataProtection().SetApplicationName("NexaCart");
+            services.AddOptions<KeyManagementOptions>().Configure<IHostEnvironment, ILoggerFactory>(
+                (options, environment, logs) => options.XmlRepository = new FileSystemXmlRepository(
+                    new DirectoryInfo(Path.GetFullPath(keys, environment.ContentRootPath)), logs));
         }
 
         services.AddOptions<JwtOptions>()

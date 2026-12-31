@@ -28,7 +28,14 @@
     }
     <div class="buttons">
       @if (saved?.canChange !== false) {
-        <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+        <button
+          pButton
+          type="submit"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="submission.busy()"
+        >
+          {{ t('form.save') }}
+        </button>
       }
       <a pButton severity="secondary" routerLink="/admin/roles">{{
         t(saved?.canChange === false ? 'orders.back' : 'form.cancel')

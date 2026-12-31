@@ -24,7 +24,13 @@ import { QuantitySelect } from '../../../shared/components/quantity-select/quant
     @if (variant().stock !== 'OutOfStock') {
       <div class="controls">
         <app-quantity-select [(quantity)]="quantity" [max]="max()" />
-        <button pButton type="button" [loading]="busy()" (click)="add()">
+        <button
+          pButton
+          type="button"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="busy()"
+          (click)="add()"
+        >
           <i class="pi pi-shopping-cart" aria-hidden="true"></i>
           {{ t('cart.add') }}
         </button>

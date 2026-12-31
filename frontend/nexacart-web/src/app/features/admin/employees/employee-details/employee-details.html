@@ -51,12 +51,24 @@
   @if (shown.canManage) {
     <div class="buttons">
       @if (!employee.isActive) {
-        <button pButton type="button" [loading]="busy()" (click)="activate(employee)">
+        <button
+          pButton
+          type="button"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="busy()"
+          (click)="activate(employee)"
+        >
           {{ t('customers.activate') }}
         </button>
       } @else {
         @if (employee.isInvited) {
-          <button pButton type="button" [loading]="busy()" (click)="resend(employee)">
+          <button
+            pButton
+            type="button"
+            loadingIcon="pi pi-spin pi-spinner"
+            [loading]="busy()"
+            (click)="resend(employee)"
+          >
             {{ t('employees.resend') }}
           </button>
         }
@@ -127,7 +139,12 @@
             <p class="alert" role="alert">{{ t(message) }}</p>
           }
           <div class="buttons">
-            <button pButton type="submit" [loading]="submission.busy()">
+            <button
+              pButton
+              type="submit"
+              loadingIcon="pi pi-spin pi-spinner"
+              [loading]="submission.busy()"
+            >
               {{ t('employees.roles.save') }}
             </button>
           </div>

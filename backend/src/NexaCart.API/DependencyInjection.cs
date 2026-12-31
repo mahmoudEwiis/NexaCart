@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddAuthorization();
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         services.AddApiRateLimiting();
+        services.AddWebFiles();
 
         services.AddRouting(options => options.LowercaseUrls = true);
 

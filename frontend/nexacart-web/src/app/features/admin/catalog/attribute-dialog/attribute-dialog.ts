@@ -45,7 +45,14 @@ const NAME_MAX_LENGTH = 50;
           <button pButton type="button" severity="secondary" (click)="dialog.close()">
             {{ t('form.cancel') }}
           </button>
-          <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+          <button
+            pButton
+            type="submit"
+            loadingIcon="pi pi-spin pi-spinner"
+            [loading]="submission.busy()"
+          >
+            {{ t('form.save') }}
+          </button>
         </div>
       </form>
     </dialog>

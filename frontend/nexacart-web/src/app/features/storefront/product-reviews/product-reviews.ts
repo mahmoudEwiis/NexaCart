@@ -59,6 +59,7 @@ import { OwnReviewBox } from './own-review';
             pButton
             type="button"
             severity="secondary"
+            loadingIcon="pi pi-spin pi-spinner"
             [loading]="busy()"
             (click)="loadMore()"
           >

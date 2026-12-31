@@ -71,6 +71,7 @@ export type ReturnAction = 'approve' | 'reject' | 'receive';
             pButton
             type="submit"
             [severity]="action() === 'reject' ? 'danger' : 'primary'"
+            loadingIcon="pi pi-spin pi-spinner"
             [loading]="submission.busy()"
           >
             {{ t(heading()) }}

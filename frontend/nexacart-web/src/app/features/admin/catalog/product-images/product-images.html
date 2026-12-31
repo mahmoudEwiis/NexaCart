@@ -79,7 +79,13 @@
     <div class="buttons">
       <!-- The button stands for this input, whose own text is in the language of the browser. -->
       <input #picker type="file" hidden multiple [accept]="accept" (change)="upload(picker)" />
-      <button pButton type="button" [loading]="progress() !== null" (click)="picker.click()">
+      <button
+        pButton
+        type="button"
+        loadingIcon="pi pi-spin pi-spinner"
+        [loading]="progress() !== null"
+        (click)="picker.click()"
+      >
         {{ t('product.addImages') }}
       </button>
     </div>

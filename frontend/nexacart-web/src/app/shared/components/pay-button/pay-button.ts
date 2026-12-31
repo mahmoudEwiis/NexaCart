@@ -13,7 +13,13 @@ import { PaymentService } from '../../../core/orders/payment.service';
     @if (error(); as text) {
       <p role="alert">{{ t(text) }}</p>
     }
-    <button pButton type="button" [loading]="busy()" (click)="pay()">
+    <button
+      pButton
+      type="button"
+      loadingIcon="pi pi-spin pi-spinner"
+      [loading]="busy()"
+      (click)="pay()"
+    >
       {{ t('payment.pay') }}
     </button>
   `,

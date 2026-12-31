@@ -24,6 +24,12 @@ if (args is ["migrate"])
     return;
 }
 
+// For a hosting where nobody can run that command.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStart"))
+{
+    await app.Services.MigrateDatabaseAsync();
+}
+
 app.UseSecurityHeaders();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
@@ -48,6 +54,7 @@ else
 }
 
 app.UseUploadedImages();
+app.UseWebFiles();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

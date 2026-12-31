@@ -51,7 +51,13 @@ import { maximumLength, notEmpty, price } from '../../../../shared/forms/validat
           <button pButton type="button" severity="secondary" (click)="dialog.close()">
             {{ t('orders.back') }}
           </button>
-          <button pButton type="submit" severity="danger" [loading]="submission.busy()">
+          <button
+            pButton
+            type="submit"
+            severity="danger"
+            loadingIcon="pi pi-spin pi-spinner"
+            [loading]="submission.busy()"
+          >
             {{ t('refund.do') }}
           </button>
         </div>

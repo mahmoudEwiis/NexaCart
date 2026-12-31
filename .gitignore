@@ -33,6 +33,9 @@ appsettings.Local.json
 /emails/
 /backups/
 
+# The package for a hosting
+/publish/
+
 # Uploaded files
 uploads/
 

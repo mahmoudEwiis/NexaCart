@@ -17,7 +17,9 @@
       label="field.password"
       [control]="form.controls.password"
     />
-    <button pButton type="submit" [loading]="submission.busy()">{{ t('auth.signIn') }}</button>
+    <button pButton type="submit" loadingIcon="pi pi-spin pi-spinner" [loading]="submission.busy()">
+      {{ t('auth.signIn') }}
+    </button>
     <a class="link" routerLink="/forgot-password">{{ t('auth.login.forgot') }}</a>
   </form>
   <p>

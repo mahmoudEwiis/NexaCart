@@ -79,7 +79,12 @@ const stars: ValidatorFn = (control) => (control.value > 0 ? null : { rating: tr
             [control]="form.controls.comment"
           />
           <div class="buttons">
-            <button pButton type="submit" [loading]="submission.busy()">
+            <button
+              pButton
+              type="submit"
+              loadingIcon="pi pi-spin pi-spinner"
+              [loading]="submission.busy()"
+            >
               {{ t('review.send') }}
             </button>
             <button pButton type="button" severity="secondary" (click)="cancel()">
@@ -112,6 +117,7 @@ const stars: ValidatorFn = (control) => (control.value > 0 ? null : { rating: tr
               type="button"
               severity="danger"
               [text]="true"
+              loadingIcon="pi pi-spin pi-spinner"
               [loading]="busy()"
               (click)="remove()"
             >

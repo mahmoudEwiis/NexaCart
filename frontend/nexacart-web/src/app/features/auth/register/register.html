@@ -32,7 +32,7 @@
       hint="field.newPassword.hint"
       [control]="form.controls.password"
     />
-    <button pButton type="submit" [loading]="submission.busy()">
+    <button pButton type="submit" loadingIcon="pi pi-spin pi-spinner" [loading]="submission.busy()">
       {{ t('auth.register.title') }}
     </button>
   </form>

@@ -53,6 +53,7 @@ import { ReturnStatusBadge } from '../../../shared/components/return-status/retu
                   pButton
                   type="button"
                   severity="secondary"
+                  loadingIcon="pi pi-spin pi-spinner"
                   [loading]="busy()"
                   (click)="cancel(request)"
                 >

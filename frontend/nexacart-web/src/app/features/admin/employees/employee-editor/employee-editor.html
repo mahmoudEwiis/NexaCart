@@ -30,7 +30,12 @@
       <p class="alert" role="alert">{{ t(error) }}</p>
     }
     <div class="buttons">
-      <button pButton type="submit" [loading]="submission.busy()">
+      <button
+        pButton
+        type="submit"
+        loadingIcon="pi pi-spin pi-spinner"
+        [loading]="submission.busy()"
+      >
         {{ t('employees.invite') }}
       </button>
       <a pButton severity="secondary" routerLink="/admin/users">{{ t('form.cancel') }}</a>

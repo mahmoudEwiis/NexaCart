@@ -38,7 +38,14 @@
       }
     </div>
     <div class="buttons">
-      <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+      <button
+        pButton
+        type="submit"
+        loadingIcon="pi pi-spin pi-spinner"
+        [loading]="submission.busy()"
+      >
+        {{ t('form.save') }}
+      </button>
     </div>
     <p class="success" role="status">
       {{ submission.succeeded() ? t('settings.saved') : '' }}

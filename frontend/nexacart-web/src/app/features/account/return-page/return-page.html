@@ -51,7 +51,14 @@
         [control]="form.controls.comment"
       />
       <div class="buttons">
-        <button pButton type="submit" [loading]="submission.busy()">{{ t('return.send') }}</button>
+        <button
+          pButton
+          type="submit"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="submission.busy()"
+        >
+          {{ t('return.send') }}
+        </button>
       </div>
     </form>
   } @else {
