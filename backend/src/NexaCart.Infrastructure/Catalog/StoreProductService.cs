@@ -140,11 +140,21 @@ internal sealed class StoreProductService(
             var sold = db.Orders
                 .Where(order => order.Status != OrderStatus.Cancelled && order.Status != OrderStatus.Returned)
                 .SelectMany(order => order.Items);
-            return products
-                .OrderByDescending(product => sold
-                    .Where(item => product.Variants.Any(variant => variant.Id == item.ProductVariantId))
-                    .Sum(item => item.Quantity))
-                .ThenByDescending(product => product.Id);
+            // Counted once for all products: counting for each of them is slow in a big store.
+            var sales = sold
+                .Join(
+                    db.ProductVariants,
+                    item => item.ProductVariantId,
+                    variant => variant.Id,
+                    (item, variant) => new { variant.ProductId, item.Quantity })
+                .GroupBy(item => item.ProductId)
+                .Select(items => new { ProductId = items.Key, Quantity = items.Sum(item => item.Quantity) });
+            return
+                from product in products
+                join sale in sales on product.Id equals sale.ProductId into matches
+                from sale in matches.DefaultIfEmpty()
+                orderby (int?)sale.Quantity ?? 0 descending, product.Id descending
+                select product;
         }
 
         if (words.Count == 0)

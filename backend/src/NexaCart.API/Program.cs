@@ -1,5 +1,6 @@
 using NexaCart.API;
 using NexaCart.API.Common;
+using NexaCart.API.Middleware;
 using NexaCart.Application;
 using NexaCart.Infrastructure;
 using Serilog;
@@ -15,6 +16,7 @@ builder.Services
 
 var app = builder.Build();
 
+app.UseSecurityHeaders();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -33,6 +35,7 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
+    app.UseHsts();
     app.UseHttpsRedirection();
 }
 

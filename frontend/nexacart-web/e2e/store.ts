@@ -6,6 +6,7 @@ export const DELIVERY = 60;
 export const PRICE = 250;
 
 export interface Product {
+  readonly id: number;
   readonly name: string;
   /** The one of size M. Size S has no stock. */
   readonly variantId: number;
@@ -58,7 +59,7 @@ interface Stock {
 export class Employee {
   constructor(
     readonly page: Page,
-    private readonly api: Api,
+    readonly api: Api,
   ) {}
 
   /** Adds a product with 5 pieces of size M, that no other test knows. */
@@ -86,7 +87,11 @@ export class Employee {
       type: 'StockReceived',
       quantity: 5,
     });
-    return { name, variantId };
+    return { id: product.id, name, variantId };
+  }
+
+  async slugOf({ id }: Product): Promise<string> {
+    return (await this.api.send<{ slug: string }>('GET', `products/${id}`)).slug;
   }
 
   async stockOf({ name, variantId }: Product): Promise<Stock> {
@@ -121,7 +126,10 @@ export class Employee {
 
 /** Somebody with an account and an address, but nothing in the cart. */
 export class Customer {
-  constructor(readonly page: Page) {}
+  constructor(
+    readonly page: Page,
+    readonly api?: Api,
+  ) {}
 
   async addToCart(product: Product, quantity: number): Promise<void> {
     await this.page.goto('/');
@@ -198,7 +206,7 @@ export const test = base.extend<{ employee: Employee; customer: Customer }>({
       buildingNumber: '12',
     });
     const page = await signIn(browser, account);
-    await use(new Customer(page));
+    await use(new Customer(page, api));
     await page.context().close();
   },
 });

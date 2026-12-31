@@ -28,10 +28,7 @@ public static class UploadedImages
             ContentTypeProvider = new FileExtensionContentTypeProvider(
                 new Dictionary<string, string> { [".webp"] = "image/webp" }),
             OnPrepareResponse = context =>
-            {
-                context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
-                context.Context.Response.Headers.XContentTypeOptions = "nosniff";
-            }
+                context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable"
         });
     }
 }

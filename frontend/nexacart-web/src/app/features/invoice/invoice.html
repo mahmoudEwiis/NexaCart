@@ -1,11 +1,11 @@
-<div class="toolbar">
+<header class="toolbar">
   <a class="link" [routerLink]="[forEmployees() ? '/admin/orders' : '/account/orders', id()]">{{
     t('invoice.back')
   }}</a>
   @if (available()) {
     <button pButton type="button" (click)="print()">{{ t('invoice.print') }}</button>
   }
-</div>
+</header>
 
 <main>
   @if (order.error(); as loadError) {

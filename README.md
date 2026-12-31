@@ -113,7 +113,7 @@ From `frontend/nexacart-web`:
 npm run e2e
 ```
 
-These walk through the real store in Google Chrome, which must be installed: a visitor orders with cash until the store has the money, and orders are cancelled by the customer and by the store. They start the API on port 5101 and the web application on port 4301, next to the ports for development. The database `NexaCartDb_E2E` is dropped and rebuilt on every run. To use another server, set the `NEXACART_E2E_CONNECTION` environment variable to a connection whose database name ends in `_E2E`.
+These walk through the real store in Google Chrome, which must be installed: a visitor orders with cash until the store has the money, and orders are cancelled by the customer and by the store. They also open the pages in English on a computer and in Arabic on a phone, and check them with [axe](https://github.com/dequelabs/axe-core) for accessibility problems and with the content security policy of `src/index.html` for refused content. They start the API on port 5101 and the web application on port 4301, next to the ports for development. The database `NexaCartDb_E2E` is dropped and rebuilt on every run. To use another server, set the `NEXACART_E2E_CONNECTION` environment variable to a connection whose database name ends in `_E2E`.
 
 After a failure, `npx playwright show-trace <trace.zip>` shows every step of the test.
 

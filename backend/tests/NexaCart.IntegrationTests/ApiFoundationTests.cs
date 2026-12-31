@@ -24,6 +24,25 @@ public sealed class ApiFoundationTests(ApiFactory factory)
     }
 
     [Theory]
+    [InlineData("/api/v1/status")]
+    [InlineData("/api/v1/probe/crash")]
+    [InlineData("/api/v1/nothing-here")]
+    public async Task Every_answer_has_the_security_headers(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(path, Cancellation);
+
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+        Assert.Equal("strict-origin-when-cross-origin", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
+        Assert.Contains(
+            "frame-ancestors 'none'",
+            Assert.Single(response.Headers.GetValues("Content-Security-Policy")),
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("unauthorized", HttpStatusCode.Unauthorized)]
     [InlineData("forbidden", HttpStatusCode.Forbidden)]
     [InlineData("not-found", HttpStatusCode.NotFound)]

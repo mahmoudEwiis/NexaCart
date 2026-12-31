@@ -22,13 +22,13 @@
   }
 </ng-template>
 
-<div class="sidebar">
+<aside class="sidebar">
   <app-brand />
   <nav [attr.aria-label]="t('app.mainNavigation')">
     <ng-container [ngTemplateOutlet]="navigation" />
   </nav>
   <app-api-status />
-</div>
+</aside>
 
 <app-nav-drawer #drawer>
   <nav [attr.aria-label]="t('app.mainNavigation')">

@@ -10,13 +10,13 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
   selector: 'app-email-reminder',
   template: `
     @if (visible()) {
-      <div class="bar">
+      <aside class="bar">
         <p>{{ t('auth.reminder.text', { email: session.user()!.email }) }}</p>
         @if (result() !== 'auth.reminder.sent') {
           <button type="button" (click)="resend()">{{ t('auth.reminder.resend') }}</button>
         }
         <p role="status">{{ result() ? t(result()!) : '' }}</p>
-      </div>
+      </aside>
     }
   `,
   styleUrl: './email-reminder.scss',

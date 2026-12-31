@@ -33,7 +33,11 @@ export const NexaCartPreset = definePreset(Aura, {
               activeBorderColor: '#721a13',
             },
           },
-          text: { danger: { color: '#a3291f' } },
+          text: {
+            danger: { color: '#a3291f' },
+            // The same as --ink-soft. Aura's is too light on the background of the page.
+            secondary: { color: '#55645e' },
+          },
         },
       },
     },

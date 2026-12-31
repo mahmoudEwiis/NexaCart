@@ -3,6 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <title>NexaCart</title>
+    <!-- Only scripts of this site run. PrimeNG and Angular add their styles to the page itself. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'"
+    />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b5d4b" />
