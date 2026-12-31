@@ -11,6 +11,18 @@ import { I18nService } from './core/i18n/services/i18n.service';
 import { TranslatedTitleStrategy } from './core/i18n/services/translated-title-strategy';
 import { customer, loginAs, productManager } from './testing/users';
 
+/** Every list is empty. */
+function answerTo(path: string): unknown {
+  switch (path) {
+    case 'status':
+      return { name: 'NexaCart API', version: '1.2.3' };
+    case 'admin/products':
+      return { items: [], page: 1, totalCount: 0, totalPages: 0 };
+    default:
+      return [];
+  }
+}
+
 describe('routes', () => {
   let user: User;
 
@@ -22,7 +34,7 @@ describe('routes', () => {
         {
           provide: ApiService,
           useValue: {
-            get: () => of({ name: 'NexaCart API', version: '1.2.3' }),
+            get: (path: readonly string[]) => of(answerTo(path.join('/'))),
             post: () => of(loginAs(user)),
           },
         },

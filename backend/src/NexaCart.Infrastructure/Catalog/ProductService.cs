@@ -332,12 +332,11 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         var skus = product.Variants.Select(variant => variant.Sku).ToList();
         var taken = await db.ProductVariants
             .Where(variant => variant.ProductId != product.Id && skus.Contains(variant.Sku))
-            .OrderBy(variant => variant.Sku)
             .Select(variant => variant.Sku)
-            .ToListAsync(cancellationToken);
+            .ToHashSetAsync(StringComparer.OrdinalIgnoreCase, cancellationToken);
         if (taken.Count > 0)
         {
-            throw CatalogErrors.SkuTaken(taken);
+            throw CatalogErrors.SkuTaken([.. skus.Index().Where(sku => taken.Contains(sku.Item))]);
         }
     }
 
@@ -399,7 +398,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         }
         catch (DbUpdateException exception) when (exception.IsDuplicateIn(ProductVariantConfiguration.SkuIndex))
         {
-            throw CatalogErrors.SkuTaken([], exception);
+            throw CatalogErrors.SkuTaken(exception);
         }
         catch (DbUpdateException exception) when (exception.IsForeignKeyViolation())
         {

@@ -1,0 +1,61 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('attribute.title') }}</h1>
+  <div class="buttons">
+    <a pButton severity="secondary" routerLink="/admin/products">{{ t('admin.products') }}</a>
+    <button pButton type="button" (click)="edit(null)">{{ t('attribute.add') }}</button>
+  </div>
+</div>
+<p class="soft">{{ t('attribute.intro') }}</p>
+
+@if (error(); as text) {
+  <p class="alert" role="alert">{{ t(text) }}</p>
+}
+@if (attributes.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="attributes.reload()" />
+} @else if (attributes.hasValue()) {
+  @if (attributes.value().length > 0) {
+    <ul class="list">
+      @for (attribute of attributes.value(); track attribute.id) {
+        <li class="row plain">
+          <p class="text name" id="attribute-{{ attribute.id }}">
+            <bdi>{{ i18n.nameOf(attribute) }}</bdi>
+          </p>
+          <div class="buttons">
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              [text]="true"
+              [attr.aria-describedby]="'attribute-' + attribute.id"
+              (click)="edit(attribute)"
+            >
+              {{ t('form.edit') }}
+            </button>
+            <button
+              pButton
+              type="button"
+              severity="danger"
+              [text]="true"
+              [disabled]="busy()"
+              [attr.aria-describedby]="'attribute-' + attribute.id"
+              (click)="delete(attribute)"
+            >
+              {{ t('form.delete') }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>{{ t('attribute.none') }}</p>
+  }
+}
+
+<app-attribute-dialog />
+<app-confirm-dialog heading="attribute.delete" action="form.delete">
+  @if (toDelete(); as attribute) {
+    <p>
+      <bdi>{{ i18n.nameOf(attribute) }}</bdi>
+    </p>
+  }
+</app-confirm-dialog>

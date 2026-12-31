@@ -1,0 +1,11 @@
+form {
+  gap: 2rem;
+  max-inline-size: 60rem;
+}
+
+/* Long lines are hard to read, but the variants need the room. */
+.narrow {
+  display: grid;
+  gap: 1.125rem;
+  max-inline-size: 34rem;
+}

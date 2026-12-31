@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using NexaCart.API.Common;
 using NexaCart.Application.Common.Exceptions;
+using NexaCart.Application.Common.Models;
 using NexaCart.Domain.Common;
 
 namespace NexaCart.API.Middleware;
@@ -48,6 +49,8 @@ public sealed partial class GlobalExceptionHandler(
             [.. ex.Errors.Select(ApiProblemDetails.ToApiError)]),
         BadHttpRequestException ex => ApiProblemDetails.Create(
             ex.StatusCode, "invalid_request", "The request is not valid"),
+        ConflictException { Fields.Count: > 0 } ex => ApiProblemDetails.Create(
+            ToStatus(ex), ex.Code, ex.Message, [.. ex.Fields.Select(field => new ApiError(field, ex.Code, ex.Message))]),
         ExpectedException ex => ApiProblemDetails.Create(ToStatus(ex), ex.Code, ex.Message),
         _ => ApiProblemDetails.Create(
             StatusCodes.Status500InternalServerError, "unexpected_error", "An unexpected error occurred")

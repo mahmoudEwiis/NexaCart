@@ -123,6 +123,7 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         var created = await CreateAsync(Simple(sku.ToLowerInvariant()));
         AssertError(created, HttpStatusCode.Conflict, "sku_taken");
         Assert.Contains(sku, Message(created), StringComparison.Ordinal);
+        Assert.Equal("variants[0].sku", created.Body.GetProperty("errors")[0].GetProperty("field").GetString());
         AssertError(
             await UpdateAsync(other, new object[] { Variant(sku, 100, Id(Variants(other)[0])) }),
             HttpStatusCode.Conflict,

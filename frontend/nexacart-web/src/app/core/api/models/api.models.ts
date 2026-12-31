@@ -11,3 +11,11 @@ export interface FieldError {
   readonly code: string;
   readonly message: string;
 }
+
+/** One page of a list. */
+export interface PagedResult<T> {
+  readonly items: readonly T[];
+  readonly page: number;
+  readonly totalCount: number;
+  readonly totalPages: number;
+}

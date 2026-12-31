@@ -1,0 +1,59 @@
+h2:focus {
+  outline: none;
+}
+
+ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol > li {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  .badge {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+  }
+}
+
+.actions {
+  display: flex;
+  border-block-start: 1px solid var(--line);
+
+  [aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .delete {
+    margin-inline-start: auto;
+    color: var(--danger);
+  }
+}
+
+/* Earlier and later follow the reading direction. */
+.pi-arrow-left,
+.pi-arrow-right {
+  scale: var(--inline-direction) 1;
+}
+
+.preview {
+  max-inline-size: 8rem;
+  max-block-size: 8rem;
+}

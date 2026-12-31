@@ -1,4 +1,34 @@
 import { Routes } from '@angular/router';
+import { permissionGuard } from '../../../core/auth/guards/auth.guards';
+import { unsavedChangesGuard } from '../../../shared/forms/unsaved-changes.guard';
+
+export const productRoutes: Routes = [
+  {
+    path: '',
+    title: 'admin.products',
+    loadComponent: () => import('./products/products').then((m) => m.Products),
+  },
+  {
+    path: 'new',
+    title: 'product.add',
+    canActivate: [permissionGuard('products.create')],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./product-editor/product-editor').then((m) => m.ProductEditor),
+  },
+  {
+    path: 'attributes',
+    title: 'attribute.title',
+    canActivate: [permissionGuard('products.update')],
+    loadComponent: () => import('./attributes/attributes').then((m) => m.Attributes),
+  },
+  {
+    path: ':id',
+    title: 'product.edit',
+    canActivate: [permissionGuard('products.update')],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./product-editor/product-editor').then((m) => m.ProductEditor),
+  },
+];
 
 export const categoryRoutes: Routes = [
   {

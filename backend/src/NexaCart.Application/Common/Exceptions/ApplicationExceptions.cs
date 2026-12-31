@@ -13,4 +13,8 @@ public sealed class NotFoundException(string code, string message) : ExpectedExc
 
 /// <summary>The request clashes with the current state of the data. Maps to 409.</summary>
 public sealed class ConflictException(string code, string message, Exception? innerException = null)
-    : ExpectedException(code, message, innerException);
+    : ExpectedException(code, message, innerException)
+{
+    /// <summary>The names of the request's fields that clash, when they are known.</summary>
+    public IReadOnlyList<string> Fields { get; init; } = [];
+}

@@ -1,0 +1,135 @@
+<div class="header">
+  <h1 #heading tabindex="-1">{{ t('admin.products') }}</h1>
+  <div class="buttons">
+    @if (canEdit()) {
+      <a pButton severity="secondary" routerLink="attributes">{{ t('attribute.title') }}</a>
+    }
+    @if (canAdd()) {
+      <a pButton routerLink="new">{{ t('product.add') }}</a>
+    }
+  </div>
+</div>
+
+<search>
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <app-text-field
+      name="search"
+      label="product.search"
+      [required]="false"
+      [control]="form.controls.search"
+    />
+    <app-select-field
+      name="categoryId"
+      label="product.category"
+      [required]="false"
+      [options]="categoryOptions()"
+      [control]="form.controls.categoryId"
+    />
+    <app-select-field
+      name="brandId"
+      label="product.brand"
+      [required]="false"
+      [options]="brandOptions()"
+      [control]="form.controls.brandId"
+    />
+    <app-select-field
+      name="status"
+      label="product.status"
+      [required]="false"
+      [options]="statusOptions()"
+      [control]="form.controls.status"
+    />
+    <div class="buttons">
+      <button pButton type="submit">{{ t('product.find') }}</button>
+      @if (filtered()) {
+        <a pButton severity="secondary" [text]="true" routerLink="/admin/products">{{
+          t('product.clear')
+        }}</a>
+      }
+    </div>
+  </form>
+</search>
+
+@if (error(); as text) {
+  <p class="alert" role="alert">{{ t(text) }}</p>
+}
+@if (products.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="products.reload()" />
+} @else if (products.hasValue()) {
+  <p class="soft" role="status">{{ t('product.count', { count: products.value().totalCount }) }}</p>
+  @if (products.value().items.length > 0) {
+    <ul class="list">
+      @for (product of products.value().items; track product.id) {
+        <li class="row">
+          <div class="thumbnail">
+            @if (product.image) {
+              <img [src]="product.image.smallUrl" alt="" loading="lazy" />
+            } @else {
+              <i class="pi pi-box" aria-hidden="true"></i>
+            }
+          </div>
+          <div class="text">
+            <p class="name" id="product-{{ product.id }}">
+              <bdi>{{ i18n.nameOf(product) }}</bdi>
+            </p>
+            <p class="soft">
+              @if (product.brand) {
+                <bdi>{{ i18n.nameOf(product.brand) }}</bdi>
+                <span aria-hidden="true"> · </span>
+              }
+              <bdi>{{ priceOf(product) }}</bdi>
+              @if (product.variantCount > 1) {
+                <span aria-hidden="true"> · </span>
+                {{ t('product.variantCount', { count: product.variantCount }) }}
+              }
+            </p>
+            <span class="badge {{ statusOf(product) }}">{{ t(statusKey(product)) }}</span>
+          </div>
+          <div class="buttons">
+            @if (canEdit()) {
+              <a
+                pButton
+                severity="secondary"
+                [text]="true"
+                [routerLink]="[product.id]"
+                [attr.aria-describedby]="'product-' + product.id"
+                >{{ t('form.edit') }}</a
+              >
+            }
+            @if (canDelete()) {
+              <button
+                pButton
+                type="button"
+                severity="danger"
+                [text]="true"
+                [disabled]="busy()"
+                [attr.aria-describedby]="'product-' + product.id"
+                (click)="delete(product)"
+              >
+                {{ t('form.delete') }}
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="products.value().page"
+      [totalPages]="products.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else if (filtered()) {
+    <p>{{ t('product.noMatch') }}</p>
+  } @else {
+    <p>{{ t('product.none') }}</p>
+  }
+}
+
+<app-confirm-dialog heading="product.delete" action="form.delete">
+  @if (toDelete(); as product) {
+    <p>
+      <bdi>{{ i18n.nameOf(product) }}</bdi>
+    </p>
+    <p>{{ t('product.delete.hint') }}</p>
+  }
+</app-confirm-dialog>

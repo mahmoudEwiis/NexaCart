@@ -3,10 +3,11 @@ import { permissionGuard, signedInGuard } from '../../core/auth/guards/auth.guar
 import { ADMIN_NAVIGATION } from '../../core/navigation/admin-navigation';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 import { comingSoon } from '../../shared/pages/coming-soon/coming-soon.routes';
-import { brandRoutes, categoryRoutes } from './catalog/catalog.routes';
+import { brandRoutes, categoryRoutes, productRoutes } from './catalog/catalog.routes';
 
 /** The pages that are built, by their path in the menu. */
 const PAGES: Readonly<Record<string, Routes>> = {
+  products: productRoutes,
   categories: categoryRoutes,
   brands: brandRoutes,
 };

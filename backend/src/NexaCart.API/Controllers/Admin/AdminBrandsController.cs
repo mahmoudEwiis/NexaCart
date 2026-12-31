@@ -10,17 +10,18 @@ namespace NexaCart.API.Controllers.Admin;
 
 [ApiVersion(1.0)]
 [Route("api/v{version:apiVersion}/admin/brands")]
-[HasPermission(Permissions.BrandsManage)]
 public sealed class AdminBrandsController(IBrandService brands) : AdminControllerBase
 {
-    /// <summary>Lists every brand by name.</summary>
+    /// <summary>Lists every brand by name, also for employees who only read products, to filter by it.</summary>
     [HttpGet]
+    [HasPermission(Permissions.BrandsManage, Permissions.ProductsRead)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<AdminBrandResponse>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
         Success(await brands.GetAllAsync(cancellationToken), "Brands");
 
     /// <summary>Returns one brand.</summary>
     [HttpGet("{id:int}")]
+    [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
@@ -28,6 +29,7 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
 
     /// <summary>Adds a brand.</summary>
     [HttpPost]
+    [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -39,6 +41,7 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
 
     /// <summary>Replaces every field of a brand, except the slug when it is left out.</summary>
     [HttpPut("{id:int}")]
+    [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -48,6 +51,7 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
 
     /// <summary>Replaces the logo. It can be a JPEG, PNG or WebP image of up to 10 MB.</summary>
     [HttpPut("{id:int}/logo")]
+    [HasPermission(Permissions.BrandsManage)]
     [ImageUpload]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
@@ -58,6 +62,7 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
 
     /// <summary>Removes the logo.</summary>
     [HttpDelete("{id:int}/logo")]
+    [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RemoveLogo(int id, CancellationToken cancellationToken) =>
@@ -65,6 +70,7 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
 
     /// <summary>Deletes a brand that has no products.</summary>
     [HttpDelete("{id:int}")]
+    [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

@@ -10,17 +10,21 @@ namespace NexaCart.API.Controllers.Admin;
 
 [ApiVersion(1.0)]
 [Route("api/v{version:apiVersion}/admin/categories")]
-[HasPermission(Permissions.CategoriesManage)]
 public sealed class AdminCategoriesController(ICategoryService categories) : AdminControllerBase
 {
-    /// <summary>Lists every category in display order. The parentId says where each one belongs.</summary>
+    /// <summary>
+    /// Lists every category in display order, also for employees who only read products, to filter by it. The parentId
+    /// says where each one belongs.
+    /// </summary>
     [HttpGet]
+    [HasPermission(Permissions.CategoriesManage, Permissions.ProductsRead)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<AdminCategoryResponse>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
         Success(await categories.GetAllAsync(cancellationToken), "Categories");
 
     /// <summary>Returns one category.</summary>
     [HttpGet("{id:int}")]
+    [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
@@ -28,6 +32,7 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
 
     /// <summary>Adds a category.</summary>
     [HttpPost]
+    [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -40,6 +45,7 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
 
     /// <summary>Replaces every field of a category, except the slug when it is left out.</summary>
     [HttpPut("{id:int}")]
+    [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -50,6 +56,7 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
 
     /// <summary>Replaces the image. It can be a JPEG, PNG or WebP image of up to 10 MB.</summary>
     [HttpPut("{id:int}/image")]
+    [HasPermission(Permissions.CategoriesManage)]
     [ImageUpload]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
@@ -60,6 +67,7 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
 
     /// <summary>Removes the image.</summary>
     [HttpDelete("{id:int}/image")]
+    [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RemoveImage(int id, CancellationToken cancellationToken) =>
@@ -67,6 +75,7 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
 
     /// <summary>Deletes a category that has no subcategories or products.</summary>
     [HttpDelete("{id:int}")]
+    [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

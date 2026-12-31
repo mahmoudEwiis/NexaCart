@@ -1,0 +1,100 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <section>
+    <h2>{{ t('product.details') }}</h2>
+    <div class="narrow">
+      <app-text-field name="name" label="field.name" [control]="form.controls.name" />
+      <app-text-field
+        name="nameAr"
+        label="field.nameAr"
+        hint="field.nameAr.hint"
+        [required]="false"
+        [control]="form.controls.nameAr"
+      />
+      <app-textarea-field
+        name="description"
+        label="field.description"
+        [required]="false"
+        [control]="form.controls.description"
+      />
+      <app-textarea-field
+        name="descriptionAr"
+        label="field.descriptionAr"
+        [required]="false"
+        [control]="form.controls.descriptionAr"
+      />
+      <app-select-field
+        name="brandId"
+        label="product.brand"
+        [required]="false"
+        [options]="brandOptions()"
+        [control]="form.controls.brandId"
+      />
+      <app-category-picker
+        name="categoryIds"
+        label="admin.categories"
+        [required]="false"
+        [categories]="categories()"
+        [control]="form.controls.categoryIds"
+      />
+    </div>
+  </section>
+
+  <app-product-variants
+    [form]="variants"
+    [attributes]="allAttributes()"
+    [productName]="form.controls.name.value"
+    (attributeWanted)="addAttribute()"
+  />
+
+  <section>
+    <h2>{{ t('product.searchEngines') }}</h2>
+    <div class="narrow">
+      <app-text-field
+        name="slug"
+        type="code"
+        label="field.slug"
+        [hint]="product() ? 'field.slug.keepHint' : 'field.slug.hint'"
+        [required]="false"
+        [control]="form.controls.slug"
+      />
+      <app-text-field
+        name="metaTitle"
+        label="field.metaTitle"
+        hint="field.metaTitle.hint"
+        [required]="false"
+        [control]="form.controls.metaTitle"
+      />
+      <app-textarea-field
+        name="metaDescription"
+        label="field.metaDescription"
+        [required]="false"
+        [control]="form.controls.metaDescription"
+      />
+    </div>
+  </section>
+
+  <section>
+    <h2>{{ t('product.visibility') }}</h2>
+    <div class="narrow">
+      <app-select-field
+        name="status"
+        label="product.status"
+        hint="product.status.hint"
+        [options]="statusOptions()"
+        [control]="form.controls.status"
+      />
+      @if (submission.error(); as error) {
+        <p class="alert" role="alert">{{ t(error) }}</p>
+      }
+      <div class="buttons">
+        <button pButton type="submit" [loading]="submission.busy()">{{ t('form.save') }}</button>
+        <a pButton severity="secondary" routerLink="/admin/products">{{ t('product.back') }}</a>
+      </div>
+      <p class="success" role="status">
+        {{ submission.succeeded() ? t('product.saved') : '' }}
+      </p>
+    </div>
+  </section>
+</form>
+
+<app-attribute-dialog />

@@ -27,7 +27,11 @@ public sealed class AuthorizationTests(ApiFactory factory) : AuthTestBase(factor
         {
             var required = endpoint.Metadata.GetOrderedMetadata<HasPermissionAttribute>();
             Assert.NotEmpty(required);
-            Assert.All(required, attribute => Assert.Contains(attribute.Permission, Permissions.All));
+            Assert.All(required, attribute =>
+            {
+                Assert.NotEmpty(attribute.Permissions);
+                Assert.All(attribute.Permissions, permission => Assert.Contains(permission, Permissions.All));
+            });
         });
     }
 

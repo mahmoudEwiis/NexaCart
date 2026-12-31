@@ -9,7 +9,7 @@
     [attr.required]="required() ? '' : null"
     [attr.spellcheck]="type() === 'text' ? null : 'false'"
     [attr.autocapitalize]="type() === 'text' ? null : 'none'"
-    [attr.inputmode]="type() === 'digits' ? 'numeric' : null"
+    [attr.inputmode]="inputMode()"
     [attr.dir]="direction()"
     [attr.aria-invalid]="error() !== null"
     [attr.aria-describedby]="describedBy()"

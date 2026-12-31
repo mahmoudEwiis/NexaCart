@@ -1,0 +1,172 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { ButtonDirective } from 'primeng/button';
+import { firstValueFrom } from 'rxjs';
+import { errorKey } from '../../../../core/api/models/api-error';
+import { SessionService } from '../../../../core/auth/services/session.service';
+import { BrandAdminService } from '../../../../core/catalog/brand-admin.service';
+import { CategoryAdminService } from '../../../../core/catalog/category-admin.service';
+import { flattenTree, toCategoryTree } from '../../../../core/catalog/category-tree';
+import { ProductAdminService } from '../../../../core/catalog/product-admin.service';
+import {
+  PRODUCT_STATUSES,
+  ProductStatus,
+  ProductSummary,
+  statusOf,
+} from '../../../../core/catalog/product.models';
+import { TranslationKey } from '../../../../core/i18n/models/translation.models';
+import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
+import { Pager } from '../../../../shared/components/pager/pager';
+import { SelectField } from '../../../../shared/components/select-field/select-field';
+import { TextField } from '../../../../shared/components/text-field/text-field';
+
+/** Finds products. The filters are in the address, so going back from a product returns to the same list. */
+@Component({
+  selector: 'app-products',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonDirective,
+    ConfirmDialog,
+    LoadError,
+    Pager,
+    SelectField,
+    TextField,
+  ],
+  templateUrl: './products.html',
+  styleUrls: ['../../../../shared/styles/page.scss', '../catalog-list.scss', './products.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Products {
+  private readonly service = inject(ProductAdminService);
+  private readonly brandService = inject(BrandAdminService);
+  private readonly categoryService = inject(CategoryAdminService);
+  private readonly router = inject(Router);
+  private readonly session = inject(SessionService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
+  protected readonly statusOf = statusOf;
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly confirmation = viewChild.required(ConfirmDialog);
+
+  // From the query of the address.
+  readonly search = input<string>();
+  readonly categoryId = input<string>();
+  readonly brandId = input<string>();
+  readonly status = input<string>();
+  readonly page = input<string>();
+
+  private readonly filter = computed(() => ({
+    search: this.search(),
+    categoryId: this.categoryId(),
+    brandId: this.brandId(),
+    status: PRODUCT_STATUSES.find((status) => status === this.status()),
+  }));
+  protected readonly filtered = computed(() => Object.values(this.filter()).some(Boolean));
+
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    search: '',
+    categoryId: '',
+    brandId: '',
+    status: '',
+  });
+
+  protected readonly products = rxResource({
+    params: () => ({ ...this.filter(), page: Math.max(1, Math.trunc(Number(this.page())) || 1) }),
+    stream: ({ params }) => this.service.find(params),
+  });
+  private readonly categories = rxResource({ stream: () => this.categoryService.getAll() });
+  private readonly brands = rxResource({ stream: () => this.brandService.getAll() });
+
+  protected readonly categoryOptions = computed(() => [
+    { value: '', label: this.t('product.anyCategory') },
+    ...flattenTree(toCategoryTree(this.categories.hasValue() ? this.categories.value() : [])).map(
+      ({ category, path }) => ({
+        value: String(category.id),
+        label: path.map((step) => this.i18n.nameOf(step)).join(' › '),
+      }),
+    ),
+  ]);
+  protected readonly brandOptions = computed(() => [
+    { value: '', label: this.t('product.anyBrand') },
+    ...(this.brands.hasValue() ? this.brands.value() : []).map((brand) => ({
+      value: String(brand.id),
+      label: this.i18n.nameOf(brand),
+    })),
+  ]);
+  protected readonly statusOptions = computed(() => [
+    { value: '', label: this.t('product.anyStatus') },
+    ...PRODUCT_STATUSES.map((status: ProductStatus) => ({
+      value: status,
+      label: this.t(`product.status.${status}`),
+    })),
+  ]);
+
+  protected readonly canAdd = computed(() => this.session.can('products.create'));
+  protected readonly canEdit = computed(() => this.session.can('products.update'));
+  protected readonly canDelete = computed(() => this.session.can('products.delete'));
+
+  protected readonly busy = signal(false);
+  protected readonly error = signal<TranslationKey | null>(null);
+  protected readonly toDelete = signal<ProductSummary | null>(null);
+
+  constructor() {
+    effect(() => {
+      const { search = '', categoryId = '', brandId = '', status = '' } = this.filter();
+      this.form.setValue({ search, categoryId, brandId, status });
+    });
+  }
+
+  protected apply(): void {
+    const values = Object.entries(this.form.getRawValue()).map(([name, value]) => [
+      name,
+      value.trim() || null,
+    ]);
+    // Without a page, because the old one may not exist in the new list.
+    void this.router.navigate([], { queryParams: Object.fromEntries(values) });
+  }
+
+  protected statusKey(product: ProductSummary): TranslationKey {
+    return `product.status.${statusOf(product)}`;
+  }
+
+  protected priceOf({ minPrice, maxPrice }: ProductSummary): string {
+    const from = this.i18n.formatPrice(minPrice);
+    return minPrice === maxPrice ? from : `${from} – ${this.i18n.formatPrice(maxPrice)}`;
+  }
+
+  protected async delete(product: ProductSummary): Promise<void> {
+    this.toDelete.set(product);
+    if (!(await this.confirmation().ask())) {
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      await firstValueFrom(this.service.delete(product.id));
+      // The button that was pressed is about to disappear.
+      this.heading().nativeElement.focus();
+    } catch (error) {
+      this.error.set(errorKey(error));
+    } finally {
+      this.busy.set(false);
+      this.products.reload();
+    }
+  }
+}

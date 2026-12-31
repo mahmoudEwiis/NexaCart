@@ -37,12 +37,16 @@ public static class CatalogErrors
     public static ConflictException ProductChanged(Exception? innerException = null) => new(
         "product_changed", "Someone else changed the product. Load it again before saving", innerException);
 
-    /// <param name="skus">The taken ones, when they are known.</param>
-    /// <param name="innerException">What the database answered, if it noticed.</param>
-    public static ConflictException SkuTaken(IReadOnlyCollection<string> skus, Exception? innerException = null) => new(
-        "sku_taken",
-        skus.Count == 0 ? "A SKU is already used" : $"Already used by another product: {string.Join(", ", skus)}",
-        innerException);
+    /// <param name="skus">The taken ones, and the place of their variant in the request.</param>
+    public static ConflictException SkuTaken(IReadOnlyCollection<(int Index, string Sku)> skus) =>
+        new("sku_taken", $"Already used by another product: {string.Join(", ", skus.Select(taken => taken.Sku))}")
+        {
+            Fields = [.. skus.Select(taken => $"variants[{taken.Index}].sku")]
+        };
+
+    /// <summary>Only the database noticed it, so nobody knows which one.</summary>
+    public static ConflictException SkuTaken(Exception innerException) =>
+        new("sku_taken", "A SKU is already used", innerException);
 
     /// <summary>Something the product refers to was deleted while it was being saved.</summary>
     public static ConflictException CatalogChanged(Exception innerException) => new(

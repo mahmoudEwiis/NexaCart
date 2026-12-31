@@ -26,7 +26,7 @@ public sealed class PermissionHandler(
             currentUser.Id, currentUser.SessionId, accessor.HttpContext?.RequestAborted ?? CancellationToken.None)
             ?? throw AuthErrors.SessionEnded();
 
-        if (granted.Contains(requirement.Permission))
+        if (requirement.Permissions.Any(granted.Contains))
         {
             context.Succeed(requirement);
         }

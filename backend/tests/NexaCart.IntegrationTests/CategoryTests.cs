@@ -160,6 +160,19 @@ public sealed class CategoryTests(ApiFactory factory) : AuthTestBase(factory), I
             "forbidden");
     }
 
+    [Fact]
+    public async Task Employees_who_only_read_products_can_list_the_categories_and_brands()
+    {
+        var inventory = (await SignInAsAsync(Roles.InventoryManager)).AccessToken;
+        var id = Id(await CreateAsync(new { name = NewName() }));
+
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(Path, inventory)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync("/api/v1/admin/brands", inventory)).Status);
+        AssertError(await GetAsync($"{Path}/{id}", inventory), HttpStatusCode.Forbidden, "forbidden");
+        AssertError(
+            await SendToAsync(HttpMethod.Delete, $"{Path}/{id}", inventory), HttpStatusCode.Forbidden, "forbidden");
+    }
+
     // The tests share one database, so every name is new.
     private static string NewName() => $"C{Guid.NewGuid():N}";
 

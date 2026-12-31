@@ -30,7 +30,7 @@ export function possibleParents(
   tree: readonly CategoryNode[],
   id: number | null,
 ): readonly CategoryNode[] {
-  const all = flatten(tree);
+  const all = flattenTree(tree);
   const moved = all.find((node) => node.category.id === id);
   const levels = moved ? height(moved) : 1;
   return all.filter(
@@ -40,7 +40,8 @@ export function possibleParents(
   );
 }
 
-const flatten = (nodes: readonly CategoryNode[]): readonly CategoryNode[] =>
-  nodes.flatMap((node) => [node, ...flatten(node.children)]);
+/** Every category, each one before what is below it. */
+export const flattenTree = (nodes: readonly CategoryNode[]): readonly CategoryNode[] =>
+  nodes.flatMap((node) => [node, ...flattenTree(node.children)]);
 
 const height = (node: CategoryNode): number => 1 + Math.max(0, ...node.children.map(height));

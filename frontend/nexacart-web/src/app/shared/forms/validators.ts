@@ -1,8 +1,8 @@
 import { AbstractControl, ValidatorFn, Validators } from '@angular/forms';
 
 /**
- * The same rules as UserRules.cs and CatalogRules.cs in the API, with the same codes, so a field shows one text whether the browser or the
- * server rejected it. Every rule except notEmpty accepts an empty value.
+ * The same rules as UserRules.cs, CatalogRules.cs and ProductRules.cs in the API, with the same codes, so a field
+ * shows one text whether the browser or the server rejected it. Every rule except notEmpty accepts an empty value.
  */
 const rule =
   (code: string, isValid: (value: string) => boolean): ValidatorFn =>
@@ -19,6 +19,17 @@ export const phoneNumber = rule('phone_number', (value) => /^(\+20|0)1[0125]\d{8
 export const slug = rule('slug', (value) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value));
 
 export const displayOrder = rule('inclusive_between', (value) => /^\d{1,4}$/.test(value));
+
+export const sku = rule('sku', (value) => /^[A-Za-z0-9]+([-._][A-Za-z0-9]+)*$/.test(value));
+
+/** Up to 9,999,999.99. */
+export const price = rule(
+  'price',
+  (value) => /^\d{1,7}(\.\d{1,2})?$/.test(value) && Number(value) > 0,
+);
+
+export const maximumLength = (length: number): ValidatorFn =>
+  rule('maximum_length', (value) => value.trim().length <= length);
 
 /** Numbers are stored as +201xxxxxxxxx, but people in Egypt write and read them without the country code. */
 export const localPhoneNumber = (value: string | null | undefined): string =>

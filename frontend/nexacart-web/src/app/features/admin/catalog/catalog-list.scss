@@ -67,3 +67,12 @@
     }
   }
 }
+
+/* Without a picture. */
+.row.plain {
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  .buttons {
+    grid-column: auto;
+  }
+}

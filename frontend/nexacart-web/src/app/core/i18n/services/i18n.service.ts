@@ -17,7 +17,7 @@ export type LocalizedName =
 
 const STORAGE_KEY = 'language';
 
-/** Dates use the same digits as the rest of the store, in both languages. */
+/** Dates and prices use the same digits as the rest of the store, in both languages. */
 const LOCALES: Readonly<Record<Language, string>> = { en: 'en-GB', ar: 'ar-EG-u-nu-latn' };
 
 const DIRECTIONS: Readonly<Record<Language, 'ltr' | 'rtl'>> = { en: 'ltr', ar: 'rtl' };
@@ -50,6 +50,15 @@ export class I18nService {
   nameOf(item: LocalizedName): string {
     const english = 'nameEn' in item ? item.nameEn : item.name;
     return (this.language() === 'ar' && item.nameAr) || english;
+  }
+
+  /** In Egyptian pounds. Piasters are only shown when there are some. */
+  formatPrice(value: number): string {
+    return new Intl.NumberFormat(LOCALES[this.language()], {
+      style: 'currency',
+      currency: 'EGP',
+      minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    }).format(value);
   }
 
   formatDateTime(value: string): string {

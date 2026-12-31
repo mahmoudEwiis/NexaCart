@@ -1,6 +1,6 @@
 import { ElementRef, Signal, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormGroup } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup } from '@angular/forms';
 import { ApiError, errorKey } from '../../core/api/models/api-error';
 import { TranslationKey } from '../../core/i18n/models/translation.models';
 
@@ -11,10 +11,13 @@ export interface FormSubmission {
   /** True after the form was sent, until it changes. */
   readonly succeeded: Signal<boolean>;
   submit(): Promise<void>;
+  /** Forgets the last attempt, for a form that is used again. */
+  clear(): void;
 }
 
 /**
- * Sends a form once at a time, and shows the fields that the server rejected. Call it while the component is created.
+ * Sends a form once at a time, and shows the fields that the server rejected. Fields inside groups and arrays need their
+ * path as their name, such as "variants.0.sku". Call it while the component is created.
  */
 export function formSubmission(form: FormGroup, send: () => Promise<void>): FormSubmission {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -26,7 +29,7 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
 
   // Moving the focus there makes screen readers say what is wrong.
   const focusFirstInvalid = () => {
-    const name = Object.keys(form.controls).find((key) => form.controls[key].invalid);
+    const name = firstInvalid(form);
     host
       .querySelector<HTMLElement>(`:is(input, select, textarea, button)[name="${name}"]`)
       ?.focus();
@@ -51,10 +54,10 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
       succeeded.set(true);
     } catch (failure) {
       const fields = failure instanceof ApiError ? failure.fields : [];
-      const known = fields.filter(({ field }) => field in form.controls);
+      const known = fields.filter(({ field }) => controlAt(form, field));
       for (const { field, code } of known) {
         // Typing in the field runs its validators again, which removes this.
-        form.controls[field].setErrors({ [code]: true });
+        controlAt(form, field)!.setErrors({ [code]: true });
       }
 
       if (known.length > 0 && known.length === fields.length) {
@@ -72,7 +75,34 @@ export function formSubmission(form: FormGroup, send: () => Promise<void>): Form
     error: error.asReadonly(),
     succeeded: succeeded.asReadonly(),
     submit,
+    clear: () => {
+      error.set(null);
+      succeeded.set(false);
+    },
   };
+}
+
+/** The server writes "variants[0].sku" for the control "variants.0.sku". */
+function controlAt(form: FormGroup, field: string): FormControl | null {
+  const control = form.get(field.replace(/\[(\d+)\]/g, '.$1'));
+  return control instanceof FormControl ? control : null;
+}
+
+/** The path of the first field with an error, such as "name" or "variants.0.sku". */
+function firstInvalid(control: AbstractControl, path: readonly string[] = []): string | null {
+  if (!control.invalid) {
+    return null;
+  }
+  if (control instanceof FormGroup || control instanceof FormArray) {
+    for (const [key, child] of Object.entries<AbstractControl>(control.controls)) {
+      const found = firstInvalid(child, [...path, key]);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  }
+  return path.join('.');
 }
 
 /** Moves errors that the server reports for the whole request to a field. Takes the field of each code. */
