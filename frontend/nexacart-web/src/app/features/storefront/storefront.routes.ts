@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { signedInGuard } from '../../core/auth/guards/auth.guards';
 import { StorefrontLayout } from '../../layouts/storefront-layout/storefront-layout';
-import { comingSoon } from '../../shared/pages/coming-soon/coming-soon.routes';
 import { accountRoutes } from '../account/account.routes';
 import { authRoutes } from '../auth/auth.routes';
 
@@ -45,7 +44,20 @@ export const storefrontRoutes: Routes = [
         path: 'checkout',
         canActivate: [signedInGuard],
         runGuardsAndResolvers: 'always',
-        children: [comingSoon('', 'cart.checkout')],
+        children: [
+          {
+            path: '',
+            title: 'cart.checkout',
+            loadComponent: () =>
+              import('../checkout/checkout-page/checkout-page').then((m) => m.CheckoutPage),
+          },
+          {
+            path: 'done/:id',
+            title: 'placed.title',
+            loadComponent: () =>
+              import('../checkout/order-placed/order-placed').then((m) => m.OrderPlaced),
+          },
+        ],
       },
       {
         path: 'account',

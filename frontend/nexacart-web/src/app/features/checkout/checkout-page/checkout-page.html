@@ -1,0 +1,121 @@
+<h1 #heading tabindex="-1">{{ t('cart.checkout') }}</h1>
+
+@if (cart.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="cart.reload()" />
+} @else if (addresses.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="addresses.reload()" />
+} @else if (cart.cart()?.items?.length === 0) {
+  <p>{{ t('cart.empty') }}</p>
+  <div class="buttons">
+    <a pButton routerLink="/products">{{ t('home.browse') }}</a>
+    <!-- The order may have been placed, without its answer getting here. -->
+    <a pButton severity="secondary" routerLink="/account/orders">{{ t('account.orders') }}</a>
+  </div>
+} @else if (adding()) {
+  <section aria-labelledby="new-address-heading">
+    <h2 id="new-address-heading">{{ t('checkout.newAddress') }}</h2>
+    @if (governorates.error(); as loadError) {
+      <app-load-error [error]="loadError" (retry)="governorates.reload()" />
+    } @else if (governorates.hasValue()) {
+      <app-address-form
+        [address]="null"
+        [governorates]="governorates.value()"
+        (saved)="onSaved($event)"
+        (cancelled)="onCancelled()"
+      />
+    }
+  </section>
+} @else if (cart.cart() && addresses.hasValue()) {
+  <form class="columns" (submit)="$event.preventDefault(); place()">
+    <div class="steps">
+      <fieldset>
+        <legend>{{ t('checkout.address') }}</legend>
+        @for (address of addresses.value(); track address.id) {
+          <label class="choice">
+            <input
+              type="radio"
+              name="addressId"
+              [value]="address.id"
+              [checked]="address.id === addressId()"
+              [disabled]="busy()"
+              (change)="choose(address.id)"
+            />
+            <app-address-lines [address]="address" />
+          </label>
+        }
+        <button
+          pButton
+          type="button"
+          severity="secondary"
+          class="add"
+          [disabled]="busy()"
+          (click)="add()"
+        >
+          {{ t('address.add') }}
+        </button>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ t('checkout.payment') }}</legend>
+        <label class="choice">
+          <input type="radio" name="paymentMethod" value="CashOnDelivery" checked />
+          <span>
+            <span class="name">{{ t('order.payment.CashOnDelivery') }}</span>
+            <span class="soft">{{ t('checkout.cashHint') }}</span>
+          </span>
+        </label>
+      </fieldset>
+    </div>
+
+    <section class="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">{{ t('checkout.summary') }}</h2>
+      <ul>
+        @for (item of items(); track item.id) {
+          <li>
+            <p>
+              <bdi>{{ i18n.nameOf(item.product) }}</bdi>
+              @for (value of item.attributes; track value.attributeId) {
+                <span class="soft"
+                  >&ngsp;· <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi></span
+                >
+              }
+              <span class="soft quantity"
+                >&ngsp;{{ t('order.quantity', { count: item.quantity }) }}</span
+              >
+              @if (item.problem; as problem) {
+                <span class="problem"
+                  >&ngsp;{{ t(`cart.problem.${problem}`, { count: item.maxQuantity }) }}</span
+                >
+              }
+            </p>
+            <bdi>{{ i18n.formatPrice(item.lineTotal) }}</bdi>
+          </li>
+        }
+      </ul>
+      <a class="link" routerLink="/cart">{{ t('checkout.editCart') }}</a>
+
+      <div class="result" role="status">
+        @if (price(); as amounts) {
+          <app-price-breakdown [price]="amounts" />
+        } @else if (preview.isLoading()) {
+          <p class="soft">{{ t('checkout.calculating') }}</p>
+        } @else if (hasProblems()) {
+          <p class="problem">{{ t('cart.fixFirst') }}</p>
+        } @else if (noDelivery()) {
+          <p class="problem">{{ t('error.no_delivery') }}</p>
+        }
+      </div>
+      @if (preview.error(); as loadError) {
+        @if (!noDelivery()) {
+          <app-load-error [error]="loadError" (retry)="preview.reload()" />
+        }
+      }
+      @if (error(); as text) {
+        <p class="alert" role="alert">{{ t(text) }}</p>
+      }
+      <button pButton type="submit" [loading]="busy()" [disabled]="busy() || !price()">
+        {{ t('checkout.place') }}
+      </button>
+    </section>
+  </form>
+}

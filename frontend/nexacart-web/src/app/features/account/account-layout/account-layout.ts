@@ -31,6 +31,7 @@ export class AccountLayout {
 
   protected readonly links: readonly NavItem[] = [
     { path: '/account/profile', label: 'account.profile', icon: 'pi-user' },
+    { path: '/account/orders', label: 'account.orders', icon: 'pi-box' },
     { path: '/account/addresses', label: 'account.addresses', icon: 'pi-map-marker' },
     { path: '/account/wishlist', label: 'store.wishlist', icon: 'pi-heart' },
     { path: '/account/security', label: 'account.security', icon: 'pi-lock' },

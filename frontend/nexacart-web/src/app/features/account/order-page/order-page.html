@@ -1,0 +1,82 @@
+<a class="link" routerLink="/account/orders">{{ t('account.orders') }}</a>
+
+@if (order.error(); as loadError) {
+  <h1>{{ t('order.title') }}</h1>
+  <app-load-error [error]="loadError" (retry)="order.reload()" />
+} @else if (order.hasValue()) {
+  @let details = order.value();
+  <header>
+    <h1>
+      {{ t('order.number') }}&ngsp;
+      <bdi>{{ details.number }}</bdi>
+    </h1>
+    <app-order-status [status]="details.status" />
+  </header>
+
+  <section aria-labelledby="items-heading">
+    <h2 id="items-heading">{{ t('order.items') }}</h2>
+    <ul class="box items">
+      @for (item of details.items; track item.id) {
+        <li>
+          <div class="media">
+            @if (item.image; as image) {
+              <img [src]="image.smallUrl" alt="" />
+            } @else {
+              <i class="pi pi-image" aria-hidden="true"></i>
+            }
+          </div>
+          <div class="info">
+            <p class="name">
+              @if (item.slug) {
+                <a [routerLink]="['/products', item.slug]"
+                  ><bdi>{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi></a
+                >
+              } @else {
+                <bdi>{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi>
+              }
+            </p>
+            @if (item.variantDescription) {
+              <p class="soft">
+                <bdi>{{ i18n.textOf(item.variantDescription, item.variantDescriptionAr) }}</bdi>
+              </p>
+            }
+            <p class="soft">
+              {{ t('order.quantity', { count: item.quantity }) }} ×
+              <bdi>{{ i18n.formatPrice(item.unitPrice) }}</bdi>
+            </p>
+          </div>
+          <bdi class="name">{{ i18n.formatPrice(item.lineTotal) }}</bdi>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <div class="columns">
+    <section class="box" aria-labelledby="price-heading">
+      <h2 id="price-heading">{{ t('order.price') }}</h2>
+      <app-price-breakdown [price]="details" />
+      <p class="soft">{{ t(`order.payment.${details.paymentMethod}`) }}</p>
+    </section>
+
+    <section class="box" aria-labelledby="address-heading">
+      <h2 id="address-heading">{{ t('checkout.address') }}</h2>
+      @if (address(); as place) {
+        <app-address-lines [address]="place" />
+      }
+    </section>
+
+    <section class="box" aria-labelledby="history-heading">
+      <h2 id="history-heading">{{ t('order.history') }}</h2>
+      <ol>
+        @for (step of details.history; track $index) {
+          <li>
+            <p class="name">{{ t(`order.status.${step.status}`) }}</p>
+            <p class="soft">
+              <bdi>{{ i18n.formatDateTime(step.createdAt) }}</bdi>
+            </p>
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+}

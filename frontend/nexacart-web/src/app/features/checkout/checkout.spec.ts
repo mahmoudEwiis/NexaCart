@@ -1,0 +1,367 @@
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { routes } from '../../app.routes';
+import { ApiError } from '../../core/api/models/api-error';
+import { ApiHeaders, ApiQuery, ApiService } from '../../core/api/services/api.service';
+import { SessionService } from '../../core/auth/services/session.service';
+import { Cart, CartItem } from '../../core/cart/cart.models';
+import { I18nService } from '../../core/i18n/services/i18n.service';
+import { Order, OrderPreview, OrderSummary } from '../../core/orders/order.models';
+import { Address } from '../../core/shipping/address.models';
+import { customer, loginAs } from '../../testing/users';
+
+const cairo = { id: 1, nameEn: 'Cairo', nameAr: 'القاهرة' };
+
+const home: Address = {
+  id: 5,
+  recipientName: 'Sara Ali',
+  phoneNumber: '+201012345678',
+  governorate: cairo,
+  city: 'Nasr City',
+  street: 'Makram Ebeid',
+  buildingNumber: '12',
+  additionalDetails: null,
+  isDefault: true,
+};
+const work: Address = { ...home, id: 6, street: 'Tahrir', isDefault: false };
+
+const shirt: CartItem = {
+  id: 1,
+  variantId: 11,
+  sku: 'SHIRT-S',
+  product: { id: 1, name: 'Shirt', nameAr: null, slug: 'shirt' },
+  image: null,
+  attributes: [{ attributeId: 1, name: 'Size', nameAr: null, value: 'S', valueAr: null }],
+  price: 100,
+  compareAtPrice: null,
+  quantity: 2,
+  maxQuantity: 5,
+  lineTotal: 200,
+  problem: null,
+};
+const cart: Cart = { items: [shirt], itemCount: 2, subtotal: 200, canCheckout: true };
+const empty: Cart = { items: [], itemCount: 0, subtotal: 0, canCheckout: false };
+
+const costing = (shippingFee: number): OrderPreview => ({
+  cart,
+  price: { subtotal: 200, shippingFee, taxTotal: 31.93, grandTotal: 200 + shippingFee },
+});
+
+const order: Order = {
+  id: 40,
+  number: '270101-048213',
+  status: 'Confirmed',
+  paymentMethod: 'CashOnDelivery',
+  subtotal: 200,
+  shippingFee: 0,
+  taxTotal: 24.56,
+  grandTotal: 200,
+  createdAt: '2027-01-01T10:00:00Z',
+  items: [
+    {
+      id: 1,
+      variantId: 11,
+      sku: 'SHIRT-S',
+      productName: 'Shirt',
+      productNameAr: 'قميص',
+      variantDescription: 'Size: S',
+      variantDescriptionAr: 'المقاس: S',
+      slug: null,
+      image: null,
+      unitPrice: 100,
+      quantity: 2,
+      lineTotal: 200,
+    },
+  ],
+  address: {
+    recipientName: 'Sara Ali',
+    phoneNumber: '+201012345678',
+    governorateName: 'Cairo',
+    governorateNameAr: 'القاهرة',
+    city: 'Nasr City',
+    street: 'Makram Ebeid',
+    buildingNumber: '12',
+    additionalDetails: null,
+  },
+  history: [
+    { status: 'Pending', createdAt: '2027-01-01T10:00:00Z' },
+    { status: 'Confirmed', createdAt: '2027-01-01T11:00:00Z' },
+  ],
+};
+
+const summary: OrderSummary = { ...order, itemCount: 2 };
+
+describe('checkout and orders', () => {
+  let harness: RouterTestingHarness;
+  let page: HTMLElement;
+  /** By method, path and query. An error is thrown, and an Observable is used as it is. */
+  let answers: Record<string, unknown>;
+  let calls: string[];
+  let keys: (string | undefined)[];
+
+  beforeEach(async () => {
+    localStorage.clear();
+    calls = [];
+    keys = [];
+    answers = {
+      'POST auth/login': loginAs(customer),
+      'POST cart/merge': { cart, changes: [] },
+      'GET cart': cart,
+      'GET addresses': [home, work],
+      'GET governorates': [cairo],
+      'GET wishlist/product-ids': [],
+      'GET orders/preview?addressId=5': costing(60),
+      'GET orders/preview?addressId=6': costing(75.5),
+      'POST orders': order,
+      'GET orders/40': order,
+      'GET orders/my-orders?page=1': { items: [summary], page: 1, totalCount: 21, totalPages: 2 },
+    };
+    const answer = (call: string, body?: unknown) => {
+      calls.push(body ? `${call} ${JSON.stringify(body)}` : call);
+      const result = answers[call];
+      return result instanceof Observable
+        ? result
+        : result instanceof Error
+          ? throwError(() => result)
+          : of(result);
+    };
+    type Path = readonly (string | number)[];
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        {
+          provide: ApiService,
+          useValue: {
+            get: (path: Path, query?: ApiQuery) =>
+              answer(
+                `GET ${path.join('/')}` +
+                  (query ? `?${new URLSearchParams(query as Record<string, string>)}` : ''),
+              ),
+            post: (path: Path, body?: unknown, headers?: ApiHeaders) => {
+              if (path[0] === 'orders') {
+                keys.push(headers?.['Idempotency-Key']);
+              }
+              return answer(`POST ${path.join('/')}`, body);
+            },
+          },
+        },
+      ],
+    });
+    await TestBed.inject(I18nService).select('en');
+    await TestBed.inject(SessionService).login({ email: customer.email, password: 'Passw0rd1' });
+  });
+
+  async function open(url: string): Promise<void> {
+    harness = await RouterTestingHarness.create(url);
+    page = harness.fixture.nativeElement as HTMLElement;
+    await settle();
+  }
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    await harness.fixture.whenStable();
+  }
+
+  const url = () => TestBed.inject(Router).url;
+  const main = () => page.querySelector('app-storefront-layout main')!;
+  const text = (selector: string) =>
+    main().querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
+  const radios = () => [...main().querySelectorAll<HTMLInputElement>('[name="addressId"]')];
+  const submitButton = () => main().querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const placed = () => calls.filter((call) => call.startsWith('POST orders'));
+
+  async function press(label: string): Promise<void> {
+    [...main().querySelectorAll<HTMLElement>(':is(a, button)')]
+      .find((element) => element.textContent.trim() === label)!
+      .click();
+    await settle();
+  }
+
+  function fill(name: string, value: string): void {
+    const field = main().querySelector<HTMLInputElement>(`:is(input, select)[name="${name}"]`)!;
+    field.value = value;
+    field.dispatchEvent(new Event(field.tagName === 'SELECT' ? 'change' : 'input'));
+  }
+
+  it('orders the cart to the default address', async () => {
+    await open('/checkout');
+    expect(radios().map(({ checked }) => checked)).toEqual([true, false]);
+    expect(text('.summary li')).toBe('Shirt · S Quantity: 2EGP 200');
+    expect(text('app-price-breakdown .total')).toBe('TotalEGP 260');
+
+    answers['POST cart/merge'] = answers['GET cart'] = empty;
+    await press('Place order');
+
+    expect(placed()).toEqual([
+      'POST orders {"addressId":5,"paymentMethod":"CashOnDelivery","expectedTotal":260}',
+    ]);
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(url()).toBe('/checkout/done/40');
+    expect(main().textContent).toContain('270101-048213');
+    expect(text('app-order-placed')).toContain('Have EGP 200 ready');
+    expect(page.querySelector('header .count')).toBeNull();
+  });
+
+  it('calculates the price for the chosen address', async () => {
+    await open('/checkout');
+    radios()[1].click();
+    await settle();
+
+    expect(text('app-price-breakdown .total')).toBe('TotalEGP 275.50');
+    await press('Place order');
+    expect(placed()[0]).toContain(
+      '"addressId":6,"paymentMethod":"CashOnDelivery","expectedTotal":275.5',
+    );
+  });
+
+  it('sends one order at a time', async () => {
+    const slow = new Subject<Order>();
+    answers['POST orders'] = slow;
+    await open('/checkout');
+    submitButton().click();
+    main()
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+
+    expect(placed()).toHaveLength(1);
+    expect(submitButton().disabled).toBe(true);
+  });
+
+  it('tries again with the same key when the answer was lost', async () => {
+    answers['POST orders'] = new ApiError(0, 'network_error');
+    await open('/checkout');
+    // The order was placed, so the cart is empty by now.
+    answers['GET cart'] = empty;
+    await press('Place order');
+    expect(text('.alert')).toContain("Can't reach the server");
+
+    answers['POST orders'] = order;
+    await press('Place order');
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
+    expect(url()).toBe('/checkout/done/40');
+  });
+
+  it('shows the new total when it changed', async () => {
+    answers['POST orders'] = new ApiError(409, 'total_changed');
+    await open('/checkout');
+    answers['GET orders/preview?addressId=5'] = costing(90);
+    await press('Place order');
+
+    expect(text('.alert')).toContain('The total has changed');
+    expect(text('app-price-breakdown .total')).toBe('TotalEGP 290');
+    expect(submitButton().disabled).toBe(false);
+  });
+
+  it('says where the store does not deliver', async () => {
+    answers['GET orders/preview?addressId=5'] = new ApiError(422, 'no_delivery');
+    await open('/checkout');
+    expect(text('.result')).toContain("We don't deliver to this governorate yet");
+    expect(submitButton().disabled).toBe(true);
+    expect(main().querySelectorAll('.summary li')).toHaveLength(1);
+
+    radios()[1].click();
+    await settle();
+    expect(submitButton().disabled).toBe(false);
+  });
+
+  it('points at what can not be ordered', async () => {
+    const problem: CartItem = { ...shirt, problem: 'NotEnoughStock', maxQuantity: 1 };
+    answers['GET orders/preview?addressId=5'] = {
+      cart: { ...cart, items: [problem], canCheckout: false },
+      price: null,
+    };
+    await open('/checkout');
+
+    expect(text('.summary li .problem')).toBe('Only 1 left. Choose a smaller quantity.');
+    expect(text('.result')).toContain("can't be ordered");
+    expect(submitButton().disabled).toBe(true);
+  });
+
+  it('asks for an address first when there is none', async () => {
+    answers['GET addresses'] = [];
+    answers['POST addresses'] = home;
+    await open('/checkout');
+    expect(radios()).toHaveLength(0);
+
+    fill('governorateId', '1');
+    fill('city', 'Nasr City');
+    fill('street', 'Makram Ebeid');
+    fill('buildingNumber', '12');
+    await press('Save address');
+
+    expect(radios().map(({ checked }) => checked)).toEqual([true]);
+    expect(text('app-price-breakdown .total')).toBe('TotalEGP 260');
+    expect(document.activeElement).toBe(main().querySelector('h1'));
+  });
+
+  it('chooses the address that was just added', async () => {
+    answers['POST addresses'] = { ...work, id: 7 };
+    answers['GET orders/preview?addressId=7'] = costing(80);
+    await open('/checkout');
+    await press('Add an address');
+    await press('Cancel');
+    expect(radios()).toHaveLength(2);
+
+    await press('Add an address');
+    fill('governorateId', '1');
+    fill('city', 'Nasr City');
+    fill('street', 'Tahrir');
+    fill('buildingNumber', '1');
+    await press('Save address');
+    expect(radios().map(({ checked }) => checked)).toEqual([false, false, true]);
+    expect(text('app-price-breakdown .total')).toBe('TotalEGP 280');
+  });
+
+  it('has nothing to order with an empty cart', async () => {
+    answers['POST cart/merge'] = { cart: empty, changes: [] };
+    answers['GET cart'] = empty;
+    answers['GET orders/preview?addressId=5'] = new ApiError(422, 'cart_empty');
+    await open('/checkout');
+
+    expect(main().textContent).toContain('Your cart is empty.');
+    expect(main().querySelector('form')).toBeNull();
+    expect(main().querySelector('a[href="/account/orders"]')).not.toBeNull();
+  });
+
+  it('lists the orders', async () => {
+    await open('/account/orders');
+
+    expect(text('.page li a')).toBe('Order 270101-048213');
+    expect(text('.page li app-order-status')).toBe('Confirmed');
+    expect(text('.page li .end .name')).toBe('EGP 200');
+    expect(main().querySelector('.page li a')?.getAttribute('href')).toBe('/account/orders/40');
+    expect(text('app-pager p')).toBe('Page 1 of 2');
+  });
+
+  it('shows an order as it was placed, in both languages', async () => {
+    await open('/account/orders/40');
+
+    expect(text('.items .name')).toBe('Shirt');
+    // The product is gone.
+    expect(main().querySelector('.items a')).toBeNull();
+    expect(text('app-price-breakdown')).toContain('DeliveryFree');
+    expect(text('app-address-lines')).toContain('Nasr City, Cairo');
+    expect([...main().querySelectorAll('ol .name')].map((step) => step.textContent)).toEqual([
+      'Waiting for confirmation',
+      'Confirmed',
+    ]);
+
+    await TestBed.inject(I18nService).select('ar');
+    await settle();
+    expect(text('.items .name')).toBe('قميص');
+    expect(text('.items .soft')).toBe('المقاس: S');
+    expect(text('app-address-lines')).toContain('القاهرة');
+  });
+
+  it('explains when an order is not there', async () => {
+    answers['GET orders/99'] = new ApiError(404, 'order_not_found');
+    await open('/account/orders/99');
+
+    expect(text('[role="alert"]')).toBe("We couldn't find this order.");
+  });
+});

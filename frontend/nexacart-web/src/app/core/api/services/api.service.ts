@@ -13,6 +13,9 @@ const UPLOAD_TIMEOUT = 180_000;
 /** The parts of a path below the API. Each one is encoded, so an id can never change the path. */
 export type ApiPath = readonly [string, ...(string | number)[]];
 
+/** Only for what belongs to a single request. The interceptors add the rest. */
+export type ApiHeaders = Readonly<Record<string, string>>;
+
 type QueryValue = string | number | boolean;
 
 /** Parameters without a value are left out, and lists repeat their name for each value. */
@@ -29,8 +32,8 @@ export class ApiService {
     return this.request<T>('GET', path, { query });
   }
 
-  post<T>(path: ApiPath, body: unknown = null): Observable<T> {
-    return this.request<T>('POST', path, { body });
+  post<T>(path: ApiPath, body: unknown = null, headers?: ApiHeaders): Observable<T> {
+    return this.request<T>('POST', path, { body, headers });
   }
 
   put<T>(path: ApiPath, body: unknown = null): Observable<T> {
@@ -58,8 +61,9 @@ export class ApiService {
     {
       body,
       query,
+      headers,
       timeout = REQUEST_TIMEOUT,
-    }: { body?: unknown; query?: ApiQuery; timeout?: number } = {},
+    }: { body?: unknown; query?: ApiQuery; headers?: ApiHeaders; timeout?: number } = {},
   ): Observable<T> {
     const url = [API_URL, ...path.map(encodeURIComponent)].join('/');
     return (
@@ -67,6 +71,7 @@ export class ApiService {
         .request<ApiResponse<T> | null>(method, url, {
           body,
           params: toParams(query),
+          headers,
           timeout,
         })
         // 204 No Content has no body.

@@ -1,0 +1,41 @@
+<h1 #heading tabindex="-1">{{ t('account.orders') }}</h1>
+
+@if (orders.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="orders.reload()" />
+} @else if (shown(); as list) {
+  @if (list.items.length > 0) {
+    <ul>
+      @for (order of list.items; track order.id) {
+        <li>
+          <div>
+            <p>
+              <a class="name" [routerLink]="['/account/orders', order.id]">
+                {{ t('order.number') }}&ngsp;
+                <bdi>{{ order.number }}</bdi>
+              </a>
+            </p>
+            <p class="soft">
+              <bdi>{{ i18n.formatDateTime(order.createdAt) }}</bdi>
+            </p>
+            <p class="soft">{{ t('order.itemCount', { count: order.itemCount }) }}</p>
+          </div>
+          <div class="end">
+            <app-order-status [status]="order.status" />
+            <p class="name">
+              <bdi>{{ i18n.formatPrice(order.grandTotal) }}</bdi>
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager [page]="list.page" [totalPages]="list.totalPages" (moved)="focusHeading()" />
+  } @else if (list.totalCount > 0) {
+    <!-- The address has a page after the last one. -->
+    <a class="link" [routerLink]="[]" (click)="focusHeading()">{{ t('list.firstPage') }}</a>
+  } @else {
+    <p>{{ t('order.none') }}</p>
+    <div class="buttons">
+      <a pButton routerLink="/products">{{ t('home.browse') }}</a>
+    </div>
+  }
+}

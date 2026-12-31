@@ -1,0 +1,82 @@
+import { Cart } from '../cart/cart.models';
+import { StoredImage } from '../catalog/catalog.models';
+
+export type OrderStatus =
+  'Pending' | 'Confirmed' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled' | 'Returned';
+
+export type PaymentMethod = 'CashOnDelivery' | 'Online';
+
+export interface OrderPrice {
+  readonly subtotal: number;
+  readonly shippingFee: number;
+  /** Already in the grand total. */
+  readonly taxTotal: number;
+  readonly grandTotal: number;
+}
+
+/** What the customer would order now. */
+export interface OrderPreview {
+  readonly cart: Cart;
+  /** Null when something in the cart can't be ordered as it is. */
+  readonly price: OrderPrice | null;
+}
+
+export interface OrderRequest {
+  readonly addressId: number;
+  readonly paymentMethod: PaymentMethod;
+  /** The grand total on the screen. The server refuses the order when it isn't the total any more. */
+  readonly expectedTotal: number;
+}
+
+export interface OrderSummary {
+  readonly id: number;
+  /** What people call the order, such as 270101-048213. */
+  readonly number: string;
+  readonly status: OrderStatus;
+  readonly paymentMethod: PaymentMethod;
+  /** The sum of the quantities. */
+  readonly itemCount: number;
+  readonly grandTotal: number;
+  readonly createdAt: string;
+}
+
+/** The names and prices are those of the moment of the order. */
+export interface OrderItem {
+  readonly id: number;
+  readonly variantId: number;
+  readonly sku: string;
+  readonly productName: string;
+  readonly productNameAr: string | null;
+  /** Such as "Color: Black, Size: M". */
+  readonly variantDescription: string | null;
+  readonly variantDescriptionAr: string | null;
+  /** Null when the product can't be opened any more. */
+  readonly slug: string | null;
+  readonly image: StoredImage | null;
+  readonly unitPrice: number;
+  readonly quantity: number;
+  readonly lineTotal: number;
+}
+
+export interface OrderAddress {
+  readonly recipientName: string;
+  readonly phoneNumber: string;
+  readonly governorateName: string;
+  readonly governorateNameAr: string;
+  readonly city: string;
+  readonly street: string;
+  readonly buildingNumber: string;
+  readonly additionalDetails: string | null;
+}
+
+export interface OrderStep {
+  readonly status: OrderStatus;
+  readonly createdAt: string;
+}
+
+export interface Order extends Omit<OrderSummary, 'itemCount'>, OrderPrice {
+  readonly items: readonly OrderItem[];
+  readonly address: OrderAddress;
+  /** The oldest step first. */
+  readonly history: readonly OrderStep[];
+}

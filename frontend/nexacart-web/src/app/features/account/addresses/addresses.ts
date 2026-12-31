@@ -15,22 +15,20 @@ import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Address } from '../../../core/shipping/address.models';
 import { AddressService } from '../../../core/shipping/address.service';
+import { AddressLines } from '../../../shared/components/address-lines/address-lines';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadError } from '../../../shared/components/load-error/load-error';
-import { localPhoneNumber } from '../../../shared/forms/validators';
 
 @Component({
   selector: 'app-addresses',
-  imports: [RouterLink, ButtonDirective, ConfirmDialog, LoadError],
+  imports: [RouterLink, ButtonDirective, AddressLines, ConfirmDialog, LoadError],
   templateUrl: './addresses.html',
   styleUrl: '../../../shared/styles/page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Addresses {
   private readonly service = inject(AddressService);
-  protected readonly i18n = inject(I18nService);
-  protected readonly t = this.i18n.t;
-  protected readonly localPhoneNumber = localPhoneNumber;
+  protected readonly t = inject(I18nService).t;
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly confirmation = viewChild.required(ConfirmDialog);
