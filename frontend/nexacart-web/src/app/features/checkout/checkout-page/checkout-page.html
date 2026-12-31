@@ -57,13 +57,24 @@
 
       <fieldset>
         <legend>{{ t('checkout.payment') }}</legend>
-        <label class="choice">
-          <input type="radio" name="paymentMethod" value="CashOnDelivery" checked />
-          <span>
-            <span class="name">{{ t('order.payment.CashOnDelivery') }}</span>
-            <span class="soft">{{ t('checkout.cashHint') }}</span>
-          </span>
-        </label>
+        @for (method of paymentMethods(); track method) {
+          <label class="choice">
+            <input
+              type="radio"
+              name="paymentMethod"
+              [value]="method"
+              [checked]="method === paymentMethod()"
+              [disabled]="busy()"
+              (change)="paymentMethod.set(method)"
+            />
+            <span>
+              <span class="name">{{ t(`order.payment.${method}`) }}</span>
+              <span class="soft">{{
+                t(method === 'Online' ? 'checkout.onlineHint' : 'checkout.cashHint')
+              }}</span>
+            </span>
+          </label>
+        }
       </fieldset>
     </form>
 
@@ -123,7 +134,7 @@
         [loading]="busy()"
         [disabled]="busy() || !ready()"
       >
-        {{ t('checkout.place') }}
+        {{ t(paymentMethod() === 'Online' ? 'checkout.placeAndPay' : 'checkout.place') }}
       </button>
     </section>
   </div>

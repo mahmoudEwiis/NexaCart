@@ -1,0 +1,60 @@
+<a class="link" [routerLink]="['/account/orders', id()]">{{ t('invoice.back') }}</a>
+<h1>{{ t('return.new') }}</h1>
+
+@if (order.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="order.reload()" />
+} @else if (order.hasValue()) {
+  @if (submission.error(); as error) {
+    <p class="alert" role="alert">{{ t(error) }}</p>
+  }
+  @if (order.value().returnBefore) {
+    <p>{{ t('return.how') }}</p>
+    <form [formGroup]="form" (ngSubmit)="submission.submit()">
+      <fieldset>
+        <legend>{{ t('return.which') }}</legend>
+        @for (item of items(); track item.id) {
+          @if (controlOf(item); as control) {
+            <div class="item">
+              <label [attr.for]="'quantities.' + item.id">
+                <bdi class="name">{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi>
+                @if (item.variantDescription) {
+                  <bdi class="soft">{{
+                    i18n.textOf(item.variantDescription, item.variantDescriptionAr)
+                  }}</bdi>
+                }
+              </label>
+              <select
+                [id]="'quantities.' + item.id"
+                [attr.name]="'quantities.' + item.id"
+                [formControl]="control"
+              >
+                @for (count of choicesOf(item); track count) {
+                  <option [ngValue]="count">{{ count }}</option>
+                }
+              </select>
+            </div>
+          }
+        }
+      </fieldset>
+      <app-select-field
+        name="reason"
+        label="field.returnReason"
+        [placeholder]="true"
+        [options]="reasons()"
+        [control]="form.controls.reason"
+      />
+      <app-textarea-field
+        name="comment"
+        [label]="commentNeeded() ? 'field.comment' : 'field.comment.optional'"
+        hint="field.comment.hint"
+        [required]="commentNeeded()"
+        [control]="form.controls.comment"
+      />
+      <div class="buttons">
+        <button pButton type="submit" [loading]="submission.busy()">{{ t('return.send') }}</button>
+      </div>
+    </form>
+  } @else {
+    <p>{{ t('return.none') }}</p>
+  }
+}

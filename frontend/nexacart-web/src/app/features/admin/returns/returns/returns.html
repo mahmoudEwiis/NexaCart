@@ -1,0 +1,68 @@
+<h1 #heading tabindex="-1">{{ t('admin.returns') }}</h1>
+
+<search>
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <app-text-field
+      name="search"
+      label="orders.search"
+      [required]="false"
+      [control]="form.controls.search"
+    />
+    <app-select-field
+      name="status"
+      label="product.status"
+      [required]="false"
+      [options]="statusOptions()"
+      [control]="form.controls.status"
+    />
+    <div class="buttons">
+      <button pButton type="submit">{{ t('product.find') }}</button>
+      @if (filtered()) {
+        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+      }
+    </div>
+  </form>
+</search>
+
+@if (returns.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="returns.reload()" />
+} @else if (returns.hasValue()) {
+  <p class="soft" role="status">{{ t('returns.count', { count: returns.value().totalCount }) }}</p>
+  @if (returns.value().items.length > 0) {
+    <ul class="list">
+      @for (row of returns.value().items; track row.return.id) {
+        <li class="row order">
+          <div class="text">
+            <p>
+              <a class="name" [routerLink]="[row.return.id]">
+                {{ t('order.number') }}&ngsp;
+                <bdi>{{ row.return.orderNumber }}</bdi>
+              </a>
+            </p>
+            <p>
+              <bdi>{{ row.customer.fullName }}</bdi>
+              <span aria-hidden="true"> · </span>
+              {{ t(`return.reason.${row.return.reason}`) }}
+            </p>
+            <p class="soft">
+              <time [attr.datetime]="row.return.createdAt">{{
+                i18n.formatDateTime(row.return.createdAt)
+              }}</time>
+            </p>
+          </div>
+          <div class="end">
+            <app-return-status [status]="row.return.status" />
+            <bdi class="name">{{ i18n.formatPrice(row.return.itemsValue) }}</bdi>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="returns.value().page"
+      [totalPages]="returns.value().totalPages"
+      (moved)="heading.focus()"
+    />
+  } @else {
+    <p>{{ t(filtered() ? 'returns.none' : 'returns.empty') }}</p>
+  }
+}

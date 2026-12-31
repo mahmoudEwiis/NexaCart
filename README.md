@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. The API takes online payments with a test provider that takes no money, confirms paid orders and cancels unpaid ones. Customers can ask to return what was delivered, and employees take it back and refund it, so far only through the API. Next come the screens for all of that, and a real payment provider.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. A real payment provider is still missing.
 
 | Part | Built with |
 |---|---|
@@ -242,7 +242,7 @@ A product has up to 10 images, one of them primary. A category has one image, an
 - During development it is `Fake`, which takes no money. Its page has a button to pay and one to decline. The API refuses to start with it anywhere else.
 - An online order has to be paid within the time in the store's settings, 30 minutes at first.
 - Asking again while a payment is pending returns the same payment, so nobody pays twice.
-- Only a signed message of the provider confirms an order. Coming back from its page proves nothing. The same message counts once.
+- Only a signed message of the provider confirms an order. Coming back from its page proves nothing, so the page at `/checkout/payment/{orderId}` shows what the store knows, and asks again for a minute. The same message counts once.
 - An order that isn't paid in time is cancelled, and others can buy what it reserved. `Payments:CheckSeconds` says how often the API looks, 60 by default.
 - A payment that comes later brings the order back if its stock and coupon are still there. Otherwise it is refunded, as is the payment of an order that somebody cancelled. That happens without an employee, in the same rounds.
 

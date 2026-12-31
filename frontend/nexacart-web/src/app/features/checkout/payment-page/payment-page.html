@@ -1,0 +1,41 @@
+@if (order.error(); as error) {
+  <app-load-error [error]="error" (retry)="order.reload()" />
+}
+<!-- Always on the page: screen readers only announce what changes in an existing element. -->
+<div class="result" role="status">
+  @if (order.hasValue() && state(); as shown) {
+    <i
+      class="pi {{ icon() }}"
+      [class.bad]="shown === 'failed' || shown === 'cancelled'"
+      aria-hidden="true"
+    ></i>
+    <h1>{{ t(`payment.${shown}`) }}</h1>
+    <p>
+      {{ t('order.number') }}&ngsp;
+      <bdi class="name">{{ order.value().number }}</bdi>
+      <span aria-hidden="true"> · </span>
+      <bdi class="name">{{ i18n.formatPrice(order.value().grandTotal) }}</bdi>
+    </p>
+    <p>{{ t(`payment.${shown}.text`) }}</p>
+    @if (shown === 'waiting') {
+      <p class="soft">{{ t(checking() ? 'payment.checking' : 'payment.notYet') }}</p>
+    }
+  }
+</div>
+@if (order.hasValue()) {
+  @let shown = order.value();
+  @if (shown.payBefore; as payBefore) {
+    <p class="soft">{{ t('payment.before', { time: i18n.formatDateTime(payBefore) }) }}</p>
+    <app-pay-button [orderId]="shown.id" (stopped)="onStopped()" />
+  }
+  <div class="buttons">
+    @if (state() === 'waiting' && !checking()) {
+      <button pButton type="button" severity="secondary" (click)="checkAgain()">
+        {{ t('payment.checkAgain') }}
+      </button>
+    }
+    <a pButton severity="secondary" [routerLink]="['/account/orders', shown.id]">{{
+      t('placed.view')
+    }}</a>
+  </div>
+}

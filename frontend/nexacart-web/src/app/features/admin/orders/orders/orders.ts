@@ -13,7 +13,10 @@ import { SelectField } from '../../../../shared/components/select-field/select-f
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { startOf, toPeriod } from '../../../../shared/forms/days';
 
-/** The orders of all customers, or only those whose cash is still due. The choices are in the address. */
+/** The lists in which something is still to do with the money. */
+const VIEWS = ['cash', 'refund'] as const;
+
+/** The orders of all customers, or only those of a view. The choices are in the address. */
 @Component({
   selector: 'app-admin-orders',
   imports: [
@@ -49,11 +52,14 @@ export class AdminOrders {
   readonly to = input<string>();
   readonly page = input<string>();
 
-  protected readonly cashDue = computed(() => this.view() === 'cash');
+  protected readonly shownView = computed(() => VIEWS.find((view) => view === this.view()) ?? null);
   private readonly filter = computed(() => ({
     search: this.search(),
     // Only delivered orders have cash to collect.
-    status: this.cashDue() ? undefined : ORDER_STATUSES.find((status) => status === this.status()),
+    status:
+      this.shownView() === 'cash'
+        ? undefined
+        : ORDER_STATUSES.find((status) => status === this.status()),
     ...toPeriod(this.from(), this.to()),
   }));
   protected readonly filtered = computed(() => Object.values(this.filter()).some(Boolean));
@@ -64,6 +70,11 @@ export class AdminOrders {
     from: '',
     to: '',
   });
+  protected readonly views = [
+    { view: null, label: 'orders.all' },
+    { view: 'cash', label: 'orders.cashDue' },
+    { view: 'refund', label: 'orders.refundDue' },
+  ] as const;
   protected readonly statusOptions = computed(() => [
     { value: '', label: this.t('product.anyStatus') },
     ...ORDER_STATUSES.map((status) => ({
@@ -75,13 +86,14 @@ export class AdminOrders {
   protected readonly orders = rxResource({
     params: () => ({
       ...this.filter(),
-      cashDue: this.cashDue(),
+      view: this.shownView(),
       page: Math.max(1, Math.trunc(Number(this.page())) || 1),
     }),
-    stream: ({ params: { from, to, cashDue, ...filter } }) =>
+    stream: ({ params: { from, to, view, ...filter } }) =>
       this.service.find({
         ...filter,
-        cashDue: cashDue || undefined,
+        cashDue: view === 'cash' || undefined,
+        refundDue: view === 'refund' || undefined,
         fromDate: from && startOf(from),
         // The whole last day counts.
         toDate: to && startOf(to, 1),
@@ -100,7 +112,7 @@ export class AdminOrders {
     // Without a page, because the old one may not exist in the new list.
     void this.router.navigate([], {
       queryParams: {
-        view: this.cashDue() ? 'cash' : null,
+        view: this.shownView(),
         search: search.trim() || null,
         status: status || null,
         from: from || null,

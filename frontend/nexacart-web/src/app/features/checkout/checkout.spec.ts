@@ -46,6 +46,7 @@ const empty: Cart = { items: [], itemCount: 0, subtotal: 0, canCheckout: false, 
 
 const costing = (shippingFee: number): OrderPreview => ({
   cart,
+  paymentMethods: ['CashOnDelivery'],
   price: {
     subtotal: 200,
     discountTotal: 0,
@@ -81,6 +82,7 @@ const order: Order = {
       unitPrice: 100,
       quantity: 2,
       lineTotal: 200,
+      returnableQuantity: 0,
     },
   ],
   address: {
@@ -95,6 +97,10 @@ const order: Order = {
   },
   shipment: { carrierName: 'Fast', trackingNumber: 'F-1' },
   canCancel: true,
+  payBefore: null,
+  onlinePayment: null,
+  returnBefore: null,
+  refunds: [],
   history: [
     { status: 'Pending', createdAt: '2027-01-01T10:00:00Z' },
     { status: 'Confirmed', createdAt: '2027-01-01T11:00:00Z' },

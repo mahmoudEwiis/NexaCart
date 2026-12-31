@@ -16,6 +16,7 @@ import { ApiError, errorKey } from '../../../core/api/models/api-error';
 import { CartService } from '../../../core/cart/cart.service';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
+import { PaymentMethod } from '../../../core/orders/order.models';
 import { OrderService } from '../../../core/orders/order.service';
 import { Address } from '../../../core/shipping/address.models';
 import { AddressService } from '../../../core/shipping/address.service';
@@ -23,6 +24,7 @@ import { AddressLines } from '../../../shared/components/address-lines/address-l
 import { CouponBox } from '../../../shared/components/coupon-box/coupon-box';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { PriceBreakdown } from '../../../shared/components/price-breakdown/price-breakdown';
+import { START_PAYING } from '../payment-page/start-paying';
 import { AddressForm } from '../../account/address-form/address-form';
 
 @Component({
@@ -97,6 +99,21 @@ export class CheckoutPage {
     return error instanceof ApiError && error.code === 'no_delivery';
   });
 
+  /** Stays the same while the price for another address is loading. */
+  protected readonly paymentMethods = linkedSignal<
+    readonly PaymentMethod[] | undefined,
+    readonly PaymentMethod[]
+  >({
+    source: () => (this.preview.hasValue() ? this.preview.value().paymentMethods : undefined),
+    computation: (loaded, previous) => loaded ?? previous?.value ?? ['CashOnDelivery'],
+  });
+  /** What the customer chose, for as long as it is possible. */
+  protected readonly paymentMethod = linkedSignal<readonly PaymentMethod[], PaymentMethod>({
+    source: this.paymentMethods,
+    computation: (methods, previous) =>
+      previous && methods.includes(previous.value) ? previous.value : 'CashOnDelivery',
+  });
+
   /** The one that is in the price. */
   protected readonly couponCode = computed(() => {
     const coupon = this.preview.hasValue() ? this.preview.value().cart.coupon : null;
@@ -153,12 +170,17 @@ export class CheckoutPage {
     try {
       const order = await firstValueFrom(
         this.orders.place(
-          { addressId, paymentMethod: 'CashOnDelivery', expectedTotal: price.grandTotal },
+          { addressId, paymentMethod: this.paymentMethod(), expectedTotal: price.grandTotal },
           this.key,
         ),
       );
       // Going back must not lead to a checkout without a cart.
-      await this.router.navigate(['/checkout/done', order.id], { replaceUrl: true });
+      await (order.payBefore
+        ? this.router.navigate(['/checkout/payment', order.id], {
+            replaceUrl: true,
+            state: START_PAYING,
+          })
+        : this.router.navigate(['/checkout/done', order.id], { replaceUrl: true }));
       void this.cart.reload();
     } catch (error) {
       this.error.set(errorKey(error));

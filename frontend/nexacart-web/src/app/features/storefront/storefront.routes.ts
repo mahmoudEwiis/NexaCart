@@ -60,6 +60,13 @@ export const storefrontRoutes: Routes = [
               import('../checkout/checkout-page/checkout-page').then((m) => m.CheckoutPage),
           },
           {
+            // Where the payment provider sends customers back to. PaymentLinks in the API knows this path.
+            path: 'payment/:id',
+            title: 'order.price',
+            loadComponent: () =>
+              import('../checkout/payment-page/payment-page').then((m) => m.PaymentPage),
+          },
+          {
             path: 'done/:id',
             title: 'placed.title',
             loadComponent: () =>

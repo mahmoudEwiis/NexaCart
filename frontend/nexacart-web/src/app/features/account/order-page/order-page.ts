@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   inject,
   input,
   linkedSignal,
@@ -22,8 +23,10 @@ import { LoadError } from '../../../shared/components/load-error/load-error';
 import { OrderItems } from '../../../shared/components/order-items/order-items';
 import { OrderStatusBadge } from '../../../shared/components/order-status/order-status';
 import { PriceBreakdown } from '../../../shared/components/price-breakdown/price-breakdown';
+import { PayButton } from '../../../shared/components/pay-button/pay-button';
 import { ShipmentLines } from '../../../shared/components/shipment-lines/shipment-lines';
 import { CancelDialog } from '../cancel-dialog/cancel-dialog';
+import { OrderReturns } from '../order-returns/order-returns';
 
 /** One order of the customer. */
 @Component({
@@ -35,7 +38,9 @@ import { CancelDialog } from '../cancel-dialog/cancel-dialog';
     CancelDialog,
     LoadError,
     OrderItems,
+    OrderReturns,
     OrderStatusBadge,
+    PayButton,
     PriceBreakdown,
     ShipmentLines,
   ],
@@ -62,6 +67,12 @@ export class OrderPage {
     params: () => Number(this.id()),
     stream: ({ params }) => this.orders.get(params),
   });
+  /** Employees take care of refunds that failed. */
+  protected readonly refunds = computed(() =>
+    this.order.hasValue()
+      ? this.order.value().refunds.filter(({ status }) => status !== 'Failed')
+      : [],
+  );
   protected readonly busy = signal(false);
   protected readonly error = signal<TranslationKey | null>(null);
   /** Whether this order was just cancelled here. */

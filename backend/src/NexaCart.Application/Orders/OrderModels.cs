@@ -6,6 +6,7 @@ using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
 using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
+using NexaCart.Domain.Payments;
 
 namespace NexaCart.Application.Orders;
 
@@ -105,7 +106,8 @@ public sealed record OrderStepResponse(OrderStatus Status, DateTimeOffset Create
 /// <summary>
 /// TaxTotal is already in the grand total. History starts with the oldest step. Shipment is null until the order is
 /// shipped, and CanCancel says whether the customer can still cancel it. PayBefore is only there while the order waits for
-/// an online payment, and ReturnBefore while something can be returned. Refunds starts with the oldest.
+/// an online payment, and ReturnBefore while something can be returned. OnlinePayment says how the latest attempt to pay
+/// went, and is null when there was none. Refunds starts with the oldest.
 /// </summary>
 public sealed record OrderResponse(
     int Id,
@@ -125,6 +127,7 @@ public sealed record OrderResponse(
     ShipmentResponse? Shipment,
     bool CanCancel,
     DateTimeOffset? PayBefore,
+    PaymentStatus? OnlinePayment,
     DateTimeOffset? ReturnBefore,
     IReadOnlyList<OrderRefundResponse> Refunds);
 

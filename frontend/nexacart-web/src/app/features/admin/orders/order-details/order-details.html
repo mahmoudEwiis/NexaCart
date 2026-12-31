@@ -15,6 +15,7 @@
   </header>
 
   <p class="success" role="status">{{ saved() ? t('orders.saved') : '' }}</p>
+  <app-refund-result [refund]="refunded()" />
   @if (actions().length > 0 || hasInvoice(order)) {
     <div class="buttons">
       @for (action of actions(); track action) {
@@ -30,6 +31,15 @@
       }
       @if (hasInvoice(order)) {
         <a pButton severity="secondary" routerLink="invoice">{{ t('invoice.title') }}</a>
+      }
+      @if (canSeeReturns() && order.status === 'Delivered') {
+        <a
+          pButton
+          severity="secondary"
+          routerLink="/admin/returns"
+          [queryParams]="{ search: order.number }"
+          >{{ t('return.title') }}</a
+        >
       }
     </div>
   }
@@ -53,6 +63,45 @@
           }
         </p>
       </div>
+      @for (payment of shown.payments; track payment.id) {
+        @if (payment.status !== 'Pending') {
+          <div class="payment">
+            <p>
+              <bdi class="name">{{ i18n.formatPrice(payment.amount) }}</bdi>
+              <span aria-hidden="true"> · </span>
+              <bdi>{{
+                payment.provider === 'Cash' ? t('payment.provider.Cash') : payment.provider
+              }}</bdi>
+              <span aria-hidden="true"> · </span>
+              {{ t(payment.status === 'Paid' ? 'orders.paid' : 'payment.failed') }}
+            </p>
+            @if (payment.refundDue) {
+              <p class="due">{{ t('orders.refundDue') }}</p>
+            }
+            @for (refund of payment.refunds; track refund.id) {
+              <div>
+                <p>
+                  {{ t(`refund.${refund.status}`) }}&ngsp;
+                  <bdi class="name">{{ i18n.formatPrice(refund.amount) }}</bdi>
+                </p>
+                <p class="note">
+                  <bdi>{{ refund.reason }}</bdi>
+                </p>
+                <p class="soft">
+                  <bdi>{{ i18n.formatDateTime(refund.createdAt) }}</bdi>
+                  <span aria-hidden="true"> · </span>
+                  <bdi>{{ refund.userName ?? t('inventory.system') }}</bdi>
+                </p>
+              </div>
+            }
+            @if (canRefund() && payment.refundable > 0 && payment.status === 'Paid') {
+              <button pButton type="button" severity="secondary" (click)="refund(payment)">
+                {{ t('refund.do') }}
+              </button>
+            }
+          </div>
+        }
+      }
     </section>
 
     <section class="box" aria-labelledby="customer-heading">
@@ -117,3 +166,4 @@
 }
 
 <app-order-dialog />
+<app-refund-dialog />

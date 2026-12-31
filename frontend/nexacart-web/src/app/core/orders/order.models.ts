@@ -6,6 +6,11 @@ export type OrderStatus =
 
 export type PaymentMethod = 'CashOnDelivery' | 'Online';
 
+export type PaymentStatus = 'Pending' | 'Paid' | 'Failed';
+
+/** Pending while the payment provider didn't answer. */
+export type RefundStatus = 'Pending' | 'Completed' | 'Failed';
+
 export interface OrderPrice {
   readonly subtotal: number;
   /** What the coupon takes off the products. */
@@ -21,6 +26,8 @@ export interface OrderPreview {
   readonly cart: Cart;
   /** Null when something in the cart can't be ordered as it is. */
   readonly price: OrderPrice | null;
+  /** The ways to pay for this order. */
+  readonly paymentMethods: readonly PaymentMethod[];
 }
 
 export interface OrderRequest {
@@ -58,6 +65,8 @@ export interface OrderItem {
   readonly unitPrice: number;
   readonly quantity: number;
   readonly lineTotal: number;
+  /** How many pieces the customer can ask to return now. */
+  readonly returnableQuantity: number;
 }
 
 export interface OrderAddress {
@@ -95,6 +104,12 @@ export interface OrderStep {
   readonly createdAt: string;
 }
 
+export interface OrderRefund {
+  readonly amount: number;
+  readonly status: RefundStatus;
+  readonly createdAt: string;
+}
+
 export interface Order extends Omit<OrderSummary, 'itemCount'>, OrderPrice {
   readonly items: readonly OrderItem[];
   readonly address: OrderAddress;
@@ -105,4 +120,12 @@ export interface Order extends Omit<OrderSummary, 'itemCount'>, OrderPrice {
   readonly shipment: OrderShipment | null;
   /** Whether the customer can still cancel it. */
   readonly canCancel: boolean;
+  /** Only while the order waits for an online payment. */
+  readonly payBefore: string | null;
+  /** How the latest online payment went. Null when nobody tried. */
+  readonly onlinePayment: PaymentStatus | null;
+  /** Null when nothing can be returned now. */
+  readonly returnBefore: string | null;
+  /** The oldest first. */
+  readonly refunds: readonly OrderRefund[];
 }

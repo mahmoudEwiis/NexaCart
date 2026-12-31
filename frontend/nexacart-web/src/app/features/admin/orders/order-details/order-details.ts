@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { AdminOrder } from '../../../../core/orders/admin-order.models';
+import { AdminOrder, AdminPayment, Refund } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { addressOf, hasInvoice } from '../../../../core/orders/order.models';
 import { AddressLines } from '../../../../shared/components/address-lines/address-lines';
@@ -24,6 +24,8 @@ import { PriceBreakdown } from '../../../../shared/components/price-breakdown/pr
 import { ShipmentLines } from '../../../../shared/components/shipment-lines/shipment-lines';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { OrderAction, OrderDialog } from '../order-dialog/order-dialog';
+import { RefundResult } from '../refund-dialog/refund-result';
+import { RefundDialog } from '../refund-dialog/refund-dialog';
 
 /** One order, with everything an employee can do to it. */
 @Component({
@@ -37,6 +39,8 @@ import { OrderAction, OrderDialog } from '../order-dialog/order-dialog';
     OrderItems,
     OrderStatusBadge,
     PriceBreakdown,
+    RefundDialog,
+    RefundResult,
     ShipmentLines,
   ],
   templateUrl: './order-details.html',
@@ -58,6 +62,7 @@ export class OrderDetails {
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly dialog = viewChild.required(OrderDialog);
+  private readonly refundDialog = viewChild.required(RefundDialog);
 
   /** From the route. */
   readonly id = input.required<string>();
@@ -67,6 +72,8 @@ export class OrderDetails {
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly canChange = computed(() => this.session.can('orders.update-status'));
+  protected readonly canRefund = computed(() => this.session.can('payments.refund'));
+  protected readonly canSeeReturns = computed(() => this.session.can('returns.manage'));
   /** The usual next step comes first. */
   protected readonly actions = computed<readonly OrderAction[]>(() => {
     if (!this.canChange() || !this.details.hasValue()) {
@@ -81,8 +88,28 @@ export class OrderDetails {
   /** Whether this order was just changed here. */
   protected readonly saved = linkedSignal({ source: this.id, computation: () => false });
 
+  /** What became of the refund that was just asked for. */
+  protected readonly refunded = linkedSignal<string, Refund | null>({
+    source: this.id,
+    computation: () => null,
+  });
+
+  protected async refund(payment: AdminPayment): Promise<void> {
+    this.saved.set(false);
+    this.refunded.set(null);
+    const refund = await this.refundDialog().open(payment, payment.refundable);
+    if (refund) {
+      this.refunded.set(refund);
+      // The button that was pressed may be gone.
+      this.heading()?.nativeElement.focus();
+    }
+    // Without an answer, the refund may have been made.
+    this.details.reload();
+  }
+
   protected async run(action: OrderAction, details: AdminOrder): Promise<void> {
     this.saved.set(false);
+    this.refunded.set(null);
     const changed = await this.dialog().open(action, details);
     if (changed) {
       this.details.set(changed);

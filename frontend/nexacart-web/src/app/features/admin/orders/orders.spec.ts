@@ -8,7 +8,11 @@ import { ApiService } from '../../../core/api/services/api.service';
 import { Permission } from '../../../core/auth/models/auth.models';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
-import { AdminOrder, AdminOrderSummary } from '../../../core/orders/admin-order.models';
+import {
+  AdminOrder,
+  AdminOrderSummary,
+  AdminPayment,
+} from '../../../core/orders/admin-order.models';
 import { loginAs, productManager } from '../../../testing/users';
 
 const row: AdminOrderSummary = {
@@ -45,6 +49,7 @@ const processing: AdminOrder = {
         unitPrice: 100,
         quantity: 2,
         lineTotal: 200,
+        returnableQuantity: 0,
       },
     ],
     address: {
@@ -67,6 +72,10 @@ const processing: AdminOrder = {
     history: [],
     shipment: null,
     canCancel: true,
+    payBefore: null,
+    onlinePayment: null,
+    returnBefore: null,
+    refunds: [],
   },
   customer: {
     id: 7,
@@ -81,6 +90,7 @@ const processing: AdminOrder = {
   paidAt: null,
   nextStatuses: ['Shipped', 'Cancelled'],
   canCollectPayment: false,
+  payments: [],
   version: 'v3',
 };
 
@@ -222,6 +232,7 @@ describe('orders of the store', () => {
         search: 'sara',
         status: 'Pending',
         cashDue: undefined,
+        refundDue: undefined,
         fromDate: new Date(2027, 0, 1).toISOString(),
         // The last day counts too.
         toDate: new Date(2027, 0, 3).toISOString(),
@@ -253,6 +264,105 @@ describe('orders of the store', () => {
       expect(url()).toBe('/admin/orders?view=cash&search=sara');
       await press('Clear');
       expect(url()).toBe('/admin/orders?view=cash');
+    });
+  });
+
+  it('has a list of the refunds that are due', async () => {
+    list = [];
+    await open('/admin/orders');
+    await press('Refund due');
+
+    expect(url()).toBe('/admin/orders?view=refund');
+    expect(get.mock.lastCall![1]).toMatchObject({ refundDue: true, cashDue: undefined });
+    expect(field('status')).not.toBeNull();
+    expect(page.textContent).toContain('There is nothing to refund.');
+  });
+
+  describe('refunds', () => {
+    const paid: AdminPayment = {
+      id: 9,
+      provider: 'Fake',
+      status: 'Paid',
+      amount: 260,
+      refundable: 200,
+      refundDue: true,
+      paidAt: '2027-01-01T10:05:00Z',
+      refunds: [
+        {
+          id: 3,
+          returnRequestId: null,
+          amount: 60,
+          reason: 'Late delivery',
+          status: 'Completed',
+          userName: 'Omar',
+          createdAt: '2027-01-03T10:00:00Z',
+        },
+      ],
+    };
+    const failed: AdminPayment = { ...paid, id: 8, status: 'Failed', refundable: 0, refunds: [] };
+    const calls = () => post.mock.calls.filter(([path]) => path[0] === 'admin');
+
+    beforeEach(() => {
+      permissions = ['dashboard.read', 'orders.read', 'payments.refund'];
+      details = { ...processing, payments: [{ ...failed, refundDue: false }, paid] };
+    });
+
+    it('show what was paid and given back', async () => {
+      await open('/admin/orders/31');
+
+      const [first, second] = [...page.querySelectorAll('.payment')].map(textOf);
+      expect(first).toContain("The payment didn't go through");
+      expect(first).not.toContain('Give money back');
+      for (const part of ['EGP 260', 'Refund due', 'EGP 60', 'Late delivery', 'Omar']) {
+        expect(second).toContain(part);
+      }
+    });
+
+    it('give back a part, and use the same key after a lost answer', async () => {
+      await open('/admin/orders/31');
+      await press('Give money back');
+      expect(field('amount')!.value).toBe('200');
+      fill('amount', '200.01');
+      await submit('app-refund-dialog form');
+      expect(errorOf('amount')).toContain('more than what can still be given back');
+      expect(errorOf('reason')).toBe('Fill in this field.');
+      expect(calls()).toEqual([]);
+
+      fill('amount', '50.5');
+      fill('reason', ' Broken ');
+      post.mockReturnValueOnce(throwError(() => new ApiError(0, 'network_error')));
+      await submit('app-refund-dialog form');
+      expect(isOpen()).toBe(true);
+      post.mockReturnValueOnce(of({ ...paid.refunds[0], status: 'Pending' }));
+      await submit('app-refund-dialog form');
+
+      expect(calls()).toHaveLength(2);
+      expect(calls()[1].slice(0, 2)).toEqual([
+        ['admin', 'payments', 9, 'refunds'],
+        { amount: 50.5, reason: 'Broken', returnRequestId: null },
+      ]);
+      const keys = calls().map((call) => (call as unknown[])[2]);
+      expect(keys[0]).toEqual(keys[1]);
+      expect(isOpen()).toBe(false);
+      expect(textOf(page.querySelector('app-refund-result'))).toContain("didn't answer yet");
+    });
+
+    it('say when the provider refuses', async () => {
+      await open('/admin/orders/31');
+      await press('Give money back');
+      fill('reason', 'Broken');
+      post.mockReturnValueOnce(of({ ...paid.refunds[0], status: 'Failed' }));
+      await submit('app-refund-dialog form');
+
+      expect(textOf(page.querySelector('app-refund-result .bad'))).toContain('nothing was given');
+    });
+
+    it('need their own permission', async () => {
+      permissions = ['dashboard.read', 'orders.read', 'orders.update-status'];
+      await open('/admin/orders/31');
+
+      expect(page.querySelectorAll('.payment')).toHaveLength(2);
+      expect(page.querySelectorAll('.payment button')).toHaveLength(0);
     });
   });
 
@@ -395,7 +505,7 @@ describe('orders of the store', () => {
       await open('/admin/orders/31');
       expect(buttons()).toEqual(['Record the cash']);
       await press('Record the cash');
-      expect(page.querySelectorAll('dialog :is(input, textarea)')).toHaveLength(0);
+      expect(page.querySelectorAll('app-order-dialog :is(input, textarea)')).toHaveLength(0);
       await submit('dialog form');
 
       expect(post).toHaveBeenLastCalledWith(['admin', 'orders', 31, 'cash-collection'], {

@@ -42,3 +42,9 @@ ol {
 .success:empty {
   position: absolute;
 }
+
+.notice {
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-color: var(--brand);
+}

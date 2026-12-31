@@ -1,20 +1,19 @@
 <h1 #heading tabindex="-1">{{ t('admin.orders') }}</h1>
 
 <nav class="views" [attr.aria-label]="t('orders.views')">
-  <a pButton [text]="true" routerLink="." [attr.aria-current]="cashDue() ? null : 'page'">{{
-    t('orders.all')
-  }}</a>
-  <a
-    pButton
-    [text]="true"
-    routerLink="."
-    [queryParams]="{ view: 'cash' }"
-    [attr.aria-current]="cashDue() ? 'page' : null"
-    >{{ t('orders.cashDue') }}</a
-  >
+  @for (link of views; track link.label) {
+    <a
+      pButton
+      [text]="true"
+      routerLink="."
+      [queryParams]="{ view: link.view }"
+      [attr.aria-current]="link.view === shownView() ? 'page' : null"
+      >{{ t(link.label) }}</a
+    >
+  }
 </nav>
-@if (cashDue()) {
-  <p class="soft">{{ t('orders.cashDue.hint') }}</p>
+@if (shownView(); as view) {
+  <p class="soft">{{ t(view === 'cash' ? 'orders.cashDue.hint' : 'orders.refundDue.hint') }}</p>
 }
 
 <search>
@@ -25,7 +24,7 @@
       [required]="false"
       [control]="form.controls.search"
     />
-    @if (!cashDue()) {
+    @if (shownView() !== 'cash') {
       <app-select-field
         name="status"
         label="product.status"
@@ -56,7 +55,7 @@
           severity="secondary"
           [text]="true"
           routerLink="."
-          [queryParams]="{ view: cashDue() ? 'cash' : null }"
+          [queryParams]="{ view: shownView() }"
           >{{ t('product.clear') }}</a
         >
       }
@@ -112,7 +111,17 @@
     />
   } @else {
     <p>
-      {{ t(filtered() ? 'orders.noMatches' : cashDue() ? 'orders.noCashDue' : 'orders.none') }}
+      {{
+        t(
+          filtered()
+            ? 'orders.noMatches'
+            : shownView() === 'cash'
+              ? 'orders.noCashDue'
+              : shownView() === 'refund'
+                ? 'orders.noRefundDue'
+                : 'orders.none'
+        )
+      }}
     </p>
   }
 }

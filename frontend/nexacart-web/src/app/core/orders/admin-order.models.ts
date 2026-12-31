@@ -1,4 +1,11 @@
-import { Order, OrderShipment, OrderStatus, OrderSummary } from './order.models';
+import {
+  Order,
+  OrderRefund,
+  OrderShipment,
+  OrderStatus,
+  OrderSummary,
+  PaymentStatus,
+} from './order.models';
 
 export const ORDER_STATUSES: readonly OrderStatus[] = [
   'Pending',
@@ -20,6 +27,8 @@ export interface AdminOrderFilter {
   readonly status?: OrderStatus;
   /** Only delivered orders whose cash the store doesn't have yet. */
   readonly cashDue?: boolean;
+  /** Only orders whose customer should get money back. */
+  readonly refundDue?: boolean;
   /** From this moment on. */
   readonly fromDate?: string;
   /** Up to, but not including, this moment. */
@@ -42,6 +51,34 @@ export interface AdminOrderStep {
   readonly createdAt: string;
 }
 
+export interface Refund extends OrderRefund {
+  readonly id: number;
+  readonly returnRequestId: number | null;
+  readonly reason: string;
+  /** Null when the system did it. */
+  readonly userName: string | null;
+}
+
+export interface AdminPayment {
+  readonly id: number;
+  /** Cash is one too. */
+  readonly provider: string;
+  readonly status: PaymentStatus;
+  readonly amount: number;
+  /** What can still be given back. */
+  readonly refundable: number;
+  readonly refundDue: boolean;
+  readonly paidAt: string | null;
+  readonly refunds: readonly Refund[];
+}
+
+export interface RefundRequest {
+  readonly amount: number;
+  readonly reason: string;
+  /** The return that the money is for. */
+  readonly returnRequestId: number | null;
+}
+
 export interface AdminOrder {
   /** What the customer sees. */
   readonly order: Order;
@@ -57,6 +94,7 @@ export interface AdminOrder {
   readonly paidAt: string | null;
   readonly nextStatuses: readonly OrderStatus[];
   readonly canCollectPayment: boolean;
+  readonly payments: readonly AdminPayment[];
   /** Goes back with every change, so nobody changes an order that they haven't seen. */
   readonly version: string;
 }

@@ -49,6 +49,12 @@ export const ADMIN_NAVIGATION: readonly AdminNavGroup[] = [
     items: [
       { path: 'orders', label: 'admin.orders', icon: 'pi-receipt', permissions: ['orders.read'] },
       {
+        path: 'returns',
+        label: 'admin.returns',
+        icon: 'pi-replay',
+        permissions: ['returns.manage'],
+      },
+      {
         path: 'customers',
         label: 'admin.customers',
         icon: 'pi-users',

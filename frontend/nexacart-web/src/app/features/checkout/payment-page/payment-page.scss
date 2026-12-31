@@ -1,0 +1,31 @@
+:host,
+.result {
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+:host {
+  padding-block: 2rem;
+}
+
+.result {
+  display: grid;
+}
+
+app-pay-button {
+  justify-items: center;
+}
+
+.pi {
+  color: var(--brand);
+  font-size: 3.5rem;
+
+  &.bad {
+    color: var(--danger);
+  }
+}
+
+.buttons {
+  justify-content: center;
+}

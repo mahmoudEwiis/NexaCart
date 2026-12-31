@@ -17,8 +17,23 @@
   @if (error(); as text) {
     <p class="alert" role="alert">{{ t(text) }}</p>
   }
+  @if (details.payBefore; as payBefore) {
+    <section class="box notice" aria-labelledby="pay-heading">
+      <h2 id="pay-heading">
+        {{ t(details.onlinePayment === 'Failed' ? 'payment.failed' : 'payment.waiting') }}
+      </h2>
+      <p>{{ t('payment.before', { time: i18n.formatDateTime(payBefore) }) }}</p>
+      <app-pay-button [orderId]="details.id" (stopped)="order.reload()" />
+    </section>
+  }
   <div class="buttons">
-    <button pButton type="button" [loading]="busy()" (click)="reorder(details)">
+    <button
+      pButton
+      type="button"
+      [severity]="details.payBefore ? 'secondary' : 'primary'"
+      [loading]="busy()"
+      (click)="reorder(details)"
+    >
       {{ t('order.again') }}
     </button>
     @if (hasInvoice(details)) {
@@ -37,11 +52,31 @@
     <app-order-items [items]="details.items" />
   </section>
 
+  @if (details.status === 'Delivered') {
+    <app-order-returns [order]="details" (changed)="order.reload()" />
+  }
+
   <div class="columns">
     <section class="box" aria-labelledby="price-heading">
       <h2 id="price-heading">{{ t('order.price') }}</h2>
       <app-price-breakdown [price]="details" [coupon]="details.couponCode" />
-      <p class="soft">{{ t(`order.payment.${details.paymentMethod}`) }}</p>
+      <p class="soft">
+        {{ t(`order.payment.${details.paymentMethod}`) }}
+        @if (details.onlinePayment === 'Paid') {
+          <span aria-hidden="true"> · </span>
+          {{ t('orders.paid') }}
+        }
+      </p>
+      @for (refund of refunds(); track $index) {
+        <p>
+          {{ t(`refund.${refund.status}`) }}&ngsp;
+          <bdi class="name">{{ i18n.formatPrice(refund.amount) }}</bdi>
+          <span class="soft">
+            <span aria-hidden="true"> · </span>
+            <bdi>{{ i18n.formatDateTime(refund.createdAt) }}</bdi>
+          </span>
+        </p>
+      }
     </section>
 
     <section class="box" aria-labelledby="address-heading">

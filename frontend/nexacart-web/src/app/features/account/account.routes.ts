@@ -22,6 +22,11 @@ export const accountRoutes: Routes = [
         loadComponent: () => import('./order-page/order-page').then((m) => m.OrderPage),
       },
       {
+        path: 'orders/:id/return',
+        title: 'return.new',
+        loadComponent: () => import('./return-page/return-page').then((m) => m.ReturnPage),
+      },
+      {
         path: 'wishlist',
         title: 'store.wishlist',
         loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),

@@ -85,7 +85,7 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
         Assert.Single(gateway.Requests.Select(request => request.Reference).Distinct());
         var request = gateway.Requests.Last();
         Assert.Equal((160, "EGP", "Sara Ali"), (request.Amount, request.Currency, request.Customer.FullName));
-        Assert.Equal($"http://localhost:4300/account/orders/{orderId}", request.ReturnUrl);
+        Assert.Equal($"http://localhost:4300/checkout/payment/{orderId}", request.ReturnUrl);
     }
 
     [Fact]
@@ -95,6 +95,7 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
         await AddToCartAsync(customer, await AddForSaleAsync(stock: 5));
         var cash = await PlaceAsync(customer, 160);
         Assert.Equal(JsonValueKind.Null, cash.Data.GetProperty("payBefore").ValueKind);
+        Assert.Equal(JsonValueKind.Null, cash.Data.GetProperty("onlinePayment").ValueKind);
         AssertError(await CheckoutAsync(customer, Id(cash.Data)), HttpStatusCode.Conflict, "order_not_payable");
 
         var orderId = await PlaceOnlineAsync(customer);
@@ -211,13 +212,20 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
         using var form = new FormUrlEncodedContent([new("succeeds", succeeds)]);
         using var answer = await browser.PostAsync(page, form, Cancellation);
         Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
-        Assert.Equal($"http://localhost:4300/account/orders/{orderId}", answer.Headers.Location?.ToString());
+        Assert.Equal($"http://localhost:4300/checkout/payment/{orderId}", answer.Headers.Location?.ToString());
 
         var read = await GetAsync($"{Payments}/{Id(started.Data)}", customer.Token);
         Assert.Equal(payment, read.Data.GetProperty("status").GetString());
         Assert.Null(UrlOf(read));
+        var paidFor = (await GetAsync($"{Orders}/{orderId}", customer.Token)).Data;
+        Assert.Equal(order, paidFor.GetProperty("status").GetString());
+        Assert.Equal(payment, paidFor.GetProperty("onlinePayment").GetString());
+
+        // Trying again replaces a refusal, but nothing replaces money.
+        await CheckoutAsync(customer, orderId);
         Assert.Equal(
-            order, (await GetAsync($"{Orders}/{orderId}", customer.Token)).Data.GetProperty("status").GetString());
+            payment == "Paid" ? "Paid" : "Pending",
+            (await GetAsync($"{Orders}/{orderId}", customer.Token)).Data.GetProperty("onlinePayment").GetString());
     }
 
     [Fact]

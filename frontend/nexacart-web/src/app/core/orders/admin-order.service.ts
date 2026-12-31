@@ -6,6 +6,8 @@ import {
   AdminOrder,
   AdminOrderFilter,
   AdminOrderSummary,
+  Refund,
+  RefundRequest,
   StatusChange,
 } from './admin-order.models';
 import { OrderShipment } from './order.models';
@@ -36,5 +38,12 @@ export class AdminOrderService {
   /** Records that the store has the cash. */
   collectCash(id: number, version: string): Observable<AdminOrder> {
     return this.api.post(['admin', 'orders', id, 'cash-collection'], { version });
+  }
+
+  /** Gives money back, or records that somebody did. Sending the same key again doesn't refund twice. */
+  refund(paymentId: number, request: RefundRequest, key: string): Observable<Refund> {
+    return this.api.post(['admin', 'payments', paymentId, 'refunds'], request, {
+      'Idempotency-Key': key,
+    });
   }
 }

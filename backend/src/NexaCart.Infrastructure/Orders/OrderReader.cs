@@ -3,6 +3,7 @@ using NexaCart.Application.Images;
 using NexaCart.Application.Orders;
 using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
+using NexaCart.Domain.Payments;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Returns;
@@ -48,6 +49,14 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images, Re
             orderby refund.Id
             select new OrderRefundResponse(refund.Amount, refund.Status, refund.CreatedAt)).ToListAsync(cancellationToken);
 
+        // The latest attempt counts, unless money arrived with another one.
+        var onlinePayment = await db.Payments
+            .Where(payment => payment.OrderId == order.Id && payment.Provider != Payment.Cash)
+            .OrderByDescending(payment => payment.Status == PaymentStatus.Paid)
+            .ThenByDescending(payment => payment.Id)
+            .Select(payment => (PaymentStatus?)payment.Status)
+            .FirstOrDefaultAsync(cancellationToken);
+
         return new OrderResponse(
             order.Id,
             order.Number,
@@ -90,6 +99,7 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images, Re
             order.Shipment is { } shipment ? new ShipmentResponse(shipment.CarrierName, shipment.TrackingNumber) : null,
             order.CanBeCancelledByCustomer,
             order.IsWaitingForPayment ? order.ReservationExpiresAt : null,
+            onlinePayment,
             canReturn && returnable.Quantities.Values.Any(quantity => quantity > 0) ? returnable.Until : null,
             refunds);
     }
