@@ -2,17 +2,34 @@
 
 [![Backend](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/backend.yml/badge.svg)](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/backend.yml)
 [![Frontend](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/frontend.yml/badge.svg)](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/frontend.yml)
+[![End-to-end](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/e2e.yml/badge.svg)](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/e2e.yml)
+[![Containers](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/containers.yml/badge.svg)](https://github.com/mahmoudEwiis/NexaCart/actions/workflows/containers.yml)
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so are the APIs of the catalog, the inventory, the cart, the wishlist and placing orders. Employees can manage products, categories, brands, stock, delivery prices and the store's settings on the screen, and customers can browse, search and filter them in the store and collect them in a cart or save them for later. They can order with cash on delivery, follow their orders, cancel them, order the same again and print invoices. Employees confirm, ship and deliver the orders, and record the collected cash. Employees manage coupons and see which orders used them, and customers use them in the cart and at the checkout. Customers can also pay online, so far with a test provider that takes no money, and try again when a payment fails. They can ask to return what was delivered, and employees take it back and refund it. They review the products they received, and employees decide which reviews are in the store. Customers are told in the store and by email when the status of an order changes. Employees find customers, see their orders and activate or deactivate their accounts. Managers invite employees and decide with roles what they may do. The dashboard shows the revenue, the orders, the stock and the best-selling products, and reports can be downloaded as Excel files. A real payment provider is still missing.
+![The start page of the store, with its categories](docs/images/store.png)
+
+| Store management | The store in Arabic, on a phone |
+|---|---|
+| <img src="docs/images/dashboard.png" alt="The dashboard, with the revenue of every day" width="560"> | <img src="docs/images/product-arabic.png" alt="The page of a product in Arabic" width="230"> |
+
+## What it does
+
+**Customers** search and filter products, collect them in a cart with or without an account, use coupons, and order with cash on delivery. They follow, cancel, repeat and return orders, print invoices, review what they received, and are told about their orders in the store and by email.
+
+**Employees** manage the catalog, the stock, delivery prices and coupons. They confirm, ship and deliver orders, record the cash, handle returns and refunds, and decide which reviews are shown. Roles decide what each of them may do, and sensitive actions are written to an audit log. A dashboard and Excel reports show how the store is doing.
+
+Everything is there in English and Arabic, from left to right and from right to left.
+
+> **Online payment** only works with a test provider during development, which takes no money. A real provider is still missing, so a published store takes cash on delivery.
 
 | Part | Built with |
 |---|---|
 | API | .NET 10, ASP.NET Core, EF Core, ASP.NET Core Identity, FluentValidation, Serilog, Swagger |
 | Database | SQL Server |
 | Web | Angular 21, PrimeNG 21, SCSS |
-| Tests | xUnit, Vitest |
+| Tests | xUnit, Vitest, Playwright, axe |
+| Running it | Docker Compose, Caddy, GitHub Actions |
 
 ## Start everything with Docker
 
@@ -39,6 +56,51 @@ docker compose cp api:/data/emails emails
 To stop, use `docker compose down`. The orders, the images and the keys behind the links in emails stay in volumes. Adding `--volumes` deletes them all.
 
 Start it again with the same command after an update. The database gets its new migrations before the API starts.
+
+## Publish the store
+
+You need a server with Linux on an x64 processor (SQL Server doesn't run on ARM), 4 GB of memory and [Docker](https://docs.docker.com/engine/install/), and a domain whose DNS record points to it. Ports 80 and 443 must be open.
+
+1. Get the code and the settings on the server:
+
+   ```bash
+   git clone https://github.com/mahmoudEwiis/NexaCart.git && cd NexaCart
+   cp .env.example .env && chmod 600 .env
+   ```
+
+2. Fill in `.env`. `openssl rand -hex 32` makes a good `JWT_KEY`. Use the four lines for a domain, and the details of an SMTP server, because customers need the emails to confirm their address and to reset their password.
+3. Start it with `docker compose up --build --detach`. Caddy gets the certificate for HTTPS by itself, and renews it.
+4. Sign in at `/admin`, and set the delivery prices and the details of the store. Then clear `SUPER_ADMIN_PASSWORD` in `.env`, and run the command of step 3 again.
+
+`docker compose ps` shows whether everything is running, and `docker compose logs --follow api` what the API is doing.
+
+### Update it
+
+Save a backup first. It is also the way back, because an older release doesn't know the newer database.
+
+```bash
+bash scripts/backup.sh
+git pull
+docker compose up --build --detach
+```
+
+### Back it up
+
+`scripts/backup.sh` saves the database, the images and the keys behind the links in emails to a new folder in `backups`, while the store keeps running. It keeps the last 14. To run it every night at 3, add this line with `crontab -e`, with the folder of your copy:
+
+```text
+0 3 * * * cd /home/me/NexaCart && bash scripts/backup.sh >> backups.log 2>&1
+```
+
+Copy the folder `backups` to another place regularly: a backup on the same server is lost together with it. Backups contain the data of customers, so keep them private. The file `.env` isn't part of them, so keep a copy of it somewhere safe too.
+
+### Bring a backup back
+
+This replaces everything in the store with the backup, and asks before it starts. It also works on a new server, after steps 1 and 2:
+
+```bash
+bash scripts/restore.sh backups/20270101-030000
+```
 
 ## Getting started for development
 
