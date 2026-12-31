@@ -4,7 +4,7 @@ namespace NexaCart.Domain.Catalog;
 
 public sealed record CategoryLink(int Id, int? ParentId);
 
-/// <summary>Decides where a category may be placed.</summary>
+/// <summary>Finds what is below a category, and decides where one may be placed.</summary>
 public sealed class CategoryHierarchy(IReadOnlyCollection<CategoryLink> categories)
 {
     /// <summary>Such as Electronics, Mobiles, Accessories, Chargers. Menus can't show more.</summary>
@@ -41,6 +41,9 @@ public sealed class CategoryHierarchy(IReadOnlyCollection<CategoryLink> categori
                 "category_too_deep", $"Categories can be at most {MaxDepth} levels deep");
         }
     }
+
+    /// <summary>Returns the category itself and everything below it.</summary>
+    public IReadOnlyList<int> WithDescendants(int id) => [id, .. _children[id].SelectMany(WithDescendants)];
 
     /// <summary>The number of levels from the category down to its deepest descendant, itself included.</summary>
     private int Height(int id) => 1 + _children[id].Select(Height).DefaultIfEmpty().Max();

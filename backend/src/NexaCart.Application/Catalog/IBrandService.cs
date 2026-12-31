@@ -14,5 +14,6 @@ public interface IBrandService
 
     Task<AdminBrandResponse> UpdateAsync(int id, BrandRequest request, CancellationToken cancellationToken);
 
+    /// <summary>Only deletes a brand without products.</summary>
     Task DeleteAsync(int id, CancellationToken cancellationToken);
 }

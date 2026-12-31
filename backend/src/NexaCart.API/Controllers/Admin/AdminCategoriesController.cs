@@ -47,7 +47,7 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
     public async Task<IActionResult> Update(int id, CategoryRequest request, CancellationToken cancellationToken) =>
         Success(await categories.UpdateAsync(id, request, cancellationToken), "The category was saved");
 
-    /// <summary>Deletes a category that has no subcategories.</summary>
+    /// <summary>Deletes a category that has no subcategories or products.</summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

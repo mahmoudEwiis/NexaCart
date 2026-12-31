@@ -74,6 +74,8 @@ public static class DependencyInjection
         services.AddScoped<IAddressService, AddressService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IBrandService, BrandService>();
+        services.AddScoped<IProductAttributeService, ProductAttributeService>();
+        services.AddScoped<IProductService, ProductService>();
 
         services.Configure<SuperAdminOptions>(configuration.GetSection(SuperAdminOptions.SectionName));
         services.AddHostedService<SuperAdminSeeder>();

@@ -1,4 +1,5 @@
 using NexaCart.Application.Common.Exceptions;
+using NexaCart.Domain.Common;
 
 namespace NexaCart.Application.Catalog;
 
@@ -16,4 +17,44 @@ public static class CatalogErrors
 
     public static ConflictException CategoryHasChildren() =>
         new("category_has_children", "Move or delete the subcategories first");
+
+    public static ConflictException CategoryHasProducts(Exception? innerException = null) =>
+        new("category_has_products", "Remove the category from its products first", innerException);
+
+    public static ConflictException BrandHasProducts(Exception? innerException = null) =>
+        new("brand_has_products", "Remove the brand from its products first", innerException);
+
+    public static NotFoundException AttributeNotFound() => new("attribute_not_found", "The attribute was not found");
+
+    public static ConflictException AttributeNameTaken(Exception innerException) =>
+        new("attribute_name_taken", "An attribute with this name already exists", innerException);
+
+    public static ConflictException AttributeInUse(Exception innerException) =>
+        new("attribute_in_use", "Remove the attribute from the products that use it first", innerException);
+
+    public static NotFoundException ProductNotFound() => new("product_not_found", "The product was not found");
+
+    public static ConflictException ProductChanged(Exception? innerException = null) => new(
+        "product_changed", "Someone else changed the product. Load it again before saving", innerException);
+
+    /// <param name="skus">The taken ones, when they are known.</param>
+    /// <param name="innerException">What the database answered, if it noticed.</param>
+    public static ConflictException SkuTaken(IReadOnlyCollection<string> skus, Exception? innerException = null) => new(
+        "sku_taken",
+        skus.Count == 0 ? "A SKU is already used" : $"Already used by another product: {string.Join(", ", skus)}",
+        innerException);
+
+    /// <summary>Something the product refers to was deleted while it was being saved.</summary>
+    public static ConflictException CatalogChanged(Exception innerException) => new(
+        "catalog_changed", "A brand, category or attribute was just deleted. Load the product again", innerException);
+
+    // A request that refers to something unknown breaks a rule: the address itself was found.
+    public static BusinessRuleException UnknownBrand() => new("brand_not_found", "The brand was not found");
+
+    public static BusinessRuleException UnknownCategory() => new("category_not_found", "A category was not found");
+
+    public static BusinessRuleException UnknownAttribute() => new("attribute_not_found", "An attribute was not found");
+
+    public static BusinessRuleException UnknownVariant() =>
+        new("variant_not_found", "A variant does not belong to this product");
 }

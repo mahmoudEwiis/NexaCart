@@ -101,6 +101,11 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit) 
                 throw CatalogErrors.CategoryHasChildren();
             }
 
+            if (await db.Products.AnyAsync(product => product.Categories.Any(own => own.Id == id), ct))
+            {
+                throw CatalogErrors.CategoryHasProducts();
+            }
+
             db.Categories.Remove(category);
             audit.Record(AuditActions.CategoryDeleted, "Category", id, new { category.Name, category.Slug });
             return await db.SaveChangesAsync(ct);
@@ -158,6 +163,11 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit) 
         catch (DbUpdateException exception) when (exception.IsDuplicateIn(CategoryConfiguration.SlugIndex))
         {
             throw CatalogErrors.SlugTaken(exception);
+        }
+        catch (DbUpdateException exception) when (exception.IsForeignKeyViolation())
+        {
+            // Products don't wait for the lock. One was added to the category after it was checked.
+            throw CatalogErrors.CategoryHasProducts(exception);
         }
     }
 }

@@ -24,6 +24,11 @@ internal static class SlugPicker
         }
 
         var slug = Slug.From(request.Name);
+        if (slug.Length > CatalogRules.SlugMaxLength)
+        {
+            slug = slug[..CatalogRules.SlugMaxLength].TrimEnd('-');
+        }
+
         var used = await usedSlugs.Where(other => other.StartsWith(slug)).ToHashSetAsync(cancellationToken);
         return used.Contains(slug)
             ? Enumerable.Range(2, used.Count).Select(number => $"{slug}-{number}").First(free => !used.Contains(free))

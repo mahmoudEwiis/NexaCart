@@ -14,6 +14,6 @@ public interface ICategoryService
 
     Task<AdminCategoryResponse> UpdateAsync(int id, CategoryRequest request, CancellationToken cancellationToken);
 
-    /// <summary>Only deletes a category without subcategories.</summary>
+    /// <summary>Only deletes a category without subcategories or products.</summary>
     Task DeleteAsync(int id, CancellationToken cancellationToken);
 }

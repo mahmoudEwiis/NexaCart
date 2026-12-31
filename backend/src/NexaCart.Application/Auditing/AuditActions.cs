@@ -8,4 +8,5 @@ public static class AuditActions
     public const string EmployeeCreated = "employee.created";
     public const string PasswordChanged = "password.changed";
     public const string PasswordReset = "password.reset";
+    public const string ProductDeleted = "product.deleted";
 }

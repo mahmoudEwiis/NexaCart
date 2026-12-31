@@ -45,10 +45,11 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
     public async Task<IActionResult> Update(int id, BrandRequest request, CancellationToken cancellationToken) =>
         Success(await brands.UpdateAsync(id, request, cancellationToken), "The brand was saved");
 
-    /// <summary>Deletes a brand.</summary>
+    /// <summary>Deletes a brand that has no products.</summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         await brands.DeleteAsync(id, cancellationToken);

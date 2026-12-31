@@ -36,4 +36,11 @@ public class CategoryHierarchyTests
 
         Assert.Equal(code, error.Code);
     }
+
+    [Fact]
+    public void Descendants_include_the_category_itself()
+    {
+        Assert.Equal([2, 3, 4], _hierarchy.WithDescendants(2).Order());
+        Assert.Equal([6], _hierarchy.WithDescendants(6));
+    }
 }

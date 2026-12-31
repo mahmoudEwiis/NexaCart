@@ -5,7 +5,7 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API for categories and brands. Products come next, then the inventory, cart, orders and payments.
+> **Status:** in development. The foundation, accounts, permissions and saved addresses are ready, and so is the API for managing categories, brands and products. Product images and the store pages come next, then the inventory, cart, orders and payments.
 
 | Part | Built with |
 |---|---|
@@ -190,11 +190,17 @@ During development, emails are written to `backend/src/NexaCart.API/emails` as `
 | `GET /api/v1/brands` | The active brands |
 | `/api/v1/admin/categories` | Manage categories. Needs `categories.manage` |
 | `/api/v1/admin/brands` | Manage brands. Needs `brands.manage` |
+| `/api/v1/admin/products` | Manage products and their variants. Needs `products.read`, `products.create`, `products.update` or `products.delete` |
+| `/api/v1/admin/product-attributes` | Manage the attributes of variants, such as Color and Size. Needs `products.read` or `products.update` |
 
 - Categories can be four levels deep, and never form a circle. Hiding one hides everything below it.
-- A category with subcategories can't be deleted.
+- A category with subcategories or products can't be deleted, and neither can a brand with products.
 - The slug, used in page addresses, is made from the English name when it is left out. Renaming keeps it, so old links work.
 - Arabic names and descriptions are optional.
+- Customers buy a variant, which has its own SKU and price. A product without choices has one variant without attributes.
+- All variants of a product have the same attributes, and each combination of values appears once.
+- A new product is hidden until it is published. An archived one (`isActive: false`) is kept but no longer sold.
+- Saving a product needs the `version` that was read. If someone else saved it since, the answer is `409 product_changed`.
 
 ## API responses
 

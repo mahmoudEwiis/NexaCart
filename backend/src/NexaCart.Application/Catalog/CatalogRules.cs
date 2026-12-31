@@ -3,7 +3,7 @@ using NexaCart.Domain.Catalog;
 
 namespace NexaCart.Application.Catalog;
 
-/// <summary>What categories, brands and their requests have in common.</summary>
+/// <summary>What the requests for categories, brands and products have in common.</summary>
 public interface ICatalogItemRequest
 {
     string Name { get; }
@@ -18,7 +18,7 @@ public static class CatalogRules
     public const int NameMaxLength = 100;
     public const int DescriptionMaxLength = 1000;
 
-    /// <summary>For the slugs that are sent.</summary>
+    /// <summary>Longer names are cut to make a slug.</summary>
     public const int SlugMaxLength = 100;
 
     /// <summary>Leaves room for the number that makes a generated slug unique.</summary>
@@ -30,12 +30,14 @@ public static class CatalogRules
 public abstract class CatalogItemRequestValidator<T> : AbstractValidator<T>
     where T : ICatalogItemRequest
 {
-    protected CatalogItemRequestValidator()
+    protected CatalogItemRequestValidator(
+        int nameMaxLength = CatalogRules.NameMaxLength,
+        int descriptionMaxLength = CatalogRules.DescriptionMaxLength)
     {
-        RuleFor(request => request.Name).NotEmpty().MaximumLength(CatalogRules.NameMaxLength);
-        RuleFor(request => request.NameAr).MaximumLength(CatalogRules.NameMaxLength);
-        RuleFor(request => request.Description).MaximumLength(CatalogRules.DescriptionMaxLength);
-        RuleFor(request => request.DescriptionAr).MaximumLength(CatalogRules.DescriptionMaxLength);
+        RuleFor(request => request.Name).NotEmpty().MaximumLength(nameMaxLength);
+        RuleFor(request => request.NameAr).MaximumLength(nameMaxLength);
+        RuleFor(request => request.Description).MaximumLength(descriptionMaxLength);
+        RuleFor(request => request.DescriptionAr).MaximumLength(descriptionMaxLength);
 
         RuleFor(request => request.Slug)
             .MaximumLength(CatalogRules.SlugMaxLength)

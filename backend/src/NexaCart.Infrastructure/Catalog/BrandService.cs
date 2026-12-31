@@ -71,7 +71,14 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit) : I
         var brand = await FindAsync(id, cancellationToken);
         db.Brands.Remove(brand);
         audit.Record(AuditActions.BrandDeleted, "Brand", id, new { brand.Name, brand.Slug });
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.IsForeignKeyViolation())
+        {
+            throw CatalogErrors.BrandHasProducts(exception);
+        }
     }
 
     private static void Apply(BrandRequest request, Brand brand)
