@@ -97,6 +97,13 @@ public sealed class CouponRequestValidator : AbstractValidator<CouponRequest>
     }
 }
 
+public sealed record CouponStatusRequest(bool? IsActive);
+
+public sealed class CouponStatusRequestValidator : AbstractValidator<CouponStatusRequest>
+{
+    public CouponStatusRequestValidator() => RuleFor(request => request.IsActive).NotNull();
+}
+
 /// <summary>The latest first.</summary>
 public sealed record CouponUsagesQuery : PageRequest;
 
@@ -127,6 +134,15 @@ public sealed class CouponsQueryValidator : PageRequestValidator<CouponsQuery>
         RuleFor(query => query.Search).MaximumLength(CouponRules.CodeMaxLength);
         RuleFor(query => query.State).IsInEnum();
     }
+}
+
+/// <param name="Search">A part of the code.</param>
+public sealed record CouponCountsQuery(string? Search = null);
+
+public sealed class CouponCountsQueryValidator : AbstractValidator<CouponCountsQuery>
+{
+    public CouponCountsQueryValidator() =>
+        RuleFor(query => query.Search).MaximumLength(CouponRules.CodeMaxLength);
 }
 
 /// <summary>A coupon in the list. It is restricted when it is only for some products or categories.</summary>

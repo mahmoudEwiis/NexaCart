@@ -152,12 +152,32 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
 
         Assert.Single(results, result => result.Status == HttpStatusCode.OK);
         await AssertUsedAsync(couponId, kept);
+        // The other order still has it.
+        AssertError(
+            await SendToAsync(HttpMethod.Delete, $"{Coupons}/{couponId}", Token),
+            HttpStatusCode.Conflict,
+            "coupon_has_orders");
         // The order still says what it had.
         var order = (await GetAsync($"{Orders}/{cancelled}", customer.Token)).Data;
         Assert.Equal(code, order.GetProperty("couponCode").GetString());
 
         Assert.Equal(HttpStatusCode.OK, (await ApplyAsync(customer, code)).Status);
         Assert.Equal(HttpStatusCode.Created, (await PlaceAsync(customer, 120)).Status);
+    }
+
+    [Fact]
+    public async Task Cart_explains_a_coupon_that_was_deleted()
+    {
+        var variantId = await AddForSaleAsync(stock: 9);
+        var (couponId, code) = await AddCouponAsync(new { discountType = "FixedAmount", discountValue = 40 });
+        var customer = await NewCustomerAsync();
+        await AddToCartAsync(customer, variantId);
+        Assert.Equal(HttpStatusCode.OK, (await ApplyAsync(customer, code)).Status);
+
+        var deleted = await SendToAsync(HttpMethod.Delete, $"{Coupons}/{couponId}", Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, deleted.Status);
+        Assert.Equal((code, "Inactive", 0m, false), CouponOf(await GetCartAsync(customer)));
     }
 
     [Fact]

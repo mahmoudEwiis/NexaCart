@@ -49,7 +49,7 @@ import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-s
 const numberOf = (value: string): number | null => (value === '' ? null : Number(value));
 const textOf = (value: number | null): string => String(value ?? '');
 
-/** Adds a coupon or changes one. */
+/** Adds a coupon, which may start as a copy, or changes one. */
 @Component({
   selector: 'app-coupon-editor',
   imports: [
@@ -86,18 +86,23 @@ export class CouponEditor implements CanLeave {
   /** From the route. Missing for a new coupon. */
   readonly id = input<string>();
   private readonly couponId = computed(() => this.id() ?? null);
+  /** From the query of the address: what a new coupon starts as. */
+  readonly from = input<string>();
 
   protected readonly data = rxResource({
-    params: () => ({ id: this.couponId() }),
+    params: () => ({ id: this.couponId() ?? this.from() ?? null }),
     stream: ({ params: { id } }) =>
       forkJoin({
         coupon: id === null ? of(null) : this.service.get(id),
         categories: this.canChoose ? this.categories.getAll() : of([]),
       }),
   });
-  protected readonly coupon = computed(() =>
+  private readonly source = computed(() =>
     this.data.hasValue() ? this.data.value().coupon : null,
   );
+  /** Null for a new one. */
+  protected readonly coupon = computed(() => (this.couponId() === null ? null : this.source()));
+  protected readonly copied = computed(() => (this.couponId() === null ? this.source() : null));
 
   // The names are those of the API, so its errors find their field.
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -157,9 +162,12 @@ export class CouponEditor implements CanLeave {
       .subscribe(() => this.fields.perCustomerUsageLimit.updateValueAndValidity());
 
     effect(() => {
-      const coupon = this.coupon();
-      if (coupon) {
-        this.fill(coupon);
+      const source = this.source();
+      if (source) {
+        this.fill(source);
+      }
+      if (this.copied()) {
+        this.startCopy();
       }
     });
   }
@@ -188,6 +196,17 @@ export class CouponEditor implements CanLeave {
       categoryIds: coupon.categories.map(({ id }) => id),
       isActive: coupon.isActive,
     });
+  }
+
+  /** Everything stays except what only fits the old coupon. */
+  private startCopy(): void {
+    const { code, startsAt, endsAt, isActive } = this.fields;
+    code.reset();
+    isActive.setValue(true);
+    if (this.copied()?.state === 'Expired') {
+      startsAt.reset();
+      endsAt.reset();
+    }
   }
 
   private read(): CouponDetails {

@@ -1,0 +1,15 @@
+<nav [attr.aria-label]="t('product.status')">
+  @for (tab of tabs(); track tab.value) {
+    <a
+      routerLink="."
+      queryParamsHandling="merge"
+      [queryParams]="queryOf(tab.value)"
+      [attr.aria-current]="tab.value === selected() ? 'page' : null"
+    >
+      {{ t(tab.label) }}
+      @if (tab.count !== null) {
+        <span class="count">{{ i18n.formatNumber(tab.count) }}</span>
+      }
+    </a>
+  }
+</nav>

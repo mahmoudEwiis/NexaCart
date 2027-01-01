@@ -163,6 +163,12 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
         }
 
         Assert.Equal(6, (await ListIdsAsync($"search={word.ToLowerInvariant()}")).Count);
+        var counts = (await GetAsync($"{Coupons}/counts?search={word.ToLowerInvariant()}", Token)).Data;
+        Assert.Equal(
+            ids.ToDictionary(pair => pair.Key, pair => pair.Value.Length),
+            counts.EnumerateObject().ToDictionary(count => count.Name, count => count.Value.GetInt32()));
+        // Everything without a search.
+        Assert.InRange((await GetAsync($"{Coupons}/counts", Token)).Data.GetProperty("Active").GetInt32(), 2, int.MaxValue);
         Assert.Equal(ids["Expired"], await ListIdsAsync($"search={word}-d"));
         Assert.Equal(HttpStatusCode.BadRequest, (await GetAsync($"{Coupons}?state=Broken", Token)).Status);
 
@@ -190,8 +196,53 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     }
 
     [Fact]
+    public async Task Coupon_is_turned_off_and_on_again()
+    {
+        var product = await AddProductAsync("S");
+        var created = await CreateAsync(Fixed(NewCode(), [product.Id]));
+        var id = Id(created.Data);
+
+        var paused = await SetStatusAsync(id, new { isActive = false });
+        Assert.Equal(HttpStatusCode.OK, paused.Status);
+        Assert.Equal("Inactive", paused.Data.GetProperty("state").GetString());
+        // The rest stays as it was.
+        Assert.Equal([product.Id], Ids(paused.Data, "products"));
+        Assert.Equal(50, paused.Data.GetProperty("discountValue").GetDecimal());
+
+        // Doing it twice changes nothing, and isn't written down twice.
+        Assert.Equal(HttpStatusCode.OK, (await SetStatusAsync(id, new { isActive = false })).Status);
+        var resumed = await SetStatusAsync(id, new { isActive = true });
+        Assert.Equal("Active", resumed.Data.GetProperty("state").GetString());
+        Assert.Equal(["coupon.created", "coupon.changed", "coupon.changed"], await GetAuditedActionsAsync(id));
+
+        AssertError(await SetStatusAsync(id, new { }), HttpStatusCode.BadRequest, "validation_failed");
+        AssertError(
+            await SetStatusAsync(Guid.NewGuid(), new { isActive = true }), HttpStatusCode.NotFound, "coupon_not_found");
+    }
+
+    [Fact]
+    public async Task Unused_coupon_can_be_deleted()
+    {
+        var product = await AddProductAsync("S");
+        var categoryId = await AddCategoryAsync();
+        var code = NewCode();
+        var id = Id((await CreateAsync(Fixed(code, [product.Id], [categoryId]))).Data);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await DeleteAsync($"{Coupons}/{id}")).Status);
+
+        AssertError(await GetAsync($"{Coupons}/{id}", Token), HttpStatusCode.NotFound, "coupon_not_found");
+        AssertError(await DeleteAsync($"{Coupons}/{id}"), HttpStatusCode.NotFound, "coupon_not_found");
+        Assert.Equal(["coupon.created", "coupon.deleted"], await GetAuditedActionsAsync(id));
+        // The code is free again, and nothing holds on to the product.
+        Assert.Equal(HttpStatusCode.Created, (await CreateAsync(Fixed(code))).Status);
+        Assert.Equal(
+            HttpStatusCode.NoContent, (await DeleteAsync($"/api/v1/admin/products/{product.Id}")).Status);
+    }
+
+    [Fact]
     public async Task Only_employees_with_the_permission_manage_coupons()
     {
+        var id = Id((await CreateAsync(Fixed(NewCode()))).Data);
         string[] tokens =
         [
             (await SignInNewUserAsync()).AccessToken,
@@ -204,6 +255,12 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
                 await SendToAsync(HttpMethod.Post, Coupons, token, Fixed(NewCode())),
                 HttpStatusCode.Forbidden,
                 "forbidden");
+            AssertError(
+                await SendToAsync(HttpMethod.Patch, $"{Coupons}/{id}/status", token, new { isActive = false }),
+                HttpStatusCode.Forbidden,
+                "forbidden");
+            AssertError(
+                await SendToAsync(HttpMethod.Delete, $"{Coupons}/{id}", token), HttpStatusCode.Forbidden, "forbidden");
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await GetAsync(Coupons, accessToken: null)).Status);
@@ -222,6 +279,9 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
 
     private Task<AuthResult> UpdateAsync(Guid id, object coupon) =>
         SendToAsync(HttpMethod.Put, $"{Coupons}/{id}", Token, coupon);
+
+    private Task<AuthResult> SetStatusAsync(Guid id, object status) =>
+        SendToAsync(HttpMethod.Patch, $"{Coupons}/{id}/status", Token, status);
 
     private Task<AuthResult> DeleteAsync(string path) => SendToAsync(HttpMethod.Delete, path, Token);
 

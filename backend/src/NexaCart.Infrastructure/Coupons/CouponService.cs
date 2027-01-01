@@ -15,13 +15,7 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
     public async Task<PagedResult<CouponSummary>> GetAllAsync(CouponsQuery query, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        IQueryable<Coupon> coupons = db.Coupons;
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var search = Coupon.Normalize(query.Search);
-            coupons = coupons.Where(coupon => coupon.Code.Contains(search));
-        }
-
+        var coupons = Search(query.Search);
         if (query.State is { } state)
         {
             coupons = coupons.Where(IsIn(state, now));
@@ -61,6 +55,19 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
             query.Page,
             query.PageSize,
             totalCount);
+    }
+
+    public async Task<IReadOnlyDictionary<CouponState, int>> CountAsync(
+        CouponCountsQuery query, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        Dictionary<CouponState, int> counts = [];
+        foreach (var state in Enum.GetValues<CouponState>())
+        {
+            counts[state] = await Search(query.Search).CountAsync(IsIn(state, now), cancellationToken);
+        }
+
+        return counts;
     }
 
     public async Task<CouponResponse> GetAsync(Guid id, CancellationToken cancellationToken)
@@ -156,6 +163,58 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
         return await GetAsync(id, cancellationToken);
     }
 
+    public async Task<CouponResponse> SetStatusAsync(
+        Guid id, CouponStatusRequest request, CancellationToken cancellationToken)
+    {
+        await SaveAsync(async ct =>
+        {
+            var coupon = await db.Coupons.SingleOrDefaultAsync(coupon => coupon.Id == id, ct)
+                ?? throw CouponErrors.NotFound();
+            var isActive = request.IsActive!.Value;
+            if (coupon.IsActive != isActive)
+            {
+                audit.Record(AuditActions.CouponChanged, "Coupon", id, new
+                {
+                    Before = new { coupon.Code, coupon.IsActive },
+                    After = new { coupon.Code, IsActive = isActive }
+                });
+                coupon.IsActive = isActive;
+            }
+
+            return await db.SaveChangesAsync(ct);
+        }, cancellationToken);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public Task DeleteAsync(Guid id, CancellationToken cancellationToken) => SaveAsync(async ct =>
+    {
+        var coupon = await db.Coupons
+            .Include(coupon => coupon.Products)
+            .Include(coupon => coupon.Categories)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(coupon => coupon.Id == id, ct)
+            ?? throw CouponErrors.NotFound();
+        if (await db.CouponUsages.AnyAsync(usage => usage.CouponId == id, ct))
+        {
+            throw CouponErrors.HasOrders();
+        }
+
+        audit.Record(AuditActions.CouponDeleted, "Coupon", id, Describe(coupon));
+        db.Coupons.Remove(coupon);
+        return await db.SaveChangesAsync(ct);
+    }, cancellationToken);
+
+    private IQueryable<Coupon> Search(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return db.Coupons;
+        }
+
+        var search = Coupon.Normalize(text);
+        return db.Coupons.Where(coupon => coupon.Code.Contains(search));
+    }
+
     /// <summary>The same as Coupon.StateAt, for the database.</summary>
     private static Expression<Func<Coupon, bool>> IsIn(CouponState state, DateTimeOffset now) => state switch
     {
@@ -229,7 +288,9 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
             .ConvertAll(categoryId => new CouponCategory { CategoryId = categoryId }));
     }
 
-    /// <summary>Another request can take the code, or delete a product or category, after they were checked.</summary>
+    /// <summary>
+    /// Another request can take the code, delete a product or category, or place an order, after they were checked.
+    /// </summary>
     private async Task<T> SaveAsync<T>(Func<CancellationToken, Task<T>> change, CancellationToken cancellationToken)
     {
         try
@@ -247,6 +308,10 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
         catch (DbUpdateException exception) when (exception.IsViolationOf(CouponCategoryConfiguration.CategoryKey))
         {
             throw CouponErrors.UnknownCategory();
+        }
+        catch (DbUpdateException exception) when (exception.IsViolationOf(CouponUsageConfiguration.CouponKey))
+        {
+            throw CouponErrors.HasOrders(exception);
         }
     }
 }

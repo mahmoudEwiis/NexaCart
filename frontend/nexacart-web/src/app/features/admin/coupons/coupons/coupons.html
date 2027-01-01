@@ -14,6 +14,7 @@
 </div>
 
 <div class="box">
+  <app-status-tabs param="state" [tabs]="tabs()" [selected]="shownState()" />
   <search>
     <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
       <app-text-field
@@ -25,14 +26,6 @@
         [labelHidden]="true"
         [required]="false"
         [control]="form.controls.search"
-      />
-      <app-select-field
-        name="state"
-        label="product.status"
-        [labelHidden]="true"
-        [required]="false"
-        [options]="stateOptions()"
-        [control]="form.controls.state"
       />
       <div class="buttons">
         <button pButton type="submit">{{ t('product.find') }}</button>
@@ -52,9 +45,10 @@
     <app-page-skeleton shape="table" />
   } @else if (coupons.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
-    <div class="table">
+    <div class="table many">
       <p-table
         dataKey="id"
+        [rowTrackBy]="byId"
         [value]="rowsOf(coupons.value().items)"
         [pt]="{ table: { 'aria-labelledby': 'coupons-heading' } }"
       >
@@ -62,38 +56,93 @@
           <tr role="row" class="titles">
             <th role="columnheader" scope="col">{{ t('coupon.code') }}</th>
             <th role="columnheader" scope="col">{{ t('coupon.type') }}</th>
-            <th role="columnheader" scope="col">{{ t('coupon.period') }}</th>
             <th role="columnheader" scope="col">{{ t('admin.orders') }}</th>
+            <th role="columnheader" scope="col">{{ t('coupon.period') }}</th>
             <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+            <th role="columnheader" scope="col">
+              <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+            </th>
           </tr>
         </ng-template>
         <ng-template #body let-coupon>
-          <tr role="row" class="row whole">
+          <tr role="row" class="row">
             <th role="rowheader" scope="row">
-              <a [routerLink]="[coupon.id]"
-                ><bdi>{{ coupon.code }}</bdi></a
-              >
+              <div class="code">
+                <a id="coupon-{{ coupon.id }}" [routerLink]="[coupon.id]"
+                  ><bdi>{{ coupon.code }}</bdi></a
+                >
+                <app-copy-button [text]="coupon.code" />
+              </div>
             </th>
-            <td role="cell" [attr.data-label]="t('coupon.type')">
-              @for (term of termsOf(coupon); track $index) {
-                @if ($index > 0) {
-                  <span aria-hidden="true"> · </span>
-                }
-                <span>{{ term }}</span>
+            <td role="cell">
+              <strong>{{ discountOf(coupon) }}</strong>
+              @if (termsOf(coupon); as terms) {
+                <span class="line soft">{{ terms }}</span>
+              }
+            </td>
+            <td role="cell" class="usage" [attr.data-label]="t('admin.orders')">
+              @if (coupon.totalUsageLimit !== null) {
+                <span class="number">{{
+                  t('coupon.of', {
+                    count: i18n.formatNumber(coupon.usedCount),
+                    limit: i18n.formatNumber(coupon.totalUsageLimit),
+                  })
+                }}</span>
+                <!-- The numbers say the same. -->
+                <p-progressbar
+                  aria-hidden="true"
+                  [value]="usageOf(coupon)"
+                  [showValue]="false"
+                  [color]="barColorOf(coupon)"
+                />
+              } @else if (coupon.usedCount > 0) {
+                <span class="number">{{ i18n.formatNumber(coupon.usedCount) }}</span>
+                <span class="line soft">{{ t('coupon.noLimit') }}</span>
+              } @else {
+                {{ t('coupon.notUsed') }}
               }
             </td>
             <td role="cell" [attr.data-label]="t('coupon.period')">
-              {{ periodOf(coupon) || t('coupon.always') }}
-            </td>
-            <td role="cell" class="number" [attr.data-label]="t('admin.orders')">
-              {{
-                coupon.totalUsageLimit === null
-                  ? i18n.formatNumber(coupon.usedCount)
-                  : t('coupon.of', { count: coupon.usedCount, limit: coupon.totalUsageLimit })
-              }}
+              @if (startOf(coupon); as start) {
+                {{ start }}
+                <span class="line soft">{{ endOf(coupon) }}</span>
+              } @else {
+                {{ coupon.endsAt ? endOf(coupon) : t('coupon.always') }}
+              }
             </td>
             <td role="cell" [attr.data-label]="t('product.status')">
               <p-tag [severity]="severityOf(coupon)" [value]="t(stateKey(coupon))" />
+            </td>
+            <td role="cell" class="actions">
+              @if (canSwitch(coupon)) {
+                <!-- One button for both, so it keeps the focus. -->
+                @let paused = coupon.state === 'Inactive';
+                @let change = t(paused ? 'coupon.resume' : 'coupon.pause');
+                <button
+                  #quick
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [title]="change"
+                  [attr.aria-label]="change"
+                  [attr.aria-describedby]="'coupon-' + coupon.id"
+                  (click)="setActive(coupon, paused, quick)"
+                >
+                  <i class="pi {{ paused ? 'pi-play' : 'pi-pause' }}" aria-hidden="true"></i>
+                </button>
+              }
+              <a
+                pButton
+                severity="secondary"
+                [text]="true"
+                [routerLink]="[coupon.id]"
+                [title]="t('form.edit')"
+                [attr.aria-label]="t('form.edit')"
+                [attr.aria-describedby]="'coupon-' + coupon.id"
+                ><i class="pi pi-pencil" aria-hidden="true"></i
+              ></a>
+              <app-row-menu [actions]="actionsOf(coupon)" [describedBy]="'coupon-' + coupon.id" />
             </td>
           </tr>
         </ng-template>
@@ -107,3 +156,12 @@
     />
   }
 </div>
+
+<app-confirm-dialog heading="coupon.delete" action="form.delete">
+  @if (toDelete(); as coupon) {
+    <p>
+      <bdi>{{ coupon.code }}</bdi>
+    </p>
+    <p class="soft">{{ t('coupon.delete.hint') }}</p>
+  }
+</app-confirm-dialog>

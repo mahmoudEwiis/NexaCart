@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
-import { TranslationKey, Translations } from '../models/translation.models';
+import { AdminTexts, StoreTexts, TranslationKey } from '../models/translation.models';
 import en from '../translations/en.json';
 
 export type Language = 'en' | 'ar';
@@ -23,23 +23,36 @@ const LOCALES: Readonly<Record<Language, string>> = { en: 'en-GB', ar: 'ar-EG-u-
 const DIRECTIONS: Readonly<Record<Language, 'ltr' | 'rtl'>> = { en: 'ltr', ar: 'rtl' };
 
 /** English is bundled as the fallback; other languages are only downloaded when they are used. */
-const LOADERS: Readonly<Record<Language, () => Promise<Translations>>> = {
+const LOADERS: Readonly<Record<Language, () => Promise<StoreTexts>>> = {
   en: () => Promise.resolve(en),
   ar: () => import('../translations/ar.json').then((module) => module.default),
+};
+
+const ADMIN_LOADERS: Readonly<Record<Language, () => Promise<AdminTexts>>> = {
+  en: () => import('../translations/admin.en.json').then((module) => module.default),
+  ar: () => import('../translations/admin.ar.json').then((module) => module.default),
 };
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   private readonly document = inject(DOCUMENT);
-  private readonly current = signal<{ language: Language; translations: Translations }>({
+  private readonly current = signal<{
+    language: Language;
+    translations: StoreTexts & Partial<AdminTexts>;
+    hasAdminTexts: boolean;
+  }>({
     language: 'en',
     translations: en,
+    hasAdminTexts: false,
   });
+  /** The one that was chosen last. It may still be on its way. */
+  private wanted: Language = 'en';
+  private wantsAdminTexts = false;
   private latestRequest = 0;
 
   /** Translates a key. Reads a signal, so templates update when the language changes. */
   readonly t = (key: TranslationKey, params: TranslationParams = {}): string =>
-    this.current().translations[key].replace(/\{(\w+)\}/g, (placeholder, name: string) =>
+    (this.current().translations[key] ?? key).replace(/\{(\w+)\}/g, (placeholder, name: string) =>
       String(params[name] ?? placeholder),
     );
 
@@ -164,9 +177,23 @@ export class I18nService {
     }
   }
 
+  /** Runs before the first page of the admin area. Its texts then follow the language, like the others. */
+  async loadAdminTexts(): Promise<void> {
+    this.wantsAdminTexts = true;
+    // Again when another language was chosen meanwhile.
+    while (!this.current().hasAdminTexts) {
+      await this.use(this.wanted);
+    }
+  }
+
   private async use(language: Language): Promise<void> {
     const request = ++this.latestRequest;
-    const translations = await LOADERS[language]();
+    const hasAdminTexts = this.wantsAdminTexts;
+    this.wanted = language;
+    const [store, admin] = await Promise.all([
+      LOADERS[language](),
+      hasAdminTexts ? ADMIN_LOADERS[language]() : null,
+    ]);
 
     // A slow download must not replace a language that was chosen after it.
     if (request !== this.latestRequest) {
@@ -175,7 +202,7 @@ export class I18nService {
 
     this.document.documentElement.lang = language;
     this.document.documentElement.dir = DIRECTIONS[language];
-    this.current.set({ language, translations });
+    this.current.set({ language, translations: { ...store, ...admin }, hasAdminTexts });
   }
 
   private preferred(): Language {

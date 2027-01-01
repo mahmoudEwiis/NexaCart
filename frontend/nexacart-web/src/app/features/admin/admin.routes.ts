@@ -1,5 +1,7 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Routes } from '@angular/router';
 import { permissionGuard, signedInGuard } from '../../core/auth/guards/auth.guards';
+import { I18nService } from '../../core/i18n/services/i18n.service';
 import { ADMIN_NAVIGATION } from '../../core/navigation/admin-navigation';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 import { brandRoutes, categoryRoutes, productRoutes } from './catalog/catalog.routes';
@@ -33,10 +35,16 @@ const PAGES: Readonly<Record<string, Routes>> = {
   settings: settingsRoutes,
 };
 
+/** Customers don't download the texts of these pages. */
+const adminTextsGuard: CanActivateFn = async () => {
+  await inject(I18nService).loadAdminTexts();
+  return true;
+};
+
 export const adminRoutes: Routes = [
   {
     path: '',
-    canActivate: [signedInGuard],
+    canActivate: [signedInGuard, adminTextsGuard],
     runGuardsAndResolvers: 'always',
     children: [
       {

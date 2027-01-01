@@ -455,3 +455,8 @@ app-table-footer .p-paginator {
   padding: 0.375rem;
   text-align: center;
 }
+
+/* In the menu of a row, which is at the end of the page. */
+.p-menu-item-link.danger :is(.p-menu-item-icon, .p-menu-item-label) {
+  color: var(--danger);
+}

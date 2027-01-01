@@ -9,6 +9,7 @@ import { Permission } from '../../../core/auth/models/auth.models';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { Coupon, CouponDetails, CouponSummary } from '../../../core/coupons/coupon.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
+import { ToastAction, ToastService } from '../../../core/toast/toast.service';
 import { loginAs, productManager } from '../../../testing/users';
 import { answerQuestion, controlOf } from '../../../testing/controls';
 
@@ -46,6 +47,7 @@ const free: CouponSummary = {
   perCustomerUsageLimit: null,
   isRestricted: false,
 };
+const counts = { Active: 12, Inactive: 1, Scheduled: 0, Expired: 2, UsedUp: 0 };
 const shirt = { id: '1', name: 'Shirt', nameAr: 'قميص', slug: 'shirt' };
 const men = { id: '9', name: 'Men', nameAr: null, slug: 'men' };
 const summer: Coupon = { ...terms, isActive: true, products: [shirt], categories: [men] };
@@ -71,11 +73,14 @@ describe('coupons of the store', () => {
     answers = {
       'GET cart': { items: [], itemCount: 0, subtotal: 0, canCheckout: false, coupon: null },
       'GET admin/coupons?page=1': pageOf(row, free),
+      'GET admin/coupons/counts': counts,
       'GET admin/coupons/4': summer,
       'GET admin/categories': [{ ...men, parentId: null, isActive: true }],
       'GET admin/products?search=mug&page=1': pageOf({ id: '2', name: 'Mug', nameAr: null }),
       'POST admin/coupons': summer,
       'PUT admin/coupons/4': summer,
+      'PATCH admin/coupons/4/status': { ...summer, state: 'Inactive' },
+      'DELETE admin/coupons/6': null,
     };
     const answer = (call: string) => {
       calls.push(call);
@@ -104,6 +109,8 @@ describe('coupons of the store', () => {
             },
             post: send('POST'),
             put: send('PUT'),
+            patch: send('PATCH'),
+            delete: send('DELETE'),
           },
         },
       ],
@@ -149,26 +156,150 @@ describe('coupons of the store', () => {
     await settle();
   }
 
+  const tabs = () => [...main().querySelectorAll('app-status-tabs a')].map(clean);
+  const menuItems = () => [...document.querySelectorAll<HTMLElement>('.p-menu-item-link')];
+  /** Presses the button at the end of a row, which opens its menu or closes it. */
+  async function openMenu(index: number): Promise<void> {
+    main().querySelectorAll<HTMLElement>('app-row-menu button')[index].click();
+    await settle();
+  }
+
   it('lists what the coupons do', async () => {
     await open('/admin/coupons');
     const [first, second] = [...main().querySelectorAll('.row')].map(clean);
 
     expect(first).toContain(
-      '10% off · up to EGP 50.50 · for EGP 200 or more · some products only From 1 Jan 2027 · Until 31 Jan 2027',
+      '10% offup to EGP 50.50 · for EGP 200 or more · 1 per customer · some products only3 of 100',
     );
-    expect(first).toContain('3 of 100 Active');
-    expect(second).toBe('FREEFree delivery Always 3 Expired');
+    expect(first).toContain('From 1 Jan 2027 Until 31 Jan 2027Active');
+    expect(second).toBe('FREEFree delivery3No limit Always Expired');
     expect(main().querySelector('.row a')?.getAttribute('href')).toBe('/admin/coupons/4');
   });
 
   it('keeps the filter in the address', async () => {
+    answers['GET admin/coupons?state=Expired&page=2'] = pageOf(free);
     answers['GET admin/coupons?search=sum&state=Expired&page=1'] = pageOf();
-    await open('/admin/coupons?state=Nonsense');
-    await fill({ search: ' sum ', state: 'Expired' });
+    answers['GET admin/coupons?search=sum&page=1'] = pageOf(row);
+    answers['GET admin/coupons/counts?search=sum'] = {
+      ...counts,
+      Active: 1,
+      Inactive: 0,
+      Expired: 0,
+    };
+    await open('/admin/coupons?state=Expired&page=2');
+    await fill({ search: ' sum ' });
     await press('Search');
 
-    expect(url()).toBe('/admin/coupons?search=sum&state=Expired');
+    expect(url()).toBe('/admin/coupons?state=Expired&search=sum');
     expect(main().textContent).toContain('No coupons match.');
+    expect(tabs()).toEqual([
+      'All 1',
+      'Active 1',
+      'Turned off 0',
+      'Starts later 0',
+      'Expired 0',
+      'Used up 0',
+    ]);
+    expect(text('app-status-tabs [aria-current]')).toBe('Expired 0');
+
+    await press('All 1');
+    expect(url()).toBe('/admin/coupons?search=sum');
+  });
+
+  it('shows every coupon for a state that does not exist, and tabs without their numbers', async () => {
+    answers['GET admin/coupons/counts'] = new ApiError(500, 'unexpected_error');
+    await open('/admin/coupons?state=Nonsense');
+
+    expect(main().querySelectorAll('.row')).toHaveLength(2);
+    expect(text('app-status-tabs [aria-current]')).toBe('All');
+  });
+
+  it('turns a coupon off, and back on from the message', async () => {
+    const success = vi.spyOn(TestBed.inject(ToastService), 'success');
+    await open('/admin/coupons');
+    const quick = main().querySelector<HTMLButtonElement>('.row button[title="Turn off"]')!;
+    quick.click();
+    await settle();
+
+    expect(sent).toEqual([{ call: 'PATCH admin/coupons/4/status', body: { isActive: false } }]);
+    expect(clean(main().querySelector('.row'))).toContain('Turned off');
+    expect(quick.title).toBe('Turn on');
+    expect(calls.filter((call) => call === 'GET admin/coupons/counts')).toHaveLength(2);
+    // One that is over can't be turned on.
+    expect(main().querySelectorAll('.row')[1].querySelector('button[title^="Turn"]')).toBeNull();
+
+    answers['PATCH admin/coupons/4/status'] = summer;
+    const [message, params, undo] = success.mock.lastCall!;
+    expect([message, params]).toEqual(['coupon.paused', { code: 'SUMMER' }]);
+    (undo as ToastAction).run();
+    await settle();
+    expect(sent[1].body).toEqual({ isActive: true });
+    expect(quick.title).toBe('Turn off');
+    expect(document.activeElement).toBe(quick);
+  });
+
+  it('only offers to delete coupons that no order has', async () => {
+    const unused = { ...free, id: '6', code: 'UNUSED', usedCount: 0 };
+    answers['GET admin/coupons?page=1'] = pageOf(row, unused);
+    await open('/admin/coupons');
+    expect(clean(main().querySelectorAll('.row')[1])).toContain('Not used yet');
+
+    await openMenu(0);
+    expect(menuItems().map(clean)).toEqual(['Orders with the coupon', 'Make a copy']);
+    await openMenu(0);
+    await openMenu(1);
+    expect(menuItems().map(clean)).toEqual(['Orders with the coupon', 'Make a copy', 'Delete']);
+
+    answers['GET admin/coupons?page=1'] = pageOf(row);
+    menuItems()[2].click();
+    await answerQuestion(true);
+    await settle();
+    expect(sent.map(({ call }) => call)).toEqual(['DELETE admin/coupons/6']);
+    expect(main().querySelectorAll('.row')).toHaveLength(1);
+    expect(document.activeElement).toBe(main().querySelector('h1'));
+  });
+
+  it('copies a code, or says that the browser refused', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const toast = TestBed.inject(ToastService);
+    const [success, error] = [vi.spyOn(toast, 'success'), vi.spyOn(toast, 'error')];
+    await open('/admin/coupons');
+    const copy = main().querySelector<HTMLButtonElement>('app-copy-button button')!;
+    expect(copy.getAttribute('aria-label')).toBe('Copy SUMMER');
+    copy.click();
+    await settle();
+    expect(writeText).toHaveBeenCalledWith('SUMMER');
+    expect(success).toHaveBeenLastCalledWith('form.copied', { text: 'SUMMER' });
+
+    writeText.mockRejectedValue(new Error('denied'));
+    copy.click();
+    await settle();
+    expect(error).toHaveBeenCalledWith('form.copyFailed');
+  });
+
+  it('starts a new coupon as a copy', async () => {
+    answers['GET admin/coupons/4'] = { ...summer, state: 'Expired', isActive: false };
+    await open('/admin/coupons/new?from=4');
+    expect(main().textContent).toContain('A copy of SUMMER. Give it a code of its own.');
+    expect(field('code').value).toBe('');
+    // Those of an old coupon would end the new one right away.
+    expect(field('endsAt').value).toBe('');
+    await fill({ code: 'SUMMER-2' });
+    await press('Save');
+
+    expect(sent[0].call).toBe('POST admin/coupons');
+    expect(sent[0].body).toMatchObject({
+      code: 'SUMMER-2',
+      discountValue: 10,
+      maximumDiscountAmount: 50.5,
+      startsAt: null,
+      endsAt: null,
+      totalUsageLimit: 100,
+      productIds: ['1'],
+      categoryIds: ['9'],
+      isActive: true,
+    });
   });
 
   it('adds a coupon for chosen products', async () => {

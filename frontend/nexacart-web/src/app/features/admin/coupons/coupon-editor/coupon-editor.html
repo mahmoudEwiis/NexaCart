@@ -8,6 +8,9 @@
     @if (coupon(); as saved) {
       <p class="soft">{{ t('coupon.used', { count: i18n.formatNumber(saved.usedCount) }) }}</p>
     }
+    @if (copied(); as original) {
+      <p class="soft">{{ t('coupon.copyOf', { code: original.code }) }}</p>
+    }
   </div>
   @if (coupon(); as saved) {
     <a pButton severity="secondary" [routerLink]="['/admin/coupons', saved.id, 'usages']">

@@ -124,6 +124,11 @@ export const NexaCartPreset = definePreset(Aura, {
         },
       },
     },
+    menu: {
+      root: { borderRadius: '0.875rem' },
+      // High enough for a finger.
+      item: { padding: '0.75rem 0.875rem' },
+    },
     message: {
       root: { borderRadius: '0.75rem', borderWidth: '0' },
       content: { padding: '0.75rem 1rem', gap: '0.625rem', sm: { padding: '0.5rem 0.75rem' } },

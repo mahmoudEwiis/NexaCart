@@ -19,6 +19,7 @@ const LOOKS = [
     adjust: 'Change the stock',
     cash: 'Record the cash',
     calendar: 'open the calendar',
+    more: 'More actions',
   },
   {
     name: 'Arabic on a phone',
@@ -33,6 +34,7 @@ const LOOKS = [
     adjust: 'تعديل الكمية',
     cash: 'تسجيل التحصيل',
     calendar: 'فتح التقويم',
+    more: 'إجراءات أخرى',
   },
 ];
 
@@ -293,6 +295,7 @@ for (const look of LOOKS) {
     await inspector.open(`/admin/orders/${orderId}`, look.cash, 'dialog');
     await inspector.open('/admin/orders', look.calendar, 'dialog');
     await inspector.open('/admin/coupons/new', look.calendar, 'dialog');
+    await inspector.open('/admin/coupons', look.more, 'menu');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {

@@ -11,6 +11,9 @@ public static class CouponErrors
     public static ConflictException CodeTaken(Exception? innerException = null) =>
         new("coupon_code_taken", "A coupon with this code already exists", innerException);
 
+    public static ConflictException HasOrders(Exception? innerException = null) =>
+        new("coupon_has_orders", "Orders have this coupon. Turn it off instead", innerException);
+
     /// <summary>What customers see when they type a code that no coupon has.</summary>
     public static BusinessRuleException UnknownCode() => new("coupon_not_found", "There is no coupon with this code");
 

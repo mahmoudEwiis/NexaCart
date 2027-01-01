@@ -1,0 +1,11 @@
+<button
+  pButton
+  type="button"
+  severity="secondary"
+  [text]="true"
+  [title]="t('form.copy')"
+  [attr.aria-label]="t('form.copy') + ' ' + text()"
+  (click)="copy()"
+>
+  <i class="pi {{ done() ? 'pi-check' : 'pi-copy' }}" aria-hidden="true"></i>
+</button>

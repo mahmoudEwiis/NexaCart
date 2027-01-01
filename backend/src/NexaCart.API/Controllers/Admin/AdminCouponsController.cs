@@ -4,6 +4,7 @@ using NexaCart.API.Authorization;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Coupons;
 using NexaCart.Application.Users;
+using NexaCart.Domain.Coupons;
 
 namespace NexaCart.API.Controllers.Admin;
 
@@ -18,6 +19,14 @@ public sealed class AdminCouponsController(ICouponService coupons) : AdminContro
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetAll([FromQuery] CouponsQuery query, CancellationToken cancellationToken) =>
         Success(await coupons.GetAllAsync(query, cancellationToken), "The coupons");
+
+    /// <summary>Returns how many coupons match in each state.</summary>
+    [HttpGet("counts")]
+    [ProducesResponseType<ApiResponse<IReadOnlyDictionary<CouponState, int>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCounts(
+        [FromQuery] CouponCountsQuery query, CancellationToken cancellationToken) =>
+        Success(await coupons.CountAsync(query, cancellationToken), "The number of coupons");
 
     /// <summary>Returns a coupon with the products and categories it is limited to.</summary>
     [HttpGet("{id:guid}")]
@@ -56,4 +65,24 @@ public sealed class AdminCouponsController(ICouponService coupons) : AdminContro
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Update(Guid id, CouponRequest request, CancellationToken cancellationToken) =>
         Success(await coupons.UpdateAsync(id, request, cancellationToken), "The coupon was saved");
+
+    /// <summary>Turns a coupon on or off. Its dates and limits still count.</summary>
+    [HttpPatch("{id:guid}/status")]
+    [ProducesResponseType<ApiResponse<CouponResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetStatus(
+        Guid id, CouponStatusRequest request, CancellationToken cancellationToken) =>
+        Success(await coupons.SetStatusAsync(id, request, cancellationToken), "The coupon was saved");
+
+    /// <summary>Deletes a coupon that no order has. Turn others off instead.</summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await coupons.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
 }

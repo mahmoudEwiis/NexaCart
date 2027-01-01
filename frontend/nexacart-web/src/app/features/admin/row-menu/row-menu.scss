@@ -1,0 +1,15 @@
+:host {
+  display: inline-block;
+}
+
+/* As large as the other buttons of a row. */
+.p-button {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+
+  &[aria-expanded='true'] {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+}

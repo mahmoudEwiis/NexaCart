@@ -7,6 +7,7 @@ public static class AuditActions
     public const string CategoryDeleted = "category.deleted";
     public const string CouponChanged = "coupon.changed";
     public const string CouponCreated = "coupon.created";
+    public const string CouponDeleted = "coupon.deleted";
     public const string CustomerActivated = "customer.activated";
     public const string CustomerDeactivated = "customer.deactivated";
     public const string EmployeeActivated = "employee.activated";

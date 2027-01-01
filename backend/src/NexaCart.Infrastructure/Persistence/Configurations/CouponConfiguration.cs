@@ -27,6 +27,8 @@ internal sealed class CouponConfiguration : IEntityTypeConfiguration<Coupon>
 
 internal sealed class CouponUsageConfiguration : IEntityTypeConfiguration<CouponUsage>
 {
+    public const string CouponKey = "FK_CouponUsages_Coupons_CouponId";
+
     public void Configure(EntityTypeBuilder<CouponUsage> builder)
     {
         builder.ToTable("CouponUsages");
@@ -35,6 +37,7 @@ internal sealed class CouponUsageConfiguration : IEntityTypeConfiguration<Coupon
         builder.HasIndex(usage => usage.OrderId).IsUnique();
         builder.HasOne<Coupon>().WithMany()
             .HasForeignKey(usage => usage.CouponId)
+            .HasConstraintName(CouponKey)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<ApplicationUser>().WithMany()
             .HasForeignKey(usage => usage.UserId)
