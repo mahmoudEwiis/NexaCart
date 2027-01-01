@@ -35,9 +35,6 @@
           </li>
         }
       </ul>
-      @if (error(); as text) {
-        <p class="alert" role="alert">{{ t(text) }}</p>
-      }
       @if (lastPage() < first.value().totalPages) {
         <button
           pButton

@@ -1,18 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { Tag } from 'primeng/tag';
+import { merge } from 'rxjs';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { EmployeeSummary } from '../../../../core/employees/employee.models';
 import { EmployeeService } from '../../../../core/employees/employee.service';
 import { roleNameOf } from '../../../../core/employees/permissions';
 import { RoleService } from '../../../../core/employees/role.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
+import { localPhoneNumber } from '../../../../shared/forms/validators';
+import { TableFooter } from '../../table-footer/table-footer';
+import { statusOf } from '../employee-status';
 
 const STATUSES = ['active', 'inactive'] as const;
 
@@ -23,18 +30,17 @@ const STATUSES = ['active', 'inactive'] as const;
     ReactiveFormsModule,
     RouterLink,
     ButtonDirective,
+    EmptyState,
+    ListSkeleton,
     LoadError,
-    Pager,
     SelectField,
+    TableFooter,
+    TableModule,
+    Tag,
     TextField,
   ],
   templateUrl: './employees.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../catalog/catalog-list.scss',
-    '../../inventory/inventory.scss',
-    '../../orders/order-rows/order-rows.scss',
-  ],
+  styleUrl: './employees.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Employees {
@@ -43,6 +49,8 @@ export class Employees {
   private readonly router = inject(Router);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
+  protected readonly localPhoneNumber = localPhoneNumber;
+  protected readonly statusOf = statusOf;
   protected readonly canManage = inject(SessionService).can('users.manage');
 
   // From the query of the address, where people can write anything.
@@ -92,12 +100,21 @@ export class Employees {
   constructor() {
     effect(() => {
       const { search = '', roleId = '', status = '' } = this.filter();
-      this.form.setValue({ search, role: String(roleId), status });
+      // Without an event, which would look like a new choice.
+      this.form.setValue({ search, role: String(roleId), status }, { emitEvent: false });
     });
+    merge(this.form.controls.role.valueChanges, this.form.controls.status.valueChanges)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.apply());
   }
 
   protected rolesOf(employee: EmployeeSummary): string {
     return this.i18n.formatList(employee.roles.map(({ name }) => roleNameOf(name, this.t)));
+  }
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(items: readonly EmployeeSummary[]): EmployeeSummary[] {
+    return items as EmployeeSummary[];
   }
 
   protected apply(): void {

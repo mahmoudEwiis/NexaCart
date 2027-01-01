@@ -1,3 +1,8 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+@use '../../admin-filters';
+@use '../../admin-views';
+
 section {
   grid-template-columns: minmax(0, 1fr);
   transition: opacity 0.15s;
@@ -7,34 +12,55 @@ section {
   }
 }
 
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+/* The titles, the totals and the first column stay in sight while the rest scrolls. */
+th,
+td {
+  padding: 0.75rem;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  text-align: start;
 }
 
 .text {
   text-align: start;
 }
 
-/* Long names must leave room for the numbers. */
-tbody th,
-tbody .text {
-  min-inline-size: 8rem;
-  max-inline-size: 16rem;
-  overflow-wrap: anywhere;
-  white-space: normal;
+th[scope='col'] {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
-tfoot {
-  font-weight: 600;
-
-  th,
-  td {
-    border-block-start: 1px solid var(--line-strong);
+.row {
+  th {
+    font-weight: 500;
   }
+
+  /* Long names must leave room for the numbers. */
+  .text {
+    min-inline-size: 9rem;
+    max-inline-size: 16rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  &:hover > * {
+    background: var(--canvas);
+  }
+}
+
+.totals > * {
+  border-block: 1px solid var(--line-strong);
+  font-weight: 600;
 }
 
 .period-error {
@@ -47,9 +73,8 @@ tfoot {
 }
 
 @media (max-width: 30rem) {
-  tbody th,
-  tbody .text {
-    min-inline-size: 7rem;
+  .row .text {
+    min-inline-size: 8rem;
     max-inline-size: 9rem;
   }
 }

@@ -9,14 +9,11 @@
   <app-load-error [error]="loadError" (retry)="mine.reload()" />
 } @else if (mine.hasValue()) {
   @let own = mine.value().review;
-  @if (error(); as text) {
-    <p class="alert" role="alert">{{ t(text) }}</p>
-  }
   @if (editing()) {
     <form class="box" [formGroup]="form" (ngSubmit)="submission.submit()">
       <h3>{{ t(own ? 'review.edit' : 'review.write') }}</h3>
       @if (submission.error(); as text) {
-        <p class="alert" role="alert">{{ t(text) }}</p>
+        <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
       }
       <app-rating-field name="rating" label="field.rating" [control]="form.controls.rating" />
       <app-textarea-field

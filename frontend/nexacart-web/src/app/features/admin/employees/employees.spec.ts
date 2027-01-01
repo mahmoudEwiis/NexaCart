@@ -287,8 +287,10 @@ describe('employees and roles', () => {
       const rows = [...page.querySelectorAll('.row')].map(textOf);
       expect(rows[0]).toContain('Super admin');
       expect(rows[0]).toContain('Can do everything');
-      expect(rows[1]).toContain('Permissions: 2');
-      expect(rows[2]).toContain('Employees: 2');
+      const cells = (row: number) =>
+        [...page.querySelectorAll(`.row:nth-child(${row}) td`)].map(textOf);
+      expect(cells(2)[0]).toBe('2');
+      expect(cells(3)[1]).toBe('2');
     });
 
     it('choose what a permission needs together with it', async () => {
@@ -329,7 +331,9 @@ describe('employees and roles', () => {
         permissions: ['dashboard.read'],
         version: 'v9',
       });
-      expect(textOf(page.querySelector('.alert'))).toContain('Someone else changed this role');
+      expect(
+        textOf(page.querySelector('p-message[data-pc-severity="error"], .p-message-error')),
+      ).toContain('Someone else changed this role');
     });
 
     it('can be deleted when nobody has them', async () => {

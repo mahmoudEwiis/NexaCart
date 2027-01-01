@@ -1,1 +1,13 @@
 @use '../../../../shared/styles/page';
+@use '../../admin-page';
+@use '../../admin-columns';
+@use '../../admin-pair';
+
+form {
+  max-inline-size: none;
+}
+
+/* The button with the long text gets more room. */
+.side .buttons > * {
+  flex: 1 1 auto;
+}

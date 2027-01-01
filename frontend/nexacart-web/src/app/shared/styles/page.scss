@@ -34,13 +34,6 @@ form {
   gap: 0.75rem;
 }
 
-.alert {
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius);
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
@@ -64,14 +57,4 @@ form {
 
 .soft {
   color: var(--ink-soft);
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.125rem 0.625rem;
-  border-radius: 1rem;
-  background: var(--brand-soft);
-  color: var(--brand-strong);
-  font-size: 0.8125rem;
-  font-weight: 500;
 }

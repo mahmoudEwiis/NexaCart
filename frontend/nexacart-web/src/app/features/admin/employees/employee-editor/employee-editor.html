@@ -1,44 +1,65 @@
-<h1>{{ t('employees.add') }}</h1>
+<div>
+  <a class="back" routerLink="/admin/users">
+    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+    {{ t('employees.backToList') }}
+  </a>
+  <h1>{{ t('employees.add') }}</h1>
+  <p class="soft">{{ t('employees.add.text') }}</p>
+</div>
 @if (roles.error(); as error) {
   <app-load-error [error]="error" (retry)="roles.reload()" />
-} @else if (roles.hasValue()) {
-  <form [formGroup]="form" (ngSubmit)="submission.submit()">
-    <p>{{ t('employees.add.text') }}</p>
-    <app-text-field name="fullName" label="field.fullName" [control]="form.controls.fullName" />
-    <app-text-field name="email" type="email" label="field.email" [control]="form.controls.email" />
-    <app-text-field
-      name="phoneNumber"
-      type="tel"
-      label="field.phoneNumber"
-      hint="field.phoneNumber.hint"
-      [control]="form.controls.phoneNumber"
-    />
-    <app-select-field
-      name="language"
-      label="customers.language"
-      [options]="languages"
-      [control]="form.controls.language"
-    />
-    <app-role-picker
-      name="roleIds"
-      label="employees.roles"
-      hint="employees.roles.hint"
-      [roles]="roles.value()"
-      [control]="form.controls.roleIds"
-    />
-    @if (submission.error(); as error) {
-      <p class="alert" role="alert">{{ t(error) }}</p>
-    }
-    <div class="buttons">
-      <button
-        pButton
-        type="submit"
-        loadingIcon="pi pi-spin pi-spinner"
-        [loading]="submission.busy()"
-      >
-        {{ t('employees.invite') }}
-      </button>
-      <a pButton severity="secondary" routerLink="/admin/users">{{ t('form.cancel') }}</a>
+} @else if (!roles.hasValue()) {
+  <app-list-skeleton />
+} @else {
+  <form class="columns" [formGroup]="form" (ngSubmit)="submission.submit()">
+    <section class="main box">
+      <h2>{{ t('customers.account') }}</h2>
+      <app-text-field name="fullName" label="field.fullName" [control]="form.controls.fullName" />
+      <app-text-field
+        name="email"
+        type="email"
+        label="field.email"
+        [control]="form.controls.email"
+      />
+      <div class="pair">
+        <app-text-field
+          name="phoneNumber"
+          type="tel"
+          label="field.phoneNumber"
+          hint="field.phoneNumber.hint"
+          [control]="form.controls.phoneNumber"
+        />
+        <app-select-field
+          name="language"
+          label="customers.language"
+          [options]="languages"
+          [control]="form.controls.language"
+        />
+      </div>
+    </section>
+
+    <div class="side box">
+      <app-role-picker
+        name="roleIds"
+        label="employees.roles"
+        hint="employees.roles.hint"
+        [roles]="roles.value()"
+        [control]="form.controls.roleIds"
+      />
+      @if (submission.error(); as error) {
+        <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
+      }
+      <div class="buttons">
+        <button
+          pButton
+          type="submit"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="submission.busy()"
+        >
+          {{ t('employees.invite') }}
+        </button>
+        <a pButton severity="secondary" routerLink="/admin/users">{{ t('form.cancel') }}</a>
+      </div>
     </div>
   </form>
 }

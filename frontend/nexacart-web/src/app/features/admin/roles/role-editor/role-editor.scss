@@ -1,5 +1,8 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+
 form {
-  gap: 1.5rem;
+  gap: 1rem;
   max-inline-size: none;
 }
 

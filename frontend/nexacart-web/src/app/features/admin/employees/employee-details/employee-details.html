@@ -1,35 +1,80 @@
-<a class="link" routerLink="/admin/users">{{ t('employees.backToList') }}</a>
+<div class="header">
+  <div>
+    <a class="back" routerLink="/admin/users">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('employees.backToList') }}
+    </a>
+    <div class="title">
+      <h1 #heading tabindex="-1">
+        @if (details.hasValue()) {
+          <bdi>{{ details.value().employee.fullName }}</bdi>
+        } @else {
+          {{ t('employees.one') }}
+        }
+      </h1>
+      @if (details.hasValue()) {
+        @let status = statusOf(details.value().employee);
+        <p-tag [severity]="status.severity" [value]="t(status.label)" />
+      }
+    </div>
+  </div>
+  @if (details.hasValue() && details.value().canManage) {
+    @let employee = details.value().employee;
+    <div class="buttons">
+      @if (!employee.isActive) {
+        <button
+          pButton
+          type="button"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="busy()"
+          (click)="activate(employee)"
+        >
+          <i pButtonIcon class="pi pi-check" aria-hidden="true"></i>
+          <span pButtonLabel>{{ t('customers.activate') }}</span>
+        </button>
+      } @else {
+        @if (employee.isInvited) {
+          <button
+            pButton
+            type="button"
+            severity="secondary"
+            loadingIcon="pi pi-spin pi-spinner"
+            [loading]="busy()"
+            (click)="resend(employee)"
+          >
+            <i pButtonIcon class="pi pi-send" aria-hidden="true"></i>
+            <span pButtonLabel>{{ t('employees.resend') }}</span>
+          </button>
+        }
+        <button
+          pButton
+          type="button"
+          severity="danger"
+          [outlined]="true"
+          (click)="deactivate(employee)"
+        >
+          <i class="pi pi-ban" aria-hidden="true"></i>
+          {{ t('customers.deactivate') }}
+        </button>
+      }
+    </div>
+  }
+</div>
 
 @if (details.error(); as loadError) {
-  <h1>{{ t('employees.one') }}</h1>
   <app-load-error [error]="loadError" (retry)="details.reload()" />
-} @else if (details.hasValue()) {
+} @else if (!details.hasValue()) {
+  <app-list-skeleton />
+} @else {
   @let shown = details.value();
   @let employee = shown.employee;
-  <header>
-    <h1 #heading tabindex="-1">
-      <bdi>{{ employee.fullName }}</bdi>
-    </h1>
-    <span class="badge" [class.inactive]="!employee.isActive">{{
-      t(
-        !employee.isActive
-          ? 'customers.inactive'
-          : employee.isInvited
-            ? 'employees.invited'
-            : 'customers.active'
-      )
-    }}</span>
-  </header>
-
-  @if (error(); as message) {
-    <p class="alert" role="alert">{{ t(message) }}</p>
-  }
-
   @if (shown.deactivation; as deactivation) {
     <section class="box notice" aria-labelledby="deactivation-heading">
-      <h2 id="deactivation-heading">{{ t('customers.whyInactive') }}</h2>
+      <h2 id="deactivation-heading">
+        <i class="pi pi-ban" aria-hidden="true"></i>{{ t('customers.whyInactive') }}
+      </h2>
       @if (deactivation.reason; as reason) {
-        <p class="reason">
+        <p class="note">
           <bdi>{{ reason }}</bdi>
         </p>
       }
@@ -40,52 +85,74 @@
       </p>
     </section>
   } @else if (employee.isInvited) {
-    <p>{{ t('employees.invited.text') }}</p>
+    <p-message severity="warn" icon="pi pi-envelope" role="note">{{
+      t('employees.invited.text')
+    }}</p-message>
   }
-
-  @if (shown.canManage) {
-    <div class="buttons">
-      @if (!employee.isActive) {
-        <button
-          pButton
-          type="button"
-          loadingIcon="pi pi-spin pi-spinner"
-          [loading]="busy()"
-          (click)="activate(employee)"
-        >
-          {{ t('customers.activate') }}
-        </button>
-      } @else {
-        @if (employee.isInvited) {
-          <button
-            pButton
-            type="button"
-            loadingIcon="pi pi-spin pi-spinner"
-            [loading]="busy()"
-            (click)="resend(employee)"
-          >
-            {{ t('employees.resend') }}
-          </button>
-        }
-        <button
-          pButton
-          type="button"
-          severity="danger"
-          [outlined]="true"
-          (click)="deactivate(employee)"
-        >
-          {{ t('customers.deactivate') }}
-        </button>
-      }
-    </div>
-  } @else if (isMe()) {
-    <p class="soft">{{ t('employees.yourself') }}</p>
+  @if (isMe()) {
+    <p-message severity="info" icon="pi pi-info-circle" role="note">{{
+      t('employees.yourself')
+    }}</p-message>
   }
 
   <div class="columns">
-    <section class="box" aria-labelledby="account-heading">
+    <div class="main">
+      <section class="box" aria-labelledby="roles-heading">
+        <h2 id="roles-heading">{{ t('employees.roles') }}</h2>
+        @if (shown.canManage && roles.hasValue()) {
+          <form [formGroup]="form" (ngSubmit)="submission.submit()">
+            <app-role-picker
+              name="roleIds"
+              label="employees.roles.choose"
+              hint="employees.roles.hint"
+              [roles]="roles.value()"
+              [control]="form.controls.roleIds"
+            />
+            @if (submission.error(); as message) {
+              <p-message severity="error" icon="pi pi-times-circle">{{ t(message) }}</p-message>
+            }
+            <div class="buttons">
+              <button
+                pButton
+                type="submit"
+                loadingIcon="pi pi-spin pi-spinner"
+                [loading]="submission.busy()"
+              >
+                {{ t('employees.roles.save') }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <ul class="roles">
+            @for (role of employee.roles; track role.id) {
+              <li><p-tag severity="secondary" [value]="roleNameOf(role.name, t)" /></li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="box" aria-labelledby="allowed-heading">
+        <h2 id="allowed-heading">{{ t('employees.allowed') }}</h2>
+        @if (allowed().length > 0) {
+          <dl class="allowed">
+            @for (group of allowed(); track group.heading) {
+              <div>
+                <dt>{{ t(group.heading) }}</dt>
+                @for (label of group.labels; track label) {
+                  <dd><i class="pi pi-check" aria-hidden="true"></i>{{ label }}</dd>
+                }
+              </div>
+            }
+          </dl>
+        } @else {
+          <p>{{ t('employees.allowed.none') }}</p>
+        }
+      </section>
+    </div>
+
+    <section class="side box" aria-labelledby="account-heading">
       <h2 id="account-heading">{{ t('customers.account') }}</h2>
-      <dl>
+      <dl class="facts">
         <div>
           <dt>{{ t('field.email') }}</dt>
           <dd>
@@ -117,59 +184,6 @@
           </dd>
         </div>
       </dl>
-    </section>
-
-    <section class="box" aria-labelledby="roles-heading">
-      <h2 id="roles-heading">{{ t('employees.roles') }}</h2>
-      @if (shown.canManage && roles.hasValue()) {
-        <form [formGroup]="form" (ngSubmit)="submission.submit()">
-          <app-role-picker
-            name="roleIds"
-            label="employees.roles.choose"
-            hint="employees.roles.hint"
-            [roles]="roles.value()"
-            [control]="form.controls.roleIds"
-          />
-          @if (submission.error(); as message) {
-            <p class="alert" role="alert">{{ t(message) }}</p>
-          }
-          <div class="buttons">
-            <button
-              pButton
-              type="submit"
-              loadingIcon="pi pi-spin pi-spinner"
-              [loading]="submission.busy()"
-            >
-              {{ t('employees.roles.save') }}
-            </button>
-          </div>
-        </form>
-      } @else {
-        <ul>
-          @for (role of employee.roles; track role.id) {
-            <li>
-              <bdi>{{ roleNameOf(role.name, t) }}</bdi>
-            </li>
-          }
-        </ul>
-      }
-    </section>
-
-    <section class="box" aria-labelledby="allowed-heading">
-      <h2 id="allowed-heading">{{ t('employees.allowed') }}</h2>
-      <dl>
-        @for (group of allowed(); track group.heading) {
-          <div>
-            <dt>{{ t(group.heading) }}</dt>
-            @for (label of group.labels; track label) {
-              <dd>{{ label }}</dd>
-            }
-          </div>
-        }
-      </dl>
-      @if (allowed().length === 0) {
-        <p>{{ t('employees.allowed.none') }}</p>
-      }
     </section>
   </div>
 }

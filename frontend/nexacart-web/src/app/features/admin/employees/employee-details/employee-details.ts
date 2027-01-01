@@ -6,14 +6,15 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ButtonDirective } from 'primeng/button';
+import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
+import { Message } from 'primeng/message';
+import { Tag } from 'primeng/tag';
 import { firstValueFrom } from 'rxjs';
 import { errorKey } from '../../../../core/api/models/api-error';
 import { SessionService } from '../../../../core/auth/services/session.service';
@@ -21,13 +22,14 @@ import { Employee, EmployeeSummary } from '../../../../core/employees/employee.m
 import { EmployeeService } from '../../../../core/employees/employee.service';
 import { PERMISSION_GROUPS, roleNameOf } from '../../../../core/employees/permissions';
 import { RoleService } from '../../../../core/employees/role.service';
-import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { formSubmission } from '../../../../shared/forms/form-submission';
 import { atLeastOne, localPhoneNumber } from '../../../../shared/forms/validators';
 import { DeactivateDialog } from '../../deactivate-dialog/deactivate-dialog';
+import { statusOf } from '../employee-status';
 import { RolePicker } from '../role-picker/role-picker';
 
 /** One employee, with the roles and whether the account may be used. */
@@ -37,9 +39,14 @@ import { RolePicker } from '../role-picker/role-picker';
     ReactiveFormsModule,
     RouterLink,
     ButtonDirective,
+    ButtonIcon,
+    ButtonLabel,
     DeactivateDialog,
+    ListSkeleton,
     LoadError,
+    Message,
     RolePicker,
+    Tag,
   ],
   templateUrl: './employee-details.html',
   styleUrl: './employee-details.scss',
@@ -54,6 +61,7 @@ export class EmployeeDetails {
   protected readonly t = this.i18n.t;
   protected readonly localPhoneNumber = localPhoneNumber;
   protected readonly roleNameOf = roleNameOf;
+  protected readonly statusOf = statusOf;
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly dialog = viewChild.required(DeactivateDialog);
@@ -82,16 +90,11 @@ export class EmployeeDetails {
     roleIds: [[] as readonly number[], atLeastOne],
   });
   protected readonly submission = formSubmission(this.form, async () => {
-    this.error.set(null);
     const { roleIds } = this.form.getRawValue();
     this.show(await firstValueFrom(this.service.setRoles(Number(this.id()), roleIds)));
   });
 
   protected readonly busy = signal(false);
-  protected readonly error = linkedSignal<string, TranslationKey | null>({
-    source: this.id,
-    computation: () => null,
-  });
 
   constructor() {
     effect(() => {
@@ -115,7 +118,6 @@ export class EmployeeDetails {
   }
 
   protected async deactivate(employee: EmployeeSummary): Promise<void> {
-    this.error.set(null);
     const changed = await this.dialog().open(employee.fullName, (reason) =>
       this.service.deactivate(employee.id, reason),
     );
@@ -128,12 +130,11 @@ export class EmployeeDetails {
     if (this.busy()) {
       return;
     }
-    this.error.set(null);
     this.busy.set(true);
     try {
       await work();
     } catch (failure) {
-      this.error.set(errorKey(failure));
+      this.toast.error(errorKey(failure));
     } finally {
       this.busy.set(false);
     }

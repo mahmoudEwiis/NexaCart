@@ -9,7 +9,7 @@ import { Permission } from '../../../core/auth/models/auth.models';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Report } from '../../../core/insights/report.models';
-import { controlOf } from '../../../testing/controls';
+import { controlOf, shownToasts } from '../../../testing/controls';
 import { loginAs, productManager } from '../../../testing/users';
 
 const sales: Report = {
@@ -209,7 +209,7 @@ describe('reports', () => {
 
     page.querySelector<HTMLButtonElement>('.header button')!.click();
     await harness.fixture.whenStable();
-    expect(textOf(page.querySelector('.alert'))).toBe("You don't have permission to do this.");
+    expect(shownToasts().at(-1)).toBe("You don't have permission to do this.");
   });
 
   it('says when a report is empty or fails', async () => {

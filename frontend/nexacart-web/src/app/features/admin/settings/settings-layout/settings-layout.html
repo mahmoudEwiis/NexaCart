@@ -1,0 +1,13 @@
+<h1>{{ t('admin.settings') }}</h1>
+<nav class="views" [attr.aria-label]="t('admin.settings')">
+  @for (link of links; track link.path) {
+    <a
+      [routerLink]="link.path"
+      routerLinkActive
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >{{ t(link.label) }}</a
+    >
+  }
+</nav>
+<div><router-outlet /></div>

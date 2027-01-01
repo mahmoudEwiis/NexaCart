@@ -1,0 +1,11 @@
+/* Shared by the pages about a person: why the account can't be used. */
+.notice {
+  border: 1px solid var(--danger);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--danger);
+  }
+}

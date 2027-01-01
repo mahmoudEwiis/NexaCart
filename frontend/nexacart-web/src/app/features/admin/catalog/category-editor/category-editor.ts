@@ -80,29 +80,33 @@ export class CategoryEditor {
     displayOrder: ['0', [notEmpty, displayOrder]],
   });
 
-  protected readonly submission = formSubmission(this.form, async () => {
-    const { file, ...values } = this.form.getRawValue();
-    const details = {
-      ...values,
-      parentId: values.parentId ? Number(values.parentId) : null,
-      displayOrder: Number(values.displayOrder),
-    };
-    try {
-      const { id } = await firstValueFrom(
-        this.service.save(details, this.categoryId() ?? this.addedId),
-      );
-      this.addedId = id;
-      await saveImage(this.service, id, file);
-    } catch (error) {
-      throw asFieldError(error, {
-        slug_taken: 'slug',
-        category_cycle: 'parentId',
-        category_too_deep: 'parentId',
-        parent_not_found: 'parentId',
-      });
-    }
-    await this.router.navigateByUrl('/admin/categories');
-  });
+  protected readonly submission = formSubmission(
+    this.form,
+    async () => {
+      const { file, ...values } = this.form.getRawValue();
+      const details = {
+        ...values,
+        parentId: values.parentId ? Number(values.parentId) : null,
+        displayOrder: Number(values.displayOrder),
+      };
+      try {
+        const { id } = await firstValueFrom(
+          this.service.save(details, this.categoryId() ?? this.addedId),
+        );
+        this.addedId = id;
+        await saveImage(this.service, id, file);
+      } catch (error) {
+        throw asFieldError(error, {
+          slug_taken: 'slug',
+          category_cycle: 'parentId',
+          category_too_deep: 'parentId',
+          parent_not_found: 'parentId',
+        });
+      }
+      await this.router.navigateByUrl('/admin/categories');
+    },
+    'orders.saved',
+  );
 
   constructor() {
     effect(() => {

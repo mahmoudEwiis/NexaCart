@@ -3,11 +3,13 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 import { EmployeeService } from '../../../../core/employees/employee.service';
 import { RoleService } from '../../../../core/employees/role.service';
 import { I18nService, Language } from '../../../../core/i18n/services/i18n.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
@@ -24,7 +26,9 @@ import { RolePicker } from '../role-picker/role-picker';
     RouterLink,
     ButtonDirective,
     ConfirmDialog,
+    ListSkeleton,
     LoadError,
+    Message,
     RolePicker,
     SelectField,
     TextField,
@@ -57,14 +61,18 @@ export class EmployeeEditor implements CanLeave {
     roleIds: [[] as readonly number[], atLeastOne],
   });
 
-  protected readonly submission = formSubmission(this.form, async () => {
-    const { language, ...values } = this.form.getRawValue();
-    const { employee } = await firstValueFrom(
-      this.service.invite({ ...values, language: language as Language }),
-    );
-    this.form.markAsPristine();
-    await this.router.navigate(['/admin/users', employee.id]);
-  });
+  protected readonly submission = formSubmission(
+    this.form,
+    async () => {
+      const { language, ...values } = this.form.getRawValue();
+      const { employee } = await firstValueFrom(
+        this.service.invite({ ...values, language: language as Language }),
+      );
+      this.form.markAsPristine();
+      await this.router.navigate(['/admin/users', employee.id]);
+    },
+    'employees.resent',
+  );
 
   canLeave(): boolean | Promise<boolean> {
     return !this.form.dirty || this.confirmation().ask();

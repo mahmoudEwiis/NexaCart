@@ -1,9 +1,15 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+
 .fill {
   display: flex;
   flex-wrap: wrap;
   align-items: start;
   gap: 1rem;
   max-inline-size: none;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--canvas);
 
   app-text-field {
     inline-size: min(100%, 16rem);

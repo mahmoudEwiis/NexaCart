@@ -52,19 +52,23 @@ export class BrandEditor {
 
   protected readonly form = this.fb.group(catalogControls(this.fb));
 
-  protected readonly submission = formSubmission(this.form, async () => {
-    const { file, ...details } = this.form.getRawValue();
-    try {
-      const { id } = await firstValueFrom(
-        this.service.save(details, this.brandId() ?? this.addedId),
-      );
-      this.addedId = id;
-      await saveImage(this.service, id, file);
-    } catch (error) {
-      throw asFieldError(error, { slug_taken: 'slug', brand_name_taken: 'name' });
-    }
-    await this.router.navigateByUrl('/admin/brands');
-  });
+  protected readonly submission = formSubmission(
+    this.form,
+    async () => {
+      const { file, ...details } = this.form.getRawValue();
+      try {
+        const { id } = await firstValueFrom(
+          this.service.save(details, this.brandId() ?? this.addedId),
+        );
+        this.addedId = id;
+        await saveImage(this.service, id, file);
+      } catch (error) {
+        throw asFieldError(error, { slug_taken: 'slug', brand_name_taken: 'name' });
+      }
+      await this.router.navigateByUrl('/admin/brands');
+    },
+    'orders.saved',
+  );
 
   constructor() {
     effect(() => {

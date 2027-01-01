@@ -123,19 +123,23 @@ export class CouponEditor implements CanLeave {
     DISCOUNT_TYPES.map((type) => ({ value: type as string, label: this.t(`coupon.type.${type}`) })),
   );
 
-  protected readonly submission = formSubmission(this.form, async () => {
-    try {
-      await firstValueFrom(this.service.save(this.read(), this.couponId()));
-    } catch (error) {
-      throw asFieldError(error, {
-        coupon_code_taken: 'code',
-        product_not_found: 'productIds',
-        category_not_found: 'categoryIds',
-      });
-    }
-    this.form.markAsPristine();
-    await this.router.navigateByUrl('/admin/coupons');
-  });
+  protected readonly submission = formSubmission(
+    this.form,
+    async () => {
+      try {
+        await firstValueFrom(this.service.save(this.read(), this.couponId()));
+      } catch (error) {
+        throw asFieldError(error, {
+          coupon_code_taken: 'code',
+          product_not_found: 'productIds',
+          category_not_found: 'categoryIds',
+        });
+      }
+      this.form.markAsPristine();
+      await this.router.navigateByUrl('/admin/coupons');
+    },
+    'orders.saved',
+  );
 
   constructor() {
     const { discountType, discountValue, maximumDiscountAmount } = this.fields;

@@ -1,0 +1,28 @@
+<div class="groups">
+  @for (group of groups; track group.heading) {
+    <fieldset [attr.aria-describedby]="describedBy()">
+      <legend>{{ t(group.heading) }}</legend>
+      <ul>
+        @for (permission of group.permissions; track permission) {
+          <li>
+            <label [for]="permission">
+              <p-checkbox
+                [binary]="true"
+                [inputId]="permission"
+                [name]="name()"
+                [ngModel]="control().value.includes(permission)"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="readOnly() || !session.can(permission)"
+                (onChange)="toggle(permission)"
+              />
+              <span>{{ labelOf(permission) }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    </fieldset>
+  }
+</div>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}

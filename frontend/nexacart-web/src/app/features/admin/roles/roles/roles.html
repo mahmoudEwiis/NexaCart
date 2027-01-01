@@ -1,26 +1,45 @@
 <div class="header">
-  <h1>{{ t('admin.roles') }}</h1>
-  <a pButton routerLink="new">{{ t('roles.add') }}</a>
+  <h1 id="roles-heading">{{ t('admin.roles') }}</h1>
+  <a pButton routerLink="new">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+    {{ t('roles.add') }}
+  </a>
 </div>
 
-@if (roles.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="roles.reload()" />
-} @else if (roles.hasValue()) {
-  <ul class="list">
-    @for (role of roles.value(); track role.id) {
-      <li class="row order">
-        <div class="text">
-          <p>
-            <a class="name" [routerLink]="[role.id]"
-              ><bdi>{{ roleNameOf(role.name, t) }}</bdi></a
-            >
-          </p>
-          <p class="soft">{{ allowed(role) }}</p>
-        </div>
-        <div class="end">
-          <p>{{ t('roles.employeeCount', { count: role.employeeCount }) }}</p>
-        </div>
-      </li>
-    }
-  </ul>
-}
+<div class="box">
+  @if (roles.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="roles.reload()" />
+  } @else if (!roles.hasValue()) {
+    <app-list-skeleton />
+  } @else {
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table">
+      <p-table
+        dataKey="id"
+        [value]="rowsOf(roles.value())"
+        [pt]="{ table: { 'aria-labelledby': 'roles-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('employees.role') }}</th>
+            <th role="columnheader" scope="col">{{ t('roles.permissions') }}</th>
+            <th role="columnheader" scope="col">{{ t('admin.employees') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-role>
+          <tr role="row" class="row whole">
+            <th role="rowheader" scope="row">
+              <a [routerLink]="[role.id]"
+                ><bdi>{{ roleNameOf(role.name, t) }}</bdi></a
+              >
+            </th>
+            <td role="cell" [attr.data-label]="t('roles.permissions')">{{ allowed(role) }}</td>
+            <td role="cell" class="number" [attr.data-label]="t('admin.employees')">
+              {{ i18n.formatNumber(role.employeeCount) }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+</div>

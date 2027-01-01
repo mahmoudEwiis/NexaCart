@@ -20,10 +20,10 @@ import { ButtonDirective } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
 import { errorKey } from '../../../core/api/models/api-error';
 import { StoreProduct } from '../../../core/catalog/store.models';
-import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Review } from '../../../core/reviews/review.models';
 import { ReviewService } from '../../../core/reviews/review.service';
+import { ToastService } from '../../../core/toast/toast.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Rating } from '../../../shared/components/rating/rating';
 import { OwnReviewBox } from './own-review';
@@ -38,6 +38,7 @@ import { OwnReviewBox } from './own-review';
 })
 export class ProductReviews {
   private readonly reviews = inject(ReviewService);
+  private readonly toast = inject(ToastService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
   private readonly injector = inject(Injector);
@@ -68,10 +69,6 @@ export class ProductReviews {
     return [...new Map(all.map((review) => [review.id, review])).values()];
   });
   protected readonly busy = signal(false);
-  protected readonly error = linkedSignal<unknown, TranslationKey | null>({
-    source: this.firstPage,
-    computation: () => null,
-  });
 
   constructor() {
     const fragment = toSignal(inject(ActivatedRoute).fragment);
@@ -109,7 +106,6 @@ export class ProductReviews {
       return;
     }
     this.busy.set(true);
-    this.error.set(null);
     const from = this.firstPage();
     const page = this.lastPage() + 1;
     try {
@@ -119,7 +115,7 @@ export class ProductReviews {
         this.lastPage.set(page);
       }
     } catch (failure) {
-      this.error.set(errorKey(failure));
+      this.toast.error(errorKey(failure));
     } finally {
       this.busy.set(false);
     }

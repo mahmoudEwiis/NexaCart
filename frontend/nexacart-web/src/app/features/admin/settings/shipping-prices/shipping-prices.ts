@@ -16,11 +16,13 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { SettingsAdminService } from '../../../../core/settings/settings-admin.service';
 import { ShippingRate } from '../../../../core/settings/settings.models';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { formSubmission } from '../../../../shared/forms/form-submission';
@@ -30,9 +32,17 @@ import { SettingsPage } from '../settings-page';
 /** What delivery to each governorate costs. The fields are in the order of the governorates. */
 @Component({
   selector: 'app-shipping-prices',
-  imports: [ReactiveFormsModule, ButtonDirective, ConfirmDialog, LoadError, TextField],
+  imports: [
+    ReactiveFormsModule,
+    ButtonDirective,
+    ConfirmDialog,
+    ListSkeleton,
+    LoadError,
+    Message,
+    TextField,
+  ],
   templateUrl: './shipping-prices.html',
-  styleUrls: ['../../../../shared/styles/page.scss', './shipping-prices.scss'],
+  styleUrl: './shipping-prices.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShippingPrices extends SettingsPage {

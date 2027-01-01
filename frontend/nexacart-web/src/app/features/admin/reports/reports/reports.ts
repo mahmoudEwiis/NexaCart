@@ -12,11 +12,11 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ButtonDirective } from 'primeng/button';
+import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
+import { TableModule } from 'primeng/table';
 import { firstValueFrom } from 'rxjs';
 import { errorKey } from '../../../../core/api/models/api-error';
 import { SessionService } from '../../../../core/auth/services/session.service';
-import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import {
   FIRST_REPORT_DAY,
@@ -28,31 +28,42 @@ import {
   ReportType,
 } from '../../../../core/insights/report.models';
 import { ReportService } from '../../../../core/insights/report.service';
-import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { DateField } from '../../../../shared/components/date-field/date-field';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
+import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { saveFile } from '../../../../shared/files/save-file';
 import { toPeriod } from '../../../../shared/forms/days';
+import { TableFooter } from '../../table-footer/table-footer';
 
 const DAY_IN_MILLISECONDS = 86_400_000;
 
 /** The reports that the employee may see, and their Excel files. The choices are in the address. */
 @Component({
   selector: 'app-reports',
-  imports: [ReactiveFormsModule, RouterLink, ButtonDirective, LoadError, Pager, DateField],
-  templateUrl: './reports.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../../../shared/styles/table.scss',
-    '../../inventory/inventory.scss',
-    './reports.scss',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonDirective,
+    ButtonIcon,
+    ButtonLabel,
+    DateField,
+    EmptyState,
+    ListSkeleton,
+    LoadError,
+    TableFooter,
+    TableModule,
   ],
+  templateUrl: './reports.html',
+  styleUrl: './reports.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Reports {
   private readonly service = inject(ReportService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
@@ -111,10 +122,6 @@ export class Reports {
   protected readonly periodError = signal(false);
 
   protected readonly exporting = signal(false);
-  protected readonly exportError = linkedSignal<unknown, TranslationKey | null>({
-    source: () => [this.shownType(), this.filter()],
-    computation: () => null,
-  });
 
   constructor() {
     effect(() => {
@@ -146,16 +153,20 @@ export class Reports {
     if (!type || this.exporting()) {
       return;
     }
-    this.exportError.set(null);
     this.exporting.set(true);
     try {
       const file = await firstValueFrom(this.service.export(type, this.filter()));
       saveFile(this.document, file.content, file.name ?? `${type}.xlsx`);
     } catch (failure) {
-      this.exportError.set(errorKey(failure));
+      this.toast.error(errorKey(failure));
     } finally {
       this.exporting.set(false);
     }
+  }
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(rows: Report['rows']['items']): ReportCell[][] {
+    return rows as unknown as ReportCell[][];
   }
 
   protected format(cell: ReportCell, { type }: ReportColumn): string {

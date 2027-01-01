@@ -1,82 +1,112 @@
 <div class="header">
-  <h1 #heading tabindex="-1">{{ t('admin.employees') }}</h1>
+  <div>
+    <h1 #heading id="employees-heading" tabindex="-1">{{ t('admin.employees') }}</h1>
+    <p class="soft" role="status">
+      @if (employees.hasValue()) {
+        {{ t('employees.count', { count: i18n.formatNumber(employees.value().totalCount) }) }}
+      }
+    </p>
+  </div>
   @if (canManage) {
-    <a pButton routerLink="new">{{ t('employees.add') }}</a>
+    <a pButton routerLink="new">
+      <i class="pi pi-user-plus" aria-hidden="true"></i>
+      {{ t('employees.add') }}
+    </a>
   }
 </div>
 
-<search>
-  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-    <app-text-field
-      name="search"
-      label="customers.search"
-      [required]="false"
-      [control]="form.controls.search"
-    />
-    <app-select-field
-      name="role"
-      label="employees.role"
-      [required]="false"
-      [options]="roleOptions()"
-      [control]="form.controls.role"
-    />
-    <app-select-field
-      name="status"
-      label="product.status"
-      [required]="false"
-      [options]="statusOptions()"
-      [control]="form.controls.status"
-    />
-    <div class="buttons">
-      <button pButton type="submit">{{ t('product.find') }}</button>
-      @if (filtered()) {
-        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
-      }
-    </div>
-  </form>
-</search>
+<div class="box">
+  <search>
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-text-field
+        class="search"
+        name="search"
+        label="customers.search"
+        icon="pi-search"
+        [labelHidden]="true"
+        [required]="false"
+        [control]="form.controls.search"
+      />
+      <app-select-field
+        name="role"
+        label="employees.role"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="roleOptions()"
+        [control]="form.controls.role"
+      />
+      <app-select-field
+        name="status"
+        label="product.status"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="statusOptions()"
+        [control]="form.controls.status"
+      />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('product.find') }}</button>
+        @if (filtered()) {
+          <a pButton severity="secondary" routerLink=".">
+            <i class="pi pi-filter-slash" aria-hidden="true"></i>
+            {{ t('product.clear') }}
+          </a>
+        }
+      </div>
+    </form>
+  </search>
 
-@if (employees.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="employees.reload()" />
-} @else if (employees.hasValue()) {
-  <p class="soft" role="status">
-    {{ t('employees.count', { count: employees.value().totalCount }) }}
-  </p>
-  @if (employees.value().items.length > 0) {
-    <ul class="list">
-      @for (employee of employees.value().items; track employee.id) {
-        <li class="row order">
-          <div class="text">
-            <p>
-              <a class="name" [routerLink]="[employee.id]"
+  @if (employees.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="employees.reload()" />
+  } @else if (!employees.hasValue()) {
+    <app-list-skeleton />
+  } @else if (employees.value().items.length > 0) {
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table">
+      <p-table
+        dataKey="id"
+        [value]="rowsOf(employees.value().items)"
+        [pt]="{ table: { 'aria-labelledby': 'employees-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('customers.name') }}</th>
+            <th role="columnheader" scope="col">{{ t('customers.contact') }}</th>
+            <th role="columnheader" scope="col">{{ t('employees.roles') }}</th>
+            <th role="columnheader" scope="col">{{ t('employees.since') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-employee>
+          @let status = statusOf(employee);
+          <tr role="row" class="row whole">
+            <th role="rowheader" scope="row">
+              <a [routerLink]="[employee.id]"
                 ><bdi>{{ employee.fullName }}</bdi></a
               >
-            </p>
-            <p>{{ rolesOf(employee) }}</p>
-            <p class="soft">
+            </th>
+            <td role="cell" [attr.data-label]="t('customers.contact')">
               <bdi>{{ employee.email }}</bdi>
-            </p>
-          </div>
-          <div class="end">
-            <span class="badge" [class.inactive]="!employee.isActive || employee.isInvited">{{
-              t(
-                !employee.isActive
-                  ? 'customers.inactive'
-                  : employee.isInvited
-                    ? 'employees.invited'
-                    : 'customers.active'
-              )
-            }}</span>
-          </div>
-        </li>
-      }
-    </ul>
-    <app-pager
-      [page]="employees.value().page"
-      [totalPages]="employees.value().totalPages"
-      (moved)="heading.focus()"
-    />
+              @if (employee.phoneNumber) {
+                <span class="soft line">
+                  <bdi>{{ localPhoneNumber(employee.phoneNumber) }}</bdi>
+                </span>
+              }
+            </td>
+            <td role="cell" [attr.data-label]="t('employees.roles')">{{ rolesOf(employee) }}</td>
+            <td role="cell" [attr.data-label]="t('employees.since')">
+              <time [attr.datetime]="employee.createdAt">{{
+                i18n.formatDay(employee.createdAt)
+              }}</time>
+            </td>
+            <td role="cell" [attr.data-label]="t('product.status')">
+              <p-tag [severity]="status.severity" [value]="t(status.label)" />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <app-table-footer [list]="employees.value()" (moved)="heading.focus()" />
   } @else {
-    <p>{{ t('employees.noMatches') }}</p>
+    <app-empty-state icon="pi-search" text="employees.noMatches" />
   }
-}
+</div>

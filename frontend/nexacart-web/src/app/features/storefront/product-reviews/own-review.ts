@@ -16,10 +16,10 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 import { errorKey } from '../../../core/api/models/api-error';
 import { SessionService } from '../../../core/auth/services/session.service';
-import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { MyReview, OwnReview, REVIEW_MAX_LENGTH } from '../../../core/reviews/review.models';
 import { ReviewService } from '../../../core/reviews/review.service';
@@ -44,6 +44,7 @@ const stars: ValidatorFn = (control) => (control.value > 0 ? null : { rating: tr
     ButtonDirective,
     ConfirmDialog,
     LoadError,
+    Message,
     Rating,
     RatingField,
     ReviewStatusBadge,
@@ -78,10 +79,6 @@ export class OwnReviewBox {
   /** Whether it has its size. */
   readonly settled = computed(() => !this.session.user() || !this.mine.isLoading());
   protected readonly editing = linkedSignal({ source: this.productId, computation: () => false });
-  protected readonly error = linkedSignal<number, TranslationKey | null>({
-    source: this.productId,
-    computation: () => null,
-  });
   protected readonly busy = signal(false);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -106,7 +103,6 @@ export class OwnReviewBox {
   }
 
   protected write(own: OwnReview | null): void {
-    this.error.set(null);
     this.submission.clear();
     this.form.reset({ rating: own?.rating ?? 0, comment: own?.comment ?? '' });
     this.editing.set(true);
@@ -119,7 +115,6 @@ export class OwnReviewBox {
   }
 
   protected async remove(): Promise<void> {
-    this.error.set(null);
     if (this.busy() || !(await this.dialog().ask())) {
       return;
     }
@@ -130,7 +125,7 @@ export class OwnReviewBox {
       this.focus();
       this.changed.emit();
     } catch (failure) {
-      this.error.set(errorKey(failure));
+      this.toast.error(errorKey(failure));
     } finally {
       this.busy.set(false);
     }

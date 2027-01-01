@@ -1,53 +1,71 @@
-<h2>{{ t('settings.shipping') }}</h2>
-<p class="soft">{{ t('settings.shipping.hint') }}</p>
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
-} @else if (data.hasValue()) {
-  @if (delivered() === 0) {
-    <p class="alert">{{ t('settings.shipping.nowhere') }}</p>
-  } @else {
-    <p>{{ t('settings.shipping.count', { count: delivered(), total: rates().length }) }}</p>
-  }
-
-  @if (delivered() < rates().length) {
-    <form class="fill" [formGroup]="fillForm" (ngSubmit)="fillSubmission.submit()">
-      <app-text-field
-        name="fillPrice"
-        type="decimal"
-        label="field.fillPrice"
-        [control]="fillForm.controls.fillPrice"
-      />
-      <button pButton type="submit" severity="secondary">{{ t('settings.shipping.fill') }}</button>
-    </form>
-  }
-
-  <form class="prices" [formGroup]="form" (ngSubmit)="submission.submit()">
-    @if (submission.error(); as error) {
-      <p class="alert" role="alert">{{ t(error) }}</p>
+} @else if (!data.hasValue()) {
+  <app-list-skeleton />
+} @else {
+  <section class="box" aria-labelledby="shipping-heading">
+    <div>
+      <h2 id="shipping-heading">{{ t('settings.shipping') }}</h2>
+      <p class="soft">{{ t('settings.shipping.hint') }}</p>
+    </div>
+    @if (delivered() === 0) {
+      <p-message severity="warn" icon="pi pi-exclamation-triangle" role="note">{{
+        t('settings.shipping.nowhere')
+      }}</p-message>
+    } @else {
+      <p>
+        {{
+          t('settings.shipping.count', {
+            count: i18n.formatNumber(delivered()),
+            total: i18n.formatNumber(rates().length),
+          })
+        }}
+      </p>
     }
-    <div class="grid">
-      @for (rate of rates(); track rate.governorate.id; let index = $index) {
+
+    @if (delivered() < rates().length) {
+      <form class="fill" [formGroup]="fillForm" (ngSubmit)="fillSubmission.submit()">
         <app-text-field
+          name="fillPrice"
           type="decimal"
-          label="field.shippingPrice"
-          [labelText]="i18n.nameOf(rate.governorate)"
-          [name]="'rates.' + index + '.price'"
-          [required]="false"
-          [control]="form.controls.rates.at(index).controls.price"
+          label="field.fillPrice"
+          [control]="fillForm.controls.fillPrice"
         />
+        <button pButton type="submit" severity="secondary">
+          <i class="pi pi-pencil" aria-hidden="true"></i>
+          {{ t('settings.shipping.fill') }}
+        </button>
+      </form>
+    }
+
+    <form class="prices" [formGroup]="form" (ngSubmit)="submission.submit()">
+      <div class="grid">
+        @for (rate of rates(); track rate.governorate.id; let index = $index) {
+          <app-text-field
+            type="decimal"
+            label="field.shippingPrice"
+            [labelText]="i18n.nameOf(rate.governorate)"
+            [name]="'rates.' + index + '.price'"
+            [required]="false"
+            [control]="form.controls.rates.at(index).controls.price"
+          />
+        }
+      </div>
+      @if (submission.error(); as error) {
+        <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
       }
-    </div>
-    <div class="buttons">
-      <button
-        pButton
-        type="submit"
-        loadingIcon="pi pi-spin pi-spinner"
-        [loading]="submission.busy()"
-      >
-        {{ t('form.save') }}
-      </button>
-    </div>
-  </form>
+      <div class="buttons">
+        <button
+          pButton
+          type="submit"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="submission.busy()"
+        >
+          {{ t('form.save') }}
+        </button>
+      </div>
+    </form>
+  </section>
 }
 
 <app-confirm-dialog

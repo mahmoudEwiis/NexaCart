@@ -171,7 +171,7 @@ describe('settings', () => {
     expect(put.mock.calls[0][1]).toMatchObject({
       rates: [{ governorateId: 1, price: null }, {}, {}],
     });
-    expect(page.querySelector('main .alert')?.textContent).toContain("don't deliver anywhere");
+    expect(page.querySelector('main p-message')?.textContent).toContain("don't deliver anywhere");
   });
 
   it('shows on the field which price the server refused', async () => {

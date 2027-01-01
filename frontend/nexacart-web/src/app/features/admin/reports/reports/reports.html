@@ -1,10 +1,39 @@
-<h1 #heading tabindex="-1">{{ t('admin.reports') }}</h1>
+<div class="header">
+  <div>
+    <h1 #heading tabindex="-1">{{ t('admin.reports') }}</h1>
+    <p class="soft" role="status">
+      @if (shown(); as shown) {
+        @if (shown.from && shown.to) {
+          {{
+            t('dashboard.fromTo', {
+              from: i18n.formatDate(shown.from),
+              to: i18n.formatDate(shown.to),
+            })
+          }}
+          ·
+        }
+        {{ t('reports.count', { count: i18n.formatNumber(shown.rows.totalCount) }) }}
+      }
+    </p>
+  </div>
+  @if (shown()) {
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      loadingIcon="pi pi-spin pi-spinner"
+      [loading]="exporting()"
+      (click)="export()"
+    >
+      <i pButtonIcon class="pi pi-download" aria-hidden="true"></i>
+      <span pButtonLabel>{{ t('reports.export') }}</span>
+    </button>
+  }
+</div>
 
 <nav class="views" [attr.aria-label]="t('admin.reports')">
   @for (type of types(); track type) {
     <a
-      pButton
-      [text]="true"
       routerLink="."
       [queryParams]="{ type, from: period().from, to: period().to }"
       [attr.aria-current]="type === shownType() ? 'page' : null"
@@ -14,85 +43,63 @@
 </nav>
 
 @if (shownType(); as type) {
-  <p class="soft">{{ t(`reports.${type}.hint`) }}</p>
+  <div class="box">
+    <p class="soft">{{ t(`reports.${type}.hint`) }}</p>
 
-  @if (type !== 'inventory') {
-    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-      <app-date-field name="from" label="inventory.from" [control]="form.controls.from" />
-      <app-date-field name="to" label="inventory.to" [control]="form.controls.to" />
-      <div class="buttons">
-        <button pButton type="submit">{{ t('reports.show') }}</button>
-      </div>
-    </form>
-    <p
-      class="period-error"
-      role="alert"
-      [textContent]="periodError() ? t('reports.period.invalid', { count: maxDays }) : ''"
-    ></p>
-  }
+    @if (type !== 'inventory') {
+      <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+        <app-date-field name="from" label="inventory.from" [control]="form.controls.from" />
+        <app-date-field name="to" label="inventory.to" [control]="form.controls.to" />
+        <div class="buttons">
+          <button pButton type="submit">{{ t('reports.show') }}</button>
+        </div>
+      </form>
+      <p
+        class="period-error"
+        role="alert"
+        [textContent]="periodError() ? t('reports.period.invalid', { count: maxDays }) : ''"
+      ></p>
+    }
 
-  @if (report.error(); as loadError) {
-    <app-load-error [error]="loadError" (retry)="report.reload()" />
-  } @else if (shown(); as shown) {
-    <section [class.loading]="report.isLoading()" [attr.aria-busy]="report.isLoading()">
-      <div class="header">
-        <p class="soft" role="status">
-          @if (shown.from && shown.to) {
-            {{
-              t('dashboard.fromTo', {
-                from: i18n.formatDate(shown.from),
-                to: i18n.formatDate(shown.to),
-              })
-            }}
-            ·
-          }
-          {{ t('reports.count', { count: shown.rows.totalCount }) }}
-        </p>
-        <button
-          pButton
-          type="button"
-          severity="secondary"
-          loadingIcon="pi pi-spin pi-spinner"
-          [loading]="exporting()"
-          (click)="export()"
-        >
-          <i class="pi pi-download" aria-hidden="true"></i>
-          {{ t('reports.export') }}
-        </button>
-      </div>
-      @if (exportError(); as key) {
-        <p class="alert" role="alert">{{ t(key) }}</p>
-      }
-
-      @if (shown.rows.items.length > 0) {
-        <div class="table" role="region" tabindex="0" [attr.aria-label]="shown.title">
-          <table>
-            <thead>
+    @if (report.error(); as loadError) {
+      <app-load-error [error]="loadError" (retry)="report.reload()" />
+    } @else if (shown(); as shown) {
+      <section [class.loading]="report.isLoading()" [attr.aria-busy]="report.isLoading()">
+        @if (shown.rows.items.length > 0) {
+          <!-- The rows don't become cards, because numbers are compared from row to row. -->
+          <p-table
+            scrollHeight="min(42rem, 75vh)"
+            [scrollable]="true"
+            [value]="rowsOf(shown.rows.items)"
+            [pt]="{
+              table: { 'aria-label': shown.title },
+              tableContainer: { role: 'region', tabindex: 0, 'aria-label': shown.title },
+            }"
+          >
+            <ng-template #header>
               <tr>
                 @for (column of shown.columns; track $index) {
                   <th scope="col" [class.text]="column.type === 'Text'">{{ column.title }}</th>
                 }
               </tr>
-            </thead>
-            <tbody>
-              @for (row of shown.rows.items; track $index) {
-                <tr>
-                  @for (column of shown.columns; track $index) {
-                    @if ($first) {
-                      <th scope="row">
-                        <bdi>{{ format(row[$index], column) }}</bdi>
-                      </th>
-                    } @else {
-                      <td [class.text]="column.type === 'Text'">
-                        <bdi>{{ format(row[$index], column) }}</bdi>
-                      </td>
-                    }
+            </ng-template>
+            <ng-template #body let-row>
+              <tr class="row">
+                @for (column of shown.columns; track $index) {
+                  @if ($first) {
+                    <th scope="row" [class.text]="column.type === 'Text'">
+                      <bdi>{{ format(row[$index], column) }}</bdi>
+                    </th>
+                  } @else {
+                    <td [class.text]="column.type === 'Text'">
+                      <bdi>{{ format(row[$index], column) }}</bdi>
+                    </td>
                   }
-                </tr>
-              }
-            </tbody>
-            <tfoot>
-              <tr>
+                }
+              </tr>
+            </ng-template>
+            <ng-template #footer>
+              <tr class="totals">
                 @for (column of shown.columns; track $index) {
                   @if ($first) {
                     <th scope="row">{{ t('reports.total') }}</th>
@@ -103,17 +110,15 @@
                   }
                 }
               </tr>
-            </tfoot>
-          </table>
-        </div>
-        <app-pager
-          [page]="shown.rows.page"
-          [totalPages]="shown.rows.totalPages"
-          (moved)="heading.focus()"
-        />
-      } @else {
-        <p>{{ t('reports.none') }}</p>
-      }
-    </section>
-  }
+            </ng-template>
+          </p-table>
+          <app-table-footer [list]="shown.rows" (moved)="heading.focus()" />
+        } @else {
+          <app-empty-state icon="pi-chart-bar" text="reports.none" />
+        }
+      </section>
+    } @else {
+      <app-list-skeleton />
+    }
+  </div>
 }

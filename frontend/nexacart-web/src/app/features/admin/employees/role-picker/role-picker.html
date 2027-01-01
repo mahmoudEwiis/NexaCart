@@ -1,0 +1,28 @@
+<fieldset [attr.aria-describedby]="describedBy()">
+  <legend>{{ t(label()) }}</legend>
+  <ul>
+    @for (role of roles(); track role.id) {
+      @let id = name() + '-' + role.id;
+      <li>
+        <label [for]="id">
+          <p-checkbox
+            [binary]="true"
+            [inputId]="id"
+            [name]="name()"
+            [ngModel]="control().value.includes(role.id)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="!canGive(session.user(), role)"
+            (onChange)="toggle(role.id)"
+          />
+          <bdi>{{ roleNameOf(role.name, t) }}</bdi>
+        </label>
+      </li>
+    }
+  </ul>
+</fieldset>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">{{ t(text) }}</p>
+}

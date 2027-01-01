@@ -1,0 +1,7 @@
+/* Shared by the forms of the admin area: two short fields beside each other. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}

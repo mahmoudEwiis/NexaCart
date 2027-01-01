@@ -1,18 +1,36 @@
-<h1>
-  <bdi>{{ title() }}</bdi>
-</h1>
+@let saved = role();
+<div class="header">
+  <div>
+    <a class="back" routerLink="/admin/roles">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('admin.roles') }}
+    </a>
+    <h1>
+      <bdi>{{ title() }}</bdi>
+    </h1>
+  </div>
+  @if (saved && !saved.isBuiltIn && saved.employeeCount === 0) {
+    <button pButton type="button" severity="danger" [outlined]="true" (click)="delete(saved)">
+      <i class="pi pi-trash" aria-hidden="true"></i>
+      {{ t('roles.delete') }}
+    </button>
+  }
+</div>
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
-} @else if (!data.isLoading()) {
-  @let saved = role();
-  @if (saved && !saved.canChange) {
-    <p>{{ t('roles.superAdmin') }}</p>
+} @else if (data.isLoading()) {
+  <app-list-skeleton />
+} @else {
+  @if (saved?.canChange === false) {
+    <p-message severity="info" icon="pi pi-lock" role="note">{{ t('roles.superAdmin') }}</p-message>
   }
   <form [formGroup]="form" (ngSubmit)="submission.submit()">
     @if (!saved?.isBuiltIn) {
-      <app-text-field name="name" label="roles.name" [control]="form.controls.name" />
+      <div class="box">
+        <app-text-field name="name" label="roles.name" [control]="form.controls.name" />
+      </div>
     }
-    <section aria-labelledby="permissions-heading">
+    <section class="box" aria-labelledby="permissions-heading">
       <h2 id="permissions-heading">{{ t('roles.permissions') }}</h2>
       <app-permission-picker
         name="permissions"
@@ -23,11 +41,16 @@
         [control]="form.controls.permissions"
       />
     </section>
-    @if (submission.error() ?? deleteError(); as error) {
-      <p class="alert" role="alert">{{ t(error) }}</p>
-    }
-    <div class="buttons">
-      @if (saved?.canChange !== false) {
+    @if (saved?.canChange !== false) {
+      @if (saved && saved.employeeCount > 0) {
+        <p-message severity="warn" icon="pi pi-users" role="note">{{
+          t('roles.affects', { count: i18n.formatNumber(saved.employeeCount) })
+        }}</p-message>
+      }
+      @if (submission.error(); as error) {
+        <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
+      }
+      <div class="buttons">
         <button
           pButton
           type="submit"
@@ -36,18 +59,8 @@
         >
           {{ t('form.save') }}
         </button>
-      }
-      <a pButton severity="secondary" routerLink="/admin/roles">{{
-        t(saved?.canChange === false ? 'orders.back' : 'form.cancel')
-      }}</a>
-      @if (saved && !saved.isBuiltIn && saved.employeeCount === 0) {
-        <button pButton type="button" severity="danger" [outlined]="true" (click)="delete(saved)">
-          {{ t('roles.delete') }}
-        </button>
-      }
-    </div>
-    @if (saved && saved.employeeCount > 0 && saved.canChange) {
-      <p class="soft">{{ t('roles.affects', { count: saved.employeeCount }) }}</p>
+        <a pButton severity="secondary" routerLink="/admin/roles">{{ t('form.cancel') }}</a>
+      </div>
     }
   </form>
 }

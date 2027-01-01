@@ -232,6 +232,11 @@ for (const look of LOOKS) {
       'GET',
       `admin/orders/${orderId}`,
     );
+    const role = await api.send<{ id: number }>('POST', 'admin/roles', {
+      name: `Role ${uniqueName()}`,
+      permissions: ['orders.read'],
+    });
+    const { items: colleagues } = await api.send<{ items: { id: number }[] }>('GET', 'admin/users');
     const brandName = `Brand ${uniqueName()}`;
     const brand = await api.send<{ id: number }>('POST', 'admin/brands', {
       name: brandName,
@@ -263,10 +268,16 @@ for (const look of LOOKS) {
       `/admin/coupons/${coupon.id}/usages`,
       '/admin/reviews',
       '/admin/reports',
+      '/admin/reports?type=orders',
+      '/admin/reports?type=inventory',
       '/admin/users',
       '/admin/users/new',
+      `/admin/users/${colleagues[0].id}`,
       '/admin/roles',
       '/admin/roles/new',
+      `/admin/roles/${role.id}`,
+      // Of super admins, which nobody can change.
+      '/admin/roles/1',
       '/admin/settings',
       '/admin/settings/shipping',
     ]);
