@@ -8,13 +8,13 @@ import { ORDER_STATUSES } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { DateField } from '../../../../shared/components/date-field/date-field';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { startOf, toPeriod } from '../../../../shared/forms/days';
 import { OrderTable } from '../order-table/order-table';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** The lists in which something is still to do with the money. */
 const VIEWS = ['cash', 'refund'] as const;
@@ -28,12 +28,12 @@ const VIEWS = ['cash', 'refund'] as const;
     ButtonDirective,
     DateField,
     EmptyState,
-    ListSkeleton,
     LoadError,
     OrderTable,
     SelectField,
     TableFooter,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './orders.html',
   styleUrl: './orders.scss',

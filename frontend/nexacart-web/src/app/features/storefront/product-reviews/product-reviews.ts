@@ -27,11 +27,12 @@ import { ToastService } from '../../../core/toast/toast.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Rating } from '../../../shared/components/rating/rating';
 import { OwnReviewBox } from './own-review';
+import { PageSkeleton } from '../../../shared/components/page-skeleton/page-skeleton';
 
 /** What customers think of a product. */
 @Component({
   selector: 'app-product-reviews',
-  imports: [Avatar, ButtonDirective, LoadError, OwnReviewBox, Rating],
+  imports: [Avatar, ButtonDirective, LoadError, OwnReviewBox, Rating, PageSkeleton],
   templateUrl: './product-reviews.html',
   styleUrls: ['../../../shared/styles/page.scss', './product-reviews.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

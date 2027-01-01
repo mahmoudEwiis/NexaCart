@@ -9,12 +9,12 @@ import { CouponAdminService } from '../../../../core/coupons/coupon-admin.servic
 import { COUPON_STATES, CouponSummary } from '../../../../core/coupons/coupon.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { lastDayBefore } from '../../../../shared/forms/days';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** All coupons. The choices are in the address. */
 @Component({
@@ -24,13 +24,13 @@ import { TableFooter } from '../../table-footer/table-footer';
     RouterLink,
     ButtonDirective,
     EmptyState,
-    ListSkeleton,
     LoadError,
     SelectField,
     TableFooter,
     TableModule,
     Tag,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './coupons.html',
   styleUrl: './coupons.scss',

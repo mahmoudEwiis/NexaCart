@@ -8,12 +8,12 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminReturnService } from '../../../../core/orders/admin-return.service';
 import { AdminReturn, RETURN_STATUSES } from '../../../../core/orders/return.models';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { ReturnStatusBadge } from '../../../../shared/components/return-status/return-status';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** What customers give back. The choices are in the address. */
 @Component({
@@ -23,13 +23,13 @@ import { TableFooter } from '../../table-footer/table-footer';
     RouterLink,
     ButtonDirective,
     EmptyState,
-    ListSkeleton,
     LoadError,
     ReturnStatusBadge,
     SelectField,
     TableFooter,
     TableModule,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './returns.html',
   styleUrl: './returns.scss',

@@ -10,7 +10,7 @@
   @if (categories.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="categories.reload()" />
   } @else if (!categories.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (nodes().length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
     <div class="table many">

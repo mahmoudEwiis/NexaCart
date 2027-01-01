@@ -9,11 +9,12 @@ import { ProductAdminService } from '../../../../core/catalog/product-admin.serv
 import { CatalogReference } from '../../../../core/catalog/product.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { FormField } from '../../../../shared/components/form-field/form-field';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Any number of products, found by their name or SKU. Needs products.read. */
 @Component({
   selector: 'app-product-picker',
-  imports: [FormsModule, ButtonDirective, Checkbox, InputText],
+  imports: [FormsModule, ButtonDirective, Checkbox, InputText, PageSkeleton],
   templateUrl: './product-picker.html',
   styleUrl: './product-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

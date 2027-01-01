@@ -8,7 +8,6 @@ import { firstValueFrom, forkJoin, of } from 'rxjs';
 import { CategoryAdminService } from '../../../../core/catalog/category-admin.service';
 import { possibleParents, toCategoryTree } from '../../../../core/catalog/category-tree';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
@@ -20,6 +19,7 @@ import {
   catalogValues,
   saveImage,
 } from '../catalog-fields/catalog-fields';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Adds a category or changes one. */
 @Component({
@@ -29,11 +29,11 @@ import {
     RouterLink,
     ButtonDirective,
     CatalogFields,
-    ListSkeleton,
     LoadError,
     Message,
     SelectField,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './category-editor.html',
   styleUrl: './category-editor.scss',

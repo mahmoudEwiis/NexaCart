@@ -7,14 +7,14 @@ import { CouponAdminService } from '../../../../core/coupons/coupon-admin.servic
 import { CouponUsage } from '../../../../core/coupons/coupon.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** The orders that have a coupon. */
 @Component({
   selector: 'app-coupon-usages',
-  imports: [RouterLink, EmptyState, ListSkeleton, LoadError, TableFooter, TableModule],
+  imports: [RouterLink, EmptyState, LoadError, TableFooter, TableModule, PageSkeleton],
   templateUrl: './coupon-usages.html',
   styleUrl: './coupon-usages.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

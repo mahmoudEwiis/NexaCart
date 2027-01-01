@@ -24,13 +24,13 @@ import { PERMISSION_GROUPS, roleNameOf } from '../../../../core/employees/permis
 import { RoleService } from '../../../../core/employees/role.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { formSubmission } from '../../../../shared/forms/form-submission';
 import { atLeastOne, localPhoneNumber } from '../../../../shared/forms/validators';
 import { DeactivateDialog } from '../../deactivate-dialog/deactivate-dialog';
 import { statusOf } from '../employee-status';
 import { RolePicker } from '../role-picker/role-picker';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** One employee, with the roles and whether the account may be used. */
 @Component({
@@ -42,11 +42,11 @@ import { RolePicker } from '../role-picker/role-picker';
     ButtonIcon,
     ButtonLabel,
     DeactivateDialog,
-    ListSkeleton,
     LoadError,
     Message,
     RolePicker,
     Tag,
+    PageSkeleton,
   ],
   templateUrl: './employee-details.html',
   styleUrl: './employee-details.scss',

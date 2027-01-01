@@ -8,7 +8,7 @@
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
 } @else if (data.isLoading()) {
-  <app-list-skeleton />
+  <app-page-skeleton shape="form" />
 } @else {
   <form [formGroup]="form" (ngSubmit)="submission.submit()">
     @if (submission.error(); as error) {

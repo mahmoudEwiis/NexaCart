@@ -21,12 +21,12 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { DeactivateDialog } from '../../deactivate-dialog/deactivate-dialog';
 import { OrderTable } from '../../orders/order-table/order-table';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** One customer, with the orders and whether the account may be used. */
 @Component({
@@ -38,11 +38,11 @@ import { TableFooter } from '../../table-footer/table-footer';
     ButtonLabel,
     DeactivateDialog,
     EmptyState,
-    ListSkeleton,
     LoadError,
     OrderTable,
     TableFooter,
     Tag,
+    PageSkeleton,
   ],
   templateUrl: './customer-details.html',
   styleUrl: './customer-details.scss',

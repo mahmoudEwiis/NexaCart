@@ -31,11 +31,11 @@ import { ReportService } from '../../../../core/insights/report.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { DateField } from '../../../../shared/components/date-field/date-field';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { saveFile } from '../../../../shared/files/save-file';
 import { toPeriod } from '../../../../shared/forms/days';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 const DAY_IN_MILLISECONDS = 86_400_000;
 
@@ -50,10 +50,10 @@ const DAY_IN_MILLISECONDS = 86_400_000;
     ButtonLabel,
     DateField,
     EmptyState,
-    ListSkeleton,
     LoadError,
     TableFooter,
     TableModule,
+    PageSkeleton,
   ],
   templateUrl: './reports.html',
   styleUrl: './reports.scss',

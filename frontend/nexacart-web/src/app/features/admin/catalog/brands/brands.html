@@ -10,7 +10,7 @@
   @if (brands.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="brands.reload()" />
   } @else if (!brands.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (brands.value().length > 0) {
     <search>
       <app-text-field

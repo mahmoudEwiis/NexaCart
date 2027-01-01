@@ -1,0 +1,116 @@
+<p class="cdk-visually-hidden" role="status">{{ announced() ? t('app.loading') : '' }}</p>
+
+<ng-template #lines>
+  <p-skeleton width="35%" height="1.25rem" />
+  <p-skeleton width="90%" height="0.875rem" />
+  <p-skeleton width="70%" height="0.875rem" />
+  <p-skeleton width="55%" height="0.875rem" />
+</ng-template>
+
+<ng-template #fields>
+  <p-skeleton width="35%" height="1.25rem" />
+  @for (field of [1, 2, 3]; track field) {
+    <div class="text">
+      <p-skeleton width="30%" height="0.875rem" />
+      <p-skeleton height="2.75rem" borderRadius="0.75rem" />
+    </div>
+  }
+</ng-template>
+
+<ng-template #rows>
+  @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+    <div class="row">
+      <p-skeleton size="3rem" borderRadius="0.75rem" />
+      <div class="text">
+        <p-skeleton width="70%" height="1rem" />
+        <p-skeleton width="45%" height="0.75rem" />
+      </div>
+      <p-skeleton class="wide" width="70%" height="0.875rem" />
+      <p-skeleton class="wide" width="50%" height="0.875rem" />
+      <p-skeleton width="4.5rem" height="1.5rem" borderRadius="0.5rem" />
+    </div>
+  }
+</ng-template>
+
+<div class="shape {{ shape() }}" aria-hidden="true">
+  @switch (shape()) {
+    @case ('table') {
+      <ng-container [ngTemplateOutlet]="rows" />
+    }
+    @case ('form') {
+      <div class="main">
+        <div class="panel"><ng-container [ngTemplateOutlet]="fields" /></div>
+      </div>
+      <div class="side">
+        <div class="panel"><ng-container [ngTemplateOutlet]="lines" /></div>
+      </div>
+    }
+    @case ('details') {
+      <div class="main">
+        <div class="panel"><ng-container [ngTemplateOutlet]="rows" /></div>
+      </div>
+      <div class="side">
+        <div class="panel"><ng-container [ngTemplateOutlet]="lines" /></div>
+        <div class="panel"><ng-container [ngTemplateOutlet]="lines" /></div>
+      </div>
+    }
+    @case ('dashboard') {
+      <div class="figures">
+        @for (figure of [1, 2, 3]; track figure) {
+          <div class="panel">
+            <p-skeleton width="45%" height="0.875rem" />
+            <p-skeleton width="65%" height="2rem" />
+            <p-skeleton width="80%" height="0.75rem" />
+          </div>
+        }
+      </div>
+      <div class="figures small">
+        @for (figure of [1, 2, 3, 4, 5]; track figure) {
+          <div class="panel">
+            <p-skeleton width="70%" height="0.875rem" />
+            <p-skeleton width="40%" height="1.5rem" />
+          </div>
+        }
+      </div>
+      <div class="main">
+        <div class="panel">
+          <p-skeleton width="35%" height="1.25rem" />
+          <div class="chart">
+            @for (height of ['35%', '60%', '45%', '80%', '55%', '95%', '70%']; track height) {
+              <p-skeleton [height]="height" borderRadius="0.5rem 0.5rem 0 0" />
+            }
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <p-skeleton width="60%" height="1.25rem" />
+          @for (bar of [1, 2, 3, 4]; track bar) {
+            <div class="text">
+              <p-skeleton width="40%" height="0.875rem" />
+              <p-skeleton height="0.5rem" />
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @case ('comments') {
+      @for (comment of [1, 2, 3]; track comment) {
+        <div class="comment">
+          <p-skeleton shape="circle" size="2.5rem" />
+          <div class="text">
+            <p-skeleton width="30%" height="1rem" />
+            <p-skeleton width="90%" height="0.875rem" />
+            <p-skeleton width="60%" height="0.875rem" />
+          </div>
+        </div>
+      }
+    }
+    @case ('result') {
+      <p-skeleton shape="circle" size="5rem" />
+      <p-skeleton width="16rem" height="2rem" />
+      <p-skeleton width="12rem" height="1rem" />
+      <p-skeleton width="18rem" height="1rem" />
+    }
+  }
+</div>

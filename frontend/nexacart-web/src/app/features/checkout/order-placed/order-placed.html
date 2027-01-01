@@ -21,4 +21,6 @@
     <a pButton [routerLink]="['/account/orders', placed.id]">{{ t('placed.view') }}</a>
     <a pButton severity="secondary" routerLink="/products">{{ t('cart.continue') }}</a>
   </div>
+} @else {
+  <app-page-skeleton shape="result" />
 }

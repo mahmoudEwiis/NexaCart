@@ -22,7 +22,6 @@ import { AdminReviewService } from '../../../../core/reviews/admin-review.servic
 import { AdminReview, REVIEW_STATUSES } from '../../../../core/reviews/review.models';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Rating } from '../../../../shared/components/rating/rating';
 import { ReviewStatusBadge } from '../../../../shared/components/review-status/review-status';
@@ -30,6 +29,7 @@ import { SelectField } from '../../../../shared/components/select-field/select-f
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TableFooter } from '../../table-footer/table-footer';
 import { RejectReviewDialog } from '../reject-dialog/reject-dialog';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 const STARS = [5, 4, 3, 2, 1];
 
@@ -43,7 +43,6 @@ const STARS = [5, 4, 3, 2, 1];
     ButtonIcon,
     ButtonLabel,
     EmptyState,
-    ListSkeleton,
     LoadError,
     Rating,
     RejectReviewDialog,
@@ -51,6 +50,7 @@ const STARS = [5, 4, 3, 2, 1];
     SelectField,
     TableFooter,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './reviews.html',
   styleUrl: './reviews.scss',

@@ -7,11 +7,12 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { OrderService } from '../../../core/orders/order.service';
 import { CheckoutSteps } from '../../../shared/components/checkout-steps/checkout-steps';
 import { LoadError } from '../../../shared/components/load-error/load-error';
+import { PageSkeleton } from '../../../shared/components/page-skeleton/page-skeleton';
 
 /** Where the checkout ends. The order is in the address, so the page can be reloaded. */
 @Component({
   selector: 'app-order-placed',
-  imports: [RouterLink, ButtonDirective, CheckoutSteps, LoadError, Message],
+  imports: [RouterLink, ButtonDirective, CheckoutSteps, LoadError, Message, PageSkeleton],
   templateUrl: './order-placed.html',
   styleUrls: ['../../../shared/styles/page.scss', '../../../shared/styles/result.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

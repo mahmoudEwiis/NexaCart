@@ -27,8 +27,8 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 @Component({
   selector: 'app-categories',
@@ -37,10 +37,10 @@ import { LoadError } from '../../../../shared/components/load-error/load-error';
     ButtonDirective,
     ConfirmDialog,
     EmptyState,
-    ListSkeleton,
     LoadError,
     TableModule,
     Tag,
+    PageSkeleton,
   ],
   templateUrl: './categories.html',
   styleUrl: './categories.scss',

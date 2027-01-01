@@ -22,13 +22,13 @@ import { RoleService } from '../../../../core/employees/role.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { formSubmission } from '../../../../shared/forms/form-submission';
 import { CanLeave } from '../../../../shared/forms/unsaved-changes.guard';
 import { maximumLength, notEmpty } from '../../../../shared/forms/validators';
 import { PermissionPicker } from '../permission-picker/permission-picker';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Adds a role or changes what it allows. */
 @Component({
@@ -38,11 +38,11 @@ import { PermissionPicker } from '../permission-picker/permission-picker';
     RouterLink,
     ButtonDirective,
     ConfirmDialog,
-    ListSkeleton,
     LoadError,
     Message,
     PermissionPicker,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './role-editor.html',
   styleUrl: './role-editor.scss',

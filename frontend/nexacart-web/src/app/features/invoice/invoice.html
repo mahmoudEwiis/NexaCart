@@ -83,5 +83,7 @@
       <h1>{{ t('invoice.title') }}</h1>
       <p>{{ t('invoice.none') }}</p>
     }
+  } @else {
+    <app-page-skeleton shape="table" />
   }
 </main>

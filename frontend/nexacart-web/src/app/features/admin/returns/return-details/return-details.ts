@@ -18,13 +18,13 @@ import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { AdminReturnService } from '../../../../core/orders/admin-return.service';
 import { AdminReturn, ReturnRequest } from '../../../../core/orders/return.models';
 import { ToastService } from '../../../../core/toast/toast.service';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { ReturnLines } from '../../../../shared/components/return-lines/return-lines';
 import { ReturnStatusBadge } from '../../../../shared/components/return-status/return-status';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { RefundDialog } from '../../orders/refund-dialog/refund-dialog';
 import { ReturnAction, ReturnDialog } from '../return-dialog/return-dialog';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 const ACTIONS: Partial<Readonly<Record<ReturnRequest['status'], readonly ReturnAction[]>>> = {
   Requested: ['approve', 'reject'],
@@ -43,13 +43,13 @@ const ICONS: Readonly<Record<ReturnAction, string>> = {
   imports: [
     RouterLink,
     ButtonDirective,
-    ListSkeleton,
     LoadError,
     Message,
     RefundDialog,
     ReturnDialog,
     ReturnLines,
     ReturnStatusBadge,
+    PageSkeleton,
   ],
   templateUrl: './return-details.html',
   styleUrl: './return-details.scss',

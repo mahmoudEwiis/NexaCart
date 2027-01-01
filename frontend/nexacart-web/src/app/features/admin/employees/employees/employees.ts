@@ -13,13 +13,13 @@ import { roleNameOf } from '../../../../core/employees/permissions';
 import { RoleService } from '../../../../core/employees/role.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { TableFooter } from '../../table-footer/table-footer';
 import { statusOf } from '../employee-status';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 const STATUSES = ['active', 'inactive'] as const;
 
@@ -31,13 +31,13 @@ const STATUSES = ['active', 'inactive'] as const;
     RouterLink,
     ButtonDirective,
     EmptyState,
-    ListSkeleton,
     LoadError,
     SelectField,
     TableFooter,
     TableModule,
     Tag,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './employees.html',
   styleUrl: './employees.scss',

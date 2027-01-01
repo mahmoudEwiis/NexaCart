@@ -19,11 +19,11 @@ import { ProductAdminService } from '../../../../core/catalog/product-admin.serv
 import { Product } from '../../../../core/catalog/product.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { CanLeave } from '../../../../shared/forms/unsaved-changes.guard';
 import { ProductForm } from '../product-form/product-form';
 import { ProductImages } from '../product-images/product-images';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Adds a product or changes one. Images come after adding it, because they belong to a saved product. */
 @Component({
@@ -31,11 +31,11 @@ import { ProductImages } from '../product-images/product-images';
   imports: [
     RouterLink,
     ConfirmDialog,
-    ListSkeleton,
     LoadError,
     Message,
     ProductForm,
     ProductImages,
+    PageSkeleton,
   ],
   templateUrl: './product-editor.html',
   styleUrl: './product-editor.scss',

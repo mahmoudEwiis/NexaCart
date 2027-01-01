@@ -22,12 +22,12 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { SettingsAdminService } from '../../../../core/settings/settings-admin.service';
 import { ShippingRate } from '../../../../core/settings/settings.models';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { formSubmission } from '../../../../shared/forms/form-submission';
 import { notEmpty, shippingPrice } from '../../../../shared/forms/validators';
 import { SettingsPage } from '../settings-page';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** What delivery to each governorate costs. The fields are in the order of the governorates. */
 @Component({
@@ -36,10 +36,10 @@ import { SettingsPage } from '../settings-page';
     ReactiveFormsModule,
     ButtonDirective,
     ConfirmDialog,
-    ListSkeleton,
     LoadError,
     Message,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './shipping-prices.html',
   styleUrl: './shipping-prices.scss',

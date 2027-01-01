@@ -1,5 +1,7 @@
 @if (order.error(); as error) {
   <app-load-error [error]="error" (retry)="order.reload()" />
+} @else if (!order.hasValue()) {
+  <app-page-skeleton shape="result" />
 }
 @if (state(); as shown) {
   <app-checkout-steps [step]="shown === 'paid' ? 'done' : 'details'" />

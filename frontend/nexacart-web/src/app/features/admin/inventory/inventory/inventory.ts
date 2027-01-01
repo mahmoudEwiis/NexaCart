@@ -20,13 +20,13 @@ import { InventoryItem, STOCK_STATUSES } from '../../../../core/inventory/invent
 import { InventoryService } from '../../../../core/inventory/inventory.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TableFooter } from '../../table-footer/table-footer';
 import { AdjustmentDialog } from '../adjustment-dialog/adjustment-dialog';
 import { ThresholdDialog } from '../threshold-dialog/threshold-dialog';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** The stock of every variant, or only what is running out. The choices are in the address. */
 @Component({
@@ -37,7 +37,6 @@ import { ThresholdDialog } from '../threshold-dialog/threshold-dialog';
     ButtonDirective,
     AdjustmentDialog,
     EmptyState,
-    ListSkeleton,
     LoadError,
     SelectField,
     TableFooter,
@@ -45,6 +44,7 @@ import { ThresholdDialog } from '../threshold-dialog/threshold-dialog';
     Tag,
     TextField,
     ThresholdDialog,
+    PageSkeleton,
   ],
   templateUrl: './inventory.html',
   styleUrl: './inventory.scss',

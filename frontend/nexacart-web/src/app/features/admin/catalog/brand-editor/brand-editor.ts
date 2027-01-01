@@ -7,7 +7,6 @@ import { Message } from 'primeng/message';
 import { firstValueFrom, of } from 'rxjs';
 import { BrandAdminService } from '../../../../core/catalog/brand-admin.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { asFieldError, formSubmission } from '../../../../shared/forms/form-submission';
 import {
@@ -16,6 +15,7 @@ import {
   catalogValues,
   saveImage,
 } from '../catalog-fields/catalog-fields';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Adds a brand or changes one. */
 @Component({
@@ -25,9 +25,9 @@ import {
     RouterLink,
     ButtonDirective,
     CatalogFields,
-    ListSkeleton,
     LoadError,
     Message,
+    PageSkeleton,
   ],
   templateUrl: './brand-editor.html',
   styleUrl: './brand-editor.scss',

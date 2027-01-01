@@ -57,7 +57,9 @@
     }
   }
 </div>
-@if (found.hasValue() && found.value().items.length > 0) {
+@if (found.isLoading()) {
+  <app-page-skeleton shape="table" />
+} @else if (found.hasValue() && found.value().items.length > 0) {
   <ul class="found">
     @for (product of found.value().items; track product.id) {
       <li>

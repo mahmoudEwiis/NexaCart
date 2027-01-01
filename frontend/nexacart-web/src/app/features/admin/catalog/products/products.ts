@@ -33,11 +33,11 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Finds products. The filters are in the address, so going back from a product returns to the same list. */
 @Component({
@@ -48,13 +48,13 @@ import { TableFooter } from '../../table-footer/table-footer';
     ButtonDirective,
     ConfirmDialog,
     EmptyState,
-    ListSkeleton,
     LoadError,
     SelectField,
     TableFooter,
     TableModule,
     Tag,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './products.html',
   styleUrl: './products.scss',

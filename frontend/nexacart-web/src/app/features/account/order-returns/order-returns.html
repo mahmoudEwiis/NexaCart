@@ -5,6 +5,9 @@
     @if (requests.error(); as loadError) {
       <app-load-error [error]="loadError" (retry)="requests.reload()" />
     }
+    @if (requests.isLoading() && items.length === 0) {
+      <app-list-skeleton />
+    }
     @if (error(); as text) {
       <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
     }

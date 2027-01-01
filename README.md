@@ -139,6 +139,18 @@ node scripts/demo-products.mjs https://store.example.com
 
 Without an address, it fills the store on this computer. It asks for the email and password of an employee, except for the store on this computer when `appsettings.Local.json` has them. It needs Node.js 24. The photos come from [Unsplash](https://unsplash.com/license), which are free to use, and are downloaded while it runs. Add `--count 50` for fewer products. If it stops, start it again, and it goes on with those that are missing. Products that were in stock can't be deleted, only archived, so try it on a store that you can empty.
 
+### A year of demo data
+
+[`scripts/demo-year.sql`](scripts/demo-year.sql) shows how a store with demo products looks after a year: 400 customers and 3000 orders spread over the last 12 months, with payments, refunds, returns, reviews, coupons, wishlists and stock that came and went. The dashboard and the reports have something to show right away. Add the demo products first, then run it on the database of the store:
+
+```powershell
+sqlcmd -S ".\SQLEXPRESS" -E -C -d NexaCartDb -f 65001 -i scripts/demo-year.sql
+```
+
+On a hosting, paste the file into the query window of its database page, or run it with SQL Server Management Studio. It needs SQL Server 2017 or newer and a few seconds. If something is wrong, it changes nothing, and it refuses to run twice.
+
+It can't be undone, so make a backup first, and don't use it in a store with real customers. It changes when the demo products were added. Governorates without a shipping price get one. The customers are made up, have no password and get no emails.
+
 ## Getting started for development
 
 You need:

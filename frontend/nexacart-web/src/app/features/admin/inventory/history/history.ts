@@ -8,12 +8,12 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { STOCK_CHANGE_TYPES, StockChange } from '../../../../core/inventory/inventory.models';
 import { InventoryService } from '../../../../core/inventory/inventory.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { DateField } from '../../../../shared/components/date-field/date-field';
 import { startOf, toPeriod } from '../../../../shared/forms/days';
 import { TableFooter } from '../../table-footer/table-footer';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Every change of the stock: what, when, why and by whom. The filters are in the address. */
 @Component({
@@ -23,12 +23,12 @@ import { TableFooter } from '../../table-footer/table-footer';
     RouterLink,
     ButtonDirective,
     EmptyState,
-    ListSkeleton,
     LoadError,
     SelectField,
     TableFooter,
     TableModule,
     DateField,
+    PageSkeleton,
   ],
   templateUrl: './history.html',
   styleUrl: './history.scss',

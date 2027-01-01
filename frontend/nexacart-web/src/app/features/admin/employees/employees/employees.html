@@ -58,7 +58,7 @@
   @if (employees.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="employees.reload()" />
   } @else if (!employees.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (employees.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
     <div class="table">

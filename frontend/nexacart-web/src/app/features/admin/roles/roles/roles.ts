@@ -7,13 +7,13 @@ import { Role } from '../../../../core/employees/employee.models';
 import { roleNameOf } from '../../../../core/employees/permissions';
 import { RoleService } from '../../../../core/employees/role.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** What employees can be. */
 @Component({
   selector: 'app-roles',
-  imports: [RouterLink, ButtonDirective, ListSkeleton, LoadError, TableModule],
+  imports: [RouterLink, ButtonDirective, LoadError, TableModule, PageSkeleton],
   templateUrl: './roles.html',
   styleUrl: './roles.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

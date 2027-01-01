@@ -18,9 +18,9 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { AttributeDialog } from '../attribute-dialog/attribute-dialog';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** What customers choose variants by, such as Color and Size. */
 @Component({
@@ -31,9 +31,9 @@ import { AttributeDialog } from '../attribute-dialog/attribute-dialog';
     AttributeDialog,
     ConfirmDialog,
     EmptyState,
-    ListSkeleton,
     LoadError,
     TableModule,
+    PageSkeleton,
   ],
   templateUrl: './attributes.html',
   styleUrl: './attributes.scss',

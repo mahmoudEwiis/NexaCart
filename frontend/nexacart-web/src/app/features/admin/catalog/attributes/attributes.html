@@ -17,7 +17,7 @@
   @if (attributes.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="attributes.reload()" />
   } @else if (!attributes.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (attributes.value().length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
     <div class="table">

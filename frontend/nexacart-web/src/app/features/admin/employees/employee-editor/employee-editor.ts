@@ -9,7 +9,6 @@ import { EmployeeService } from '../../../../core/employees/employee.service';
 import { RoleService } from '../../../../core/employees/role.service';
 import { I18nService, Language } from '../../../../core/i18n/services/i18n.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
@@ -17,6 +16,7 @@ import { formSubmission } from '../../../../shared/forms/form-submission';
 import { CanLeave } from '../../../../shared/forms/unsaved-changes.guard';
 import { atLeastOne, email, notEmpty, phoneNumber } from '../../../../shared/forms/validators';
 import { RolePicker } from '../role-picker/role-picker';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 /** Adds an employee, who chooses the password with an emailed link. */
 @Component({
@@ -26,12 +26,12 @@ import { RolePicker } from '../role-picker/role-picker';
     RouterLink,
     ButtonDirective,
     ConfirmDialog,
-    ListSkeleton,
     LoadError,
     Message,
     RolePicker,
     SelectField,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './employee-editor.html',
   styleUrl: './employee-editor.scss',

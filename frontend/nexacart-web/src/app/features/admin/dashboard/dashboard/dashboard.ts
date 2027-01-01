@@ -13,10 +13,10 @@ import { TranslationKey } from '../../../../core/i18n/models/translation.models'
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { DashboardFigures, PERIODS } from '../../../../core/insights/dashboard.models';
 import { DashboardService } from '../../../../core/insights/dashboard.service';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { OrderTable } from '../../orders/order-table/order-table';
 import { SalesChart } from '../sales-chart/sales-chart';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 interface Tile {
   readonly label: TranslationKey;
@@ -31,7 +31,7 @@ interface Tile {
 /** How the store is doing. Employees only see what belongs to their work. The period is in the address. */
 @Component({
   selector: 'app-dashboard',
-  imports: [NgTemplateOutlet, RouterLink, ListSkeleton, LoadError, OrderTable, SalesChart],
+  imports: [NgTemplateOutlet, RouterLink, LoadError, OrderTable, SalesChart, PageSkeleton],
   templateUrl: './dashboard.html',
   styleUrls: ['../../../../shared/styles/page.scss', './dashboard.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

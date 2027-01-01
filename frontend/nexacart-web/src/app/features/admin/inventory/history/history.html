@@ -50,7 +50,7 @@
   @if (changes.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="changes.reload()" />
   } @else if (!changes.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (changes.value().items.length > 0) {
     @if (variantId() && changes.value().items[0]; as first) {
       <p class="only">

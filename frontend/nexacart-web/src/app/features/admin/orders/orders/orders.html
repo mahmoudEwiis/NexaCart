@@ -72,7 +72,7 @@
   @if (orders.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="orders.reload()" />
   } @else if (!orders.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (orders.value().items.length > 0) {
     <app-order-table labelledBy="orders-heading" [orders]="orders.value().items" />
     <app-table-footer [list]="orders.value()" (moved)="heading.focus()" />

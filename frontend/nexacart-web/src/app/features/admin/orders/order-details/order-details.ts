@@ -18,7 +18,6 @@ import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { addressOf, hasInvoice } from '../../../../core/orders/order.models';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { AddressLines } from '../../../../shared/components/address-lines/address-lines';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { OrderItems } from '../../../../shared/components/order-items/order-items';
 import { OrderStatusBadge } from '../../../../shared/components/order-status/order-status';
@@ -28,6 +27,7 @@ import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { OrderAction, OrderDialog } from '../order-dialog/order-dialog';
 import { OrderHistory } from '../order-history/order-history';
 import { RefundDialog } from '../refund-dialog/refund-dialog';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 const ICONS: Readonly<Record<OrderAction, string>> = {
   Confirmed: 'pi-check',
@@ -48,7 +48,6 @@ const ICONS: Readonly<Record<OrderAction, string>> = {
     ButtonDirective,
     AddressLines,
     LoadError,
-    ListSkeleton,
     OrderDialog,
     OrderHistory,
     OrderItems,
@@ -57,6 +56,7 @@ const ICONS: Readonly<Record<OrderAction, string>> = {
     RefundDialog,
     ShipmentLines,
     Tag,
+    PageSkeleton,
   ],
   templateUrl: './order-details.html',
   styleUrl: './order-details.scss',

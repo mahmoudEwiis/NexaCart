@@ -19,7 +19,7 @@
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
 } @else if (!data.hasValue()) {
-  <app-list-skeleton />
+  <app-page-skeleton shape="form" />
 } @else {
   <form class="columns" [formGroup]="form" (ngSubmit)="submission.submit()">
     <div class="main">

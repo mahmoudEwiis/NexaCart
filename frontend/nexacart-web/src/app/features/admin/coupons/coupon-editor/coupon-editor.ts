@@ -26,7 +26,6 @@ import {
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { DateField } from '../../../../shared/components/date-field/date-field';
-import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { SwitchField } from '../../../../shared/components/switch-field/switch-field';
@@ -45,6 +44,7 @@ import {
 } from '../../../../shared/forms/validators';
 import { CategoryPicker } from '../../catalog/category-picker/category-picker';
 import { ProductPicker } from '../product-picker/product-picker';
+import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
 
 const numberOf = (value: string): number | null => (value === '' ? null : Number(value));
 const textOf = (value: number | null): string => String(value ?? '');
@@ -59,13 +59,13 @@ const textOf = (value: number | null): string => String(value ?? '');
     CategoryPicker,
     ConfirmDialog,
     DateField,
-    ListSkeleton,
     LoadError,
     Message,
     ProductPicker,
     SelectField,
     SwitchField,
     TextField,
+    PageSkeleton,
   ],
   templateUrl: './coupon-editor.html',
   styleUrl: './coupon-editor.scss',

@@ -9,7 +9,7 @@
 @if (roles.error(); as error) {
   <app-load-error [error]="error" (retry)="roles.reload()" />
 } @else if (!roles.hasValue()) {
-  <app-list-skeleton />
+  <app-page-skeleton shape="form" />
 } @else {
   <form class="columns" [formGroup]="form" (ngSubmit)="submission.submit()">
     <section class="main box">

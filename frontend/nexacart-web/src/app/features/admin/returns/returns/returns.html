@@ -44,7 +44,7 @@
   @if (returns.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="returns.reload()" />
   } @else if (!returns.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (returns.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
     <div class="table">

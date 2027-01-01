@@ -25,6 +25,7 @@ import { LoadError } from '../../../shared/components/load-error/load-error';
 import { ReturnLines } from '../../../shared/components/return-lines/return-lines';
 import { ReturnStatusBadge } from '../../../shared/components/return-status/return-status';
 import { Message } from 'primeng/message';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
 
 /** What the customer gave back of a delivered order, and the way to give back more. */
 @Component({
@@ -37,6 +38,7 @@ import { Message } from 'primeng/message';
     ReturnLines,
     ReturnStatusBadge,
     Message,
+    ListSkeleton,
   ],
   templateUrl: './order-returns.html',
   styleUrl: './order-returns.scss',

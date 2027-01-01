@@ -20,11 +20,20 @@ import { AddressLines } from '../../shared/components/address-lines/address-line
 import { Brand } from '../../shared/components/brand/brand';
 import { LoadError } from '../../shared/components/load-error/load-error';
 import { PriceBreakdown } from '../../shared/components/price-breakdown/price-breakdown';
+import { PageSkeleton } from '../../shared/components/page-skeleton/page-skeleton';
 
 /** A page for the printer, which can also save it as a PDF. Has no menus around it. */
 @Component({
   selector: 'app-invoice',
-  imports: [RouterLink, ButtonDirective, AddressLines, Brand, LoadError, PriceBreakdown],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    AddressLines,
+    Brand,
+    LoadError,
+    PriceBreakdown,
+    PageSkeleton,
+  ],
   templateUrl: './invoice.html',
   styleUrl: './invoice.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

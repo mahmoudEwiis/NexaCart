@@ -12,8 +12,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2340f0" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      .starting {
+        position: absolute;
+        inset: 0 0 auto;
+        display: grid;
+        gap: 1.5rem;
+        max-width: 80rem;
+        margin: auto;
+        padding: 1.25rem clamp(1rem, 4vw, 2rem);
+      }
+      .starting p {
+        display: flex;
+        direction: ltr;
+        justify-content: center;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 1.375rem;
+        font-weight: 700;
+      }
+      .starting div {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: 1rem;
+      }
+      .starting i {
+        height: 14rem;
+        border-radius: 1.25rem;
+        background: #ebedf3;
+      }
+      .starting > i {
+        height: min(20rem, 40vh);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .starting i {
+          animation: starting 1.2s ease-in-out infinite alternate;
+        }
+      }
+      @keyframes starting {
+        to {
+          opacity: 0.5;
+        }
+      }
+    </style>
   </head>
   <body>
     <app-root></app-root>
+    <!-- Until the first page is there. It looks the same in both directions, as the language isn't known yet. -->
+    <div class="starting" id="starting" aria-hidden="true">
+      <p><img src="favicon.svg" alt="" width="36" height="36" /> NexaCart</p>
+      <i></i>
+      <div><i></i><i></i><i></i><i></i></div>
+    </div>
   </body>
 </html>

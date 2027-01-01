@@ -19,7 +19,7 @@
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
 } @else if (data.isLoading()) {
-  <app-list-skeleton />
+  <app-page-skeleton shape="form" />
 } @else {
   @if (saved?.canChange === false) {
     <p-message severity="info" icon="pi pi-lock" role="note">{{ t('roles.superAdmin') }}</p-message>

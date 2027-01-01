@@ -59,7 +59,7 @@
   @if (stock.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="stock.reload()" />
   } @else if (!stock.hasValue()) {
-    <app-list-skeleton />
+    <app-page-skeleton shape="table" />
   } @else if (stock.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
     <div class="table many">

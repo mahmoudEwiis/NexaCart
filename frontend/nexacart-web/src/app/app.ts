@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  Injector,
+  afterNextRender,
+  effect,
+  inject,
+} from '@angular/core';
+import { NavigationEnd, NavigationError, Router, RouterOutlet } from '@angular/router';
 import { PrimeNG } from 'primeng/config';
+import { first } from 'rxjs';
 import { I18nService } from './core/i18n/services/i18n.service';
 import { Toasts } from './shared/components/toasts/toasts';
 
@@ -22,5 +31,16 @@ export class App {
         emptyFilterMessage: t('form.noMatches'),
       }),
     );
+
+    // The page from index.html stays until there is a real one.
+    const document = inject(DOCUMENT);
+    const injector = inject(Injector);
+    inject(Router)
+      .events.pipe(
+        first((event) => event instanceof NavigationEnd || event instanceof NavigationError, null),
+      )
+      .subscribe(() =>
+        afterNextRender(() => document.getElementById('starting')?.remove(), { injector }),
+      );
   }
 }

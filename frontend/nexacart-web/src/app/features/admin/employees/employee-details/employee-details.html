@@ -64,7 +64,7 @@
 @if (details.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="details.reload()" />
 } @else if (!details.hasValue()) {
-  <app-list-skeleton />
+  <app-page-skeleton shape="details" />
 } @else {
   @let shown = details.value();
   @let employee = shown.employee;

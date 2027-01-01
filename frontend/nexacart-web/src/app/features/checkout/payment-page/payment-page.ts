@@ -21,6 +21,7 @@ import { CheckoutSteps } from '../../../shared/components/checkout-steps/checkou
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { PayButton } from '../../../shared/components/pay-button/pay-button';
 import { START_PAYING } from './start-paying';
+import { PageSkeleton } from '../../../shared/components/page-skeleton/page-skeleton';
 
 /** In milliseconds. The provider usually tells the store within seconds. */
 const CHECK_EVERY = 3000;
@@ -43,7 +44,15 @@ const ICONS: Readonly<Record<State, string>> = {
  */
 @Component({
   selector: 'app-payment-page',
-  imports: [RouterLink, ButtonDirective, CheckoutSteps, LoadError, Message, PayButton],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    CheckoutSteps,
+    LoadError,
+    Message,
+    PayButton,
+    PageSkeleton,
+  ],
   templateUrl: './payment-page.html',
   styleUrls: [
     '../../../shared/styles/page.scss',
