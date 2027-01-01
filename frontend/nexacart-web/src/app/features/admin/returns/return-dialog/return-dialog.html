@@ -1,0 +1,41 @@
+<app-form-dialog
+  back="orders.back"
+  [heading]="heading()"
+  [action]="heading()"
+  [severity]="action() === 'reject' ? 'danger' : undefined"
+  [form]="form"
+  [submission]="submission"
+>
+  <p>{{ t(explanation()) }}</p>
+  @if (action() === 'receive') {
+    <fieldset>
+      <legend>{{ t('returns.restock') }}</legend>
+      @for (item of details()?.return?.items; track item.id) {
+        @if (controlOf(item); as control) {
+          <div class="item">
+            <p [id]="'restock-' + item.id">
+              <bdi>{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi>
+              <bdi class="soft">{{ item.sku }}</bdi>
+            </p>
+            <app-quantity-field
+              [name]="'restock.' + item.id"
+              [describedBy]="'restock-' + item.id"
+              [min]="0"
+              [max]="item.quantity"
+              [quantity]="control.value"
+              (quantityChange)="control.setValue($event)"
+            />
+          </div>
+        }
+      }
+    </fieldset>
+  } @else {
+    <app-textarea-field
+      name="answer"
+      [label]="action() === 'reject' ? 'field.rejection' : 'field.answer'"
+      [hint]="action() === 'reject' ? 'field.rejection.hint' : 'field.answer.hint'"
+      [required]="action() === 'reject'"
+      [control]="form.controls.answer"
+    />
+  }
+</app-form-dialog>

@@ -1,33 +1,18 @@
-dl {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-}
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+@use '../../admin-columns';
+@use '../../admin-facts';
+@use '../../admin-links';
 
-dt {
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-}
+.notice {
+  border: 1px solid var(--danger);
 
-dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-
-  a {
-    color: var(--brand);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--danger);
   }
-}
-
-.badge.inactive {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.reason {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
 }
 
 h2:focus {

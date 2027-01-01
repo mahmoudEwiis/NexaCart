@@ -1,6 +1,7 @@
 @use '../../../../shared/styles/page';
 @use '../../admin-page';
 @use '../../admin-table';
+@use '../../admin-pictures';
 
 /* Each level starts a little further in. On phones less, to leave room for the name. */
 .item {

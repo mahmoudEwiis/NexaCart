@@ -12,7 +12,7 @@ import { FormField } from '../form-field/form-field';
 })
 export class TextField extends FormField {
   /** A code is a text for computers, such as a part of an address. */
-  readonly type = input<'text' | 'email' | 'tel' | 'date' | 'code' | 'digits' | 'decimal'>('text');
+  readonly type = input<'text' | 'email' | 'tel' | 'code' | 'digits' | 'decimal'>('text');
 
   /** In front of the text. Only for fields without a visible label. */
   readonly icon = input<string>();

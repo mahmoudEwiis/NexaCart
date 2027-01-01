@@ -1,0 +1,11 @@
+@let place = address();
+<bdi class="recipient">{{ place.recipientName }}</bdi>
+<bdi>{{ place.buildingNumber }} {{ place.street }}</bdi>
+<span
+  ><bdi>{{ place.city }}</bdi
+  >{{ i18n.t('address.separator') }}<bdi>{{ i18n.nameOf(place.governorate) }}</bdi></span
+>
+@if (place.additionalDetails) {
+  <bdi class="soft">{{ place.additionalDetails }}</bdi>
+}
+<bdi class="soft">{{ localPhoneNumber(place.phoneNumber) }}</bdi>

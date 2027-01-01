@@ -1,0 +1,16 @@
+<app-form-dialog
+  severity="danger"
+  [heading]="action()"
+  [action]="action()"
+  [form]="form"
+  [submission]="submission"
+>
+  <p>{{ t('adminReviews.reject.text') }}</p>
+  <app-textarea-field
+    name="answer"
+    label="field.reviewAnswer"
+    hint="field.reviewAnswer.hint"
+    [required]="false"
+    [control]="form.controls.answer"
+  />
+</app-form-dialog>

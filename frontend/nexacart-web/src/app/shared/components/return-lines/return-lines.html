@@ -1,0 +1,48 @@
+@let shown = request();
+<ul>
+  @for (item of shown.items; track item.id) {
+    <li>
+      <div>
+        <p class="name">
+          <bdi>{{ i18n.textOf(item.productName, item.productNameAr) }}</bdi>
+        </p>
+        @if (forEmployees()) {
+          <p class="soft">
+            <bdi>{{ item.sku }}</bdi>
+          </p>
+        }
+        @if (item.variantDescription) {
+          <p class="soft">
+            <bdi>{{ i18n.textOf(item.variantDescription, item.variantDescriptionAr) }}</bdi>
+          </p>
+        }
+        <p class="soft">{{ t('order.quantity', { count: item.quantity }) }}</p>
+        @if (forEmployees() && item.restockedQuantity !== null) {
+          <p class="soft">{{ t('returns.restocked', { count: item.restockedQuantity }) }}</p>
+        }
+      </div>
+      <bdi>{{ i18n.formatPrice(item.value) }}</bdi>
+    </li>
+  }
+</ul>
+<p>
+  <span class="soft">{{ t('field.returnReason') }}:</span>&ngsp;
+  {{ t(reason()) }}
+</p>
+@if (shown.comment; as comment) {
+  <p class="long">
+    <bdi>{{ comment }}</bdi>
+  </p>
+}
+@if (shown.answer; as answer) {
+  <p class="long">
+    <span class="soft">{{ t('return.answer') }}</span>&ngsp;
+    <bdi>{{ answer }}</bdi>
+  </p>
+}
+@if (shown.refundedAmount > 0) {
+  <p>
+    <span class="soft">{{ t('return.refunded') }}</span>&ngsp;
+    <bdi class="name">{{ i18n.formatPrice(shown.refundedAmount) }}</bdi>
+  </p>
+}

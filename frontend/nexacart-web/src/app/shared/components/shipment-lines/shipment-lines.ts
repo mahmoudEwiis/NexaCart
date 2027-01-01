@@ -5,22 +5,8 @@ import { OrderShipment } from '../../../core/orders/order.models';
 /** Who brings an order, and how to ask them about it. */
 @Component({
   selector: 'app-shipment-lines',
-  template: `
-    <p>
-      <bdi>{{ shipment().carrierName }}</bdi>
-    </p>
-    @if (shipment().trackingNumber; as number) {
-      <p>
-        {{ t('order.trackingNumber') }}: <bdi>{{ number }}</bdi>
-      </p>
-    }
-  `,
-  styles: `
-    :host {
-      display: grid;
-      overflow-wrap: anywhere;
-    }
-  `,
+  templateUrl: './shipment-lines.html',
+  styleUrl: './shipment-lines.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShipmentLines {

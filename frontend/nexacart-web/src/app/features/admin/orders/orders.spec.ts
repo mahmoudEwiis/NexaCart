@@ -152,15 +152,6 @@ describe('orders of the store', () => {
     put.mockReset().mockReturnValue(of(shipped));
     patch.mockReset().mockReturnValue(of(shipped));
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
@@ -190,7 +181,7 @@ describe('orders of the store', () => {
     element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
   const field = (name: string) => controlOf<HTMLInputElement>(page, name);
   const errorOf = (name: string) => textOf(page.querySelector(`[id="${name}-error"]`));
-  const isOpen = () => page.querySelector('dialog[open]') !== null;
+  const isOpen = () => page.querySelector('.p-dialog') !== null;
   const buttons = () =>
     [...page.querySelectorAll('app-order-details > .buttons button')].map(textOf);
 
@@ -216,14 +207,14 @@ describe('orders of the store', () => {
     it('shows who ordered what', async () => {
       await open('/admin/orders');
 
-      const rows = [...page.querySelectorAll('.row')].map(textOf);
-      expect(rows[0]).toContain('Order 270101-048213');
-      expect(rows[0]).toContain('Sara Ali · Cairo');
+      const rows = [...page.querySelectorAll('.order')].map(textOf);
+      expect(rows[0]).toContain('270101-048213');
+      expect(rows[0]).toContain('Sara AliCairo');
       expect(rows[0]).toContain('Items: 2');
       expect(rows[0]).toContain('Being prepared');
-      expect(rows[0]).not.toContain('Paid');
+      expect(rows[0]).toContain('Not paid yet');
       expect(rows[1]).toContain('Paid');
-      expect(page.querySelector('.row a')?.getAttribute('href')).toBe('/admin/orders/31');
+      expect(page.querySelector('.order a')?.getAttribute('href')).toBe('/admin/orders/31');
     });
 
     it('is found by the filters in the address', async () => {
@@ -344,7 +335,7 @@ describe('orders of the store', () => {
       const keys = calls().map((call) => (call as unknown[])[2]);
       expect(keys[0]).toEqual(keys[1]);
       expect(isOpen()).toBe(false);
-      expect(textOf(page.querySelector('app-refund-result'))).toContain("didn't answer yet");
+      expect(shownToasts()[0]).toContain("didn't answer yet");
     });
 
     it('say when the provider refuses', async () => {
@@ -354,7 +345,7 @@ describe('orders of the store', () => {
       post.mockReturnValueOnce(of({ ...paid.refunds[0], status: 'Failed' }));
       await submit('app-refund-dialog form');
 
-      expect(textOf(page.querySelector('app-refund-result .bad'))).toContain('nothing was given');
+      expect(shownToasts()[0]).toContain('nothing was given');
     });
 
     it('need their own permission', async () => {
@@ -415,13 +406,13 @@ describe('orders of the store', () => {
     it('ships it with a carrier', async () => {
       await open('/admin/orders/31');
       await press('Ship the order');
-      await submit('dialog form');
+      await submit('app-order-dialog form');
       expect(errorOf('shipment.carrierName')).toBe('Fill in this field.');
       expect(patch).not.toHaveBeenCalled();
 
       fill('shipment.carrierName', ' Fast ');
       fill('note', ' ');
-      await submit('dialog form');
+      await submit('app-order-dialog form');
 
       expect(patch).toHaveBeenCalledExactlyOnceWith(['admin', 'orders', 31, 'status'], {
         status: 'Shipped',
@@ -439,11 +430,11 @@ describe('orders of the store', () => {
       await open('/admin/orders/31');
       await press('Cancel the order');
       expect(field('shipment.carrierName')).toBeNull();
-      await submit('dialog form');
+      await submit('app-order-dialog form');
       expect(errorOf('note')).toBe('Fill in this field.');
 
       fill('note', ' Out of reach ');
-      await submit('dialog form');
+      await submit('app-order-dialog form');
       expect(patch.mock.calls[0][1]).toEqual({
         status: 'Cancelled',
         note: 'Out of reach',
@@ -455,11 +446,11 @@ describe('orders of the store', () => {
     it('goes on after the reason was needed', async () => {
       await open('/admin/orders/31');
       await press('Cancel the order');
-      await submit('dialog form');
+      await submit('app-order-dialog form');
       details = { ...processing, nextStatuses: ['Confirmed'] };
       await press('Back');
       await press('Confirm the order');
-      await submit('dialog form');
+      await submit('app-order-dialog form');
 
       expect(patch.mock.calls[0][1]).toMatchObject({ status: 'Confirmed', note: null });
     });
@@ -469,9 +460,11 @@ describe('orders of the store', () => {
       await press('Ship the order');
       patch.mockReturnValue(throwError(() => new ApiError(409, 'order_changed')));
       fill('shipment.carrierName', 'Fast');
-      await submit('dialog form');
+      await submit('app-order-dialog form');
 
-      expect(textOf(page.querySelector('dialog .alert'))).toContain('Someone else changed');
+      expect(textOf(page.querySelector('.p-dialog [role="alert"]'))).toContain(
+        'Someone else changed',
+      );
       expect(isOpen()).toBe(true);
 
       details = {
@@ -493,7 +486,7 @@ describe('orders of the store', () => {
       expect(field('note')).toBeNull();
 
       fill('shipment.trackingNumber', 'F-2');
-      await submit('dialog form');
+      await submit('app-order-dialog form');
       expect(put).toHaveBeenCalledWith(['admin', 'orders', 31, 'shipment'], {
         shipment: { carrierName: 'Fast', trackingNumber: 'F-2' },
         version: 'v4',
@@ -506,7 +499,7 @@ describe('orders of the store', () => {
       expect(buttons()).toEqual(['Record the cash']);
       await press('Record the cash');
       expect(page.querySelectorAll('app-order-dialog :is(input, textarea)')).toHaveLength(0);
-      await submit('dialog form');
+      await submit('app-order-dialog form');
 
       expect(post).toHaveBeenLastCalledWith(['admin', 'orders', 31, 'cash-collection'], {
         version: 'v5',

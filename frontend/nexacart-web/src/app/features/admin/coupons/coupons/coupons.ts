@@ -1,16 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { Tag } from 'primeng/tag';
 import { CouponAdminService } from '../../../../core/coupons/coupon-admin.service';
 import { COUPON_STATES, CouponSummary } from '../../../../core/coupons/coupon.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { lastDayBefore } from '../../../../shared/forms/days';
+import { TableFooter } from '../../table-footer/table-footer';
 
 /** All coupons. The choices are in the address. */
 @Component({
@@ -19,18 +23,17 @@ import { lastDayBefore } from '../../../../shared/forms/days';
     ReactiveFormsModule,
     RouterLink,
     ButtonDirective,
+    EmptyState,
+    ListSkeleton,
     LoadError,
-    Pager,
     SelectField,
+    TableFooter,
+    TableModule,
+    Tag,
     TextField,
   ],
   templateUrl: './coupons.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../catalog/catalog-list.scss',
-    '../../inventory/inventory.scss',
-    '../../orders/order-rows/order-rows.scss',
-  ],
+  styleUrl: './coupons.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Coupons {
@@ -70,8 +73,10 @@ export class Coupons {
   constructor() {
     effect(() => {
       const { search = '', state = '' } = this.filter();
-      this.form.setValue({ search, state });
+      // Without an event, which would look like a new choice.
+      this.form.setValue({ search, state }, { emitEvent: false });
     });
+    this.form.controls.state.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.apply());
   }
 
   protected apply(): void {
@@ -109,5 +114,18 @@ export class Coupons {
     ]
       .filter(Boolean)
       .join(' · ');
+  }
+
+  protected stateKey({ state }: CouponSummary) {
+    return `coupon.state.${state}` as const;
+  }
+
+  protected severityOf({ state }: CouponSummary) {
+    return state === 'Active' ? 'success' : state === 'Scheduled' ? 'info' : 'secondary';
+  }
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(items: readonly CouponSummary[]): CouponSummary[] {
+    return items as CouponSummary[];
   }
 }

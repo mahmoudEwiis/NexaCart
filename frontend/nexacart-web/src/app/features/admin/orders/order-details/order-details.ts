@@ -5,19 +5,20 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Tag } from 'primeng/tag';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { AdminOrder, AdminPayment, Refund } from '../../../../core/orders/admin-order.models';
+import { AdminOrder, AdminPayment } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { addressOf, hasInvoice } from '../../../../core/orders/order.models';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { AddressLines } from '../../../../shared/components/address-lines/address-lines';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { OrderItems } from '../../../../shared/components/order-items/order-items';
 import { OrderStatusBadge } from '../../../../shared/components/order-status/order-status';
@@ -25,8 +26,19 @@ import { PriceBreakdown } from '../../../../shared/components/price-breakdown/pr
 import { ShipmentLines } from '../../../../shared/components/shipment-lines/shipment-lines';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { OrderAction, OrderDialog } from '../order-dialog/order-dialog';
-import { RefundResult } from '../refund-dialog/refund-result';
+import { OrderHistory } from '../order-history/order-history';
 import { RefundDialog } from '../refund-dialog/refund-dialog';
+
+const ICONS: Readonly<Record<OrderAction, string>> = {
+  Confirmed: 'pi-check',
+  Processing: 'pi-box',
+  Shipped: 'pi-truck',
+  Delivered: 'pi-home',
+  Cancelled: 'pi-times',
+  Returned: 'pi-undo',
+  Shipment: 'pi-pencil',
+  Cash: 'pi-wallet',
+};
 
 /** One order, with everything an employee can do to it. */
 @Component({
@@ -36,20 +48,18 @@ import { RefundDialog } from '../refund-dialog/refund-dialog';
     ButtonDirective,
     AddressLines,
     LoadError,
+    ListSkeleton,
     OrderDialog,
+    OrderHistory,
     OrderItems,
     OrderStatusBadge,
     PriceBreakdown,
     RefundDialog,
-    RefundResult,
     ShipmentLines,
+    Tag,
   ],
   templateUrl: './order-details.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../../../shared/styles/order.scss',
-    './order-details.scss',
-  ],
+  styleUrl: './order-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderDetails {
@@ -89,17 +99,13 @@ export class OrderDetails {
     ];
   });
 
-  /** What became of the refund that was just asked for. */
-  protected readonly refunded = linkedSignal<string, Refund | null>({
-    source: this.id,
-    computation: () => null,
-  });
+  protected iconOf(action: OrderAction): string {
+    return ICONS[action];
+  }
 
   protected async refund(payment: AdminPayment): Promise<void> {
-    this.refunded.set(null);
     const refund = await this.refundDialog().open(payment, payment.refundable);
     if (refund) {
-      this.refunded.set(refund);
       // The button that was pressed may be gone.
       this.heading()?.nativeElement.focus();
     }
@@ -108,7 +114,6 @@ export class OrderDetails {
   }
 
   protected async run(action: OrderAction, details: AdminOrder): Promise<void> {
-    this.refunded.set(null);
     const changed = await this.dialog().open(action, details);
     if (changed) {
       this.details.set(changed);

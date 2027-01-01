@@ -34,16 +34,6 @@ describe('settings', () => {
     localStorage.clear();
     put.mockReset();
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function (value?: string) {
-      this.returnValue = value ?? '';
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-
     const answers: Record<string, unknown> = {
       'admin/settings': settings,
       'admin/shipping-rates': rates,

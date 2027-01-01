@@ -11,6 +11,14 @@
   }
 }
 
+/* The name of an item, and its status. */
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+}
+
 /* Leads from an item back to its list. */
 .back {
   display: inline-flex;

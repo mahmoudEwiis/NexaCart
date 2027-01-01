@@ -1,30 +1,17 @@
-<dialog #dialog aria-labelledby="cancel-heading">
-  <form [formGroup]="form" (ngSubmit)="submission.submit()">
-    <h1 id="cancel-heading">{{ t('order.cancel.ask') }}</h1>
-    <p>{{ t('order.cancel.text') }}</p>
-    @if (submission.error(); as error) {
-      <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
-    }
-    <app-textarea-field
-      name="reason"
-      label="field.reason.optional"
-      hint="order.cancel.hint"
-      [required]="false"
-      [control]="form.controls.reason"
-    />
-    <div class="buttons">
-      <button pButton type="button" severity="secondary" autofocus (click)="dialog.close()">
-        {{ t('order.cancel.keep') }}
-      </button>
-      <button
-        pButton
-        type="submit"
-        severity="danger"
-        loadingIcon="pi pi-spin pi-spinner"
-        [loading]="submission.busy()"
-      >
-        {{ t('order.cancel') }}
-      </button>
-    </div>
-  </form>
-</dialog>
+<app-form-dialog
+  heading="order.cancel.ask"
+  action="order.cancel"
+  back="order.cancel.keep"
+  severity="danger"
+  [form]="form"
+  [submission]="submission"
+>
+  <p>{{ t('order.cancel.text') }}</p>
+  <app-textarea-field
+    name="reason"
+    label="field.reason.optional"
+    hint="order.cancel.hint"
+    [required]="false"
+    [control]="form.controls.reason"
+  />
+</app-form-dialog>

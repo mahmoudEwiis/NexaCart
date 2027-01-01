@@ -98,16 +98,6 @@ describe('cart', () => {
             : of(result);
       };
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function (value?: string) {
-      this.returnValue = value ?? '';
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),

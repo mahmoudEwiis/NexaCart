@@ -321,7 +321,7 @@ app-table-footer .p-paginator {
 }
 
 /* PrimeNG keeps a second column free, and always runs from left to right. */
-app-order-progress .p-timeline {
+.p-timeline {
   direction: inherit;
 
   .p-timeline-event-opposite {
@@ -335,6 +335,16 @@ app-order-progress .p-timeline {
   .p-timeline-event:not(:last-child) .p-timeline-event-content {
     padding-block-end: 1rem;
   }
+}
+
+/* A day runs from left to right in every language, but its field is joined to the button like the page runs. */
+[dir='rtl'] .p-datepicker .p-datepicker-input {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* Calendars run with the language, but PrimeNG doesn't turn their arrows. */
+[dir='rtl'] .p-datepicker-header svg {
+  transform: scaleX(-1);
 }
 
 /* Room for our button, which shows the password. */

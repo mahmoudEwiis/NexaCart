@@ -1,3 +1,38 @@
 @use '../../../../shared/styles/page';
 @use '../../../../shared/styles/order';
-@use '../../customers/customer-details/customer-details';
+
+dl {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+.badge.inactive {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.reason {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+h2:focus {
+  outline: none;
+}

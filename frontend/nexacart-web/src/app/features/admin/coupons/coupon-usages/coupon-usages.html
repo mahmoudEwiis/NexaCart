@@ -1,63 +1,77 @@
-<a class="link" [routerLink]="['/admin/coupons', id()]">{{ t('coupon.backToCoupon') }}</a>
-<h1 #heading tabindex="-1">
-  {{ t('coupon.usages') }}
-  @if (coupon.hasValue()) {
-    <bdi>{{ coupon.value().code }}</bdi>
-  }
-</h1>
+<div class="header">
+  <div>
+    <a class="back" [routerLink]="['/admin/coupons', id()]">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('coupon.backToCoupon') }}
+    </a>
+    <h1 #heading id="usages-heading" tabindex="-1">
+      {{ t('coupon.usages') }}
+      @if (coupon.hasValue()) {
+        <bdi>{{ coupon.value().code }}</bdi>
+      }
+    </h1>
+    <p class="soft" role="status">
+      @if (usages.hasValue()) {
+        {{ t('orders.count', { count: i18n.formatNumber(usages.value().totalCount) }) }}
+      }
+    </p>
+  </div>
+</div>
 
-@if (usages.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="usages.reload(); coupon.reload()" />
-} @else if (usages.hasValue()) {
-  <p class="soft" role="status">{{ t('orders.count', { count: usages.value().totalCount }) }}</p>
-  @if (usages.value().items.length > 0) {
-    <ul class="list">
-      @for (usage of usages.value().items; track usage.orderId) {
-        <li class="row order">
-          <div class="text">
-            <p>
+<div class="box">
+  @if (usages.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="usages.reload(); coupon.reload()" />
+  } @else if (!usages.hasValue()) {
+    <app-list-skeleton />
+  } @else if (usages.value().items.length > 0) {
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table">
+      <p-table
+        dataKey="orderId"
+        [value]="rowsOf(usages.value().items)"
+        [pt]="{ table: { 'aria-labelledby': 'usages-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('order.number') }}</th>
+            <th role="columnheader" scope="col">{{ t('orders.customer') }}</th>
+            <th role="columnheader" scope="col">{{ t('order.discount') }}</th>
+            <th role="columnheader" scope="col">{{ t('order.total') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-usage>
+          <tr role="row" class="row whole">
+            <th role="rowheader" scope="row">
               @if (canOpenOrders) {
-                <a class="name" [routerLink]="['/admin/orders', usage.orderId]">
-                  {{ t('order.number') }}&ngsp;
+                <a [routerLink]="['/admin/orders', usage.orderId]">
                   <bdi>{{ usage.orderNumber }}</bdi>
                 </a>
               } @else {
-                <span class="name">
-                  {{ t('order.number') }}&ngsp;
-                  <bdi>{{ usage.orderNumber }}</bdi>
-                </span>
+                <bdi class="name">{{ usage.orderNumber }}</bdi>
               }
-            </p>
-            <p>
+              <time class="soft line" [attr.datetime]="usage.usedAt">{{
+                i18n.formatDateTime(usage.usedAt)
+              }}</time>
+            </th>
+            <td role="cell" [attr.data-label]="t('orders.customer')">
               <bdi>{{ usage.customerName }}</bdi>
-            </p>
-            <p class="soft">
-              <time [attr.datetime]="usage.usedAt">{{ i18n.formatDateTime(usage.usedAt) }}</time>
-            </p>
-          </div>
-          <div class="end">
-            <p>
-              {{ t('order.total') }}&ngsp;
-              <bdi class="name">{{ i18n.formatPrice(usage.grandTotal) }}</bdi>
-            </p>
-            <p class="soft">
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('order.discount')">
               @if (usage.discountAmount > 0) {
-                {{ t('order.discount') }}&ngsp;
                 <bdi>{{ i18n.formatPrice(usage.discountAmount) }}</bdi>
               } @else {
                 {{ t('coupon.type.FreeShipping') }}
               }
-            </p>
-          </div>
-        </li>
-      }
-    </ul>
-    <app-pager
-      [page]="usages.value().page"
-      [totalPages]="usages.value().totalPages"
-      (moved)="heading.focus()"
-    />
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('order.total')">
+              <bdi class="name">{{ i18n.formatPrice(usage.grandTotal) }}</bdi>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <app-table-footer [list]="usages.value()" (moved)="heading.focus()" />
   } @else {
-    <p>{{ t('coupon.noUsages') }}</p>
+    <app-empty-state icon="pi-ticket" text="coupon.noUsages" />
   }
-}
+</div>

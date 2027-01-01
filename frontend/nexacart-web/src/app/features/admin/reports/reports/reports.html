@@ -18,13 +18,8 @@
 
   @if (type !== 'inventory') {
     <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-      <app-text-field
-        name="from"
-        type="date"
-        label="inventory.from"
-        [control]="form.controls.from"
-      />
-      <app-text-field name="to" type="date" label="inventory.to" [control]="form.controls.to" />
+      <app-date-field name="from" label="inventory.from" [control]="form.controls.from" />
+      <app-date-field name="to" label="inventory.to" [control]="form.controls.to" />
       <div class="buttons">
         <button pButton type="submit">{{ t('reports.show') }}</button>
       </div>

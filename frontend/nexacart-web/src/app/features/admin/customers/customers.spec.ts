@@ -114,7 +114,7 @@ describe('customers of the store', () => {
   const field = (name: string) => controlOf<HTMLInputElement>(page, name);
   const isOpen = () => page.querySelector('.p-dialog') !== null;
   const buttons = () =>
-    [...page.querySelectorAll('app-customer-details > .buttons button')].map(textOf);
+    [...page.querySelectorAll('app-customer-details > .header button')].map(textOf);
 
   function fill(name: string, value: string): void {
     const element = field(name)!;
@@ -140,9 +140,9 @@ describe('customers of the store', () => {
 
       const rows = [...page.querySelectorAll('.row')].map(textOf);
       expect(rows[0]).toContain('Sara Ali');
-      expect(rows[0]).toContain('sara@example.com · 01012345678');
+      expect(rows[0]).toContain('sara@example.com01012345678');
       expect(rows[0]).toContain('Active');
-      expect(rows[0]).toContain('Orders: 3');
+      expect(rows[0]).toContain('3 Active');
       expect(rows[1]).toContain('Deactivated');
       expect(page.querySelector('.row a')?.getAttribute('href')).toBe('/admin/customers/7');
     });
@@ -190,7 +190,7 @@ describe('customers of the store', () => {
       expect(text).toContain('Language of emailsArabic');
       expect(text).toContain('Cancelled orders1');
       expect(get).toHaveBeenCalledWith(['admin', 'orders'], { customerId: 7, page: 2 });
-      expect(page.querySelector('.row a')?.getAttribute('href')).toBe('/admin/orders/31');
+      expect(page.querySelector('.order a')?.getAttribute('href')).toBe('/admin/orders/31');
     });
 
     it('deactivates an account with a reason', async () => {
@@ -253,7 +253,7 @@ describe('customers of the store', () => {
       await open('/admin/customers/7');
 
       expect(buttons()).toEqual([]);
-      expect(page.querySelector('app-order-rows')).toBeNull();
+      expect(page.querySelector('app-order-table')).toBeNull();
       expect(get).not.toHaveBeenCalledWith(['admin', 'orders'], expect.anything());
     });
   });

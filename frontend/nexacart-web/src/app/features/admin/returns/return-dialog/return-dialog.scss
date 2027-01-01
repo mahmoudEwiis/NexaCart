@@ -1,0 +1,37 @@
+/* Takes no room on the page. */
+:host {
+  position: absolute;
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.875rem;
+  border-block-end: 1px solid var(--line);
+
+  p {
+    display: grid;
+    flex: 1 1 9rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

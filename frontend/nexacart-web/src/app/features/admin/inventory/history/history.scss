@@ -1,6 +1,7 @@
 @use '../../../../shared/styles/page';
 @use '../../admin-page';
 @use '../../admin-table';
+@use '../../admin-filters';
 
 .only {
   overflow-wrap: anywhere;
@@ -11,22 +12,10 @@
   margin-inline-start: 0.25rem;
 }
 
-/* Below the text before it. */
-.line {
-  display: block;
-}
-
 strong {
   color: var(--success);
 
   &.less {
     color: var(--danger);
-  }
-}
-
-@container (width < 52rem) {
-  /* Nothing stands beside the name here. */
-  .change > th {
-    flex-basis: 100%;
   }
 }

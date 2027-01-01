@@ -1,68 +1,98 @@
-<h1 #heading tabindex="-1">{{ t('admin.returns') }}</h1>
-
-<search>
-  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-    <app-text-field
-      name="search"
-      label="orders.search"
-      [required]="false"
-      [control]="form.controls.search"
-    />
-    <app-select-field
-      name="status"
-      label="product.status"
-      [required]="false"
-      [options]="statusOptions()"
-      [control]="form.controls.status"
-    />
-    <div class="buttons">
-      <button pButton type="submit">{{ t('product.find') }}</button>
-      @if (filtered()) {
-        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+<div class="header">
+  <div>
+    <h1 #heading id="returns-heading" tabindex="-1">{{ t('admin.returns') }}</h1>
+    <p class="soft" role="status">
+      @if (returns.hasValue()) {
+        {{ t('returns.count', { count: i18n.formatNumber(returns.value().totalCount) }) }}
       }
-    </div>
-  </form>
-</search>
+    </p>
+  </div>
+</div>
 
-@if (returns.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="returns.reload()" />
-} @else if (returns.hasValue()) {
-  <p class="soft" role="status">{{ t('returns.count', { count: returns.value().totalCount }) }}</p>
-  @if (returns.value().items.length > 0) {
-    <ul class="list">
-      @for (row of returns.value().items; track row.return.id) {
-        <li class="row order">
-          <div class="text">
-            <p>
-              <a class="name" [routerLink]="[row.return.id]">
-                {{ t('order.number') }}&ngsp;
+<div class="box">
+  <search>
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-text-field
+        class="search"
+        name="search"
+        label="orders.search"
+        icon="pi-search"
+        [labelHidden]="true"
+        [required]="false"
+        [control]="form.controls.search"
+      />
+      <app-select-field
+        name="status"
+        label="product.status"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="statusOptions()"
+        [control]="form.controls.status"
+      />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('product.find') }}</button>
+        @if (filtered()) {
+          <a pButton severity="secondary" routerLink=".">
+            <i class="pi pi-filter-slash" aria-hidden="true"></i>
+            {{ t('product.clear') }}
+          </a>
+        }
+      </div>
+    </form>
+  </search>
+
+  @if (returns.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="returns.reload()" />
+  } @else if (!returns.hasValue()) {
+    <app-list-skeleton />
+  } @else if (returns.value().items.length > 0) {
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table">
+      <p-table
+        dataKey="return.id"
+        [value]="rowsOf(returns.value().items)"
+        [pt]="{ table: { 'aria-labelledby': 'returns-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('order.number') }}</th>
+            <th role="columnheader" scope="col">{{ t('orders.customer') }}</th>
+            <th role="columnheader" scope="col">{{ t('field.returnReason') }}</th>
+            <th role="columnheader" scope="col">{{ t('returns.value') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr role="row" class="row whole">
+            <th role="rowheader" scope="row">
+              <a [routerLink]="[row.return.id]">
                 <bdi>{{ row.return.orderNumber }}</bdi>
               </a>
-            </p>
-            <p>
-              <bdi>{{ row.customer.fullName }}</bdi>
-              <span aria-hidden="true"> · </span>
-              {{ t(`return.reason.${row.return.reason}`) }}
-            </p>
-            <p class="soft">
-              <time [attr.datetime]="row.return.createdAt">{{
+              <time class="soft line" [attr.datetime]="row.return.createdAt">{{
                 i18n.formatDateTime(row.return.createdAt)
               }}</time>
-            </p>
-          </div>
-          <div class="end">
-            <app-return-status [status]="row.return.status" />
-            <bdi class="name">{{ i18n.formatPrice(row.return.itemsValue) }}</bdi>
-          </div>
-        </li>
-      }
-    </ul>
-    <app-pager
-      [page]="returns.value().page"
-      [totalPages]="returns.value().totalPages"
-      (moved)="heading.focus()"
-    />
+            </th>
+            <td role="cell" [attr.data-label]="t('orders.customer')">
+              <bdi>{{ row.customer.fullName }}</bdi>
+            </td>
+            <td role="cell" [attr.data-label]="t('field.returnReason')">
+              {{ t(reasonKey(row)) }}
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('returns.value')">
+              <bdi>{{ i18n.formatPrice(row.return.itemsValue) }}</bdi>
+            </td>
+            <td role="cell" [attr.data-label]="t('product.status')">
+              <app-return-status [status]="row.return.status" />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <app-table-footer [list]="returns.value()" (moved)="heading.focus()" />
   } @else {
-    <p>{{ t(filtered() ? 'returns.none' : 'returns.empty') }}</p>
+    <app-empty-state
+      [icon]="filtered() ? 'pi-search' : 'pi-undo'"
+      [text]="filtered() ? 'returns.none' : 'returns.empty'"
+    />
   }
-}
+</div>

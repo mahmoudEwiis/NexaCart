@@ -11,6 +11,7 @@ import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-int
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom, forkJoin, of } from 'rxjs';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { CategoryAdminService } from '../../../../core/catalog/category-admin.service';
@@ -23,10 +24,12 @@ import {
   DiscountType,
 } from '../../../../core/coupons/coupon.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { CheckboxField } from '../../../../shared/components/checkbox-field/checkbox-field';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { DateField } from '../../../../shared/components/date-field/date-field';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
+import { SwitchField } from '../../../../shared/components/switch-field/switch-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { dayOf, lastDayBefore, startOf } from '../../../../shared/forms/days';
 import { asFieldError, formSubmission } from '../../../../shared/forms/form-submission';
@@ -54,15 +57,18 @@ const textOf = (value: number | null): string => String(value ?? '');
     RouterLink,
     ButtonDirective,
     CategoryPicker,
-    CheckboxField,
     ConfirmDialog,
+    DateField,
+    ListSkeleton,
     LoadError,
+    Message,
     ProductPicker,
     SelectField,
+    SwitchField,
     TextField,
   ],
   templateUrl: './coupon-editor.html',
-  styleUrls: ['../../../../shared/styles/page.scss', './coupon-editor.scss'],
+  styleUrl: './coupon-editor.scss',
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

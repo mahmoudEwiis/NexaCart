@@ -9,6 +9,7 @@ import { Permission } from '../../../core/auth/models/auth.models';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Report } from '../../../core/insights/report.models';
+import { controlOf } from '../../../testing/controls';
 import { loginAs, productManager } from '../../../testing/users';
 
 const sales: Report = {
@@ -95,7 +96,7 @@ describe('reports', () => {
       ['from', from],
       ['to', to],
     ]) {
-      const input = page.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+      const input = controlOf(page, name)!;
       input.value = value;
       input.dispatchEvent(new Event('input'));
     }
@@ -116,7 +117,7 @@ describe('reports', () => {
     expect(textOf(page.querySelector('.header [role="status"]'))).toBe(
       '1 Jan 2027 to 30 Jan 2027 · Rows: 30',
     );
-    expect(page.querySelector<HTMLInputElement>('input[name="from"]')?.value).toBe('2027-01-01');
+    expect(controlOf(page, 'from')?.value).toBe('2027-01-01');
   });
 
   it('offers only the reports that the employee may see', async () => {

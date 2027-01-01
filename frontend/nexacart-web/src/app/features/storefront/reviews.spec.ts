@@ -80,13 +80,6 @@ describe('reviews', () => {
   beforeEach(async () => {
     localStorage.clear();
     calls = [];
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
     HTMLElement.prototype.scrollIntoView = vi.fn();
     answers = {
       'POST auth/login': loginAs(customer),
@@ -302,7 +295,7 @@ describe('reviews', () => {
       answers[ALL] = list([{ ...written, comment: 'Other words', version: 'v2' }]);
       await press('Show in the store');
 
-      expect(textOf('.alert')).toContain('Read it again before you decide.');
+      expect(shownToasts()[0]).toContain('Read it again before you decide.');
       expect(textOf('.review')).toContain('Other words');
     });
   });

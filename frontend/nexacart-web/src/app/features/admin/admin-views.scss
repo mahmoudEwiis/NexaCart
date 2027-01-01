@@ -1,0 +1,29 @@
+/* Two lists that share a page. */
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  padding: 0.25rem;
+  border-radius: 0.875rem;
+  background: #e6e9f0;
+
+  a {
+    display: grid;
+    align-content: center;
+    min-block-size: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: 0.6875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    &:hover {
+      color: var(--brand-strong);
+    }
+
+    &[aria-current] {
+      background: var(--surface);
+      color: var(--brand-strong);
+      box-shadow: 0 1px 3px rgb(16 19 26 / 0.16);
+    }
+  }
+}

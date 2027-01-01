@@ -1,0 +1,13 @@
+:host {
+  display: grid;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+
+.recipient {
+  font-weight: 600;
+}
+
+.soft {
+  color: var(--ink-soft);
+}

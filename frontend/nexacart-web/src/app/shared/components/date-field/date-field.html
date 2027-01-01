@@ -1,0 +1,29 @@
+<label [attr.for]="name()" [class.cdk-visually-hidden]="labelHidden()">{{ caption() }}</label>
+<!-- Only at the end of the page does PrimeNG find the right place for right-to-left calendars. -->
+<p-datepicker
+  #picker
+  appendTo="body"
+  dateFormat="dd/mm/yy"
+  icon="pi pi-calendar"
+  [fluid]="true"
+  [inputId]="name()"
+  [name]="name()"
+  [placeholder]="t('date.placeholder')"
+  [showIcon]="true"
+  [showOnFocus]="false"
+  [iconAriaLabel]="t('date.open', { field: caption() })"
+  [required]="required()"
+  [invalid]="error() !== null"
+  [pt]="attributes()"
+  [ngModel]="date()"
+  (ngModelChange)="choose($event)"
+  (onBlur)="leave(picker.overlayVisible)"
+/>
+@if (hint(); as text) {
+  <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
+}
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ t(text) }}
+  </p>
+}

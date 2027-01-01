@@ -1,14 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ButtonDirective } from 'primeng/button';
+import { NonNullableFormBuilder } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import {
@@ -18,6 +16,7 @@ import {
 } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { NOTE_MAX_LENGTH, OrderStatus } from '../../../../core/orders/order.models';
+import { FormDialog } from '../../../../shared/components/form-dialog/form-dialog';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TextareaField } from '../../../../shared/components/textarea-field/textarea-field';
 import { formSubmission } from '../../../../shared/forms/form-submission';
@@ -29,77 +28,16 @@ export type OrderAction = Exclude<OrderStatus, 'Pending'> | 'Shipment' | 'Cash';
 /** Asks what an action needs to know, and does it. */
 @Component({
   selector: 'app-order-dialog',
-  imports: [ReactiveFormsModule, ButtonDirective, TextField, TextareaField],
-  template: `
-    <dialog #dialog aria-labelledby="order-dialog-heading">
-      <form [formGroup]="form" (ngSubmit)="submission.submit()">
-        <h1 id="order-dialog-heading">{{ t(heading()) }}</h1>
-        @if (details(); as details) {
-          <p>
-            {{ t('order.number') }}&ngsp; <bdi>{{ details.order.number }}</bdi> ·
-            <bdi>{{ i18n.formatPrice(details.order.grandTotal) }}</bdi>
-          </p>
-        }
-        <p>{{ t(explanation()) }}</p>
-        @if (submission.error(); as error) {
-          <p class="alert" role="alert">{{ t(error) }}</p>
-        }
-        @if (shipping()) {
-          <app-text-field
-            name="shipment.carrierName"
-            label="field.carrier"
-            hint="field.carrier.hint"
-            [control]="form.controls.shipment.controls.carrierName"
-          />
-          <app-text-field
-            name="shipment.trackingNumber"
-            type="code"
-            label="field.trackingNumber"
-            [required]="false"
-            [control]="form.controls.shipment.controls.trackingNumber"
-          />
-        }
-        @if (reasonNeeded()) {
-          <app-textarea-field
-            name="note"
-            label="field.reason"
-            hint="field.note.hint"
-            [control]="form.controls.note"
-          />
-        } @else if (notable()) {
-          <app-textarea-field
-            name="note"
-            label="field.note"
-            hint="field.note.hint"
-            [required]="false"
-            [control]="form.controls.note"
-          />
-        }
-        <div class="buttons">
-          <button pButton type="button" severity="secondary" (click)="dialog.close()">
-            {{ t('orders.back') }}
-          </button>
-          <button
-            pButton
-            type="submit"
-            [severity]="reasonNeeded() ? 'danger' : 'primary'"
-            loadingIcon="pi pi-spin pi-spinner"
-            [loading]="submission.busy()"
-          >
-            {{ t(heading()) }}
-          </button>
-        </div>
-      </form>
-    </dialog>
-  `,
-  styleUrl: '../../../../shared/styles/dialog.scss',
+  imports: [FormDialog, TextField, TextareaField],
+  templateUrl: './order-dialog.html',
+  styleUrl: './order-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderDialog {
   private readonly service = inject(AdminOrderService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly dialog = viewChild.required(FormDialog);
 
   protected readonly details = signal<AdminOrder | null>(null);
   private readonly action = signal<OrderAction>('Confirmed');
@@ -124,11 +62,11 @@ export class OrderDialog {
 
   protected readonly submission = formSubmission(this.form, async () => {
     this.saved = await firstValueFrom(this.send(this.details()!));
-    this.dialog().nativeElement.close();
+    this.dialog().close();
   });
 
   /** Resolves to the changed order, or to null when nothing was changed. */
-  open(action: OrderAction, details: AdminOrder): Promise<AdminOrder | null> {
+  async open(action: OrderAction, details: AdminOrder): Promise<AdminOrder | null> {
     this.action.set(action);
     this.details.set(details);
     this.saved = null;
@@ -155,11 +93,8 @@ export class OrderDialog {
     );
     note.updateValueAndValidity();
 
-    const dialog = this.dialog().nativeElement;
-    dialog.showModal();
-    return new Promise((resolve) =>
-      dialog.addEventListener('close', () => resolve(this.saved), { once: true }),
-    );
+    await this.dialog().open();
+    return this.saved;
   }
 
   private send({ order: { id }, version }: AdminOrder) {

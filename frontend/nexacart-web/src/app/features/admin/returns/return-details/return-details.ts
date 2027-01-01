@@ -5,30 +5,36 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { AdminPayment, Refund } from '../../../../core/orders/admin-order.models';
+import { AdminPayment } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { AdminReturnService } from '../../../../core/orders/admin-return.service';
 import { AdminReturn, ReturnRequest } from '../../../../core/orders/return.models';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { ReturnLines } from '../../../../shared/components/return-lines/return-lines';
 import { ReturnStatusBadge } from '../../../../shared/components/return-status/return-status';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { RefundDialog } from '../../orders/refund-dialog/refund-dialog';
-import { RefundResult } from '../../orders/refund-dialog/refund-result';
 import { ReturnAction, ReturnDialog } from '../return-dialog/return-dialog';
 
 const ACTIONS: Partial<Readonly<Record<ReturnRequest['status'], readonly ReturnAction[]>>> = {
   Requested: ['approve', 'reject'],
   Approved: ['receive', 'reject'],
+};
+
+const ICONS: Readonly<Record<ReturnAction, string>> = {
+  approve: 'pi-check',
+  reject: 'pi-times',
+  receive: 'pi-box',
 };
 
 /** One return, with everything an employee can do to it. */
@@ -37,9 +43,10 @@ const ACTIONS: Partial<Readonly<Record<ReturnRequest['status'], readonly ReturnA
   imports: [
     RouterLink,
     ButtonDirective,
+    ListSkeleton,
     LoadError,
+    Message,
     RefundDialog,
-    RefundResult,
     ReturnDialog,
     ReturnLines,
     ReturnStatusBadge,
@@ -103,13 +110,11 @@ export class ReturnDetails {
       : undefined,
   );
 
-  protected readonly refunded = linkedSignal<string, Refund | null>({
-    source: this.id,
-    computation: () => null,
-  });
+  protected iconOf(action: ReturnAction): string {
+    return ICONS[action];
+  }
 
   protected async run(action: ReturnAction, details: AdminReturn): Promise<void> {
-    this.refunded.set(null);
     const changed = await this.dialog().open(action, details);
     if (changed) {
       this.details.set(changed);
@@ -123,11 +128,9 @@ export class ReturnDetails {
   }
 
   protected async refund(payment: AdminPayment, request: ReturnRequest): Promise<void> {
-    this.refunded.set(null);
     const amount = Math.min(this.owed(), payment.refundable);
     const refund = await this.refundDialog().open(payment, amount, request.id);
     if (refund) {
-      this.refunded.set(refund);
       this.heading()?.nativeElement.focus();
     }
     // Without an answer, the refund may have been made.

@@ -1,32 +1,7 @@
 @use '../../../../shared/styles/page';
 @use '../../admin-page';
+@use '../../admin-columns';
 
-/* The smaller blocks stand beside the others, where there is room for them. */
 form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 1rem;
   max-inline-size: none;
-}
-
-.main,
-.side {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  min-inline-size: 0;
-}
-
-.main {
-  flex: 999 1 34rem;
-  max-inline-size: 100%;
-}
-
-.side {
-  flex: 1 1 19rem;
-}
-
-.side .buttons > * {
-  flex: 1;
 }

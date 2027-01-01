@@ -451,24 +451,13 @@ describe('checkout and orders', () => {
   });
 
   describe('after ordering', () => {
-    beforeEach(() => {
-      // The test browser has no modal dialogs.
-      HTMLDialogElement.prototype.showModal = function () {
-        this.open = true;
-      };
-      HTMLDialogElement.prototype.close = function () {
-        this.open = false;
-        this.dispatchEvent(new Event('close'));
-      };
-    });
-
     async function cancel(reason: string): Promise<void> {
       await press('Cancel the order');
       const field = main().querySelector<HTMLTextAreaElement>('textarea[name="reason"]')!;
       field.value = reason;
       field.dispatchEvent(new Event('input'));
       main()
-        .querySelector('dialog form')!
+        .querySelector('app-cancel-dialog form')!
         .dispatchEvent(new Event('submit', { cancelable: true }));
       await settle();
     }
@@ -491,7 +480,7 @@ describe('checkout and orders', () => {
       await open('/account/orders/40');
       await cancel('');
       expect(placed()).toEqual(['POST orders/40/cancel {"reason":null}']);
-      expect(text('dialog p-message')).toContain('already preparing');
+      expect(text('.p-dialog p-message')).toContain('already preparing');
 
       answers['GET orders/40'] = { ...order, status: 'Processing', canCancel: false };
       await press('Keep it');

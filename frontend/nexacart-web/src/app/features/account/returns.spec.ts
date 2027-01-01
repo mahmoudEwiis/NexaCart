@@ -11,7 +11,7 @@ import { I18nService } from '../../core/i18n/services/i18n.service';
 import { Order, OrderItem } from '../../core/orders/order.models';
 import { AdminReturn, ReturnRequest } from '../../core/orders/return.models';
 import { customer, loginAs, productManager } from '../../testing/users';
-import { answerQuestion, controlOf } from '../../testing/controls';
+import { answerQuestion, controlOf, shownToasts } from '../../testing/controls';
 
 const shirt: OrderItem = {
   id: 1,
@@ -100,13 +100,6 @@ describe('returns', () => {
   beforeEach(async () => {
     localStorage.clear();
     calls = [];
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
     const answer = (call: string, body?: unknown) => {
       calls.push(body ? `${call} ${JSON.stringify(body)}` : call);
       const result = answers[call];
@@ -328,7 +321,7 @@ describe('returns', () => {
     it('are found by their status', async () => {
       answers['GET admin/returns?status=Approved&page=1'] = list();
       await open('/admin/returns');
-      expect(textOf('.row')).toContain('Sara Ali · Not what I ordered');
+      expect(textOf('.row')).toContain('Sara Ali Not what I ordered EGP 190');
       expect(page.querySelector('.row a')?.getAttribute('href')).toBe('/admin/returns/6');
 
       choose('status', 2);
@@ -342,8 +335,7 @@ describe('returns', () => {
       await press('Reject the return');
       await submit('app-return-dialog form');
       expect(textOf('[id="answer-error"]')).toBe('Fill in this field.');
-      page.querySelector('dialog')!.close();
-      await settle();
+      await press('Back');
 
       await press('Approve the return');
       answers['POST admin/returns/6/approve'] = {
@@ -362,8 +354,9 @@ describe('returns', () => {
       answers['POST admin/returns/6/receive'] = received;
       await open('/admin/returns/6');
       await press('Receive the items');
-      expect(field('restock.61').selectedIndex).toBe(2);
-      choose('restock.61', 1);
+      const pieces = field('restock.61') as unknown as HTMLInputElement;
+      expect(pieces.value).toBe('2');
+      pieces.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
       await submit('app-return-dialog form');
 
       expect(posts()).toEqual([
@@ -390,7 +383,7 @@ describe('returns', () => {
       expect(posts()).toEqual([
         'POST admin/payments/9/refunds {"amount":150,"reason":"Return","returnRequestId":6}',
       ]);
-      expect(textOf('app-refund-result')).toBe('The refund is done.');
+      expect(shownToasts()).toEqual(['The refund is done.']);
       expect(textOf('.buttons')).not.toContain('Give money back');
     });
 

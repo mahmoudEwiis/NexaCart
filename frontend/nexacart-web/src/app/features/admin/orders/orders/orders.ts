@@ -1,17 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ORDER_STATUSES } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
+import { DateField } from '../../../../shared/components/date-field/date-field';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
-import { OrderRows } from '../order-rows/order-rows';
 import { startOf, toPeriod } from '../../../../shared/forms/days';
+import { OrderTable } from '../order-table/order-table';
+import { TableFooter } from '../../table-footer/table-footer';
 
 /** The lists in which something is still to do with the money. */
 const VIEWS = ['cash', 'refund'] as const;
@@ -23,18 +26,17 @@ const VIEWS = ['cash', 'refund'] as const;
     ReactiveFormsModule,
     RouterLink,
     ButtonDirective,
+    DateField,
+    EmptyState,
+    ListSkeleton,
     LoadError,
-    OrderRows,
-    Pager,
+    OrderTable,
     SelectField,
+    TableFooter,
     TextField,
   ],
   templateUrl: './orders.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../catalog/catalog-list.scss',
-    '../../inventory/inventory.scss',
-  ],
+  styleUrl: './orders.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminOrders {
@@ -99,11 +101,24 @@ export class AdminOrders {
       }),
   });
 
+  /** What the page says when there are no orders. */
+  protected readonly emptyText = computed(() => {
+    if (this.filtered()) {
+      return 'orders.noMatches';
+    }
+    const view = this.shownView();
+    return view
+      ? ({ cash: 'orders.noCashDue', refund: 'orders.noRefundDue' } as const)[view]
+      : 'orders.none';
+  });
+
   constructor() {
     effect(() => {
       const { search = '', status = '', from = '', to = '' } = this.filter();
-      this.form.setValue({ search, status, from, to });
+      // Without an event, which would look like a new choice.
+      this.form.setValue({ search, status, from, to }, { emitEvent: false });
     });
+    this.form.controls.status.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.apply());
   }
 
   protected apply(): void {

@@ -1,155 +1,171 @@
-<h1>{{ t(id() ? 'coupon.edit' : 'coupon.add') }}</h1>
+<div class="header">
+  <div>
+    <a class="back" routerLink="/admin/coupons">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('admin.coupons') }}
+    </a>
+    <h1>{{ t(id() ? 'coupon.edit' : 'coupon.add') }}</h1>
+    @if (coupon(); as saved) {
+      <p class="soft">{{ t('coupon.used', { count: i18n.formatNumber(saved.usedCount) }) }}</p>
+    }
+  </div>
+  @if (coupon(); as saved) {
+    <a pButton severity="secondary" [routerLink]="['/admin/coupons', saved.id, 'usages']">
+      <i class="pi pi-receipt" aria-hidden="true"></i>
+      {{ t('coupon.showUsages') }}
+    </a>
+  }
+</div>
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
-} @else if (data.hasValue()) {
-  @if (coupon(); as saved) {
-    <p>
-      {{ t('coupon.used', { count: saved.usedCount }) }}
-      <span aria-hidden="true"> · </span>
-      <a [routerLink]="['/admin/coupons', saved.id, 'usages']">{{ t('coupon.showUsages') }}</a>
-    </p>
-  }
-  <form [formGroup]="form" (ngSubmit)="submission.submit()">
-    <section>
-      <h2>{{ t('order.discount') }}</h2>
-      <app-text-field
-        name="code"
-        type="code"
-        label="coupon.code"
-        hint="coupon.code.hint"
-        [control]="form.controls.code"
-      />
-      <app-select-field
-        name="discountType"
-        label="coupon.type"
-        [options]="typeOptions()"
-        [control]="form.controls.discountType"
-      />
-      @if (type() !== 'FreeShipping') {
+} @else if (!data.hasValue()) {
+  <app-list-skeleton />
+} @else {
+  <form class="columns" [formGroup]="form" (ngSubmit)="submission.submit()">
+    <div class="main">
+      <section class="box">
+        <h2>{{ t('order.discount') }}</h2>
+        <app-text-field
+          name="code"
+          type="code"
+          label="coupon.code"
+          hint="coupon.code.hint"
+          [control]="form.controls.code"
+        />
+        <app-select-field
+          name="discountType"
+          label="coupon.type"
+          [options]="typeOptions()"
+          [control]="form.controls.discountType"
+        />
+        @if (type() !== 'FreeShipping') {
+          <div class="pair">
+            <app-text-field
+              name="discountValue"
+              type="decimal"
+              [label]="type() === 'Percentage' ? 'coupon.percent' : 'coupon.amount'"
+              [control]="form.controls.discountValue"
+            />
+            @if (type() === 'Percentage') {
+              <app-text-field
+                name="maximumDiscountAmount"
+                type="decimal"
+                label="coupon.maximum"
+                hint="coupon.optional"
+                [required]="false"
+                [control]="form.controls.maximumDiscountAmount"
+              />
+            }
+          </div>
+        }
+      </section>
+
+      <section class="box">
+        <h2>{{ t('coupon.conditions') }}</h2>
+        <app-text-field
+          name="minimumOrderAmount"
+          type="decimal"
+          label="coupon.minimum"
+          hint="coupon.minimum.hint"
+          [required]="false"
+          [control]="form.controls.minimumOrderAmount"
+        />
+        <div class="pair">
+          <app-date-field
+            name="startsAt"
+            label="coupon.startsAt"
+            hint="coupon.startsAt.hint"
+            [required]="false"
+            [control]="form.controls.startsAt"
+          />
+          <app-date-field
+            name="endsAt"
+            label="coupon.endsAt"
+            hint="coupon.endsAt.hint"
+            [required]="false"
+            [control]="form.controls.endsAt"
+          />
+        </div>
         <div class="pair">
           <app-text-field
-            name="discountValue"
-            type="decimal"
-            [label]="type() === 'Percentage' ? 'coupon.percent' : 'coupon.amount'"
-            [control]="form.controls.discountValue"
+            name="totalUsageLimit"
+            type="digits"
+            label="coupon.totalLimit"
+            hint="coupon.optional"
+            [required]="false"
+            [control]="form.controls.totalUsageLimit"
           />
-          @if (type() === 'Percentage') {
-            <app-text-field
-              name="maximumDiscountAmount"
-              type="decimal"
-              label="coupon.maximum"
-              hint="coupon.optional"
-              [required]="false"
-              [control]="form.controls.maximumDiscountAmount"
-            />
-          }
+          <app-text-field
+            name="perCustomerUsageLimit"
+            type="digits"
+            label="coupon.customerLimit"
+            hint="coupon.optional"
+            [required]="false"
+            [control]="form.controls.perCustomerUsageLimit"
+          />
         </div>
-      }
-    </section>
+      </section>
+    </div>
 
-    <section>
-      <h2>{{ t('coupon.conditions') }}</h2>
-      <app-text-field
-        name="minimumOrderAmount"
-        type="decimal"
-        label="coupon.minimum"
-        hint="coupon.minimum.hint"
-        [required]="false"
-        [control]="form.controls.minimumOrderAmount"
-      />
-      <div class="pair">
-        <app-text-field
-          name="startsAt"
-          type="date"
-          label="coupon.startsAt"
-          hint="coupon.startsAt.hint"
-          [required]="false"
-          [control]="form.controls.startsAt"
-        />
-        <app-text-field
-          name="endsAt"
-          type="date"
-          label="coupon.endsAt"
-          hint="coupon.endsAt.hint"
-          [required]="false"
-          [control]="form.controls.endsAt"
-        />
-      </div>
-      <div class="pair">
-        <app-text-field
-          name="totalUsageLimit"
-          type="digits"
-          label="coupon.totalLimit"
-          hint="coupon.optional"
-          [required]="false"
-          [control]="form.controls.totalUsageLimit"
-        />
-        <app-text-field
-          name="perCustomerUsageLimit"
-          type="digits"
-          label="coupon.customerLimit"
-          hint="coupon.optional"
-          [required]="false"
-          [control]="form.controls.perCustomerUsageLimit"
-        />
-      </div>
-    </section>
+    <div class="side">
+      <section class="box">
+        <h2>{{ t('coupon.restriction') }}</h2>
+        <p class="soft">{{ t('coupon.restriction.hint') }}</p>
+        @if (canChoose) {
+          <app-product-picker
+            name="productIds"
+            label="coupon.products"
+            [required]="false"
+            [control]="form.controls.productIds"
+          />
+          <app-category-picker
+            name="categoryIds"
+            label="admin.categories"
+            [required]="false"
+            [categories]="data.value().categories"
+            [control]="form.controls.categoryIds"
+          />
+        } @else {
+          <ul>
+            @for (product of coupon()?.products; track product.id) {
+              <li>
+                <bdi>{{ i18n.nameOf(product) }}</bdi>
+              </li>
+            }
+            @for (category of coupon()?.categories; track category.id) {
+              <li>
+                <bdi>{{ i18n.nameOf(category) }}</bdi>
+              </li>
+            }
+          </ul>
+          <p class="soft">{{ t('coupon.restriction.noAccess') }}</p>
+        }
+      </section>
 
-    <section>
-      <h2>{{ t('coupon.restriction') }}</h2>
-      <p class="soft">{{ t('coupon.restriction.hint') }}</p>
-      @if (canChoose) {
-        <app-product-picker
-          name="productIds"
-          label="coupon.products"
+      <section class="box">
+        <h2>{{ t('product.status') }}</h2>
+        <app-switch-field
+          name="isActive"
+          label="coupon.active"
+          hint="coupon.active.hint"
           [required]="false"
-          [control]="form.controls.productIds"
+          [control]="form.controls.isActive"
         />
-        <app-category-picker
-          name="categoryIds"
-          label="admin.categories"
-          [required]="false"
-          [categories]="data.value().categories"
-          [control]="form.controls.categoryIds"
-        />
-      } @else {
-        <ul>
-          @for (product of coupon()?.products; track product.id) {
-            <li>
-              <bdi>{{ i18n.nameOf(product) }}</bdi>
-            </li>
-          }
-          @for (category of coupon()?.categories; track category.id) {
-            <li>
-              <bdi>{{ i18n.nameOf(category) }}</bdi>
-            </li>
-          }
-        </ul>
-        <p class="soft">{{ t('coupon.restriction.noAccess') }}</p>
-      }
-    </section>
-
-    <app-checkbox-field
-      name="isActive"
-      label="coupon.active"
-      hint="coupon.active.hint"
-      [required]="false"
-      [control]="form.controls.isActive"
-    />
-
-    @if (submission.error(); as error) {
-      <p class="alert" role="alert">{{ t(error) }}</p>
-    }
-    <div class="buttons">
-      <button
-        pButton
-        type="submit"
-        loadingIcon="pi pi-spin pi-spinner"
-        [loading]="submission.busy()"
-      >
-        {{ t('form.save') }}
-      </button>
-      <a pButton severity="secondary" routerLink="/admin/coupons">{{ t('form.cancel') }}</a>
+        @if (submission.error(); as error) {
+          <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
+        }
+        <div class="buttons">
+          <button
+            pButton
+            type="submit"
+            loadingIcon="pi pi-spin pi-spinner"
+            [loading]="submission.busy()"
+          >
+            {{ t('form.save') }}
+          </button>
+          <a pButton severity="secondary" routerLink="/admin/coupons">{{ t('form.cancel') }}</a>
+        </div>
+      </section>
     </div>
   </form>
 }

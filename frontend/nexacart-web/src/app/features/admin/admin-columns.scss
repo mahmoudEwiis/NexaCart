@@ -1,0 +1,28 @@
+/* Shared by the pages with much about one item: the smaller blocks stand beside the others, where there is room. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.main,
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.main {
+  flex: 999 1 34rem;
+  max-inline-size: 100%;
+}
+
+.side {
+  flex: 1 1 19rem;
+}
+
+.side .buttons > * {
+  flex: 1;
+}

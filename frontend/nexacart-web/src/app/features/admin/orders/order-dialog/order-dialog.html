@@ -1,0 +1,42 @@
+<app-form-dialog
+  back="orders.back"
+  [heading]="heading()"
+  [action]="heading()"
+  [severity]="reasonNeeded() ? 'danger' : undefined"
+  [form]="form"
+  [submission]="submission"
+>
+  <div>
+    @if (details(); as details) {
+      <p>
+        {{ t('order.number') }}&ngsp; <bdi>{{ details.order.number }}</bdi> ·
+        <bdi>{{ i18n.formatPrice(details.order.grandTotal) }}</bdi>
+      </p>
+    }
+    <p>{{ t(explanation()) }}</p>
+  </div>
+  @if (shipping()) {
+    <app-text-field
+      name="shipment.carrierName"
+      label="field.carrier"
+      hint="field.carrier.hint"
+      [control]="form.controls.shipment.controls.carrierName"
+    />
+    <app-text-field
+      name="shipment.trackingNumber"
+      type="code"
+      label="field.trackingNumber"
+      [required]="false"
+      [control]="form.controls.shipment.controls.trackingNumber"
+    />
+  }
+  @if (notable()) {
+    <app-textarea-field
+      name="note"
+      hint="field.note.hint"
+      [label]="reasonNeeded() ? 'field.reason' : 'field.note'"
+      [required]="reasonNeeded()"
+      [control]="form.controls.note"
+    />
+  }
+</app-form-dialog>

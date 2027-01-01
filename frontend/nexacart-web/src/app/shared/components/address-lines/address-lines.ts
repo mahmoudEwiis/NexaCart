@@ -6,34 +6,8 @@ import { localPhoneNumber } from '../../forms/validators';
 /** Who gets a delivery, and where. Only has inline elements, so it can be a part of a label. */
 @Component({
   selector: 'app-address-lines',
-  template: `
-    @let place = address();
-    <bdi class="recipient">{{ place.recipientName }}</bdi>
-    <bdi>{{ place.buildingNumber }} {{ place.street }}</bdi>
-    <span
-      ><bdi>{{ place.city }}</bdi
-      >{{ i18n.t('address.separator') }}<bdi>{{ i18n.nameOf(place.governorate) }}</bdi></span
-    >
-    @if (place.additionalDetails) {
-      <bdi class="soft">{{ place.additionalDetails }}</bdi>
-    }
-    <bdi class="soft">{{ localPhoneNumber(place.phoneNumber) }}</bdi>
-  `,
-  styles: `
-    :host {
-      display: grid;
-      justify-items: start;
-      overflow-wrap: anywhere;
-    }
-
-    .recipient {
-      font-weight: 600;
-    }
-
-    .soft {
-      color: var(--ink-soft);
-    }
-  `,
+  templateUrl: './address-lines.html',
+  styleUrl: './address-lines.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressLines {

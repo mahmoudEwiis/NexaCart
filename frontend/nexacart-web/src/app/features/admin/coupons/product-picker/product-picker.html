@@ -12,6 +12,7 @@
           [attr.aria-describedby]="'chosen-' + product.id"
           (click)="remove(product, query)"
         >
+          <i class="pi pi-times" aria-hidden="true"></i>
           {{ t('form.remove') }}
         </button>
       </li>
@@ -19,21 +20,23 @@
   </ul>
 }
 <div class="search">
-  <div class="box">
-    <input
-      #query
-      type="search"
-      autocomplete="off"
-      enterkeyhint="search"
-      dir="auto"
-      [id]="name()"
-      [attr.name]="name()"
-      [attr.aria-invalid]="error() !== null"
-      [attr.aria-describedby]="describedBy()"
-      (keydown.enter)="onEnter($event, query.value)"
-    />
-  </div>
+  <input
+    #query
+    pInputText
+    [fluid]="true"
+    [invalid]="error() !== null"
+    type="search"
+    autocomplete="off"
+    enterkeyhint="search"
+    dir="auto"
+    [id]="name()"
+    [attr.name]="name()"
+    [attr.aria-invalid]="error() !== null"
+    [attr.aria-describedby]="describedBy()"
+    (keydown.enter)="onEnter($event, query.value)"
+  />
   <button pButton type="button" severity="secondary" (click)="find(query.value)">
+    <i class="pi pi-search" aria-hidden="true"></i>
     {{ t('product.find') }}
   </button>
 </div>
@@ -58,8 +61,13 @@
   <ul class="found">
     @for (product of found.value().items; track product.id) {
       <li>
-        <label>
-          <input type="checkbox" [checked]="has(product.id)" (change)="toggle(product)" />
+        <p-checkbox
+          inputId="found-{{ product.id }}"
+          [binary]="true"
+          [ngModel]="has(product.id)"
+          (ngModelChange)="toggle(product)"
+        />
+        <label for="found-{{ product.id }}">
           <bdi>{{ i18n.nameOf(product) }}</bdi>
         </label>
       </li>

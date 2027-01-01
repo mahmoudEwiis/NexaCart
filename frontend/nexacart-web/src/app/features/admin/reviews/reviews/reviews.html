@@ -1,104 +1,127 @@
-<h1 #heading tabindex="-1">{{ t('admin.reviews') }}</h1>
-
-<search>
-  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-    <app-text-field
-      name="search"
-      label="adminReviews.search"
-      [required]="false"
-      [control]="form.controls.search"
-    />
-    <app-select-field
-      name="status"
-      label="product.status"
-      [required]="false"
-      [options]="statusOptions()"
-      [control]="form.controls.status"
-    />
-    <app-select-field
-      name="rating"
-      label="rating.label"
-      [required]="false"
-      [options]="ratingOptions()"
-      [control]="form.controls.rating"
-    />
-    <div class="buttons">
-      <button pButton type="submit">{{ t('product.find') }}</button>
-      @if (filtered()) {
-        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
+<div class="header">
+  <div>
+    <h1 #heading tabindex="-1">{{ t('admin.reviews') }}</h1>
+    <p class="soft" role="status">
+      @if (shown(); as list) {
+        {{ t('reviews.count', { count: i18n.formatNumber(list.totalCount) }) }}
       }
-    </div>
-  </form>
-</search>
+    </p>
+  </div>
+</div>
 
-@if (error(); as text) {
-  <p class="alert" role="alert">{{ t(text) }}</p>
-}
+<div class="box">
+  <search>
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-text-field
+        class="search"
+        name="search"
+        label="adminReviews.search"
+        icon="pi-search"
+        [labelHidden]="true"
+        [required]="false"
+        [control]="form.controls.search"
+      />
+      <app-select-field
+        name="status"
+        label="product.status"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="statusOptions()"
+        [control]="form.controls.status"
+      />
+      <app-select-field
+        name="rating"
+        label="rating.label"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="ratingOptions()"
+        [control]="form.controls.rating"
+      />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('product.find') }}</button>
+        @if (filtered()) {
+          <a pButton severity="secondary" routerLink=".">
+            <i class="pi pi-filter-slash" aria-hidden="true"></i>
+            {{ t('product.clear') }}
+          </a>
+        }
+      </div>
+    </form>
+  </search>
 
-@if (reviews.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="reviews.reload()" />
-} @else if (shown(); as list) {
-  <p class="soft">{{ t('reviews.count', { count: list.totalCount }) }}</p>
-  @if (list.items.length > 0) {
-    <ul class="list">
-      @for (review of list.items; track review.id) {
-        <li class="review">
-          <div class="top">
-            <a class="name" [routerLink]="['/products', review.product.slug]" fragment="reviews"
-              ><bdi>{{ i18n.nameOf(review.product) }}</bdi></a
-            >
-            <app-review-status [status]="review.status" />
-          </div>
-          <div class="top">
-            <app-rating [value]="review.rating" />
-            <span class="soft">
-              <bdi>{{ review.customerName }}</bdi>
-              <span aria-hidden="true"> · </span>
-              <time [attr.datetime]="review.createdAt">{{
-                i18n.formatDateTime(review.createdAt)
-              }}</time>
-            </span>
-          </div>
-          @if (review.comment) {
-            <p class="comment" dir="auto">{{ review.comment }}</p>
-          }
-          @if (review.answer) {
-            <p>
-              <span class="soft">{{ t('return.answer') }}</span>&ngsp;
-              <bdi>{{ review.answer }}</bdi>
-            </p>
-          }
-          <div class="buttons">
-            @if (review.status !== 'Approved') {
-              <button
-                pButton
-                type="button"
-                loadingIcon="pi pi-spin pi-spinner"
-                [loading]="busy() === review.id"
-                (click)="approve(review)"
+  @if (reviews.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="reviews.reload()" />
+  } @else if (shown(); as list) {
+    @if (list.items.length > 0) {
+      <ul class="list">
+        @for (review of list.items; track review.id) {
+          <li class="review">
+            <div class="top">
+              <a class="name" [routerLink]="['/products', review.product.slug]" fragment="reviews"
+                ><bdi>{{ i18n.nameOf(review.product) }}</bdi></a
               >
-                {{ t('adminReviews.approve') }}
-              </button>
+              <app-review-status [status]="review.status" />
+            </div>
+            <div class="top">
+              <app-rating [value]="review.rating" />
+              <span class="soft">
+                <bdi>{{ review.customerName }}</bdi>
+                <span aria-hidden="true"> · </span>
+                <time [attr.datetime]="review.createdAt">{{
+                  i18n.formatDateTime(review.createdAt)
+                }}</time>
+              </span>
+            </div>
+            @if (review.comment) {
+              <p class="comment" dir="auto">{{ review.comment }}</p>
             }
-            @if (review.status !== 'Rejected') {
-              <button
-                pButton
-                type="button"
-                severity="danger"
-                [outlined]="true"
-                (click)="reject(review)"
-              >
-                {{ t(review.status === 'Approved' ? 'adminReviews.hide' : 'adminReviews.reject') }}
-              </button>
+            @if (review.answer) {
+              <p class="answer">
+                <span class="soft">{{ t('return.answer') }}</span>&ngsp;
+                <bdi>{{ review.answer }}</bdi>
+              </p>
             }
-          </div>
-        </li>
-      }
-    </ul>
-    <app-pager [page]="list.page" [totalPages]="list.totalPages" (moved)="heading.focus()" />
+            <div class="buttons">
+              @if (review.status !== 'Approved') {
+                <button
+                  pButton
+                  type="button"
+                  loadingIcon="pi pi-spin pi-spinner"
+                  [loading]="busy() === review.id"
+                  (click)="approve(review)"
+                >
+                  <i pButtonIcon class="pi pi-check" aria-hidden="true"></i>
+                  <span pButtonLabel>{{ t('adminReviews.approve') }}</span>
+                </button>
+              }
+              @if (review.status !== 'Rejected') {
+                <button
+                  pButton
+                  type="button"
+                  severity="danger"
+                  [outlined]="true"
+                  (click)="reject(review)"
+                >
+                  <i class="pi pi-eye-slash" aria-hidden="true"></i>
+                  {{
+                    t(review.status === 'Approved' ? 'adminReviews.hide' : 'adminReviews.reject')
+                  }}
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      <app-table-footer [list]="list" (moved)="heading.focus()" />
+    } @else {
+      <app-empty-state
+        [icon]="filtered() ? 'pi-search' : 'pi-star'"
+        [text]="filtered() ? 'adminReviews.none' : 'adminReviews.empty'"
+      />
+    }
   } @else {
-    <p>{{ t(filtered() ? 'adminReviews.none' : 'adminReviews.empty') }}</p>
+    <app-list-skeleton />
   }
-}
+</div>
 
 <app-reject-review-dialog />

@@ -59,11 +59,6 @@ describe('account area', () => {
     put.mockReset().mockReturnValue(of(undefined));
     remove.mockReset().mockReturnValue(of(undefined));
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),

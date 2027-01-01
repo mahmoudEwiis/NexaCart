@@ -1,0 +1,29 @@
+.marker {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+
+  &.bad {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+.name {
+  font-weight: 600;
+}
+
+.note {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

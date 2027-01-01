@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
+import { InputText } from 'primeng/inputtext';
 import { errorKey } from '../../../../core/api/models/api-error';
 import { ProductAdminService } from '../../../../core/catalog/product-admin.service';
 import { CatalogReference } from '../../../../core/catalog/product.models';
@@ -10,9 +13,9 @@ import { FormField } from '../../../../shared/components/form-field/form-field';
 /** Any number of products, found by their name or SKU. Needs products.read. */
 @Component({
   selector: 'app-product-picker',
-  imports: [ButtonDirective],
+  imports: [FormsModule, ButtonDirective, Checkbox, InputText],
   templateUrl: './product-picker.html',
-  styleUrls: ['../../../../shared/components/form-field/form-field.scss', './product-picker.scss'],
+  styleUrl: './product-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductPicker extends FormField<readonly CatalogReference[]> {

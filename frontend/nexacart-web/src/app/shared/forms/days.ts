@@ -17,7 +17,7 @@ export function toPeriod(
 }
 
 /** The day of a moment where the employee is. */
-export function dayOf(moment: string): string {
+export function dayOf(moment: string | Date): string {
   const date = new Date(moment);
   return [
     String(date.getFullYear()).padStart(4, '0'),
@@ -31,8 +31,13 @@ export function lastDayBefore(end: string): string {
   return new Date(new Date(end).getTime() - 1).toISOString();
 }
 
-/** The first moment of a day where the employee is, or of a day after it. */
-export function startOf(day: string, daysLater = 0): string {
+/** The start of a day where the employee is, or of a day after it. */
+export function dateOf(day: string, daysLater = 0): Date {
   const [year, month, date] = day.split('-').map(Number);
-  return new Date(year, month - 1, date + daysLater).toISOString();
+  return new Date(year, month - 1, date + daysLater);
+}
+
+/** The same, as the API writes it. */
+export function startOf(day: string, daysLater = 0): string {
+  return dateOf(day, daysLater).toISOString();
 }

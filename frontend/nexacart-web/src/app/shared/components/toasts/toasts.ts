@@ -6,7 +6,7 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MessageService } from 'primeng/api';
+import { MessageService, ToastMessageOptions } from 'primeng/api';
 import { Toast } from 'primeng/toast';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../core/toast/toast.service';
@@ -32,5 +32,9 @@ export class Toasts {
   constructor() {
     const service = inject(ToastService);
     afterNextRender(() => service.start());
+  }
+
+  protected iconOf({ severity }: ToastMessageOptions): string {
+    return severity === 'error' ? 'pi-times' : severity === 'info' ? 'pi-info' : 'pi-check';
   }
 }

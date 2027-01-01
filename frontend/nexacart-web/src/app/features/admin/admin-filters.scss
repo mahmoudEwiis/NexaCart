@@ -1,0 +1,21 @@
+/* Shared by the lists of the admin area: fields beside each other, in front of the button. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.625rem;
+  max-inline-size: none;
+
+  > * {
+    flex: 1 1 10.5rem;
+  }
+
+  > .search {
+    flex: 3 1 16rem;
+  }
+
+  > .buttons {
+    flex: none;
+    gap: 0.625rem;
+  }
+}

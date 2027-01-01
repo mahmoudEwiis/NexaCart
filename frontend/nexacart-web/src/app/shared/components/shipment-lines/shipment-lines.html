@@ -1,0 +1,8 @@
+<p>
+  <bdi>{{ shipment().carrierName }}</bdi>
+</p>
+@if (shipment().trackingNumber; as number) {
+  <p>
+    {{ t('order.trackingNumber') }}: <bdi>{{ number }}</bdi>
+  </p>
+}

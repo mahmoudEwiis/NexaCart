@@ -237,6 +237,9 @@ export const NexaCartPreset = definePreset(Aura, {
               activeColor: '#10131a',
             },
           },
+          outlined: {
+            danger: { color: '#b0330f', borderColor: '#e3a393' },
+          },
           text: {
             danger: { color: '#b0330f' },
             // The same as --ink-soft. Aura's is too light on the background of the page.
@@ -262,6 +265,16 @@ export const NexaCartPreset = definePreset(Aura, {
       columnTitle: { fontWeight: '600' },
       row: { background: 'transparent', color: '{text.color}' },
       bodyCell: { borderColor: '#e4e6ed', padding: '0.875rem' },
+    },
+    datepicker: {
+      panel: { borderRadius: '1rem', padding: '0.875rem' },
+      // As wide as a finger needs.
+      date: { width: '2.5rem', height: '2.5rem' },
+      dropdown: { width: '3.25rem' },
+      weekDay: { color: '{text.muted.color}' },
+      colorScheme: {
+        light: { today: { background: '#ecefff', color: '#1a30b8' } },
+      },
     },
     drawer: {
       root: { borderColor: 'transparent' },

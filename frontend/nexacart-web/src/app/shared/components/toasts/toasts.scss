@@ -20,7 +20,12 @@
   background: var(--success-soft);
   color: var(--success);
 
-  .failed & {
+  .info & {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .error & {
     background: var(--danger-soft);
     color: var(--danger);
   }

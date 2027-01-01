@@ -1,55 +1,4 @@
-/* Shared by the lists of the admin area: filters, and a table whose rows become cards where there is little room. */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.625rem;
-  max-inline-size: none;
-
-  > * {
-    flex: 1 1 10.5rem;
-  }
-
-  > .search {
-    flex: 3 1 16rem;
-  }
-
-  > .buttons {
-    flex: none;
-    gap: 0.625rem;
-  }
-}
-
-/* Two lists that share a page. */
-.views {
-  display: flex;
-  flex-wrap: wrap;
-  justify-self: start;
-  padding: 0.25rem;
-  border-radius: 0.875rem;
-  background: #e6e9f0;
-
-  a {
-    display: grid;
-    align-content: center;
-    min-block-size: 2.5rem;
-    padding-inline: 1rem;
-    border-radius: 0.6875rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-
-    &:hover {
-      color: var(--brand-strong);
-    }
-
-    &[aria-current] {
-      background: var(--surface);
-      color: var(--brand-strong);
-      box-shadow: 0 1px 3px rgb(16 19 26 / 0.16);
-    }
-  }
-}
-
+/* Shared by the lists of the admin area: a table whose rows become cards where there is little room. */
 .table {
   container-type: inline-size;
 }
@@ -93,30 +42,9 @@ td {
   border-end-start-radius: 0.5rem;
 }
 
-/* The picture, and beside it the name. */
-.item {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  min-inline-size: 11rem;
-}
-
-.thumbnail {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 3rem;
-  block-size: 3rem;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--canvas);
-  color: var(--ink-soft);
-
-  img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
-  }
+/* Below the text before it. */
+.line {
+  display: block;
 }
 
 .row p-tag {
@@ -193,8 +121,8 @@ td {
     }
   }
 
-  .item {
-    min-inline-size: 0;
+  .row:not(:has(> .actions)) > th {
+    flex-basis: 100%;
   }
 
   /* Too many buttons for that. */

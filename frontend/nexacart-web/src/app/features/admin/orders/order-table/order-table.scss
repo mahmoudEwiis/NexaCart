@@ -107,6 +107,10 @@ td {
     .number {
       grid-area: number;
       white-space: normal;
+
+      bdi {
+        white-space: nowrap;
+      }
     }
 
     .status {

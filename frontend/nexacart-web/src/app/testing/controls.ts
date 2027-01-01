@@ -14,9 +14,36 @@ export function controlOf<T extends HTMLElement = HTMLInputElement>(
   const element = root.querySelector<HTMLElement>(
     `:is(input, select, textarea, [role="combobox"])[name="${name}"]`,
   );
-  return element?.role === 'combobox'
-    ? (new SelectStandIn(element) as unknown as T)
-    : (element as T | null);
+  if (element?.role !== 'combobox') {
+    return element as T | null;
+  }
+  const standIn = element.closest('p-datepicker')
+    ? new DateStandIn(element as HTMLInputElement)
+    : new SelectStandIn(element);
+  return standIn as unknown as T;
+}
+
+/** Reads and writes days as 2026-12-31, like the forms do. */
+class DateStandIn {
+  readonly tagName = 'INPUT';
+
+  constructor(private readonly element: HTMLInputElement) {}
+
+  get value(): string {
+    return this.element.value.split('/').reverse().join('-');
+  }
+
+  /** PrimeNG only listens to what comes after a key. */
+  set value(value: string) {
+    this.element.value = value.split('-').reverse().join('/');
+    this.element.dispatchEvent(new KeyboardEvent('keydown', { key: '0' }));
+    this.element.dispatchEvent(new Event('input'));
+  }
+
+  /** Writing already told the form. */
+  dispatchEvent(): void {
+    this.element.dispatchEvent(new Event('blur'));
+  }
 }
 
 class SelectStandIn {

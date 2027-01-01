@@ -1,6 +1,9 @@
 @use '../../../../shared/styles/page';
 @use '../../admin-page';
 @use '../../admin-table';
+@use '../../admin-filters';
+@use '../../admin-views';
+@use '../../admin-pictures';
 
 .tags {
   display: inline-flex;

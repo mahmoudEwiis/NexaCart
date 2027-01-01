@@ -91,16 +91,6 @@ describe('coupons of the store', () => {
       return answer(call);
     };
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function (value?: string) {
-      this.returnValue = value ?? '';
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
@@ -161,14 +151,14 @@ describe('coupons of the store', () => {
 
   it('lists what the coupons do', async () => {
     await open('/admin/coupons');
-    const [first, second] = [...main().querySelectorAll('.list > li')].map(clean);
+    const [first, second] = [...main().querySelectorAll('.row')].map(clean);
 
     expect(first).toContain(
-      '10% off · up to EGP 50.50 · for EGP 200 or more · some products onlyFrom 1 Jan 2027 · Until 31 Jan 2027',
+      '10% off · up to EGP 50.50 · for EGP 200 or more · some products only From 1 Jan 2027 · Until 31 Jan 2027',
     );
-    expect(first).toContain('Active Orders: 3 of 100');
-    expect(second).toBe('FREEFree deliveryExpired Orders: 3');
-    expect(main().querySelector('.list a')?.getAttribute('href')).toBe('/admin/coupons/4');
+    expect(first).toContain('3 of 100 Active');
+    expect(second).toBe('FREEFree delivery Always 3 Expired');
+    expect(main().querySelector('.row a')?.getAttribute('href')).toBe('/admin/coupons/4');
   });
 
   it('keeps the filter in the address', async () => {
@@ -315,9 +305,9 @@ describe('coupons of the store', () => {
     });
     await open('/admin/coupons/4/usages');
     expect(text('h1')).toBe('Orders with the coupon SUMMER');
-    expect(text('.list li .end')).toBe('Total EGP 240 Discount EGP 20');
+    expect(text('.row')).toContain('Sara AliEGP 20EGP 240');
     // Opening an order needs another permission.
-    expect(main().querySelector('.list a')).toBeNull();
+    expect(main().querySelector('.row a')).toBeNull();
   });
 
   it('is only for employees who manage coupons', async () => {

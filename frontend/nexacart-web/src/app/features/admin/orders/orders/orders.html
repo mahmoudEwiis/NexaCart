@@ -1,10 +1,17 @@
-<h1 #heading tabindex="-1">{{ t('admin.orders') }}</h1>
+<div class="header">
+  <div>
+    <h1 #heading id="orders-heading" tabindex="-1">{{ t('admin.orders') }}</h1>
+    <p class="soft" role="status">
+      @if (orders.hasValue()) {
+        {{ t('orders.count', { count: i18n.formatNumber(orders.value().totalCount) }) }}
+      }
+    </p>
+  </div>
+</div>
 
 <nav class="views" [attr.aria-label]="t('orders.views')">
   @for (link of views; track link.label) {
     <a
-      pButton
-      [text]="true"
       routerLink="."
       [queryParams]="{ view: link.view }"
       [attr.aria-current]="link.view === shownView() ? 'page' : null"
@@ -12,81 +19,64 @@
     >
   }
 </nav>
-@if (shownView(); as view) {
-  <p class="soft">{{ t(view === 'cash' ? 'orders.cashDue.hint' : 'orders.refundDue.hint') }}</p>
-}
 
-<search>
-  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-    <app-text-field
-      name="search"
-      label="orders.search"
-      [required]="false"
-      [control]="form.controls.search"
-    />
-    @if (shownView() !== 'cash') {
-      <app-select-field
-        name="status"
-        label="product.status"
-        [required]="false"
-        [options]="statusOptions()"
-        [control]="form.controls.status"
-      />
-    }
-    <app-text-field
-      name="from"
-      type="date"
-      label="inventory.from"
-      [required]="false"
-      [control]="form.controls.from"
-    />
-    <app-text-field
-      name="to"
-      type="date"
-      label="inventory.to"
-      [required]="false"
-      [control]="form.controls.to"
-    />
-    <div class="buttons">
-      <button pButton type="submit">{{ t('product.find') }}</button>
-      @if (filtered()) {
-        <a
-          pButton
-          severity="secondary"
-          [text]="true"
-          routerLink="."
-          [queryParams]="{ view: shownView() }"
-          >{{ t('product.clear') }}</a
-        >
-      }
-    </div>
-  </form>
-</search>
-
-@if (orders.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="orders.reload()" />
-} @else if (orders.hasValue()) {
-  <p class="soft" role="status">{{ t('orders.count', { count: orders.value().totalCount }) }}</p>
-  @if (orders.value().items.length > 0) {
-    <app-order-rows [orders]="orders.value().items" />
-    <app-pager
-      [page]="orders.value().page"
-      [totalPages]="orders.value().totalPages"
-      (moved)="heading.focus()"
-    />
-  } @else {
-    <p>
-      {{
-        t(
-          filtered()
-            ? 'orders.noMatches'
-            : shownView() === 'cash'
-              ? 'orders.noCashDue'
-              : shownView() === 'refund'
-                ? 'orders.noRefundDue'
-                : 'orders.none'
-        )
-      }}
-    </p>
+<div class="box">
+  @if (shownView(); as view) {
+    <p class="soft">{{ t(view === 'cash' ? 'orders.cashDue.hint' : 'orders.refundDue.hint') }}</p>
   }
-}
+  <search>
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-text-field
+        class="search"
+        name="search"
+        label="orders.search"
+        icon="pi-search"
+        [labelHidden]="true"
+        [required]="false"
+        [control]="form.controls.search"
+      />
+      @if (shownView() !== 'cash') {
+        <app-select-field
+          name="status"
+          label="product.status"
+          [labelHidden]="true"
+          [required]="false"
+          [options]="statusOptions()"
+          [control]="form.controls.status"
+        />
+      }
+      <app-date-field
+        name="from"
+        label="inventory.from"
+        [required]="false"
+        [control]="form.controls.from"
+      />
+      <app-date-field
+        name="to"
+        label="inventory.to"
+        [required]="false"
+        [control]="form.controls.to"
+      />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('product.find') }}</button>
+        @if (filtered()) {
+          <a pButton severity="secondary" routerLink="." [queryParams]="{ view: shownView() }">
+            <i class="pi pi-filter-slash" aria-hidden="true"></i>
+            {{ t('product.clear') }}
+          </a>
+        }
+      </div>
+    </form>
+  </search>
+
+  @if (orders.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="orders.reload()" />
+  } @else if (!orders.hasValue()) {
+    <app-list-skeleton />
+  } @else if (orders.value().items.length > 0) {
+    <app-order-table labelledBy="orders-heading" [orders]="orders.value().items" />
+    <app-table-footer [list]="orders.value()" (moved)="heading.focus()" />
+  } @else {
+    <app-empty-state [icon]="filtered() ? 'pi-search' : 'pi-receipt'" [text]="emptyText()" />
+  }
+</div>

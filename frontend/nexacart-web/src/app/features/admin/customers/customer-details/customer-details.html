@@ -1,29 +1,70 @@
-<a class="link" routerLink="/admin/customers">{{ t('customers.backToList') }}</a>
+<div class="header">
+  <div>
+    <a class="back" routerLink="/admin/customers">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('customers.backToList') }}
+    </a>
+    <div class="title">
+      <h1 #heading tabindex="-1">
+        @if (details.hasValue()) {
+          <bdi>{{ details.value().customer.fullName }}</bdi>
+        } @else {
+          {{ t('orders.customer') }}
+        }
+      </h1>
+      @if (details.hasValue()) {
+        @let active = details.value().customer.isActive;
+        <p-tag
+          [severity]="active ? 'success' : 'danger'"
+          [value]="t(active ? 'customers.active' : 'customers.inactive')"
+        />
+      }
+    </div>
+  </div>
+  @if (canManage() && details.hasValue()) {
+    @let customer = details.value().customer;
+    <div class="buttons">
+      @if (customer.isActive) {
+        <button
+          pButton
+          type="button"
+          severity="danger"
+          [outlined]="true"
+          (click)="deactivate(customer)"
+        >
+          <i class="pi pi-ban" aria-hidden="true"></i>
+          {{ t('customers.deactivate') }}
+        </button>
+      } @else {
+        <button
+          pButton
+          type="button"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="busy()"
+          (click)="activate(customer)"
+        >
+          <i pButtonIcon class="pi pi-check" aria-hidden="true"></i>
+          <span pButtonLabel>{{ t('customers.activate') }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>
 
 @if (details.error(); as loadError) {
-  <h1>{{ t('orders.customer') }}</h1>
   <app-load-error [error]="loadError" (retry)="details.reload()" />
-} @else if (details.hasValue()) {
+} @else if (!details.hasValue()) {
+  <app-list-skeleton />
+} @else {
   @let shown = details.value();
   @let customer = shown.customer;
-  <header>
-    <h1 #heading tabindex="-1">
-      <bdi>{{ customer.fullName }}</bdi>
-    </h1>
-    <span class="badge" [class.inactive]="!customer.isActive">{{
-      t(customer.isActive ? 'customers.active' : 'customers.inactive')
-    }}</span>
-  </header>
-
-  @if (error(); as message) {
-    <p class="alert" role="alert">{{ t(message) }}</p>
-  }
-
   @if (shown.deactivation; as deactivation) {
     <section class="box notice" aria-labelledby="deactivation-heading">
-      <h2 id="deactivation-heading">{{ t('customers.whyInactive') }}</h2>
+      <h2 id="deactivation-heading">
+        <i class="pi pi-ban" aria-hidden="true"></i>{{ t('customers.whyInactive') }}
+      </h2>
       @if (deactivation.reason; as reason) {
-        <p class="reason">
+        <p class="note">
           <bdi>{{ reason }}</bdi>
         </p>
       }
@@ -35,113 +76,87 @@
     </section>
   }
 
-  @if (canManage()) {
-    <div class="buttons">
-      @if (customer.isActive) {
-        <button
-          pButton
-          type="button"
-          severity="danger"
-          [outlined]="true"
-          (click)="deactivate(customer)"
-        >
-          {{ t('customers.deactivate') }}
-        </button>
-      } @else {
-        <button
-          pButton
-          type="button"
-          loadingIcon="pi pi-spin pi-spinner"
-          [loading]="busy()"
-          (click)="activate(customer)"
-        >
-          {{ t('customers.activate') }}
-        </button>
-      }
-    </div>
-  }
-
   <div class="columns">
-    <section class="box" aria-labelledby="account-heading">
-      <h2 id="account-heading">{{ t('customers.account') }}</h2>
-      <dl>
-        <div>
-          <dt>{{ t('field.email') }}</dt>
-          <dd>
-            <a [href]="'mailto:' + customer.email"
-              ><bdi>{{ customer.email }}</bdi></a
-            >
-            <p class="soft">
-              {{ t(shown.emailConfirmed ? 'customers.confirmed' : 'customers.notConfirmed') }}
-            </p>
-          </dd>
-        </div>
-        @if (customer.phoneNumber; as phone) {
+    @if (canSeeOrders()) {
+      <section class="main box" aria-labelledby="orders-heading">
+        <h2 #ordersHeading id="orders-heading" tabindex="-1">{{ t('admin.orders') }}</h2>
+        @if (orders.error(); as loadError) {
+          <app-load-error [error]="loadError" (retry)="orders.reload()" />
+        } @else if (!orders.hasValue()) {
+          <app-list-skeleton />
+        } @else if (orders.value().items.length > 0) {
+          <app-order-table labelledBy="orders-heading" [orders]="orders.value().items" />
+          <app-table-footer [list]="orders.value()" (moved)="ordersHeading.focus()" />
+        } @else {
+          <app-empty-state icon="pi-receipt" text="customers.noOrders" />
+        }
+      </section>
+    }
+
+    <div class="side">
+      <section class="box" aria-labelledby="account-heading">
+        <h2 id="account-heading">{{ t('customers.account') }}</h2>
+        <dl class="facts">
           <div>
-            <dt>{{ t('field.phoneNumber') }}</dt>
+            <dt>{{ t('field.email') }}</dt>
             <dd>
-              <a [href]="'tel:' + phone"
-                ><bdi>{{ localPhoneNumber(phone) }}</bdi></a
+              <a [href]="'mailto:' + customer.email"
+                ><bdi>{{ customer.email }}</bdi></a
               >
+              <p class="soft">
+                {{ t(shown.emailConfirmed ? 'customers.confirmed' : 'customers.notConfirmed') }}
+              </p>
             </dd>
           </div>
+          @if (customer.phoneNumber; as phone) {
+            <div>
+              <dt>{{ t('field.phoneNumber') }}</dt>
+              <dd>
+                <a [href]="'tel:' + phone"
+                  ><bdi>{{ localPhoneNumber(phone) }}</bdi></a
+                >
+              </dd>
+            </div>
+          }
+          <div>
+            <dt>{{ t('customers.language') }}</dt>
+            <dd>{{ t(shown.language === 'ar' ? 'customers.arabic' : 'customers.english') }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('customers.since') }}</dt>
+            <dd>{{ i18n.formatDay(customer.createdAt) }}</dd>
+          </div>
+        </dl>
+        @if (shown.isEmployee) {
+          <p class="soft">{{ t('customers.isEmployee') }}</p>
         }
-        <div>
-          <dt>{{ t('customers.language') }}</dt>
-          <dd>{{ t(shown.language === 'ar' ? 'customers.arabic' : 'customers.english') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('customers.since') }}</dt>
-          <dd>{{ i18n.formatDay(customer.createdAt) }}</dd>
-        </div>
-      </dl>
-      @if (shown.isEmployee) {
-        <p class="soft">{{ t('customers.isEmployee') }}</p>
-      }
-    </section>
+      </section>
 
-    <section class="box" aria-labelledby="activity-heading">
-      <h2 id="activity-heading">{{ t('customers.activity') }}</h2>
-      <dl>
-        <div>
-          <dt>{{ t('admin.orders') }}</dt>
-          <dd>{{ customer.orderCount }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('customers.cancelled') }}</dt>
-          <dd>{{ shown.cancelledCount }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('customers.returned') }}</dt>
-          <dd>{{ shown.returnedCount }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('customers.paidTotal') }}</dt>
-          <dd>
-            <bdi>{{ i18n.formatPrice(shown.paidTotal) }}</bdi>
-          </dd>
-        </div>
-      </dl>
-    </section>
+      <section class="box" aria-labelledby="activity-heading">
+        <h2 id="activity-heading">{{ t('customers.activity') }}</h2>
+        <dl class="facts">
+          <div>
+            <dt>{{ t('admin.orders') }}</dt>
+            <dd>{{ i18n.formatNumber(customer.orderCount) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('customers.cancelled') }}</dt>
+            <dd>{{ i18n.formatNumber(shown.cancelledCount) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('customers.returned') }}</dt>
+            <dd>{{ i18n.formatNumber(shown.returnedCount) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('customers.paidTotal') }}</dt>
+            <dd>
+              <bdi>{{ i18n.formatPrice(shown.paidTotal) }}</bdi>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
   </div>
-
-  @if (orders.error(); as loadError) {
-    <app-load-error [error]="loadError" (retry)="orders.reload()" />
-  } @else if (orders.hasValue()) {
-    <section aria-labelledby="orders-heading">
-      <h2 #ordersHeading id="orders-heading" tabindex="-1">{{ t('admin.orders') }}</h2>
-      @if (orders.value().items.length > 0) {
-        <app-order-rows [orders]="orders.value().items" />
-        <app-pager
-          [page]="orders.value().page"
-          [totalPages]="orders.value().totalPages"
-          (moved)="ordersHeading.focus()"
-        />
-      } @else {
-        <p>{{ t('customers.noOrders') }}</p>
-      }
-    </section>
-  }
 }
 
 <app-deactivate-dialog text="customers.deactivate.text" />

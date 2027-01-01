@@ -1,24 +1,37 @@
-<a class="link" routerLink="/admin/returns">{{ t('returns.backToList') }}</a>
+<div class="header">
+  <div>
+    <a class="back" routerLink="/admin/returns">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('returns.backToList') }}
+    </a>
+    <div class="title">
+      <h1 #heading tabindex="-1">
+        {{ t('returns.one') }}
+        @if (details.hasValue()) {
+          <bdi>{{ details.value().return.orderNumber }}</bdi>
+        }
+      </h1>
+      @if (details.hasValue()) {
+        <app-return-status [status]="details.value().return.status" />
+      }
+    </div>
+    @if (details.hasValue()) {
+      <p class="soft">{{ i18n.formatDateTime(details.value().return.createdAt) }}</p>
+    }
+  </div>
+</div>
 
 @if (details.error(); as loadError) {
-  <h1>{{ t('returns.one') }}</h1>
   <app-load-error [error]="loadError" (retry)="details.reload()" />
-} @else if (details.hasValue()) {
+} @else if (!details.hasValue()) {
+  <app-list-skeleton />
+} @else {
   @let shown = details.value();
   @let request = shown.return;
-  <header>
-    <h1 #heading tabindex="-1">
-      {{ t('returns.one') }}:&ngsp; {{ t('order.number') }}&ngsp;
-      <bdi>{{ request.orderNumber }}</bdi>
-    </h1>
-    <app-return-status [status]="request.status" />
-  </header>
-
-  <app-refund-result [refund]="refunded()" />
   @if (order.error(); as loadError) {
     <app-load-error [error]="loadError" (retry)="order.reload()" />
   } @else if (order.hasValue() && owed() > 0 && !payment()) {
-    <p>{{ t('returns.noPayment') }}</p>
+    <p-message severity="warn" icon="pi pi-info-circle">{{ t('returns.noPayment') }}</p-message>
   }
   <div class="buttons">
     @for (action of actions(); track action) {
@@ -29,50 +42,56 @@
         [outlined]="$index > 0"
         (click)="run(action, shown)"
       >
+        <i class="pi {{ iconOf(action) }}" aria-hidden="true"></i>
         {{ t(`returns.do.${action}`) }}
       </button>
     }
     @if (owed() > 0 && payment(); as paid) {
-      <button pButton type="button" (click)="refund(paid, request)">{{ t('refund.do') }}</button>
+      <button pButton type="button" (click)="refund(paid, request)">
+        <i class="pi pi-replay" aria-hidden="true"></i>
+        {{ t('refund.do') }}
+      </button>
     }
     @if (canSeeOrder()) {
-      <a pButton severity="secondary" [routerLink]="['/admin/orders', request.orderId]">{{
-        t('returns.openOrder')
-      }}</a>
+      <a pButton severity="secondary" [routerLink]="['/admin/orders', request.orderId]">
+        <i class="pi pi-receipt" aria-hidden="true"></i>
+        {{ t('returns.openOrder') }}
+      </a>
     }
   </div>
 
   <div class="columns">
-    <section class="box" aria-labelledby="items-heading">
-      <h2 id="items-heading">{{ t('returns.items') }}</h2>
-      <app-return-lines [request]="request" forEmployees />
-      <p>
-        <span class="soft">{{ t('returns.value') }}:</span>&ngsp;
-        <bdi class="name">{{ i18n.formatPrice(request.itemsValue) }}</bdi>
-      </p>
-      <p class="soft">
-        <bdi>{{ i18n.formatDateTime(request.createdAt) }}</bdi>
-      </p>
-    </section>
-
-    <section class="box" aria-labelledby="customer-heading">
-      <h2 id="customer-heading">{{ t('orders.customer') }}</h2>
-      <div class="lines">
-        <p class="name">
-          <bdi>{{ shown.customer.fullName }}</bdi>
+    <div class="main">
+      <section class="box" aria-labelledby="items-heading">
+        <h2 id="items-heading">{{ t('returns.items') }}</h2>
+        <app-return-lines [request]="request" forEmployees />
+        <p>
+          <span class="soft">{{ t('returns.value') }}:</span>&ngsp;
+          <bdi class="name">{{ i18n.formatPrice(request.itemsValue) }}</bdi>
         </p>
-        @if (shown.customer.email; as email) {
-          <a [href]="'mailto:' + email"
-            ><bdi>{{ email }}</bdi></a
-          >
-        }
-        @if (shown.customer.phoneNumber; as phone) {
-          <a [href]="'tel:' + phone"
-            ><bdi>{{ localPhoneNumber(phone) }}</bdi></a
-          >
-        }
-      </div>
-    </section>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="box" aria-labelledby="customer-heading">
+        <h2 id="customer-heading">{{ t('orders.customer') }}</h2>
+        <div class="lines">
+          <p class="name">
+            <bdi>{{ shown.customer.fullName }}</bdi>
+          </p>
+          @if (shown.customer.email; as email) {
+            <a [href]="'mailto:' + email"
+              ><bdi>{{ email }}</bdi></a
+            >
+          }
+          @if (shown.customer.phoneNumber; as phone) {
+            <a [href]="'tel:' + phone"
+              ><bdi>{{ localPhoneNumber(phone) }}</bdi></a
+            >
+          }
+        </div>
+      </section>
+    </div>
   </div>
 }
 

@@ -1,6 +1,9 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+@use '../../admin-columns';
+
 form {
-  gap: 2rem;
-  max-inline-size: 34rem;
+  max-inline-size: none;
 }
 
 .pair {

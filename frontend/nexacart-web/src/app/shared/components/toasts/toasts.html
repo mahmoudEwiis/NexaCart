@@ -1,8 +1,8 @@
 <p-toast [position]="position()">
   <ng-template #headless let-message let-close="closeFn">
-    <div class="toast" [class.failed]="message.severity === 'error'">
+    <div class="toast" [class]="message.severity">
       <span class="icon" aria-hidden="true">
-        <i class="pi {{ message.severity === 'error' ? 'pi-times' : 'pi-check' }}"></i>
+        <i class="pi {{ iconOf(message) }}"></i>
       </span>
       <p>
         {{ message.summary }}

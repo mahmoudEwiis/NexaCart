@@ -11,7 +11,7 @@ import { EmptyState } from '../../../../shared/components/empty-state/empty-stat
 import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
-import { TextField } from '../../../../shared/components/text-field/text-field';
+import { DateField } from '../../../../shared/components/date-field/date-field';
 import { startOf, toPeriod } from '../../../../shared/forms/days';
 import { TableFooter } from '../../table-footer/table-footer';
 
@@ -28,7 +28,7 @@ import { TableFooter } from '../../table-footer/table-footer';
     SelectField,
     TableFooter,
     TableModule,
-    TextField,
+    DateField,
   ],
   templateUrl: './history.html',
   styleUrl: './history.scss',

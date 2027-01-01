@@ -1,0 +1,27 @@
+<app-form-dialog
+  heading="refund.do"
+  action="refund.do"
+  back="orders.back"
+  severity="danger"
+  [form]="form"
+  [submission]="submission"
+>
+  @if (payment(); as payment) {
+    <div>
+      <p>{{ t(payment.provider === 'Cash' ? 'refund.explain.cash' : 'refund.explain.online') }}</p>
+      <p>{{ t('refund.left', { amount: i18n.formatPrice(payment.refundable) }) }}</p>
+    </div>
+  }
+  <app-text-field
+    name="amount"
+    type="decimal"
+    label="field.refundAmount"
+    [control]="form.controls.amount"
+  />
+  <app-textarea-field
+    name="reason"
+    label="field.reason"
+    hint="field.note.hint"
+    [control]="form.controls.reason"
+  />
+</app-form-dialog>

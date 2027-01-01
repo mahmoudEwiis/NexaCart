@@ -29,6 +29,11 @@ export class ToastService {
     });
   }
 
+  /** Something that isn't finished. Stays until the user closes it. */
+  info(text: TranslationKey): void {
+    this.show({ severity: 'info', summary: this.t(text), sticky: true });
+  }
+
   /** Stays until the user closes it. */
   error(text: TranslationKey, params: TranslationParams = {}): void {
     this.show({ severity: 'error', summary: this.t(text, params), sticky: true });

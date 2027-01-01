@@ -5,38 +5,47 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ButtonDirective } from 'primeng/button';
+import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
+import { Tag } from 'primeng/tag';
 import { firstValueFrom } from 'rxjs';
 import { errorKey } from '../../../../core/api/models/api-error';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { Customer, CustomerSummary } from '../../../../core/customers/customer.models';
 import { CustomerService } from '../../../../core/customers/customer.service';
-import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
-import { OrderRows } from '../../orders/order-rows/order-rows';
 import { DeactivateDialog } from '../../deactivate-dialog/deactivate-dialog';
+import { OrderTable } from '../../orders/order-table/order-table';
+import { TableFooter } from '../../table-footer/table-footer';
 
 /** One customer, with the orders and whether the account may be used. */
 @Component({
   selector: 'app-customer-details',
-  imports: [RouterLink, ButtonDirective, DeactivateDialog, LoadError, OrderRows, Pager],
-  templateUrl: './customer-details.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../../../shared/styles/order.scss',
-    './customer-details.scss',
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    ButtonIcon,
+    ButtonLabel,
+    DeactivateDialog,
+    EmptyState,
+    ListSkeleton,
+    LoadError,
+    OrderTable,
+    TableFooter,
+    Tag,
   ],
+  templateUrl: './customer-details.html',
+  styleUrl: './customer-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerDetails {
@@ -60,7 +69,7 @@ export class CustomerDetails {
     params: () => Number(this.id()),
     stream: ({ params }) => this.service.get(params),
   });
-  private readonly canSeeOrders = computed(() => this.session.can('orders.read'));
+  protected readonly canSeeOrders = computed(() => this.session.can('orders.read'));
   protected readonly orders = rxResource({
     params: () =>
       this.canSeeOrders()
@@ -79,28 +88,22 @@ export class CustomerDetails {
   );
 
   protected readonly busy = signal(false);
-  protected readonly error = linkedSignal<string, TranslationKey | null>({
-    source: this.id,
-    computation: () => null,
-  });
 
   protected async activate(customer: CustomerSummary): Promise<void> {
     if (this.busy()) {
       return;
     }
-    this.error.set(null);
     this.busy.set(true);
     try {
       this.show(await firstValueFrom(this.service.activate(customer.id)));
     } catch (failure) {
-      this.error.set(errorKey(failure));
+      this.toast.error(errorKey(failure));
     } finally {
       this.busy.set(false);
     }
   }
 
   protected async deactivate(customer: CustomerSummary): Promise<void> {
-    this.error.set(null);
     const changed = await this.dialog().open(customer.fullName, (reason) =>
       this.service.deactivate(customer.id, reason),
     );

@@ -30,7 +30,7 @@ import {
 import { ReportService } from '../../../../core/insights/report.service';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { Pager } from '../../../../shared/components/pager/pager';
-import { TextField } from '../../../../shared/components/text-field/text-field';
+import { DateField } from '../../../../shared/components/date-field/date-field';
 import { saveFile } from '../../../../shared/files/save-file';
 import { toPeriod } from '../../../../shared/forms/days';
 
@@ -39,7 +39,7 @@ const DAY_IN_MILLISECONDS = 86_400_000;
 /** The reports that the employee may see, and their Excel files. The choices are in the address. */
 @Component({
   selector: 'app-reports',
-  imports: [ReactiveFormsModule, RouterLink, ButtonDirective, LoadError, Pager, TextField],
+  imports: [ReactiveFormsModule, RouterLink, ButtonDirective, LoadError, Pager, DateField],
   templateUrl: './reports.html',
   styleUrls: [
     '../../../../shared/styles/page.scss',

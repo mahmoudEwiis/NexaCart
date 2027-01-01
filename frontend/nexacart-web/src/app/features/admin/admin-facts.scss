@@ -1,0 +1,26 @@
+/* Shared by the blocks with facts about one item. */
+.facts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+  }
+
+  dt {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    min-inline-size: 0;
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}

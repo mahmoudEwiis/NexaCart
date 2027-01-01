@@ -1,0 +1,19 @@
+/* Shared by the blocks that say who somebody is, and how to reach them. */
+.lines {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+:is(.lines, .facts) a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* What somebody wrote, with its lines. */
+.note {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

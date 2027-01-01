@@ -25,6 +25,8 @@ export class FormDialog {
   /** Closes the dialog itself once everything is saved. */
   readonly submission = input.required<FormSubmission>();
   readonly action = input<TranslationKey>('form.save');
+  /** Closes it without doing anything. */
+  readonly back = input<TranslationKey>('form.cancel');
   readonly severity = input<'danger'>();
 
   protected readonly visible = signal(false);

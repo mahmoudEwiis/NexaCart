@@ -57,12 +57,12 @@ export class I18nService {
     return (this.language() === 'ar' && arabic) || english;
   }
 
-  /** In Egyptian pounds. Piasters are only shown when there are some. */
   /** For components that write numbers by themselves. */
   locale(): string {
     return LOCALES[this.language()];
   }
 
+  /** In Egyptian pounds. Piasters are only shown when there are some. */
   formatPrice(value: number): string {
     return new Intl.NumberFormat(LOCALES[this.language()], {
       style: 'currency',
@@ -97,6 +97,32 @@ export class I18nService {
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(new Date(value));
+  }
+
+  /** What a calendar calls its months, and the days of the week from Sunday on. */
+  calendarNames(): {
+    readonly months: string[];
+    readonly shortMonths: string[];
+    readonly days: string[];
+  } {
+    const locale = LOCALES[this.language()];
+    const names = (
+      count: number,
+      options: Intl.DateTimeFormatOptions,
+      dateOf: (i: number) => number,
+    ) => {
+      const format = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+      return Array.from({ length: count }, (_, i) => format.format(dateOf(i)));
+    };
+    const month = (i: number) => Date.UTC(2027, i, 1);
+    return {
+      months: names(12, { month: 'long' }, month),
+      shortMonths: names(12, { month: 'short' }, month),
+      // The third of January 2027 is a Sunday. Arabic has no short names, only letters.
+      days: names(7, { weekday: this.language() === 'ar' ? 'narrow' : 'short' }, (i) =>
+        Date.UTC(2027, 0, 3 + i),
+      ),
+    };
   }
 
   /** Such as "Orders and Stock". */

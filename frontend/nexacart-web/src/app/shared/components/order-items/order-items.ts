@@ -9,6 +9,7 @@ import { OrderItem } from '../../../core/orders/order.models';
   imports: [RouterLink],
   templateUrl: './order-items.html',
   styleUrl: './order-items.scss',
+  host: { '[class.plain]': 'forEmployees()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderItems {

@@ -1,8 +1,22 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+@use '../../admin-filters';
+
 .review {
   display: grid;
   gap: 0.5rem;
-  padding: 1rem;
+  padding-block: 1.125rem;
   overflow-wrap: anywhere;
+
+  & + & {
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+.answer {
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius);
+  background: var(--canvas);
 }
 
 .top {
@@ -18,6 +32,7 @@
 
 .comment {
   max-inline-size: 70ch;
+  text-align: left;
   white-space: pre-line;
 }
 

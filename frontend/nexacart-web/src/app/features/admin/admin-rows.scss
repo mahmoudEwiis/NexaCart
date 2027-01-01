@@ -1,0 +1,14 @@
+/* The whole row opens what it is about. */
+.row.whole {
+  position: relative;
+
+  > th a {
+    font-weight: 600;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+}

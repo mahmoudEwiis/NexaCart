@@ -17,6 +17,8 @@ const LOOKS = [
     delete: 'Delete',
     status: 'Status',
     adjust: 'Change the stock',
+    cash: 'Record the cash',
+    calendar: 'open the calendar',
   },
   {
     name: 'Arabic on a phone',
@@ -29,6 +31,8 @@ const LOOKS = [
     delete: 'حذف',
     status: 'الحالة',
     adjust: 'تعديل الكمية',
+    cash: 'تسجيل التحصيل',
+    calendar: 'فتح التقويم',
   },
 ];
 
@@ -216,6 +220,18 @@ for (const look of LOOKS) {
     const category = await api.send<{ id: number }>('POST', 'admin/categories', {
       name: `Category ${uniqueName()}`,
     });
+    const coupon = await api.send<{ id: number }>('POST', 'admin/coupons', {
+      code: `SALE-${uniqueName()}`,
+      discountType: 'FreeShipping',
+      startsAt: '2026-01-01T00:00:00Z',
+      productIds: [product.id],
+      categoryIds: [category.id],
+      isActive: true,
+    });
+    const { customer: buyer } = await api.send<{ customer: { id: number } }>(
+      'GET',
+      `admin/orders/${orderId}`,
+    );
     const brandName = `Brand ${uniqueName()}`;
     const brand = await api.send<{ id: number }>('POST', 'admin/brands', {
       name: brandName,
@@ -240,8 +256,11 @@ for (const look of LOOKS) {
       `/admin/orders/${orderId}/invoice`,
       '/admin/returns',
       '/admin/customers',
+      `/admin/customers/${buyer.id}`,
       '/admin/coupons',
       '/admin/coupons/new',
+      `/admin/coupons/${coupon.id}`,
+      `/admin/coupons/${coupon.id}/usages`,
       '/admin/reviews',
       '/admin/reports',
       '/admin/users',
@@ -258,6 +277,9 @@ for (const look of LOOKS) {
 
     await inspector.open('/admin/brands', look.delete, 'alertdialog');
     await inspector.open('/admin/inventory', look.adjust, 'dialog');
+    await inspector.open(`/admin/orders/${orderId}`, look.cash, 'dialog');
+    await inspector.open('/admin/orders', look.calendar, 'dialog');
+    await inspector.open('/admin/coupons/new', look.calendar, 'dialog');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {

@@ -34,6 +34,7 @@
       <td role="cell" class="status"><app-order-status [status]="order.status" /></td>
       <td role="cell" class="total">
         <bdi>{{ i18n.formatPrice(order.grandTotal) }}</bdi>
+        <span class="soft">{{ t('order.itemCount', { count: order.itemCount }) }}</span>
       </td>
     </tr>
   </ng-template>

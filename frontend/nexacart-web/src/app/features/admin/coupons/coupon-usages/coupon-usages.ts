@@ -1,23 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { TableModule } from 'primeng/table';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { CouponAdminService } from '../../../../core/coupons/coupon-admin.service';
+import { CouponUsage } from '../../../../core/coupons/coupon.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
+import { TableFooter } from '../../table-footer/table-footer';
 
 /** The orders that have a coupon. */
 @Component({
   selector: 'app-coupon-usages',
-  imports: [RouterLink, LoadError, Pager],
+  imports: [RouterLink, EmptyState, ListSkeleton, LoadError, TableFooter, TableModule],
   templateUrl: './coupon-usages.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../../../shared/styles/order.scss',
-    '../../catalog/catalog-list.scss',
-    '../../orders/order-rows/order-rows.scss',
-  ],
+  styleUrl: './coupon-usages.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CouponUsages {
@@ -43,4 +42,9 @@ export class CouponUsages {
     }),
     stream: ({ params: { id, page } }) => this.service.usages(id, page),
   });
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(items: readonly CouponUsage[]): CouponUsage[] {
+    return items as CouponUsage[];
+  }
 }

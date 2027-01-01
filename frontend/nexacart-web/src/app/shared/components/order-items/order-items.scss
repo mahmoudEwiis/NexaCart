@@ -55,3 +55,23 @@ li {
 .soft {
   color: var(--ink-soft);
 }
+
+/* Employees see them in a block that has a frame already. */
+:host(.plain) {
+  ul {
+    border: 0;
+    border-radius: 0;
+  }
+
+  li {
+    padding-inline: 0;
+
+    &:first-child {
+      padding-block-start: 0;
+    }
+
+    &:last-child {
+      padding-block-end: 0;
+    }
+  }
+}
