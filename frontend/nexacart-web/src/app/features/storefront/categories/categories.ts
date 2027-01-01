@@ -5,23 +5,14 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { restoreScroll } from '../../../shared/routing/restore-scroll';
 import { CategoryGrid } from './category-grid';
+import { CategoryGridSkeleton } from './category-grid-skeleton';
 
+/** The main categories, each with what is below it. */
 @Component({
   selector: 'app-categories',
-  imports: [CategoryGrid, LoadError],
-  template: `
-    <h1>{{ t('store.categories') }}</h1>
-    @if (categories.error(); as error) {
-      <app-load-error [error]="error" (retry)="categories.reload()" />
-    } @else if (categories.hasValue()) {
-      @if (categories.value().length > 0) {
-        <app-category-grid [categories]="categories.value()" [detailed]="true" />
-      } @else {
-        <p>{{ t('list.noCategories') }}</p>
-      }
-    }
-  `,
-  styleUrl: '../../../shared/styles/page.scss',
+  imports: [CategoryGrid, CategoryGridSkeleton, LoadError],
+  templateUrl: './categories.html',
+  styleUrls: ['../../../shared/styles/page.scss', './categories.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Categories {

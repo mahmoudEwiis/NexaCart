@@ -391,7 +391,7 @@ describe('checkout and orders', () => {
     expect(text('.page li app-order-status')).toBe('Confirmed');
     expect(text('.page li .end .name')).toBe('EGP 200');
     expect(main().querySelector('.page li a')?.getAttribute('href')).toBe('/account/orders/40');
-    expect(text('app-pager p')).toBe('Page 1 of 2');
+    expect(text('app-pager [aria-current="page"]')).toBe('1');
   });
 
   it('shows an order as it was placed, in both languages', async () => {

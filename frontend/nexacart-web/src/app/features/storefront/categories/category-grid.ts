@@ -8,7 +8,7 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
   selector: 'app-category-grid',
   imports: [RouterLink],
   templateUrl: './category-grid.html',
-  styleUrl: './category-grid.scss',
+  styleUrls: ['./detailed-grid.scss', './category-grid.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryGrid {

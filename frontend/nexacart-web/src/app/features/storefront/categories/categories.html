@@ -1,0 +1,12 @@
+<h1>{{ t('store.categories') }}</h1>
+@if (categories.error(); as error) {
+  <app-load-error [error]="error" (retry)="categories.reload()" />
+} @else if (categories.hasValue()) {
+  @if (categories.value().length > 0) {
+    <app-category-grid [categories]="categories.value()" [detailed]="true" />
+  } @else {
+    <p>{{ t('list.noCategories') }}</p>
+  }
+} @else {
+  <app-category-grid-skeleton />
+}

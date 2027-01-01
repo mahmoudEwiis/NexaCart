@@ -1,63 +1,84 @@
-<form [formGroup]="form" (ngSubmit)="submission.submit()">
-  <app-checkbox-field name="onSale" label="list.onSale" [control]="form.controls.onSale" />
-  <app-checkbox-field name="inStock" label="list.inStock" [control]="form.controls.inStock" />
-
-  <fieldset>
-    <legend>{{ t('list.price') }}</legend>
-    <div class="prices">
-      <app-text-field
-        name="minPrice"
-        label="list.minPrice"
-        type="decimal"
-        [required]="false"
-        [control]="form.controls.minPrice"
-      />
-      <app-text-field
-        name="maxPrice"
-        label="list.maxPrice"
-        type="decimal"
-        [required]="false"
-        [control]="form.controls.maxPrice"
-      />
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>{{ t('rating.label') }}</legend>
-    @for (stars of ratingChoices; track stars) {
-      <label>
-        <input
-          type="radio"
-          [value]="stars"
-          [formControl]="form.controls.minRating"
-          name="minRating"
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <p-accordion [multiple]="true" [(value)]="open">
+    <p-accordion-panel value="price">
+      <p-accordion-header>{{ t('list.price') }}</p-accordion-header>
+      <p-accordion-content>
+        <p-slider
+          [range]="true"
+          [max]="highest"
+          [step]="50"
+          [formControl]="slider"
+          [pt]="handles()"
+          (onChange)="fillPrices(slider.value)"
         />
-        {{ stars ? t('list.minRating', { stars }) : t('rating.any') }}
-      </label>
-    }
-  </fieldset>
+        <div class="prices">
+          <app-text-field
+            name="minPrice"
+            label="list.minPrice"
+            type="decimal"
+            [required]="false"
+            [control]="form.controls.minPrice"
+          />
+          <app-text-field
+            name="maxPrice"
+            label="list.maxPrice"
+            type="decimal"
+            [required]="false"
+            [control]="form.controls.maxPrice"
+          />
+        </div>
+      </p-accordion-content>
+    </p-accordion-panel>
 
-  @if (brands().length > 0) {
-    <fieldset>
-      <legend>{{ t('list.brands') }}</legend>
-      <ul>
-        @for (brand of brands(); track brand.id) {
-          <li>
-            <label>
-              <input
-                type="checkbox"
-                name="brandIds"
-                [value]="brand.id"
-                [checked]="brandIds().includes(brand.id)"
-                (change)="toggle(brand.id)"
+    @if (brands().length > 0) {
+      <p-accordion-panel value="brands">
+        <p-accordion-header>{{ t('list.brands') }}</p-accordion-header>
+        <p-accordion-content>
+          <ul>
+            @for (brand of brands(); track brand.id) {
+              <li class="choice">
+                <p-checkbox
+                  name="brandIds"
+                  [inputId]="'brand-' + brand.id"
+                  [value]="brand.id"
+                  [formControl]="form.controls.brandIds"
+                />
+                <label [attr.for]="'brand-' + brand.id">
+                  <bdi>{{ i18n.nameOf(brand) }}</bdi>
+                </label>
+              </li>
+            }
+          </ul>
+        </p-accordion-content>
+      </p-accordion-panel>
+    }
+
+    <p-accordion-panel value="rating">
+      <p-accordion-header>{{ t('rating.label') }}</p-accordion-header>
+      <p-accordion-content>
+        <div role="radiogroup" [attr.aria-label]="t('rating.label')">
+          @for (stars of ratingChoices; track stars) {
+            <div class="choice">
+              <p-radiobutton
+                name="minRating"
+                [inputId]="'rating-' + stars"
+                [value]="stars"
+                [formControl]="form.controls.minRating"
               />
-              <bdi>{{ i18n.nameOf(brand) }}</bdi>
-            </label>
-          </li>
-        }
-      </ul>
-    </fieldset>
-  }
+              <label [attr.for]="'rating-' + stars">{{
+                stars ? t('list.minRating', { stars }) : t('rating.any')
+              }}</label>
+            </div>
+          }
+        </div>
+      </p-accordion-content>
+    </p-accordion-panel>
+  </p-accordion>
+
+  <div>
+    <app-checkbox-field name="onSale" label="list.onSale" [control]="form.controls.onSale" />
+    <app-checkbox-field name="inStock" label="list.inStock" [control]="form.controls.inStock" />
+  </div>
 
   <button pButton type="submit">{{ t('list.apply') }}</button>
 </form>

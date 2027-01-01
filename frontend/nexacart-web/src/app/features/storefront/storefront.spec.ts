@@ -3,6 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { Router, TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
+import { controlOf } from '../../testing/controls';
 import { routes } from '../../app.routes';
 import { ApiError } from '../../core/api/models/api-error';
 import { ApiService } from '../../core/api/services/api.service';
@@ -324,12 +325,72 @@ describe('storefront', () => {
       expect(url()).toBe('/products');
     });
 
-    it('sorts with links', async () => {
-      await open('/products?page=3');
-      await follow('Highest price');
+    it('sorts, from the first page', async () => {
+      await open('/products?page=3&onSale=true');
+      const sort = controlOf(page, 'sort')!;
+      expect(sort.value).toBe('newest');
 
-      expect(url()).toBe('/products?sort=price-desc');
-      expect(text('.sort [aria-current]')).toBe('Highest price');
+      sort.value = 'price-desc';
+      await settle();
+      expect(url()).toBe('/products?onSale=true&sort=price-desc');
+      expect(text('.sort .p-select-label')).toBe('Highest price');
+    });
+
+    it('shows what was chosen, and removes one of them', async () => {
+      await open('/products?brandIds=6&minPrice=100&maxPrice=900&minRating=4&page=2');
+      const plain = (value?: string | null) => value?.replace(/\s+/g, ' ').trim();
+      const chips = () =>
+        [...page.querySelectorAll('.chosen p-chip')].map((chip) => plain(chip.textContent));
+      expect(chips()).toEqual(['Nike', 'EGP 100 to EGP 900', '4 stars and more']);
+
+      const cross = page.querySelector<HTMLElement>('.chosen li:nth-child(2) [role="button"]')!;
+      expect(plain(cross.getAttribute('aria-label'))).toBe('Remove filter: EGP 100 to EGP 900');
+      cross.click();
+      await settle();
+      expect(url()).toBe('/products?brandIds=6&minRating=4');
+      expect(chips()).toHaveLength(2);
+      expect(document.activeElement?.tagName).toBe('H1');
+    });
+
+    it('fills in the prices with the slider', async () => {
+      await open('/products?maxPrice=900');
+      const [low, high] = page.querySelectorAll<HTMLElement>('main [role="slider"]');
+      expect(low.getAttribute('aria-label')).toBe('Price in EGP: From');
+      expect(high.getAttribute('aria-valuenow')).toBe('900');
+
+      low.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+      await settle();
+      expect(field('minPrice').value).toBe('50');
+
+      fill('maxPrice', '300');
+      await settle();
+      expect(high.getAttribute('aria-valuenow')).toBe('300');
+      await submit('main search form');
+      expect(url()).toBe('/products?maxPrice=300&minPrice=50');
+    });
+
+    it('opens the part with a mistake', async () => {
+      await open('/products');
+      fill('maxPrice', 'cheap');
+      const header = page.querySelector<HTMLElement>('p-accordion-header')!;
+      header.click();
+      await settle();
+      expect(header.getAttribute('aria-expanded')).toBe('false');
+
+      await submit('main search form');
+      expect(header.getAttribute('aria-expanded')).toBe('true');
+      expect(document.activeElement).toBe(field('maxPrice'));
+    });
+
+    it('leads to the other pages', async () => {
+      answers['products'] = listOf([summary(1)], 2, 3);
+      await open('/products?page=2&onSale=true');
+      expect(text('app-pager [aria-current="page"]')).toBe('2');
+
+      page.querySelector<HTMLElement>('app-pager .p-paginator-next')!.click();
+      await settle();
+      expect(url()).toBe('/products?page=3&onSale=true');
+      expect(document.activeElement?.tagName).toBe('H1');
     });
 
     it('keeps the last list until the next one arrives', async () => {

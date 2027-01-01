@@ -196,7 +196,7 @@ describe('products', () => {
     const row = page.querySelector('.row')!.textContent;
     expect(row).toContain('Draft');
     expect(row).toMatch(/EGP\s250\s–\sEGP\s260\.50/);
-    expect(page.querySelector('app-pager')?.textContent).toContain('Page 2 of 3');
+    expect(page.querySelector('app-pager [aria-current="page"]')?.textContent.trim()).toBe('2');
   });
 
   it('starts at the first page when the filters change', async () => {

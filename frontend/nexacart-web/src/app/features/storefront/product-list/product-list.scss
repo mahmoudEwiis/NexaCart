@@ -62,8 +62,21 @@
 .bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.375rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.chosen,
+.chosen ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chosen {
+  gap: 0.5rem 1rem;
 }
 
 .link {
@@ -74,39 +87,23 @@
   text-underline-offset: 0.25em;
 }
 
+/* Its label is next to it instead of above it. */
 .sort {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
 
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1rem;
-  }
-
-  a {
-    display: block;
-    padding-block: 0.375rem;
-
-    &:hover {
-      color: var(--brand);
-    }
-
-    &[aria-current] {
-      color: var(--brand);
-      font-weight: 600;
-      text-decoration: underline 2px;
-      text-underline-offset: 0.375em;
-    }
-  }
+/* On narrow screens, the button says it. */
+.side h2 {
+  display: none;
 }
 
 @media (min-width: 60rem) {
   .columns {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    gap: 2rem;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 2.5rem;
   }
 
   .toggle {
@@ -122,7 +119,12 @@
     background: none;
   }
 
-  .sort {
-    margin-inline-start: auto;
+  .side h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-block-end: 0.875rem;
+    border-block-end: 1px solid var(--line);
+    font-size: 1.125rem;
   }
 }

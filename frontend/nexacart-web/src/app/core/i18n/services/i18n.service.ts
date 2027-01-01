@@ -58,6 +58,11 @@ export class I18nService {
   }
 
   /** In Egyptian pounds. Piasters are only shown when there are some. */
+  /** For components that write numbers by themselves. */
+  locale(): string {
+    return LOCALES[this.language()];
+  }
+
   formatPrice(value: number): string {
     return new Intl.NumberFormat(LOCALES[this.language()], {
       style: 'currency',

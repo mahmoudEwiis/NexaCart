@@ -3,15 +3,18 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
+import { Params, Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Chip } from 'primeng/chip';
 import { PagedResult } from '../../../core/api/models/api.models';
 import { StoreCatalogService, pathTo } from '../../../core/catalog/store-catalog.service';
 import {
@@ -27,9 +30,19 @@ import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Pager } from '../../../shared/components/pager/pager';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
 import { ProductGridSkeleton } from '../../../shared/components/product-grid-skeleton/product-grid-skeleton';
+import { SelectField } from '../../../shared/components/select-field/select-field';
 import { NotFound } from '../../../shared/pages/not-found/not-found';
 import { restoreScroll } from '../../../shared/routing/restore-scroll';
 import { ProductFiltersForm } from '../product-filters/product-filters';
+
+interface ChosenFilter {
+  readonly key: string;
+  readonly label: string;
+  /** What the address has without it. */
+  readonly without: Params;
+  /** PrimeNG calls every cross just "Remove". */
+  readonly attributes: { readonly removeIcon: { readonly 'aria-label': string } };
+}
 
 /**
  * All products, those of a category, or the results of a search. Every choice is in the address, so lists can be shared
@@ -41,12 +54,14 @@ import { ProductFiltersForm } from '../product-filters/product-filters';
     RouterLink,
     ButtonDirective,
     Breadcrumbs,
+    Chip,
     LoadError,
     NotFound,
     Pager,
     ProductFiltersForm,
     ProductGrid,
     ProductGridSkeleton,
+    SelectField,
   ],
   templateUrl: './product-list.html',
   styleUrls: ['../../../shared/styles/page.scss', './product-list.scss'],
@@ -57,7 +72,6 @@ export class ProductList {
   private readonly router = inject(Router);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
-  protected readonly sorts = PRODUCT_SORTS;
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
@@ -103,6 +117,10 @@ export class ProductList {
   protected readonly currentSort = computed(
     () => PRODUCT_SORTS.find((sort) => sort === this.sort()) ?? 'newest',
   );
+  protected readonly sortControl = new FormControl('', { nonNullable: true });
+  protected readonly sortOptions = computed(() =>
+    PRODUCT_SORTS.map((sort) => ({ value: sort, label: this.t(`list.sort.${sort}`) })),
+  );
 
   protected readonly categories = rxResource({ stream: () => this.catalog.categories() });
   private readonly brandList = rxResource({ stream: () => this.catalog.brands() });
@@ -110,6 +128,39 @@ export class ProductList {
   protected readonly brands = computed(() =>
     this.brandList.hasValue() ? this.brandList.value() : [],
   );
+
+  /** Each can be removed by itself. */
+  protected readonly chosen = computed<readonly ChosenFilter[]>(() => {
+    const { brandIds, minPrice, maxPrice, onSale, inStock, minRating } = this.filters();
+    const choose = (key: string, label: string, without: Params): ChosenFilter => ({
+      key,
+      label,
+      without,
+      attributes: { removeIcon: { 'aria-label': this.t('list.removeFilter', { name: label }) } },
+    });
+    return [
+      ...this.brands()
+        .filter(({ id }) => brandIds.includes(id))
+        .map((brand) =>
+          choose(`brand-${brand.id}`, this.i18n.nameOf(brand), {
+            brandIds: brandIds.filter((id) => id !== brand.id),
+          }),
+        ),
+      ...(minPrice === null && maxPrice === null
+        ? []
+        : [
+            choose('price', this.priceLabel(minPrice, maxPrice), {
+              minPrice: null,
+              maxPrice: null,
+            }),
+          ]),
+      ...(minRating
+        ? [choose('rating', this.t('list.minRating', { stars: minRating }), { minRating: null })]
+        : []),
+      ...(onSale ? [choose('onSale', this.t('list.onSale'), { onSale: null })] : []),
+      ...(inStock ? [choose('inStock', this.t('list.inStock'), { inStock: null })] : []),
+    ];
+  });
 
   /** From the main category down to this one. Empty on the page of all products. */
   private readonly path = computed(() => {
@@ -179,6 +230,10 @@ export class ProductList {
   protected readonly filtersOpen = signal(false);
 
   constructor() {
+    effect(() => this.sortControl.setValue(this.currentSort(), { emitEvent: false }));
+    this.sortControl.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((sort) => this.change({ sort: sort === 'newest' ? null : sort }));
     inject(TranslatedTitleStrategy).describePage(
       () => (this.slug() && !this.category() ? null : this.title()),
       () => this.description(),
@@ -206,22 +261,42 @@ export class ProductList {
     this.filtersOpen.set(false);
     // On narrow screens, the button that was pressed is gone now.
     this.focusHeading();
-    void this.router.navigate([], {
-      queryParams: {
-        brandIds,
-        minPrice,
-        maxPrice,
-        onSale: onSale || null,
-        inStock: inStock || null,
-        minRating,
-        page: null,
-      },
-      queryParamsHandling: 'merge',
+    this.change({
+      brandIds,
+      minPrice,
+      maxPrice,
+      onSale: onSale || null,
+      inStock: inStock || null,
+      minRating,
     });
+  }
+
+  protected remove({ without }: ChosenFilter): void {
+    // The cross that was pressed is about to go.
+    this.focusHeading();
+    this.change(without);
   }
 
   protected focusHeading(): void {
     this.heading().nativeElement.focus();
+  }
+
+  /** Another choice starts from the first page again. */
+  private change(queryParams: Params): void {
+    void this.router.navigate([], {
+      queryParams: { ...queryParams, page: null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  private priceLabel(min: number | null, max: number | null): string {
+    const [from, to] = [min, max].map((price) => this.i18n.formatPrice(price ?? 0));
+    if (min === null) {
+      return this.t('list.priceTo', { max: to });
+    }
+    return max === null
+      ? this.t('list.priceFrom', { min: from })
+      : this.t('list.priceBetween', { min: from, max: to });
   }
 }
 

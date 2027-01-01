@@ -171,7 +171,7 @@ for (const look of LOOKS) {
     await inspector.visit([
       '/',
       '/products',
-      `/products?search=${encodeURIComponent(product.name)}`,
+      `/products?search=${encodeURIComponent(product.name)}&inStock=true&minPrice=1`,
       `/products/${slug}`,
       '/categories',
       '/cart',

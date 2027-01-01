@@ -17,6 +17,7 @@ import { apiErrorInterceptor } from './core/api/interceptors/api-error.intercept
 import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
 import { SessionService } from './core/auth/services/session.service';
 import { I18nService } from './core/i18n/services/i18n.service';
+import { translatePrimeNG } from './core/i18n/services/prime-texts';
 import { TranslatedTitleStrategy } from './core/i18n/services/translated-title-strategy';
 import { NexaCartPreset } from './core/theme/nexacart.preset';
 
@@ -39,6 +40,7 @@ export const appConfig: ApplicationConfig = {
       },
     }),
     provideAppInitializer(() => inject(I18nService).initialize()),
+    provideAppInitializer(translatePrimeNG),
     // Doesn't hold up the first page: the pages that need a session wait for it in their guard.
     provideAppInitializer(() => void inject(SessionService).restore()),
     { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },

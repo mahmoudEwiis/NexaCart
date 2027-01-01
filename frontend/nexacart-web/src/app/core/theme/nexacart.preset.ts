@@ -62,6 +62,49 @@ export const NexaCartPreset = definePreset(Aura, {
     },
   },
   components: {
+    accordion: {
+      header: {
+        color: '{text.color}',
+        padding: '1rem 0',
+        borderRadius: '0.5rem',
+        first: { topBorderRadius: '0.5rem' },
+        last: { bottomBorderRadius: '0.5rem' },
+      },
+      content: { padding: '0 0 1.25rem' },
+    },
+    chip: {
+      root: { borderRadius: '1.5rem', paddingX: '1rem' },
+      removeIcon: { size: '0.75rem' },
+      colorScheme: {
+        light: {
+          root: { background: '{primary.50}', color: '{primary.700}' },
+          removeIcon: { color: '{primary.700}' },
+        },
+      },
+    },
+    paginator: {
+      root: { padding: '0', background: 'transparent' },
+      navButton: {
+        width: '2.75rem',
+        height: '2.75rem',
+        borderRadius: '0.75rem',
+        color: '{text.color}',
+        hoverBackground: '{primary.50}',
+        hoverColor: '{primary.700}',
+        selectedBackground: '{primary.color}',
+        selectedColor: '#fff',
+      },
+    },
+    slider: {
+      track: { size: '4px' },
+      handle: {
+        width: '1.5rem',
+        height: '1.5rem',
+        background: '{primary.color}',
+        hoverBackground: '{primary.hover.color}',
+        content: { width: '0.625rem', height: '0.625rem', shadow: 'none' },
+      },
+    },
     button: {
       root: { label: { fontWeight: '600' } },
       colorScheme: {

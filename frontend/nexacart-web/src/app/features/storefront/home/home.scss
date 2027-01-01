@@ -77,17 +77,17 @@ section {
 }
 
 .picture {
-  display: grid;
   flex: 0 1 22rem;
-  place-items: center;
   aspect-ratio: 1;
+  overflow: hidden;
   border-radius: 50%;
   background: #3d58ff;
 
   img {
-    inline-size: 86%;
-    block-size: auto;
-    rotate: 12deg;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
   }
 }
 
@@ -104,9 +104,6 @@ section {
 
   img {
     position: absolute;
-    inset-block-end: -1.25rem;
-    inset-inline-end: 0;
-    inline-size: 11rem;
     block-size: auto;
   }
 
@@ -124,10 +121,26 @@ section {
 
 .warm {
   background: #ffd9cc;
+
+  /* The white around the shoe takes the color behind it. */
+  img {
+    inset-block-end: -0.5rem;
+    inset-inline-end: 0;
+    inline-size: 12.5rem;
+    filter: brightness(1.12);
+    mix-blend-mode: multiply;
+  }
 }
 
 .cool {
   background: #e9ecf5;
+
+  img {
+    inset-block-end: -1.5rem;
+    inset-inline-end: -1.5rem;
+    inline-size: 10.5rem;
+    border-radius: 50%;
+  }
 }
 
 .heading {
@@ -212,7 +225,7 @@ a.more:hover,
   }
 }
 
-/* The watch goes behind the end of the text, which stays easy to read. */
+/* The picture goes behind the end of the text, which stays easy to read. */
 @media (max-width: 47.99rem) {
   .hero {
     min-block-size: 17rem;

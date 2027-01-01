@@ -137,7 +137,7 @@ This fills a store with 1000 made-up products, with pictures, sizes, prices, off
 node scripts/demo-products.mjs https://store.example.com
 ```
 
-Without an address, it fills the store on this computer. It asks for the email and password of an employee, except for the store on this computer when `appsettings.Local.json` has them. It needs Node.js 24, Chrome, and `npm ci` in `frontend/nexacart-web`. Add `--count 50` for fewer products. If it stops, start it again, and it goes on with those that are missing. Products that were in stock can't be deleted, only archived, so try it on a store that you can empty.
+Without an address, it fills the store on this computer. It asks for the email and password of an employee, except for the store on this computer when `appsettings.Local.json` has them. It needs Node.js 24. The photos come from [Unsplash](https://unsplash.com/license), which are free to use, and are downloaded while it runs. Add `--count 50` for fewer products. If it stops, start it again, and it goes on with those that are missing. Products that were in stock can't be deleted, only archived, so try it on a store that you can empty.
 
 ## Getting started for development
 

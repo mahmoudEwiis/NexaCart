@@ -1,0 +1,13 @@
+@if (totalPages() > 1) {
+  <nav [attr.aria-label]="t('pager.label')">
+    <!-- Every record is a page. The locale also renews the texts when the language changes. -->
+    <p-paginator
+      [rows]="1"
+      [first]="page() - 1"
+      [totalRecords]="totalPages()"
+      [showFirstLastIcon]="false"
+      [locale]="i18n.locale()"
+      (onPageChange)="move($event.page)"
+    />
+  </nav>
+}

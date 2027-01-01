@@ -1,15 +1,15 @@
-<ul class="grid" [class.detailed]="detailed()">
+<ul [class]="detailed() ? 'detailed-grid' : 'grid'">
   @for (category of categories(); track category.id) {
     <li>
       <a class="main" [routerLink]="['/categories', category.slug]">
         <span class="media">
           @if (category.image; as image) {
-            <img [src]="image.smallUrl" alt="" loading="lazy" />
+            <img [src]="detailed() ? image.url : image.smallUrl" alt="" loading="lazy" />
           } @else {
             <i class="pi pi-th-large" aria-hidden="true"></i>
           }
         </span>
-        <bdi>{{ i18n.nameOf(category) }}</bdi>
+        <bdi class="name">{{ i18n.nameOf(category) }}</bdi>
       </a>
       @if (detailed() && category.children.length > 0) {
         <ul class="children">

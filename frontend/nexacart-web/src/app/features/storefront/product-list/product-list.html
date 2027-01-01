@@ -36,6 +36,7 @@
 
   <div class="columns">
     <div class="side">
+      <h2><i class="pi pi-filter" aria-hidden="true"></i> {{ t('list.filters') }}</h2>
       <button
         pButton
         type="button"
@@ -64,7 +65,32 @@
       } @else if (shown(); as list) {
         <div class="bar">
           <p class="soft" role="status">{{ t('list.count', { count: list.totalCount }) }}</p>
-          @if (filtered()) {
+          @if (list.totalCount > 1) {
+            <app-select-field
+              class="sort"
+              name="sort"
+              label="list.sort"
+              [options]="sortOptions()"
+              [control]="sortControl"
+            />
+          }
+        </div>
+
+        @if (filtered()) {
+          <div class="chosen">
+            <ul [attr.aria-label]="t('list.chosen')">
+              @for (filter of chosen(); track filter.key) {
+                <li>
+                  <p-chip
+                    removeIcon="pi pi-times"
+                    [removable]="true"
+                    [pt]="filter.attributes"
+                    (onRemove)="remove(filter)"
+                    ><bdi>{{ filter.label }}</bdi></p-chip
+                  >
+                </li>
+              }
+            </ul>
             <a
               class="link"
               [routerLink]="[]"
@@ -72,26 +98,8 @@
               (click)="focusHeading()"
               >{{ t('list.clear') }}</a
             >
-          }
-          @if (list.totalCount > 1) {
-            <nav class="sort" aria-labelledby="sort-label">
-              <span id="sort-label" class="soft">{{ t('list.sort') }}</span>
-              <ul>
-                @for (choice of sorts; track choice) {
-                  <li>
-                    <a
-                      [routerLink]="[]"
-                      [queryParams]="{ sort: choice === 'newest' ? null : choice, page: null }"
-                      queryParamsHandling="merge"
-                      [attr.aria-current]="choice === currentSort() ? 'true' : null"
-                      >{{ t(`list.sort.${choice}`) }}</a
-                    >
-                  </li>
-                }
-              </ul>
-            </nav>
-          }
-        </div>
+          </div>
+        }
 
         @if (list.items.length > 0) {
           <app-product-grid [products]="list.items" [leading]="true" />

@@ -1,0 +1,6 @@
+<p class="cdk-visually-hidden" role="status">{{ announced() ? t('app.loading') : '' }}</p>
+<div class="detailed-grid" aria-hidden="true">
+  @for (place of places; track place) {
+    <p-skeleton height="18rem" borderRadius="1.25rem" />
+  }
+</div>

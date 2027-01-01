@@ -2,20 +2,20 @@
 //   node scripts/demo-products.mjs                                 the store on this computer
 //   node scripts/demo-products.mjs https://store.example           another one
 //   node scripts/demo-products.mjs https://store.example --count 50
-// It works through the API, as an employee would, and asks for the email and password of one. It needs Chrome, which draws
-// the pictures. When it stops halfway, start it again: it goes on with the products that are missing.
+// It works through the API, as an employee would, and asks for the email and password of one. The photos come
+// from Unsplash. When it stops halfway, start it again: it goes on with the products that are missing.
 import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { parseArgs } from 'node:util';
-import { BRANDS, COLORS, DEPARTMENTS, STYLES } from './demo-catalog.mjs';
+import { BRANDS, COLORS_AR, DEPARTMENTS, STYLES } from './demo-catalog.mjs';
 
 const LOCAL_SETTINGS = new URL('../backend/src/NexaCart.API/appsettings.Local.json', import.meta.url);
-const WEB = new URL('../frontend/nexacart-web/package.json', import.meta.url);
 /** A small hosting can't do more at the same time. */
 const WORKERS = 4;
 const ATTEMPTS = 5;
+/** Of each type. */
+const PHOTOS = 4;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -34,16 +34,19 @@ if (!Number.isInteger(count) || count < 1 || count > products.length) {
   throw new Error(`--count is a number from 1 to ${products.length}.`);
 }
 
-/** Every type in every style and color. Neighbours in the list differ in type and color, as in a real store. */
+/**
+ * Every type in every style, and in the color of each of its photos. Neighbours in the list differ in type and color, as
+ * in a real store.
+ */
 function plan() {
   const list = [];
   // Twice, for two series of each.
   for (const series of [1, 2]) {
     for (const [s, style] of STYLES.entries()) {
-      for (const shift of COLORS.keys()) {
+      for (let shift = 0; shift < PHOTOS; shift++) {
         for (const [t, type] of types.entries()) {
-          const c = (t + shift) % COLORS.length;
-          const color = COLORS[c];
+          const c = (t + shift) % PHOTOS;
+          const [color, photo] = Object.entries(type.photos)[c];
           const number = list.length;
           // Looks random, but is the same each time.
           const random = (number * 7919 + 13) % 100;
@@ -53,10 +56,11 @@ function plan() {
             type,
             style,
             color,
+            photo,
             brand: BRANDS[(t + s + series) % BRANDS.length],
             sku: `DEMO-${type.code}-${s + 1}${c + 1}${series}`,
-            name: `${style.name} ${type.one}${suffix} - ${color.name}`,
-            nameAr: `${type.oneAr} ${style.nameAr}${suffix} - ${color.nameAr}`,
+            name: `${style.name} ${type.one}${suffix} - ${color}`,
+            nameAr: `${type.oneAr} ${style.nameAr}${suffix} - ${COLORS_AR[color]}`,
             price,
             // One in four is reduced.
             compareAtPrice: random % 4 === 0 ? Math.round((price * 1.25) / 5) * 5 : null,
@@ -156,39 +160,35 @@ async function ensure(path, items) {
 
 const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-async function openChrome() {
-  let playwright;
-  try {
-    playwright = createRequire(WEB)('@playwright/test');
-  } catch {
-    throw new Error('Run "npm ci" in frontend/nexacart-web first.');
-  }
-  const browser = await playwright.chromium.launch({ channel: 'chrome' });
-  const page = await browser.newPage({ viewport: { width: 800, height: 800 } });
-  const pictures = new Map();
-  let last = Promise.resolve();
+const photos = new Map();
 
-  /** One at a time, because there is one page. Both series of a product have the same picture. */
-  function draw({ type, style, color }) {
-    const key = `${type.code} ${style.name} ${color.name}`;
-    if (!pictures.has(key)) {
-      last = last.then(async () => {
-        await page.setContent(
-          `<body style="margin:0;background:${style.background}"><svg viewBox="0 0 400 400" width="800" height="800" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="200" cy="362" rx="125" ry="11" fill="#0000001c"/>${type.draw(color.fill, color.dark)}</svg>`,
-        );
-        return page.screenshot({ type: 'jpeg', quality: 88 });
-      });
-      pictures.set(key, last);
-    }
-    return pictures.get(key);
+/** Once for all products that show it. */
+function download(photo) {
+  if (!photos.has(photo)) {
+    photos.set(
+      photo,
+      (async () => {
+        const url = new URL(`https://images.unsplash.com/photo-${photo}`);
+        for (const [name, value] of Object.entries({ w: 1000, h: 1000, fit: 'crop', fm: 'webp', q: 75 })) {
+          url.searchParams.set(name, value);
+        }
+        try {
+          const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+          if (!response.ok) throw new Error(`The photo ${url} answered ${response.status}.`);
+          return await response.arrayBuffer();
+        } catch (error) {
+          photos.delete(photo);
+          throw error;
+        }
+      })(),
+    );
   }
-
-  return { draw, close: () => browser.close() };
+  return photos.get(photo);
 }
 
 function pictureForm(picture) {
   const form = new FormData();
-  form.append('file', new Blob([picture]), 'picture.jpg');
+  form.append('file', new Blob([picture]), 'picture.webp');
   return form;
 }
 
@@ -206,8 +206,8 @@ async function addProduct(item, isRepeat) {
   product ??= await call('POST', 'admin/products', {
     name: item.name,
     nameAr: item.nameAr,
-    description: `${type.one} in ${color.name.toLowerCase()}, from the ${style.name} line of ${item.brand.name}. A demo product: the store and its prices are not real.`,
-    descriptionAr: `${type.oneAr} لون ${color.nameAr}، من مجموعة ${style.nameAr} من ${item.brand.nameAr}. منتج تجريبي: المتجر والأسعار مش حقيقيين.`,
+    description: `${type.one} in ${color.toLowerCase()}, from the ${style.name} line of ${item.brand.name}. A demo product: the store and its prices are not real.`,
+    descriptionAr: `${type.oneAr} لون ${COLORS_AR[color]}، من مجموعة ${style.nameAr} من ${item.brand.nameAr}. منتج تجريبي: المتجر والأسعار مش حقيقيين.`,
     brandId: brands.get(slugOf(item.brand.name)).id,
     categoryIds: [categories.get(slugOf(type.name)).id],
     variants: (type.sizes ?? [null]).map((size) => ({
@@ -218,7 +218,7 @@ async function addProduct(item, isRepeat) {
     })),
   });
   if (!product.images.length) {
-    await call('POST', `admin/products/${product.id}/images`, pictureForm(await chrome.draw(item)));
+    await call('POST', `admin/products/${product.id}/images`, pictureForm(await download(item.photo)));
   }
   if (item.stock) {
     for (const [index, { id: variantId }] of product.variants.entries()) {
@@ -278,37 +278,34 @@ for (let page = 1, pages = 1; page <= pages; page++) {
 const waiting = products.slice(0, count).filter(({ name }) => !started.get(name));
 console.log(`${count - waiting.length} of ${count} products are already there.`);
 
-const chrome = await openChrome();
 const failures = [];
-try {
-  for (const { slug, types: children } of DEPARTMENTS) {
-    for (const [index, type] of [children[0], ...children].entries()) {
-      const category = index ? categories.get(slugOf(type.name)) : departments.get(slug);
-      if (category.image) continue;
-      const picture = await chrome.draw({ type, style: STYLES[index % 5], color: COLORS[(index + 1) % 5] });
-      await withPatience(() => call('PUT', `admin/categories/${category.id}/image`, pictureForm(picture)));
-    }
+for (const { slug, types: children } of DEPARTMENTS) {
+  for (const [index, type] of [children[0], ...children].entries()) {
+    const category = index ? categories.get(slugOf(type.name)) : departments.get(slug);
+    if (category.image) continue;
+    const picture = Object.values(type.photos)[index ? 1 : 0];
+    await withPatience(async () =>
+      call('PUT', `admin/categories/${category.id}/image`, pictureForm(await download(picture))),
+    );
   }
-
-  const total = waiting.length;
-  let done = 0;
-  await Promise.all(
-    Array.from({ length: WORKERS }, async () => {
-      // Stops when the store refuses one after the other.
-      while (waiting.length && failures.length < 10) {
-        const item = waiting.shift();
-        try {
-          await withPatience((isRepeat) => addProduct(item, isRepeat));
-        } catch (error) {
-          failures.push(`${item.name}: ${error.message}`);
-        }
-        if (++done % 50 === 0 || done === total) console.log(`${done} of ${total}`);
-      }
-    }),
-  );
-} finally {
-  await chrome.close();
 }
+
+const total = waiting.length;
+let done = 0;
+await Promise.all(
+  Array.from({ length: WORKERS }, async () => {
+    // Stops when the store refuses one after the other.
+    while (waiting.length && failures.length < 10) {
+      const item = waiting.shift();
+      try {
+        await withPatience((isRepeat) => addProduct(item, isRepeat));
+      } catch (error) {
+        failures.push(`${item.name}: ${error.message}`);
+      }
+      if (++done % 50 === 0 || done === total) console.log(`${done} of ${total}`);
+    }
+  }),
+);
 
 if (failures.length) {
   console.error(`Not added:\n${failures.join('\n')}\nStart it again to go on with these.`);
