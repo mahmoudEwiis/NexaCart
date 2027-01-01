@@ -12,11 +12,11 @@ public sealed class Refund : IAuditable
     {
     }
 
-    public int Id { get; private set; }
-    public int PaymentId { get; private init; }
+    public Guid Id { get; private set; }
+    public Guid PaymentId { get; private init; }
 
     /// <summary>The return it belongs to. Null for a cancelled order, or when an employee just gives something back.</summary>
-    public int? ReturnRequestId { get; private init; }
+    public Guid? ReturnRequestId { get; private init; }
 
     /// <summary>What the provider calls the refund on our side.</summary>
     public Guid Reference { get; private init; }
@@ -53,7 +53,7 @@ public sealed class Refund : IAuditable
         decimal amount,
         string reason,
         Guid reference,
-        int? returnRequestId,
+        Guid? returnRequestId,
         Guid? userId,
         DateTimeOffset now)
     {

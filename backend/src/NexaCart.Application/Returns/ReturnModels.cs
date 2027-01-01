@@ -14,14 +14,14 @@ public static class ReturnRules
 }
 
 public sealed record ReturnItemRequest(
-    [property: JsonRequired] int OrderItemId, [property: JsonRequired] int Quantity);
+    [property: JsonRequired] Guid OrderItemId, [property: JsonRequired] int Quantity);
 
 /// <param name="OrderId">One of the customer's delivered orders.</param>
 /// <param name="Reason">Why.</param>
 /// <param name="Items">What to give back, each item once.</param>
 /// <param name="Comment">Needed when the reason is Other.</param>
 public sealed record CreateReturnRequest(
-    [property: JsonRequired] int OrderId,
+    [property: JsonRequired] Guid OrderId,
     [property: JsonRequired] ReturnReason Reason,
     IReadOnlyList<ReturnItemRequest> Items,
     string? Comment = null);
@@ -47,7 +47,7 @@ public sealed class CreateReturnRequestValidator : AbstractValidator<CreateRetur
 /// <summary>Newest first.</summary>
 public sealed record MyReturnsQuery : PageRequest
 {
-    public int? OrderId { get; init; }
+    public Guid? OrderId { get; init; }
 }
 
 public sealed class MyReturnsQueryValidator : PageRequestValidator<MyReturnsQuery>;
@@ -60,7 +60,7 @@ public sealed record AdminReturnsQuery : PageRequest
 
     public ReturnStatus? Status { get; init; }
 
-    public int? OrderId { get; init; }
+    public Guid? OrderId { get; init; }
 }
 
 public sealed class AdminReturnsQueryValidator : PageRequestValidator<AdminReturnsQuery>
@@ -100,7 +100,7 @@ public sealed class RejectReturnRequestValidator : AbstractValidator<RejectRetur
 
 /// <param name="Id">Of the item in the return.</param>
 /// <param name="Quantity">How many pieces are good enough to sell again.</param>
-public sealed record RestockItemRequest([property: JsonRequired] int Id, [property: JsonRequired] int Quantity);
+public sealed record RestockItemRequest([property: JsonRequired] Guid Id, [property: JsonRequired] int Quantity);
 
 /// <param name="Version">The version that the employee saw.</param>
 /// <param name="Restock">What goes back into the stock. Items that aren't here are not sold again.</param>
@@ -132,8 +132,8 @@ public sealed class ReceiveReturnRequestValidator : AbstractValidator<ReceiveRet
 /// <param name="Value">What the customer paid for them, without the part that a coupon took off.</param>
 /// <param name="RestockedQuantity">How many can be sold again. Null until the store has them.</param>
 public sealed record ReturnItemResponse(
-    int Id,
-    int OrderItemId,
+    Guid Id,
+    Guid OrderItemId,
     string Sku,
     string ProductName,
     string? ProductNameAr,
@@ -156,8 +156,8 @@ public sealed record ReturnItemResponse(
 /// <param name="CanCancel">Whether the customer can still keep the items.</param>
 /// <param name="CreatedAt">When the customer asked.</param>
 public sealed record ReturnResponse(
-    int Id,
-    int OrderId,
+    Guid Id,
+    Guid OrderId,
     string OrderNumber,
     ReturnStatus Status,
     ReturnReason Reason,

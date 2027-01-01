@@ -85,7 +85,7 @@ export class CouponEditor implements CanLeave {
 
   /** From the route. Missing for a new coupon. */
   readonly id = input<string>();
-  private readonly couponId = computed(() => (this.id() ? Number(this.id()) : null));
+  private readonly couponId = computed(() => this.id() ?? null);
 
   protected readonly data = rxResource({
     params: () => ({ id: this.couponId() }),

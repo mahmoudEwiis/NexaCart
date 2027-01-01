@@ -59,7 +59,7 @@ public sealed class MyOrdersQueryValidator : PageRequestValidator<MyOrdersQuery>
 
 /// <summary>An order in a list. ItemCount is the sum of the quantities.</summary>
 public sealed record OrderSummary(
-    int Id,
+    Guid Id,
     string Number,
     OrderStatus Status,
     PaymentMethod PaymentMethod,
@@ -73,7 +73,7 @@ public sealed record OrderSummary(
 /// customer can return now.
 /// </summary>
 public sealed record OrderItemResponse(
-    int Id,
+    Guid Id,
     Guid VariantId,
     string Sku,
     string ProductName,
@@ -110,7 +110,7 @@ public sealed record OrderStepResponse(OrderStatus Status, DateTimeOffset Create
 /// went, and is null when there was none. Refunds starts with the oldest.
 /// </summary>
 public sealed record OrderResponse(
-    int Id,
+    Guid Id,
     string Number,
     OrderStatus Status,
     PaymentMethod PaymentMethod,

@@ -28,7 +28,7 @@ public sealed class PaymobTests : OrderTestBase
 
     protected override ValueTask CleanUpAsync() => _app.DisposeAsync();
 
-    private sealed record Started(Customer Customer, int OrderId, int PaymentId, string PaymobOrderId, string Reference);
+    private sealed record Started(Customer Customer, Guid OrderId, Guid PaymentId, string PaymobOrderId, string Reference);
 
     [Fact]
     public async Task Customer_pays_on_the_page_of_paymob()
@@ -284,7 +284,7 @@ public sealed class PaymobTests : OrderTestBase
         List<RefundStatus> found = [];
         await WithDatabaseAsync(async db => found = await db.Refunds
             .Where(refund => refund.PaymentId == order.PaymentId)
-            .OrderBy(refund => refund.Id)
+            .OrderBy(refund => refund.CreatedAt)
             .Select(refund => refund.Status)
             .ToListAsync(Cancellation));
         return found;

@@ -77,7 +77,7 @@ export class CartService {
   }
 
   /** Adds what an earlier order had, as far as it can still be bought. */
-  reorder(orderId: number): Promise<void> {
+  reorder(orderId: string): Promise<void> {
     return this.change(
       this.api.post<CartMergeResult>(['orders', orderId, 'reorder']).pipe(
         map(({ cart, changes }) => {

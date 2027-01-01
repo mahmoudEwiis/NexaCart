@@ -13,7 +13,7 @@ public static class PaymentRules
 }
 
 /// <summary>The amount is not a part of it: it is always the total of the order.</summary>
-public sealed record PaymentCheckoutRequest([property: JsonRequired] int OrderId);
+public sealed record PaymentCheckoutRequest([property: JsonRequired] Guid OrderId);
 
 /// <param name="Id">Of the payment, not of the order.</param>
 /// <param name="OrderId">What it pays for.</param>
@@ -23,8 +23,8 @@ public sealed record PaymentCheckoutRequest([property: JsonRequired] int OrderId
 /// <param name="CheckoutUrl">Where to pay. Null when it can't be paid any more.</param>
 /// <param name="ExpiresAt">When the order stops waiting for it. Null for cash.</param>
 public sealed record PaymentResponse(
-    int Id,
-    int OrderId,
+    Guid Id,
+    Guid OrderId,
     PaymentStatus Status,
     decimal Amount,
     string Currency,

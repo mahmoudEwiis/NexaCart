@@ -42,20 +42,21 @@ internal sealed class ReturnAdminService(
         var totalCount = await requests.CountAsync(cancellationToken);
         var page = await reader.ReadAsync(
             requests
-                .OrderByDescending(request => request.Id)
+                .OrderByDescending(request => request.CreatedAt)
+                .ThenByDescending(request => request.Id)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize),
             cancellationToken);
         return new PagedResult<AdminReturnResponse>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<AdminReturnResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<AdminReturnResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await reader.ReadAsync(db.ReturnRequests.Where(request => request.Id == id), cancellationToken) is [var found]
             ? found
             : throw ReturnErrors.NotFound();
 
     public Task<AdminReturnResponse> ApproveAsync(
-        int id, ApproveReturnRequest request, CancellationToken cancellationToken) =>
+        Guid id, ApproveReturnRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, AuditActions.ReturnApproved, (stored, _) =>
         {
             stored.Approve(string.IsNullOrWhiteSpace(request.Answer) ? null : request.Answer.Trim());
@@ -63,7 +64,7 @@ internal sealed class ReturnAdminService(
         }, cancellationToken);
 
     public Task<AdminReturnResponse> RejectAsync(
-        int id, RejectReturnRequest request, CancellationToken cancellationToken) =>
+        Guid id, RejectReturnRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, AuditActions.ReturnRejected, (stored, _) =>
         {
             stored.Reject(request.Answer.Trim());
@@ -71,7 +72,7 @@ internal sealed class ReturnAdminService(
         }, cancellationToken);
 
     public Task<AdminReturnResponse> ReceiveAsync(
-        int id, ReceiveReturnRequest request, CancellationToken cancellationToken) =>
+        Guid id, ReceiveReturnRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, AuditActions.ReturnReceived, async (stored, ct) =>
         {
             stored.Receive(request.Restock.ToDictionary(item => item.Id, item => item.Quantity));
@@ -94,7 +95,7 @@ internal sealed class ReturnAdminService(
 
     /// <summary>Changes the return that the employee saw, or nothing.</summary>
     private async Task<AdminReturnResponse> ChangeAsync(
-        int id,
+        Guid id,
         byte[] version,
         string auditAction,
         Func<ReturnRequest, CancellationToken, Task> change,

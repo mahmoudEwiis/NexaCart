@@ -37,9 +37,9 @@ public sealed class NotificationsController(INotificationService notifications, 
             "The notifications are read");
 
     /// <summary>Marks what is about one order as read. Returns how many are still unread.</summary>
-    [HttpPost("orders/{orderId:int}/read")]
+    [HttpPost("orders/{orderId:guid}/read")]
     [ProducesResponseType<ApiResponse<UnreadNotificationsResponse>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ReadOrder(int orderId, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> ReadOrder(Guid orderId, CancellationToken cancellationToken) =>
         Success(
             await notifications.ReadOrderAsync(currentUser.Id, orderId, cancellationToken),
             "The notifications of the order are read");

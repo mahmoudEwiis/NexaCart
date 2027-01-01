@@ -20,13 +20,13 @@ public interface IOrderService
 
     /// <summary>Stops an order that isn't being prepared yet, and lets others buy what it reserved.</summary>
     Task<OrderResponse> CancelAsync(
-        Guid userId, int id, CancelOrderRequest request, CancellationToken cancellationToken);
+        Guid userId, Guid id, CancelOrderRequest request, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds everything in an order to the customer's cart, as far as it can still be bought, with today's prices.
     /// Says what didn't fit.
     /// </summary>
-    Task<CartMergeResponse> ReorderAsync(Guid userId, int id, CancellationToken cancellationToken);
+    Task<CartMergeResponse> ReorderAsync(Guid userId, Guid id, CancellationToken cancellationToken);
 
-    Task<OrderResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken);
+    Task<OrderResponse> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken);
 }

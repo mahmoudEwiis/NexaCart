@@ -33,17 +33,17 @@ public sealed class ReturnsController(IReturnService returns, ICurrentUser curre
         Success(await returns.GetAllAsync(currentUser.Id, query, cancellationToken), "The returns");
 
     /// <summary>Returns one of the customer's returns.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<ReturnResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await returns.GetAsync(currentUser.Id, id, cancellationToken), "The return");
 
     /// <summary>Keeps the items after all, as long as the store doesn't have them.</summary>
-    [HttpPost("{id:int}/cancel")]
+    [HttpPost("{id:guid}/cancel")]
     [ProducesResponseType<ApiResponse<ReturnResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Cancel(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken) =>
         Success(await returns.CancelAsync(currentUser.Id, id, cancellationToken), "The return was cancelled");
 }

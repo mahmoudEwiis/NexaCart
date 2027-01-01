@@ -12,7 +12,7 @@ public sealed class ProductReview : IAuditable
     {
     }
 
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
     public Guid ProductId { get; private init; }
     public Guid UserId { get; private init; }
 

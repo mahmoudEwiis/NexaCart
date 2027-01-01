@@ -11,7 +11,7 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
 /** What everybody can read. */
 export interface Review {
-  readonly id: number;
+  readonly id: string;
   /** Only the first name. */
   readonly authorName: string;
   readonly rating: number;
@@ -39,7 +39,7 @@ export interface ReviewText {
 }
 
 export interface AdminReview extends OwnReview {
-  readonly id: number;
+  readonly id: string;
   readonly product: CatalogLink;
   readonly customerName: string;
   readonly createdAt: string;

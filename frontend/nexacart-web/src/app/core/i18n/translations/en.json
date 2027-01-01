@@ -403,7 +403,7 @@
   "inventory.noChangeMatches": "No changes match these filters.",
   "inventory.after": "(now {quantity})",
   "inventory.system": "The system",
-  "inventory.order": "Order {id}",
+  "inventory.order": "Order {number}",
   "field.quantity": "Quantity",
   "field.reason": "Reason",
   "field.reason.optional": "Reason (optional)",

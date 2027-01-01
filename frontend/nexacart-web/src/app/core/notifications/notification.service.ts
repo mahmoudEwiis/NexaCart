@@ -54,12 +54,12 @@ export class NotificationService {
   }
 
   /** Marks this one and all older ones as read. */
-  async readUntil(lastId: number): Promise<void> {
+  async readUntil(lastId: string): Promise<void> {
     await this.ask(this.api.post(['notifications', 'read'], { lastId }));
   }
 
   /** Marks what is about an order as read, because the customer looks at it. Never fails. */
-  async readOrder(orderId: number): Promise<void> {
+  async readOrder(orderId: string): Promise<void> {
     try {
       await this.ask(this.api.post(['notifications', 'orders', orderId, 'read']));
     } catch {

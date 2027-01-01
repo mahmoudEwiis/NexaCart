@@ -118,9 +118,9 @@
               }}</time>
               <span class="soft line">
                 <bdi>{{ change.userName ?? t('inventory.system') }}</bdi>
-                @if (change.orderId) {
+                @if (change.orderNumber) {
                   <span aria-hidden="true"> · </span>
-                  {{ t('inventory.order', { id: change.orderId }) }}
+                  {{ t('inventory.order', { number: change.orderNumber }) }}
                 }
               </span>
             </td>

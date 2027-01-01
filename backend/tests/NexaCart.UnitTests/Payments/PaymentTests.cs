@@ -10,9 +10,10 @@ public class PaymentTests
     [Fact]
     public void New_payment_waits_for_its_session()
     {
-        var payment = Payment.Start(orderId: 5, "Fake", 560, Expiry);
+        var orderId = Guid.NewGuid();
+        var payment = Payment.Start(orderId, "Fake", 560, Expiry);
 
-        Assert.Equal((5, "Fake", 560, "EGP", PaymentStatus.Pending, Expiry),
+        Assert.Equal((orderId, "Fake", 560, "EGP", PaymentStatus.Pending, Expiry),
             (payment.OrderId, payment.Provider, payment.Amount, payment.Currency, payment.Status, payment.ExpiresAt));
         Assert.NotEqual(Guid.Empty, payment.Reference);
         Assert.False(payment.HasSession);
@@ -21,7 +22,7 @@ public class PaymentTests
     [Fact]
     public void First_session_stays()
     {
-        var payment = Payment.Start(orderId: 5, "Fake", 560, Expiry);
+        var payment = Payment.Start(orderId: Guid.NewGuid(), "Fake", 560, Expiry);
 
         payment.OpenSession("first", "https://pay.example/first");
         payment.OpenSession("second", "https://pay.example/second");
@@ -32,7 +33,7 @@ public class PaymentTests
     [Fact]
     public void Money_that_arrived_counts_whatever_the_order_of_the_messages()
     {
-        var payment = Payment.Start(orderId: 5, "Fake", 560, Expiry);
+        var payment = Payment.Start(orderId: Guid.NewGuid(), "Fake", 560, Expiry);
         Assert.Throws<InvalidOperationException>(() => payment.RequireRefund(Expiry));
 
         payment.Fail();
@@ -49,7 +50,7 @@ public class PaymentTests
     [Fact]
     public void Refund_takes_its_amount_until_it_fails()
     {
-        var payment = Payment.Start(orderId: 5, "Fake", 560, Expiry);
+        var payment = Payment.Start(orderId: Guid.NewGuid(), "Fake", 560, Expiry);
         Assert.Throws<InvalidStateException>(() => NewRefund(payment, 1));
         payment.MarkPaid("txn", Expiry);
 
@@ -66,7 +67,7 @@ public class PaymentTests
     [Fact]
     public void Cash_goes_back_at_once()
     {
-        var payment = Payment.Collect(orderId: 5, 560, Expiry);
+        var payment = Payment.Collect(orderId: Guid.NewGuid(), 560, Expiry);
 
         Assert.Equal(RefundStatus.Completed, NewRefund(payment, 560).Status);
         Assert.Equal(0, payment.Refundable);
@@ -79,5 +80,5 @@ public class PaymentTests
     [InlineData(0)]
     [InlineData(-1)]
     public void Nothing_can_not_be_paid(int amount) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Payment.Start(orderId: 5, "Fake", amount, Expiry));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Payment.Start(orderId: Guid.NewGuid(), "Fake", amount, Expiry));
 }

@@ -36,7 +36,7 @@ public sealed class ProductReviewsQueryValidator : PageRequestValidator<ProductR
 /// <param name="Comment">What the customer wrote, if anything.</param>
 /// <param name="CreatedAt">When the customer wrote it first.</param>
 public sealed record ReviewResponse(
-    int Id, string AuthorName, int Rating, string? Comment, DateTimeOffset CreatedAt);
+    Guid Id, string AuthorName, int Rating, string? Comment, DateTimeOffset CreatedAt);
 
 /// <param name="Rating">In stars, from 1 to 5.</param>
 /// <param name="Comment">What the customer wrote, if anything.</param>
@@ -103,7 +103,7 @@ public sealed record ReviewedProductResponse(Guid Id, string Name, string? NameA
 /// <param name="CreatedAt">When the customer wrote it first.</param>
 /// <param name="Version">Send it back with every change.</param>
 public sealed record AdminReviewResponse(
-    int Id,
+    Guid Id,
     ReviewedProductResponse Product,
     string CustomerName,
     int Rating,

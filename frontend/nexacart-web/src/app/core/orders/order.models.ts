@@ -38,7 +38,7 @@ export interface OrderRequest {
 }
 
 export interface OrderSummary {
-  readonly id: number;
+  readonly id: string;
   /** What people call the order, such as 270101-048213. */
   readonly number: string;
   readonly status: OrderStatus;
@@ -51,7 +51,7 @@ export interface OrderSummary {
 
 /** The names and prices are those of the moment of the order. */
 export interface OrderItem {
-  readonly id: number;
+  readonly id: string;
   readonly variantId: string;
   readonly sku: string;
   readonly productName: string;

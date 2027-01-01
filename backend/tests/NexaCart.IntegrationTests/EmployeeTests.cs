@@ -261,8 +261,6 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
     private static void AssertBeyond(AuthResult result) =>
         AssertError(result, HttpStatusCode.Forbidden, "beyond_own_permissions");
 
-    private static Guid Id(JsonElement item) => item.GetProperty("id").GetGuid();
-
     private static string NewName() => $"Role {Guid.NewGuid():N}";
 
     private static List<string> RoleNames(JsonElement employee) =>

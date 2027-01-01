@@ -10,7 +10,7 @@ export class ReturnService {
   private readonly api = inject(ApiService);
 
   /** The newest first. */
-  find(orderId: number): Observable<PagedResult<ReturnRequest>> {
+  find(orderId: string): Observable<PagedResult<ReturnRequest>> {
     return this.api.get(['returns'], { orderId, pageSize: 100 });
   }
 
@@ -19,7 +19,7 @@ export class ReturnService {
   }
 
   /** The customer keeps the items. */
-  cancel(id: number): Observable<ReturnRequest> {
+  cancel(id: string): Observable<ReturnRequest> {
     return this.api.post(['returns', id, 'cancel']);
   }
 }

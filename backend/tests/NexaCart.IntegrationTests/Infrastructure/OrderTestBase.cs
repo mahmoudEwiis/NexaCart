@@ -73,7 +73,7 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
             buildingNumber = "12"
         });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return GuidOf(added.Data);
+        return Id(added.Data);
     }
 
     protected async Task AddToCartAsync(Customer customer, Guid variantId, int quantity = 1) => Assert.Equal(
@@ -100,8 +100,6 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
         request.Headers.Add("Idempotency-Key", key);
         return SendAsync(request, Factory);
     }
-
-    protected static int Id(JsonElement item) => item.GetProperty("id").GetInt32();
 
     protected static (decimal Subtotal, decimal ShippingFee, decimal TaxTotal, decimal GrandTotal) Amounts(JsonElement price) =>
     (

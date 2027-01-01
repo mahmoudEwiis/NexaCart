@@ -3,8 +3,8 @@ namespace NexaCart.Domain.Orders;
 /// <summary>One step in the history of an order. Steps are never changed or deleted.</summary>
 public sealed class OrderStatusChange
 {
-    public int Id { get; private set; }
-    public int OrderId { get; private set; }
+    public Guid Id { get; private set; }
+    public Guid OrderId { get; private set; }
 
     /// <summary>Null for the first step, when the order was placed.</summary>
     public OrderStatus? OldStatus { get; init; }

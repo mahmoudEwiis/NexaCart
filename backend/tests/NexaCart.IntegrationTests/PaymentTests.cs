@@ -37,7 +37,7 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
 
         var started = await CheckoutAsync(customer, Id(placed.Data));
         Assert.Equal(HttpStatusCode.OK, started.Status);
-        Assert.Equal(Id(placed.Data), started.Data.GetProperty("orderId").GetInt32());
+        Assert.Equal(Id(placed.Data), started.Data.GetProperty("orderId").GetGuid());
         Assert.Equal("Pending", started.Data.GetProperty("status").GetString());
         Assert.Equal(260, started.Data.GetProperty("amount").GetDecimal());
         Assert.Equal("EGP", started.Data.GetProperty("currency").GetString());
@@ -243,7 +243,7 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
         AssertError(await GetAsync($"{path}0", null), HttpStatusCode.NotFound, "payment_not_found");
     }
 
-    private async Task<int> PlaceOnlineAsync(Customer customer)
+    private async Task<Guid> PlaceOnlineAsync(Customer customer)
     {
         await AddToCartAsync(customer, await AddForSaleAsync(stock: 5));
         var placed = await PlaceAsync(customer, 160, paymentMethod: "Online");
@@ -252,7 +252,7 @@ public sealed class PaymentTests(ApiFactory factory) : OrderTestBase(factory)
     }
 
     private Task<AuthResult> CheckoutAsync(
-        Customer customer, int orderId, WebApplicationFactory<Program>? app = null)
+        Customer customer, Guid orderId, WebApplicationFactory<Program>? app = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, $"{Payments}/checkout")
         {

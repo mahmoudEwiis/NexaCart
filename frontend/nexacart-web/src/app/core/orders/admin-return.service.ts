@@ -14,23 +14,23 @@ export class AdminReturnService {
     return this.api.get(['admin', 'returns'], { ...filter });
   }
 
-  get(id: number): Observable<AdminReturn> {
+  get(id: string): Observable<AdminReturn> {
     return this.api.get(['admin', 'returns', id]);
   }
 
-  approve(id: number, version: string, answer: string | null): Observable<AdminReturn> {
+  approve(id: string, version: string, answer: string | null): Observable<AdminReturn> {
     return this.api.post(['admin', 'returns', id, 'approve'], { answer, version });
   }
 
-  reject(id: number, version: string, answer: string): Observable<AdminReturn> {
+  reject(id: string, version: string, answer: string): Observable<AdminReturn> {
     return this.api.post(['admin', 'returns', id, 'reject'], { answer, version });
   }
 
   /** Records that the items arrived, and how many of each can be sold again. */
   receive(
-    id: number,
+    id: string,
     version: string,
-    restock: readonly { readonly id: number; readonly quantity: number }[],
+    restock: readonly { readonly id: string; readonly quantity: number }[],
   ): Observable<AdminReturn> {
     return this.api.post(['admin', 'returns', id, 'receive'], { restock, version });
   }

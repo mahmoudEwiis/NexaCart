@@ -14,8 +14,8 @@ public interface IReturnService
     Task<PagedResult<ReturnResponse>> GetAllAsync(
         Guid userId, MyReturnsQuery query, CancellationToken cancellationToken);
 
-    Task<ReturnResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken);
+    Task<ReturnResponse> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken);
 
     /// <summary>Keeps the items after all, as long as the store doesn't have them.</summary>
-    Task<ReturnResponse> CancelAsync(Guid userId, int id, CancellationToken cancellationToken);
+    Task<ReturnResponse> CancelAsync(Guid userId, Guid id, CancellationToken cancellationToken);
 }

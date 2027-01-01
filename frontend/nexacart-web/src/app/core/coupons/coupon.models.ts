@@ -53,7 +53,7 @@ export interface CouponDetails extends CouponTerms {
 }
 
 interface SavedCoupon extends CouponTerms {
-  readonly id: number;
+  readonly id: string;
   /** The one of this moment. */
   readonly state: CouponState;
   /** The number of orders that have it. */
@@ -80,7 +80,7 @@ export interface CouponFilter {
 
 /** An order that has a coupon. */
 export interface CouponUsage {
-  readonly orderId: number;
+  readonly orderId: string;
   readonly orderNumber: string;
   readonly customerName: string;
   /** Zero for free shipping. */

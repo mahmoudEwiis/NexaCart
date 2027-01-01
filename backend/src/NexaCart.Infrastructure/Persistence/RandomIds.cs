@@ -35,7 +35,12 @@ internal static class RandomIds
             SELECT c.object_id, c.column_id, c.name, k.referenced_object_id, c.is_nullable
             FROM sys.foreign_key_columns k
             JOIN @tables t ON t.Id = k.referenced_object_id
-            JOIN sys.columns c ON c.object_id = k.parent_object_id AND c.column_id = k.parent_column_id;
+            JOIN sys.columns c ON c.object_id = k.parent_object_id AND c.column_id = k.parent_column_id
+            UNION ALL
+            -- The moves of the stock refer to orders, but without a foreign key.
+            SELECT c.object_id, c.column_id, c.name, t.Id, c.is_nullable
+            FROM sys.columns c JOIN @tables t ON t.Id = OBJECT_ID('Orders')
+            WHERE c.object_id = OBJECT_ID('InventoryTransactions') AND c.name = 'ReferenceId';
 
             -- What is in the way, and how to make it again. The order is the one to make it in.
             DECLARE @parts TABLE (Position int, DropSql nvarchar(max), CreateSql nvarchar(max));
@@ -115,6 +120,12 @@ internal static class RandomIds
                     ('Users', 'User'), ('Roles', 'Role'), ('Coupons', 'Coupon'), ('Orders', 'Order'), ('Payments', 'Payment'),
                     ('ReturnRequests', 'ReturnRequest'), ('ProductReviews', 'ProductReview')) names(TableName, EntityName)
                 JOIN @tables t ON t.Id = OBJECT_ID(names.TableName));
+            SET @audit = CONCAT(@audit, (
+                SELECT STRING_AGG(CAST(CONCAT('UPDATE a SET [Details] = JSON_MODIFY(a.[Details], ''', names.Path,
+                    ''', LOWER(CONVERT(char(36), t.[Id_New]))) FROM [AuditLogs] a JOIN ', QUOTENAME(names.TableName),
+                    ' t ON JSON_VALUE(a.[Details], ''', names.Path, ''') = CONVERT(varchar(20), t.[Id]);') AS nvarchar(max)), ' ')
+                FROM (VALUES ('Orders', '$.orderId'), ('ReturnRequests', '$.returnRequestId')) names(TableName, Path)
+                JOIN @tables t ON t.Id = OBJECT_ID(names.TableName)));
             DECLARE @replace nvarchar(max) = (
                 SELECT STRING_AGG(CAST(CONCAT(
                     IIF(TargetId IS NULL, CONCAT('ALTER TABLE ', QUOTENAME(OBJECT_NAME(TableId)), ' DROP CONSTRAINT ',

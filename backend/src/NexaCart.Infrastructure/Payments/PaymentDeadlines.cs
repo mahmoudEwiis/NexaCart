@@ -19,7 +19,7 @@ internal sealed partial class PaymentDeadlines(
         var now = clock.GetUtcNow();
         var orderIds = await db.Orders
             .Where(order => order.Status == OrderStatus.Pending && order.ReservationExpiresAt <= now)
-            .OrderBy(order => order.Id)
+            .OrderBy(order => order.CreatedAt)
             .Select(order => order.Id)
             .ToListAsync(cancellationToken);
 
@@ -47,7 +47,7 @@ internal sealed partial class PaymentDeadlines(
         return cancelled;
     }
 
-    private async Task<bool> CancelAsync(int orderId, CancellationToken cancellationToken)
+    private async Task<bool> CancelAsync(Guid orderId, CancellationToken cancellationToken)
     {
         await db.LockAsync(PaymentService.LockName(orderId), cancellationToken);
         var order = await db.Orders.SingleAsync(order => order.Id == orderId, cancellationToken);
@@ -64,5 +64,5 @@ internal sealed partial class PaymentDeadlines(
     }
 
     [LoggerMessage(LogLevel.Error, "Order {OrderId} was not paid in time, but could not be cancelled")]
-    private static partial void LogFailure(ILogger logger, Exception exception, int orderId);
+    private static partial void LogFailure(ILogger logger, Exception exception, Guid orderId);
 }

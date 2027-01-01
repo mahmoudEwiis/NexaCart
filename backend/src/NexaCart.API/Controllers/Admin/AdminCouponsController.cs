@@ -20,19 +20,19 @@ public sealed class AdminCouponsController(ICouponService coupons) : AdminContro
         Success(await coupons.GetAllAsync(query, cancellationToken), "The coupons");
 
     /// <summary>Returns a coupon with the products and categories it is limited to.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<CouponResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await coupons.GetAsync(id, cancellationToken), "The coupon");
 
     /// <summary>Returns the orders that have a coupon, the latest first. Cancelled orders don't count.</summary>
-    [HttpGet("{id:int}/usages")]
+    [HttpGet("{id:guid}/usages")]
     [ProducesResponseType<ApiResponse<PagedResult<CouponUsageResponse>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetUsages(
-        int id, [FromQuery] CouponUsagesQuery query, CancellationToken cancellationToken) =>
+        Guid id, [FromQuery] CouponUsagesQuery query, CancellationToken cancellationToken) =>
         Success(await coupons.GetUsagesAsync(id, query, cancellationToken), "The usages");
 
     /// <summary>Adds a coupon.</summary>
@@ -48,12 +48,12 @@ public sealed class AdminCouponsController(ICouponService coupons) : AdminContro
     }
 
     /// <summary>Replaces every field of a coupon. Orders that already have it stay as they are.</summary>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [ProducesResponseType<ApiResponse<CouponResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Update(int id, CouponRequest request, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Update(Guid id, CouponRequest request, CancellationToken cancellationToken) =>
         Success(await coupons.UpdateAsync(id, request, cancellationToken), "The coupon was saved");
 }

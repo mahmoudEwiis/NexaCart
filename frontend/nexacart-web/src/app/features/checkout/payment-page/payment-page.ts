@@ -70,7 +70,7 @@ export class PaymentPage {
   readonly id = input.required<string>();
 
   protected readonly order = rxResource({
-    params: () => Number(this.id()),
+    params: () => this.id(),
     stream: ({ params }) => this.orders.get(params),
   });
 
@@ -133,7 +133,7 @@ export class PaymentPage {
   private async check(): Promise<void> {
     const id = this.id();
     try {
-      const order = await firstValueFrom(this.orders.get(Number(id)));
+      const order = await firstValueFrom(this.orders.get(id));
       if (id === this.id()) {
         this.order.set(order);
       }

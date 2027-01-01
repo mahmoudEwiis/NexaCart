@@ -17,7 +17,7 @@ const midnight = (month: number, day: number) => new Date(2027, month - 1, day).
 const noon = new Date(2027, 0, 1, 12).toISOString();
 
 const terms = {
-  id: 4,
+  id: '4',
   code: 'SUMMER',
   state: 'Active',
   discountType: 'Percentage',
@@ -33,7 +33,7 @@ const terms = {
 const row: CouponSummary = { ...terms, isRestricted: true };
 const free: CouponSummary = {
   ...terms,
-  id: 5,
+  id: '5',
   code: 'FREE',
   state: 'Expired',
   discountType: 'FreeShipping',

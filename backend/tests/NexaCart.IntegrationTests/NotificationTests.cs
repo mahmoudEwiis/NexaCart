@@ -28,7 +28,7 @@ public sealed class NotificationTests(ApiFactory factory) : PaymentTestBase(fact
         Assert.Equal(4, list.GetProperty("totalCount").GetInt32());
         Assert.Equal(["OrderDelivered", "OrderShipped", "OrderProcessing", "OrderConfirmed"], Types(list));
         var newest = list.GetProperty("items")[0];
-        Assert.Equal(orderId, newest.GetProperty("orderId").GetInt32());
+        Assert.Equal(orderId, newest.GetProperty("orderId").GetGuid());
         Assert.Equal(
             order.GetProperty("order").GetProperty("number").GetString(),
             newest.GetProperty("orderNumber").GetString());
@@ -172,7 +172,7 @@ public sealed class NotificationTests(ApiFactory factory) : PaymentTestBase(fact
 
         await WithDatabaseAsync(async db =>
         {
-            var given = await db.Notifications.OrderBy(notification => notification.Id)
+            var given = await db.Notifications.OrderBy(notification => notification.CreatedAt)
                 .LastAsync(notification => notification.OrderId == orderId, Cancellation);
             Assert.Equal((Notification.MaxEmailAttempts, null), (given.EmailAttempts, given.EmailDueAt));
         });
@@ -186,13 +186,13 @@ public sealed class NotificationTests(ApiFactory factory) : PaymentTestBase(fact
             throw new IOException("The mail server is away.");
     }
 
-    private async Task<(Customer Customer, int OrderId)> PlaceNewAsync()
+    private async Task<(Customer Customer, Guid OrderId)> PlaceNewAsync()
     {
         var customer = await NewCustomerAsync();
         return (customer, await PlaceAgainAsync(customer));
     }
 
-    private async Task<int> PlaceAgainAsync(Customer customer)
+    private async Task<Guid> PlaceAgainAsync(Customer customer)
     {
         await AddToCartAsync(customer, await AddForSaleAsync(stock: 5));
         var placed = await PlaceAsync(customer, 160);
@@ -212,7 +212,7 @@ public sealed class NotificationTests(ApiFactory factory) : PaymentTestBase(fact
         Unread(await GetAsync($"{Notifications}/unread", customer.Token));
 
     /// <summary>Also chooses the language of the customer.</summary>
-    private async Task<string> FindEmailAsync(int orderId, string language)
+    private async Task<string> FindEmailAsync(Guid orderId, string language)
     {
         var email = "";
         await WithDatabaseAsync(async db =>
@@ -229,7 +229,7 @@ public sealed class NotificationTests(ApiFactory factory) : PaymentTestBase(fact
     private List<EmailMessage> OrderEmailsTo(string email) =>
         [.. Factory.Emails.To(email).Where(message => message.Name.StartsWith("order-", StringComparison.Ordinal))];
 
-    private Task MakeDueAsync(int orderId) => WithDatabaseAsync(db => db.Notifications
+    private Task MakeDueAsync(Guid orderId) => WithDatabaseAsync(db => db.Notifications
         .Where(notification => notification.OrderId == orderId && notification.EmailDueAt != null)
         .ExecuteUpdateAsync(
             set => set.SetProperty(notification => notification.EmailDueAt, DateTimeOffset.UtcNow.AddSeconds(-1)),

@@ -5,7 +5,7 @@ namespace NexaCart.Domain.Coupons;
 /// <summary>A code that makes an order cheaper. An order has at most one.</summary>
 public sealed class Coupon : IAuditable
 {
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
 
     /// <summary>What customers type. Always normalized, so that no two coupons differ only in their case.</summary>
     public required string Code

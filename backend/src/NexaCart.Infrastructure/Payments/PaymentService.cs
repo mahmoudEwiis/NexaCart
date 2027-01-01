@@ -10,7 +10,7 @@ namespace NexaCart.Infrastructure.Payments;
 internal sealed class PaymentService(
     ApplicationDbContext db, PaymentGateways gateways, PaymentLinks links, TimeProvider clock) : IPaymentService
 {
-    public async Task<PaymentResponse> CheckoutAsync(Guid userId, int orderId, CancellationToken cancellationToken)
+    public async Task<PaymentResponse> CheckoutAsync(Guid userId, Guid orderId, CancellationToken cancellationToken)
     {
         var (payment, request) = await db.InTransactionAsync(
             ct => StartAsync(userId, orderId, ct), cancellationToken);
@@ -32,7 +32,7 @@ internal sealed class PaymentService(
         return await GetAsync(userId, payment.Id, cancellationToken);
     }
 
-    public async Task<PaymentResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken)
+    public async Task<PaymentResponse> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var found = await (
             from payment in db.Payments.AsNoTracking()
@@ -55,11 +55,11 @@ internal sealed class PaymentService(
     }
 
     /// <summary>Whatever happens to the payments of an order happens one after the other.</summary>
-    public static string LockName(int orderId) => $"payment:{orderId}";
+    public static string LockName(Guid orderId) => $"payment:{orderId}";
 
     /// <summary>Returns the pending payment of the order, or a new one, with what the provider has to know.</summary>
     private async Task<(Payment Payment, PaymentSessionRequest Request)> StartAsync(
-        Guid userId, int orderId, CancellationToken cancellationToken)
+        Guid userId, Guid orderId, CancellationToken cancellationToken)
     {
         await db.LockAsync(LockName(orderId), cancellationToken);
         var order = await db.Orders.AsNoTracking()

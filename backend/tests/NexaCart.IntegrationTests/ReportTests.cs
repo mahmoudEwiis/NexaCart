@@ -102,7 +102,7 @@ public sealed class ReportTests(ApiFactory factory) : PaymentTestBase(factory)
                 null,
                 [new Domain.Returns.ReturnItem { OrderItemId = itemId, Quantity = 1 }]);
             returned.Approve(null);
-            returned.Receive(new Dictionary<int, int>());
+            returned.Receive(new Dictionary<Guid, int>());
             db.ReturnRequests.Add(returned);
             await db.SaveChangesAsync(Cancellation);
         });
@@ -244,7 +244,7 @@ public sealed class ReportTests(ApiFactory factory) : PaymentTestBase(factory)
     }
 
     /// <summary>Moves orders and their money to another time.</summary>
-    private Task MoveToAsync(DateTimeOffset time, params int[] orderIds) => WithDatabaseAsync(async db =>
+    private Task MoveToAsync(DateTimeOffset time, params Guid[] orderIds) => WithDatabaseAsync(async db =>
     {
         await db.Orders.Where(order => orderIds.Contains(order.Id))
             .ExecuteUpdateAsync(set => set.SetProperty(order => order.CreatedAt, time), Cancellation);

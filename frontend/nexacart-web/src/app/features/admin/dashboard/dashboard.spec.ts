@@ -27,7 +27,7 @@ const full: DashboardFigures = {
   orders: { placed: 4, completed: 2, cancelled: 1, returned: 0, pending: 7 },
   recentOrders: [
     {
-      id: 31,
+      id: '31',
       number: '270103-048213',
       status: 'Pending',
       paymentMethod: 'CashOnDelivery',

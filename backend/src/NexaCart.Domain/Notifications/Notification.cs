@@ -12,9 +12,9 @@ public sealed class Notification
     {
     }
 
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
     public Guid UserId { get; private init; }
-    public int OrderId { get; private init; }
+    public Guid OrderId { get; private init; }
     public NotificationType Type { get; private init; }
     public DateTimeOffset CreatedAt { get; private init; }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TableModule } from 'primeng/table';
@@ -30,14 +30,13 @@ export class CouponUsages {
   /** From the query of the address, where people can write anything. */
   readonly page = input<string>();
 
-  private readonly couponId = computed(() => Number(this.id()));
   protected readonly coupon = rxResource({
-    params: () => this.couponId(),
+    params: () => this.id(),
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly usages = rxResource({
     params: () => ({
-      id: this.couponId(),
+      id: this.id(),
       page: Math.max(1, Math.trunc(Number(this.page())) || 1),
     }),
     stream: ({ params: { id, page } }) => this.service.usages(id, page),

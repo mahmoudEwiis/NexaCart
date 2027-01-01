@@ -23,7 +23,7 @@ export class CancelDialog {
   protected readonly t = inject(I18nService).t;
   private readonly dialog = viewChild.required(FormDialog);
 
-  readonly orderId = input.required<number>();
+  readonly orderId = input.required<string>();
   private cancelled: Order | null = null;
 
   protected readonly form = inject(NonNullableFormBuilder).group({

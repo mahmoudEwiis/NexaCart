@@ -47,7 +47,7 @@ internal sealed partial class PaymentWebhooks(
             .Where(payment => (payment.Status == PaymentStatus.Pending || payment.Status == PaymentStatus.Failed)
                 && payment.ProviderReference != null
                 && payment.ExpiresAt > since)
-            .OrderBy(payment => payment.Id)
+            .OrderBy(payment => payment.CreatedAt)
             .Select(payment => new { payment.OrderId, payment.Provider, payment.ProviderReference })
             .ToListAsync(cancellationToken);
         foreach (var payment in open)
@@ -81,7 +81,7 @@ internal sealed partial class PaymentWebhooks(
                 && payment.Reference == notification.Reference
                 && (notification.ProviderReference == null
                     || payment.ProviderReference == notification.ProviderReference))
-            .Select(payment => (int?)payment.OrderId)
+            .Select(payment => (Guid?)payment.OrderId)
             .SingleOrDefaultAsync(cancellationToken);
         if (orderId is null)
         {
@@ -106,7 +106,7 @@ internal sealed partial class PaymentWebhooks(
     }
 
     private async Task<Result> SettleAsync(
-        int orderId, string provider, PaymentNotification notification, CancellationToken cancellationToken)
+        Guid orderId, string provider, PaymentNotification notification, CancellationToken cancellationToken)
     {
         var confirm = true;
         for (var attempt = 1; ; attempt++)
@@ -134,7 +134,7 @@ internal sealed partial class PaymentWebhooks(
     /// <param name="confirm">False when the order can't be fulfilled, so the money has to go back.</param>
     /// <param name="cancellationToken">Stops the queries.</param>
     private async Task<Result> SettleOnceAsync(
-        int orderId,
+        Guid orderId,
         string provider,
         PaymentNotification notification,
         bool confirm,
@@ -185,7 +185,7 @@ internal sealed partial class PaymentWebhooks(
     }
 
     private async Task<Result> PayAsync(
-        int orderId,
+        Guid orderId,
         Payment payment,
         string? transactionReference,
         bool confirm,
@@ -194,7 +194,7 @@ internal sealed partial class PaymentWebhooks(
     {
         var order = await db.Orders
             .Include(order => order.Items)
-            .Include(order => order.History.OrderBy(step => step.Id))
+            .Include(order => order.History.OrderBy(step => step.CreatedAt))
             .AsSplitQuery()
             .SingleAsync(order => order.Id == orderId, cancellationToken);
         payment.MarkPaid(transactionReference, now);
@@ -212,7 +212,7 @@ internal sealed partial class PaymentWebhooks(
     }
 
     [LoggerMessage(LogLevel.Warning, "Asking about the payment of order {OrderId} failed. It is asked again")]
-    private static partial void LogNoAnswer(ILogger logger, Exception exception, int orderId);
+    private static partial void LogNoAnswer(ILogger logger, Exception exception, Guid orderId);
 
     [LoggerMessage(LogLevel.Error, "{Provider} sent event {EventId} about an unknown payment {Reference}")]
     private static partial void LogUnknownPayment(ILogger logger, string provider, string eventId, Guid reference);
@@ -220,14 +220,14 @@ internal sealed partial class PaymentWebhooks(
     [LoggerMessage(LogLevel.Error,
         "Order {OrderId} was not confirmed: event {EventId} says that {Amount} {Currency} was paid")]
     private static partial void LogWrongAmount(
-        ILogger logger, int orderId, string eventId, decimal amount, string currency);
+        ILogger logger, Guid orderId, string eventId, decimal amount, string currency);
 
     [LoggerMessage(LogLevel.Error,
         "Order {OrderId} was paid twice: event {EventId} has another transaction, {TransactionReference}")]
     private static partial void LogPaidTwice(
-        ILogger logger, int orderId, string eventId, string? transactionReference);
+        ILogger logger, Guid orderId, string eventId, string? transactionReference);
 
     [LoggerMessage(LogLevel.Warning,
         "Order {OrderId} can't take its payment any more, so it has to be refunded (event {EventId})")]
-    private static partial void LogRefundDue(ILogger logger, int orderId, string eventId);
+    private static partial void LogRefundDue(ILogger logger, Guid orderId, string eventId);
 }

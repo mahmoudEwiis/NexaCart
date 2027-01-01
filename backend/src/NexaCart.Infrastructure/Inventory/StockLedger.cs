@@ -18,7 +18,7 @@ internal sealed class StockLedger(ApplicationDbContext db, ICurrentUser currentU
         InventoryTransactionType type,
         int quantity,
         CancellationToken cancellationToken,
-        int? orderId = null,
+        Guid? orderId = null,
         string? reason = null)
     {
         if (db.Database.CurrentTransaction is null)

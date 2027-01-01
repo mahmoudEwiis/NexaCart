@@ -11,7 +11,7 @@ namespace NexaCart.Infrastructure.Returns;
 /// <param name="HasOpen">Whether a return is open. A new one has to wait for it.</param>
 /// <param name="Quantities">How many pieces are left, by the id of the item.</param>
 internal sealed record Returnable(
-    DateTimeOffset? Until, bool HasOpen, IReadOnlyDictionary<int, int> Quantities);
+    DateTimeOffset? Until, bool HasOpen, IReadOnlyDictionary<Guid, int> Quantities);
 
 internal sealed class ReturnPolicy(ApplicationDbContext db, IStoreSettingsService settings, TimeProvider clock)
 {
@@ -21,7 +21,7 @@ internal sealed class ReturnPolicy(ApplicationDbContext db, IStoreSettingsServic
     {
         if (order.DeliveredAt is not { } deliveredAt)
         {
-            return new Returnable(null, HasOpen: false, new Dictionary<int, int>());
+            return new Returnable(null, HasOpen: false, new Dictionary<Guid, int>());
         }
 
         var until = deliveredAt.AddDays((await settings.GetAsync(cancellationToken)).ReturnWindowDays);

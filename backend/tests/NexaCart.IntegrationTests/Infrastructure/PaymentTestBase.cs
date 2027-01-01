@@ -29,7 +29,7 @@ public abstract class PaymentTestBase : OrderTestBase
 
     protected override ValueTask CleanUpAsync() => App.DisposeAsync();
 
-    protected sealed record Waiting(Customer Customer, Guid VariantId, int OrderId, int PaymentId, Guid Reference);
+    protected sealed record Waiting(Customer Customer, Guid VariantId, Guid OrderId, Guid PaymentId, Guid Reference);
 
     protected async Task<Waiting> StartAsync(string? coupon = null)
     {
@@ -48,7 +48,7 @@ public abstract class PaymentTestBase : OrderTestBase
         return new Waiting(customer, variantId, Id(placed.Data), paymentId, Gateway.Requests.Last().Reference);
     }
 
-    protected async Task<int> CheckoutAsync(Customer customer, int orderId)
+    protected async Task<Guid> CheckoutAsync(Customer customer, Guid orderId)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/payments/checkout")
         {
@@ -83,7 +83,7 @@ public abstract class PaymentTestBase : OrderTestBase
     }
 
     /// <summary>Does what employees do, one step after the other.</summary>
-    protected async Task<JsonElement> MoveAsync(int orderId, params string[] statuses)
+    protected async Task<JsonElement> MoveAsync(Guid orderId, params string[] statuses)
     {
         foreach (var status in statuses)
         {
@@ -100,12 +100,12 @@ public abstract class PaymentTestBase : OrderTestBase
         return await ReadOrderAsync(orderId);
     }
 
-    protected async Task<JsonElement> ReadOrderAsync(int orderId) =>
+    protected async Task<JsonElement> ReadOrderAsync(Guid orderId) =>
         (await GetAsync($"{AdminOrders}/{orderId}", Token)).Data;
 
     /// <summary>With the provider of <see cref="App"/>.</summary>
     protected Task<AuthResult> RefundAsync(
-        int paymentId, decimal amount, int? returnRequestId = null, Guid? key = null, string? token = null)
+        Guid paymentId, decimal amount, Guid? returnRequestId = null, Guid? key = null, string? token = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/admin/payments/{paymentId}/refunds")
         {

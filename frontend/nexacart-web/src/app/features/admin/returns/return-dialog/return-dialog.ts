@@ -71,7 +71,7 @@ export class ReturnDialog {
     for (const { id, quantity } of details.return.items) {
       // What came back damaged is rarely good enough.
       const usable = details.return.reason === 'Damaged' ? 0 : quantity;
-      restock.addControl(String(id), this.fb.control(usable));
+      restock.addControl(id, this.fb.control(usable));
     }
     this.action.set(action);
     this.details.set(details);
@@ -95,7 +95,7 @@ export class ReturnDialog {
         return this.service.receive(
           id,
           version,
-          Object.entries(restock).map(([item, quantity]) => ({ id: Number(item), quantity })),
+          Object.entries(restock).map(([item, quantity]) => ({ id: item, quantity })),
         );
     }
   }

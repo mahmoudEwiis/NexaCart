@@ -23,7 +23,7 @@ internal sealed partial class RefundService(
     private static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(2);
 
     public async Task<RefundResponse> CreateAsync(
-        int paymentId, Guid employeeId, Guid idempotencyKey, RefundRequest request, CancellationToken cancellationToken)
+        Guid paymentId, Guid employeeId, Guid idempotencyKey, RefundRequest request, CancellationToken cancellationToken)
     {
         var (id, isNew) = await db.InTransactionAsync(async ct =>
         {
@@ -131,7 +131,7 @@ internal sealed partial class RefundService(
         from refund in refunds
         join user in db.Users on refund.CreatedByUserId equals user.Id into users
         from user in users.DefaultIfEmpty()
-        orderby refund.Id
+        orderby refund.CreatedAt
         select new PaymentRefund(refund.PaymentId, new RefundResponse(
             refund.Id,
             refund.ReturnRequestId,
@@ -141,13 +141,13 @@ internal sealed partial class RefundService(
             user == null ? null : user.FullName,
             refund.CreatedAt));
 
-    private Task<int?> StartDueAsync(int paymentId, CancellationToken cancellationToken) =>
+    private Task<Guid?> StartDueAsync(Guid paymentId, CancellationToken cancellationToken) =>
         db.InTransactionAsync(async ct =>
         {
             var payment = await LockAsync(paymentId, ct);
             if (payment.Refundable == 0)
             {
-                return (int?)null;
+                return (Guid?)null;
             }
 
             var refund = Refund.Start(
@@ -167,7 +167,7 @@ internal sealed partial class RefundService(
     /// Asks the provider, outside of any transaction, because a slow one must not keep others waiting. Without an
     /// answer the refund stays pending: the money may be on its way.
     /// </summary>
-    private async Task SendAsync(int refundId, bool isRetry, CancellationToken cancellationToken)
+    private async Task SendAsync(Guid refundId, bool isRetry, CancellationToken cancellationToken)
     {
         var found = await (
             from refund in db.Refunds.AsNoTracking()
@@ -236,11 +236,11 @@ internal sealed partial class RefundService(
     }
 
     /// <summary>Two refunds at the same moment have to know of each other.</summary>
-    private async Task<Payment> LockAsync(int paymentId, CancellationToken cancellationToken)
+    private async Task<Payment> LockAsync(Guid paymentId, CancellationToken cancellationToken)
     {
         var orderId = await db.Payments
             .Where(payment => payment.Id == paymentId)
-            .Select(payment => (int?)payment.OrderId)
+            .Select(payment => (Guid?)payment.OrderId)
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw PaymentErrors.NotFound();
         await db.LockAsync(PaymentService.LockName(orderId), cancellationToken);
@@ -248,7 +248,7 @@ internal sealed partial class RefundService(
     }
 
     /// <summary>One refund with a problem doesn't keep the others.</summary>
-    private async Task TryAsync(int paymentId, Func<Task> action, CancellationToken cancellationToken)
+    private async Task TryAsync(Guid paymentId, Func<Task> action, CancellationToken cancellationToken)
     {
         try
         {
@@ -261,13 +261,13 @@ internal sealed partial class RefundService(
     }
 
     [LoggerMessage(LogLevel.Error, "The provider refused refund {RefundId} of order {OrderId}")]
-    private static partial void LogRefused(ILogger logger, Exception exception, int refundId, int orderId);
+    private static partial void LogRefused(ILogger logger, Exception exception, Guid refundId, Guid orderId);
 
     [LoggerMessage(LogLevel.Warning, "No answer about refund {RefundId} of order {OrderId}. It is asked for again")]
-    private static partial void LogNoAnswer(ILogger logger, Exception exception, int refundId, int orderId);
+    private static partial void LogNoAnswer(ILogger logger, Exception exception, Guid refundId, Guid orderId);
 
     [LoggerMessage(LogLevel.Error, "Refunding payment {PaymentId} failed")]
-    private static partial void LogFailure(ILogger logger, Exception exception, int paymentId);
+    private static partial void LogFailure(ILogger logger, Exception exception, Guid paymentId);
 }
 
-internal sealed record PaymentRefund(int PaymentId, RefundResponse Refund);
+internal sealed record PaymentRefund(Guid PaymentId, RefundResponse Refund);

@@ -21,43 +21,43 @@ public sealed class AdminReturnsController(IReturnAdminService returns) : AdminC
         Success(await returns.GetAllAsync(query, cancellationToken), "The returns");
 
     /// <summary>Returns one return.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<AdminReturnResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await returns.GetAsync(id, cancellationToken), "The return");
 
     /// <summary>Lets the customer send the items.</summary>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [ProducesResponseType<ApiResponse<AdminReturnResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Approve(
-        int id, ApproveReturnRequest request, CancellationToken cancellationToken) =>
+        Guid id, ApproveReturnRequest request, CancellationToken cancellationToken) =>
         Success(await returns.ApproveAsync(id, request, cancellationToken), "The return was approved");
 
     /// <summary>Doesn't take the items back. The customer reads why.</summary>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [ProducesResponseType<ApiResponse<AdminReturnResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Reject(
-        int id, RejectReturnRequest request, CancellationToken cancellationToken) =>
+        Guid id, RejectReturnRequest request, CancellationToken cancellationToken) =>
         Success(await returns.RejectAsync(id, request, cancellationToken), "The return was rejected");
 
     /// <summary>
     /// Records that the items arrived, and puts back into the stock what can be sold again. The refund is a separate
     /// step.
     /// </summary>
-    [HttpPost("{id:int}/receive")]
+    [HttpPost("{id:guid}/receive")]
     [ProducesResponseType<ApiResponse<AdminReturnResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Receive(
-        int id, ReceiveReturnRequest request, CancellationToken cancellationToken) =>
+        Guid id, ReceiveReturnRequest request, CancellationToken cancellationToken) =>
         Success(await returns.ReceiveAsync(id, request, cancellationToken), "The items were received");
 }

@@ -14,7 +14,7 @@ import { customer, loginAs, productManager } from '../../testing/users';
 import { answerQuestion, controlOf, shownToasts } from '../../testing/controls';
 
 const shirt: OrderItem = {
-  id: 1,
+  id: '1',
   variantId: '11',
   sku: 'SHIRT-S',
   productName: 'Shirt',
@@ -29,7 +29,7 @@ const shirt: OrderItem = {
   returnableQuantity: 2,
 };
 const delivered: Order = {
-  id: 40,
+  id: '40',
   number: '270101-048213',
   status: 'Delivered',
   paymentMethod: 'CashOnDelivery',
@@ -41,8 +41,8 @@ const delivered: Order = {
   createdAt: '2027-01-01T10:00:00Z',
   items: [
     shirt,
-    { ...shirt, id: 2, productName: 'Belt', returnableQuantity: 1 },
-    { ...shirt, id: 3, productName: 'Socks', returnableQuantity: 0 },
+    { ...shirt, id: '2', productName: 'Belt', returnableQuantity: 1 },
+    { ...shirt, id: '3', productName: 'Socks', returnableQuantity: 0 },
   ],
   address: {
     recipientName: 'Sara Ali',
@@ -64,8 +64,8 @@ const delivered: Order = {
   refunds: [],
 };
 const requested: ReturnRequest = {
-  id: 6,
-  orderId: 40,
+  id: '6',
+  orderId: '40',
   orderNumber: delivered.number,
   status: 'Requested',
   reason: 'WrongItem',
@@ -73,8 +73,8 @@ const requested: ReturnRequest = {
   answer: null,
   items: [
     {
-      id: 61,
-      orderItemId: 1,
+      id: '61',
+      orderItemId: '1',
       sku: 'SHIRT-S',
       productName: 'Shirt',
       productNameAr: null,
@@ -220,7 +220,7 @@ describe('returns', () => {
       giveBack(1, 2);
       await submit('app-return-page form');
       expect(posts()).toEqual([
-        'POST returns {"orderId":40,"reason":"WrongItem","comment":null,"items":[{"orderItemId":1,"quantity":2}]}',
+        'POST returns {"orderId":"40","reason":"WrongItem","comment":null,"items":[{"orderItemId":"1","quantity":2}]}',
       ]);
       expect(url()).toBe('/account/orders/40');
     });
@@ -287,7 +287,7 @@ describe('returns', () => {
     let permissions: readonly Permission[];
     const shown: AdminReturn = {
       return: requested,
-      customer: { id: 7, fullName: 'Sara Ali', email: 'sara@example.com', phoneNumber: null },
+      customer: { id: '7', fullName: 'Sara Ali', email: 'sara@example.com', phoneNumber: null },
       version: 'v1',
     };
     const received: AdminReturn = {
@@ -360,7 +360,7 @@ describe('returns', () => {
       await submit('app-return-dialog form');
 
       expect(posts()).toEqual([
-        'POST admin/returns/6/receive {"restock":[{"id":61,"quantity":1}],"version":"v1"}',
+        'POST admin/returns/6/receive {"restock":[{"id":"61","quantity":1}],"version":"v1"}',
       ]);
       // The next step.
       expect(textOf('.buttons')).toContain('Give money back');
@@ -381,7 +381,7 @@ describe('returns', () => {
       };
       await submit('app-refund-dialog form');
       expect(posts()).toEqual([
-        'POST admin/payments/9/refunds {"amount":150,"reason":"Return","returnRequestId":6}',
+        'POST admin/payments/9/refunds {"amount":150,"reason":"Return","returnRequestId":"6"}',
       ]);
       expect(shownToasts()).toEqual(['The refund is done.']);
       expect(textOf('.buttons')).not.toContain('Give money back');

@@ -31,7 +31,7 @@ public sealed class Order : IAuditable
     {
     }
 
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
 
     /// <summary>What customers and employees call the order. It doesn't tell how many orders there are.</summary>
     public string Number { get; private init; } = null!;
@@ -76,6 +76,8 @@ public sealed class Order : IAuditable
     public byte[] RowVersion { get; private set; } = [];
 
     public OrderAddress Address { get; private init; } = null!;
+
+    /// <summary>In any order when they come from the database. Their position says which one is first.</summary>
     public IReadOnlyList<OrderItem> Items => _items;
 
     /// <summary>Every status the order had, the oldest first.</summary>
@@ -134,7 +136,12 @@ public sealed class Order : IAuditable
             TaxTotal = price.TaxTotal,
             GrandTotal = price.GrandTotal
         };
-        order._items.AddRange(details.Items);
+        foreach (var item in details.Items)
+        {
+            item.Position = order._items.Count + 1;
+            order._items.Add(item);
+        }
+
         order._history.Add(new OrderStatusChange
         {
             NewStatus = OrderStatus.Pending,

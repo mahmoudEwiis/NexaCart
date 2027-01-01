@@ -81,7 +81,7 @@ export class Notifications {
     return this.t(`notifications.${type}`, { number: '|' }).split('|');
   }
 
-  protected async readAll(lastId: number): Promise<void> {
+  protected async readAll(lastId: string): Promise<void> {
     if (this.busy()) {
       return;
     }

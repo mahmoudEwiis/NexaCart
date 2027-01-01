@@ -26,7 +26,7 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         foreach (var search in new[] { email[..20], name[4..], phone, $" {name} " })
         {
             var found = await FindAsync($"search={Uri.EscapeDataString(search)}");
-            Assert.Equal(id, GuidOf(Assert.Single(found)));
+            Assert.Equal(id, Id(Assert.Single(found)));
         }
 
         var customer = Assert.Single(await FindAsync($"search={email}&isActive=true"));
@@ -143,7 +143,7 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         return (email, await LoginAsync(email));
     }
 
-    private async Task<int> OrderAsync(Customer customer)
+    private async Task<Guid> OrderAsync(Customer customer)
     {
         await AddToCartAsync(customer, await AddForSaleAsync(stock: 5));
         var placed = await PlaceAsync(customer, 160);
@@ -151,7 +151,7 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         return Id(placed.Data);
     }
 
-    private async Task<Guid> IdOfAsync(Customer customer) => GuidOf((await GetMeAsync(customer.Token)).Data);
+    private async Task<Guid> IdOfAsync(Customer customer) => Id((await GetMeAsync(customer.Token)).Data);
 
     private async Task<List<JsonElement>> FindAsync(string query) =>
         [.. (await GetAsync($"{Customers}?{query}", Token)).Data.GetProperty("items").EnumerateArray()];

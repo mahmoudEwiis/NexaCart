@@ -583,11 +583,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Coupons.Coupon", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -651,8 +649,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Coupons.CouponCategory", b =>
                 {
-                    b.Property<int>("CouponId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("CouponId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uniqueidentifier");
@@ -666,8 +664,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Coupons.CouponProduct", b =>
                 {
-                    b.Property<int>("CouponId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("CouponId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
@@ -681,21 +679,19 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Coupons.CouponUsage", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CouponId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("CouponId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("UsedAt")
                         .HasColumnType("datetimeoffset");
@@ -769,8 +765,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
-                    b.Property<int?>("ReferenceId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("ReferenceId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ReferenceType")
                         .HasMaxLength(50)
@@ -803,11 +799,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Notifications.Notification", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
@@ -818,8 +812,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("EmailDueAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset?>("ReadAt")
                         .HasColumnType("datetimeoffset");
@@ -847,11 +841,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Orders.Order", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CouponCode")
                         .HasMaxLength(30)
@@ -946,17 +938,18 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Orders.OrderItem", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("OrderId")
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
                         .HasColumnType("int");
 
                     b.Property<string>("ProductName")
@@ -1006,11 +999,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Orders.OrderStatusChange", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("ChangedByUserId")
                         .HasColumnType("uniqueidentifier");
@@ -1033,8 +1024,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -1047,11 +1038,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Payments.Payment", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
@@ -1074,8 +1063,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset?>("PaidAt")
                         .HasColumnType("datetimeoffset");
@@ -1142,11 +1131,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Payments.PaymentEvent", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
@@ -1165,8 +1152,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
-                    b.Property<int>("PaymentId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Provider")
                         .IsRequired()
@@ -1200,11 +1187,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Payments.Refund", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
@@ -1219,8 +1204,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("LastTriedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("PaymentId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ProviderReference")
                         .HasMaxLength(200)
@@ -1235,8 +1220,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Reference")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int?>("ReturnRequestId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("ReturnRequestId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1271,14 +1256,12 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Returns.ReturnItem", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("OrderItemId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("OrderItemId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
@@ -1286,8 +1269,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<int?>("RestockedQuantity")
                         .HasColumnType("int");
 
-                    b.Property<int>("ReturnRequestId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("ReturnRequestId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -1303,11 +1286,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Returns.ReturnRequest", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Answer")
                         .HasMaxLength(500)
@@ -1320,8 +1301,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Reason")
                         .IsRequired()
@@ -1359,11 +1340,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Reviews.ProductReview", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Answer")
                         .HasMaxLength(500)
@@ -2374,8 +2353,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
                     b.OwnsOne("NexaCart.Domain.Orders.OrderAddress", "Address", b1 =>
                         {
-                            b1.Property<int>("OrderId")
-                                .HasColumnType("int");
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<string>("AdditionalDetails")
                                 .HasMaxLength(500)
@@ -2426,8 +2405,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
                     b.OwnsOne("NexaCart.Domain.Orders.OrderShipment", "Shipment", b1 =>
                         {
-                            b1.Property<int>("OrderId")
-                                .HasColumnType("int");
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<string>("CarrierName")
                                 .IsRequired()

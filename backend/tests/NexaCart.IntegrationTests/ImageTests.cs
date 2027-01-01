@@ -306,8 +306,6 @@ public sealed class ImageTests(ApiFactory factory) : AuthTestBase(factory), IAsy
         return ~crc;
     }
 
-    private static Guid Id(JsonElement element) => element.GetProperty("id").GetGuid();
-
     private static IEnumerable<Guid> Ids(JsonElement images) => images.EnumerateArray().Select(Id);
 
     private static Guid Primary(JsonElement images) =>

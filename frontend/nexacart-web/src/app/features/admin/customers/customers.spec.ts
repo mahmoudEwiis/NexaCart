@@ -45,7 +45,7 @@ const inactive: Customer = {
 };
 
 const order: AdminOrderSummary = {
-  id: 31,
+  id: '31',
   number: '270101-048213',
   status: 'Processing',
   paymentMethod: 'CashOnDelivery',

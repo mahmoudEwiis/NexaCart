@@ -17,7 +17,7 @@ import { loginAs, productManager } from '../../../testing/users';
 import { controlOf, shownToasts } from '../../../testing/controls';
 
 const row: AdminOrderSummary = {
-  id: 31,
+  id: '31',
   number: '270101-048213',
   status: 'Processing',
   paymentMethod: 'CashOnDelivery',
@@ -32,13 +32,13 @@ const row: AdminOrderSummary = {
 
 const processing: AdminOrder = {
   order: {
-    id: 31,
+    id: '31',
     number: '270101-048213',
     status: 'Processing',
     paymentMethod: 'CashOnDelivery',
     items: [
       {
-        id: 1,
+        id: '1',
         variantId: '11',
         sku: 'SHIRT-M',
         productName: 'Shirt',
@@ -79,7 +79,7 @@ const processing: AdminOrder = {
     refunds: [],
   },
   customer: {
-    id: 7,
+    id: '7',
     fullName: 'Sara Ali',
     email: 'sara@example.com',
     phoneNumber: '+201012345678',
@@ -130,7 +130,7 @@ describe('orders of the store', () => {
     localStorage.clear();
     permissions = ['dashboard.read', 'orders.read', 'orders.update-status'];
     details = processing;
-    list = [row, { ...row, id: 30, status: 'Delivered', isPaid: true }];
+    list = [row, { ...row, id: '30', status: 'Delivered', isPaid: true }];
     get
       .mockReset()
       .mockImplementation((path) =>
@@ -271,7 +271,7 @@ describe('orders of the store', () => {
 
   describe('refunds', () => {
     const paid: AdminPayment = {
-      id: 9,
+      id: '9',
       provider: 'Fake',
       status: 'Paid',
       amount: 260,
@@ -280,7 +280,7 @@ describe('orders of the store', () => {
       paidAt: '2027-01-01T10:05:00Z',
       refunds: [
         {
-          id: 3,
+          id: '3',
           returnRequestId: null,
           amount: 60,
           reason: 'Late delivery',
@@ -290,7 +290,7 @@ describe('orders of the store', () => {
         },
       ],
     };
-    const failed: AdminPayment = { ...paid, id: 8, status: 'Failed', refundable: 0, refunds: [] };
+    const failed: AdminPayment = { ...paid, id: '8', status: 'Failed', refundable: 0, refunds: [] };
     const calls = () => post.mock.calls.filter(([path]) => path[0] === 'admin');
 
     beforeEach(() => {
@@ -329,7 +329,7 @@ describe('orders of the store', () => {
 
       expect(calls()).toHaveLength(2);
       expect(calls()[1].slice(0, 2)).toEqual([
-        ['admin', 'payments', 9, 'refunds'],
+        ['admin', 'payments', '9', 'refunds'],
         { amount: 50.5, reason: 'Broken', returnRequestId: null },
       ]);
       const keys = calls().map((call) => (call as unknown[])[2]);
@@ -397,7 +397,7 @@ describe('orders of the store', () => {
     );
     await press('Invoice');
 
-    expect(get).toHaveBeenLastCalledWith(['admin', 'orders', 31]);
+    expect(get).toHaveBeenLastCalledWith(['admin', 'orders', '31']);
     expect(textOf(page.querySelector('app-invoice'))).toContain('270101-048213');
     expect(page.querySelector('.toolbar a')?.getAttribute('href')).toBe('/admin/orders/31');
   });
@@ -414,7 +414,7 @@ describe('orders of the store', () => {
       fill('note', ' ');
       await submit('app-order-dialog form');
 
-      expect(patch).toHaveBeenCalledExactlyOnceWith(['admin', 'orders', 31, 'status'], {
+      expect(patch).toHaveBeenCalledExactlyOnceWith(['admin', 'orders', '31', 'status'], {
         status: 'Shipped',
         note: null,
         shipment: { carrierName: 'Fast', trackingNumber: null },
@@ -487,7 +487,7 @@ describe('orders of the store', () => {
 
       fill('shipment.trackingNumber', 'F-2');
       await submit('app-order-dialog form');
-      expect(put).toHaveBeenCalledWith(['admin', 'orders', 31, 'shipment'], {
+      expect(put).toHaveBeenCalledWith(['admin', 'orders', '31', 'shipment'], {
         shipment: { carrierName: 'Fast', trackingNumber: 'F-2' },
         version: 'v4',
       });
@@ -501,7 +501,7 @@ describe('orders of the store', () => {
       expect(page.querySelectorAll('app-order-dialog :is(input, textarea)')).toHaveLength(0);
       await submit('app-order-dialog form');
 
-      expect(post).toHaveBeenLastCalledWith(['admin', 'orders', 31, 'cash-collection'], {
+      expect(post).toHaveBeenLastCalledWith(['admin', 'orders', '31', 'cash-collection'], {
         version: 'v5',
       });
       expect(buttons()).toEqual([]);

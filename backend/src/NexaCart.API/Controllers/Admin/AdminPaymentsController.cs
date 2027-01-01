@@ -21,7 +21,7 @@ public sealed class AdminPaymentsController(IRefundService refunds, ICurrentUser
     /// <param name="idempotencyKey">A new GUID for every refund the employee wants, kept while the request is retried.</param>
     /// <param name="request">How much and why.</param>
     /// <param name="cancellationToken">Stops the request.</param>
-    [HttpPost("{id:int}/refunds")]
+    [HttpPost("{id:guid}/refunds")]
     [HasPermission(Permissions.PaymentsRefund)]
     [ProducesResponseType<ApiResponse<RefundResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -29,7 +29,7 @@ public sealed class AdminPaymentsController(IRefundService refunds, ICurrentUser
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Refund(
-        int id,
+        Guid id,
         [FromHeader(Name = "Idempotency-Key"), BindRequired] Guid idempotencyKey,
         RefundRequest request,
         CancellationToken cancellationToken) => Success(

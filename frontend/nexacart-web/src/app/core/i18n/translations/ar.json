@@ -403,7 +403,7 @@
   "inventory.noChangeMatches": "لا توجد حركات تطابق هذا البحث.",
   "inventory.after": "(أصبح {quantity})",
   "inventory.system": "النظام",
-  "inventory.order": "الطلب {id}",
+  "inventory.order": "الطلب {number}",
   "field.quantity": "الكمية",
   "field.reason": "السبب",
   "field.reason.optional": "السبب (اختياري)",

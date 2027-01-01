@@ -35,7 +35,8 @@ internal sealed class ReviewAdminService(ApplicationDbContext db, IAuditLog audi
 
         var totalCount = await reviews.CountAsync(cancellationToken);
         var page = await Read(reviews
-                .OrderByDescending(review => review.Id)
+                .OrderByDescending(review => review.CreatedAt)
+                .ThenByDescending(review => review.Id)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize))
             .ToListAsync(cancellationToken);
@@ -43,12 +44,12 @@ internal sealed class ReviewAdminService(ApplicationDbContext db, IAuditLog audi
     }
 
     public Task<AdminReviewResponse> ApproveAsync(
-        int id, ApproveReviewRequest request, CancellationToken cancellationToken) =>
+        Guid id, ApproveReviewRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(
             id, request.Version, AuditActions.ReviewApproved, review => review.Approve(), cancellationToken);
 
     public Task<AdminReviewResponse> RejectAsync(
-        int id, RejectReviewRequest request, CancellationToken cancellationToken) =>
+        Guid id, RejectReviewRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(
             id,
             request.Version,
@@ -58,7 +59,7 @@ internal sealed class ReviewAdminService(ApplicationDbContext db, IAuditLog audi
 
     /// <summary>Changes the review that the employee read, or nothing.</summary>
     private async Task<AdminReviewResponse> ChangeAsync(
-        int id, byte[] version, string auditAction, Action<ProductReview> change, CancellationToken cancellationToken)
+        Guid id, byte[] version, string auditAction, Action<ProductReview> change, CancellationToken cancellationToken)
     {
         var review = await db.ProductReviews.SingleOrDefaultAsync(review => review.Id == id, cancellationToken)
             ?? throw ReviewErrors.NotFound();
@@ -86,7 +87,7 @@ internal sealed class ReviewAdminService(ApplicationDbContext db, IAuditLog audi
         from review in reviews
         join product in db.Products on review.ProductId equals product.Id
         join user in db.Users on review.UserId equals user.Id
-        orderby review.Id descending
+        orderby review.CreatedAt descending, review.Id descending
         select new AdminReviewResponse(
             review.Id,
             new ReviewedProductResponse(product.Id, product.Name, product.NameAr, product.Slug),

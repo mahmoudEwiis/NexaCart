@@ -14,8 +14,8 @@ public sealed class ReturnRequest : IAuditable
     {
     }
 
-    public int Id { get; private set; }
-    public int OrderId { get; private init; }
+    public Guid Id { get; private set; }
+    public Guid OrderId { get; private init; }
     public ReturnStatus Status { get; private set; }
     public ReturnReason Reason { get; private init; }
 
@@ -34,7 +34,7 @@ public sealed class ReturnRequest : IAuditable
     public IReadOnlyList<ReturnItem> Items => _items;
 
     public static ReturnRequest Open(
-        int orderId, ReturnReason reason, string? comment, IReadOnlyCollection<ReturnItem> items)
+        Guid orderId, ReturnReason reason, string? comment, IReadOnlyCollection<ReturnItem> items)
     {
         ArgumentOutOfRangeException.ThrowIfZero(items.Count, nameof(items));
         var request = new ReturnRequest
@@ -58,7 +58,7 @@ public sealed class ReturnRequest : IAuditable
     public void Cancel() => Move(ReturnStatus.Cancelled, Answer, ReturnStatus.Requested, ReturnStatus.Approved);
 
     /// <param name="restocked">How many pieces of each item can be sold again, by its id. Zero for the others.</param>
-    public void Receive(IReadOnlyDictionary<int, int> restocked)
+    public void Receive(IReadOnlyDictionary<Guid, int> restocked)
     {
         Move(ReturnStatus.Received, Answer, ReturnStatus.Approved);
         foreach (var item in _items)

@@ -44,7 +44,7 @@ internal sealed class OrderEffects(
     }
 
     /// <summary>Nobody has to pay a cancelled order, and who already did gets the money back.</summary>
-    private async Task EndPaymentsAsync(int orderId, CancellationToken cancellationToken)
+    private async Task EndPaymentsAsync(Guid orderId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         await db.Payments

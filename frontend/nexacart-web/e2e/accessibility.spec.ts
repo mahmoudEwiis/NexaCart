@@ -146,9 +146,9 @@ class Inspector {
   }
 }
 
-/** The number at the end of the address. */
+/** The id at the end of the address. */
 function idOf(page: Page): string {
-  return /(\d+)$/.exec(new URL(page.url()).pathname)![1];
+  return /([\da-f-]{36})$/.exec(new URL(page.url()).pathname)![1];
 }
 
 async function deliverOrder(customer: Customer, employee: Employee) {
@@ -220,7 +220,7 @@ for (const look of LOOKS) {
     const category = await api.send<{ id: string }>('POST', 'admin/categories', {
       name: `Category ${uniqueName()}`,
     });
-    const coupon = await api.send<{ id: number }>('POST', 'admin/coupons', {
+    const coupon = await api.send<{ id: string }>('POST', 'admin/coupons', {
       code: `SALE-${uniqueName()}`,
       discountType: 'FreeShipping',
       startsAt: '2026-01-01T00:00:00Z',

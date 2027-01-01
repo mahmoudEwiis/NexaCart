@@ -149,6 +149,4 @@ public sealed class WishlistTests(ApiFactory factory) : InventoryTestBase(factor
 
     private async Task<List<Guid>> IdsAsync(string customer) =>
         [.. (await GetAsync($"{Wishlist}/ids", customer)).Data.EnumerateArray().Select(id => id.GetGuid())];
-
-    private static Guid Id(JsonElement product) => product.GetProperty("id").GetGuid();
 }

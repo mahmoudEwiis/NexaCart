@@ -118,6 +118,10 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
                     row.Transaction,
                     row.Variant.Sku,
                     Product = new CatalogReference(product.Id, product.Name, product.NameAr),
+                    OrderNumber = db.Orders
+                        .Where(order => order.Id == row.Transaction.ReferenceId)
+                        .Select(order => order.Number)
+                        .FirstOrDefault(),
                     UserName = db.Users
                         .Where(user => user.Id == row.Transaction.CreatedByUserId)
                         .Select(user => user.FullName)
@@ -127,7 +131,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
             .ToListAsync(cancellationToken);
 
         return new PagedResult<InventoryTransactionResponse>(
-            [.. page.Select(row => ToResponse(row.Transaction, row.Sku, row.Product, row.UserName))],
+            [.. page.Select(row => ToResponse(row.Transaction, row.Sku, row.Product, row.OrderNumber, row.UserName))],
             query.Page,
             query.PageSize,
             totalCount);
@@ -229,7 +233,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
     }
 
     private static InventoryTransactionResponse ToResponse(
-        InventoryTransaction transaction, string sku, CatalogReference product, string? userName)
+        InventoryTransaction transaction, string sku, CatalogReference product, string? orderNumber, string? userName)
     {
         var change = StockChange.Of(transaction.Type, transaction.Quantity);
         return new InventoryTransactionResponse(
@@ -244,6 +248,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
             transaction.OnHandAfter,
             transaction.ReservedAfter,
             transaction.ReferenceId,
+            orderNumber,
             transaction.Reason,
             transaction.CreatedByUserId,
             userName,

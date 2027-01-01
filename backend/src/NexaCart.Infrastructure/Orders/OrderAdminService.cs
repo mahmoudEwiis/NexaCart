@@ -75,7 +75,8 @@ internal sealed class OrderAdminService(
 
         var totalCount = await rows.CountAsync(cancellationToken);
         var page = await rows
-            .OrderByDescending(row => row.Order.Id)
+            .OrderByDescending(row => row.Order.CreatedAt)
+            .ThenByDescending(row => row.Order.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(row => new AdminOrderSummary(
@@ -95,7 +96,7 @@ internal sealed class OrderAdminService(
         return new PagedResult<AdminOrderSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<AdminOrderResponse> GetAsync(int id, CancellationToken cancellationToken)
+    public async Task<AdminOrderResponse> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var order = await OrderReader.FindAsync(db.Orders, id, cancellationToken);
         var customer = await db.Users
@@ -111,7 +112,7 @@ internal sealed class OrderAdminService(
             await reader.ToResponseAsync(order, cancellationToken),
             customer,
             [
-                .. order.History.OrderBy(step => step.Id).Select(step => new AdminOrderStepResponse(
+                .. order.History.OrderBy(step => step.CreatedAt).Select(step => new AdminOrderStepResponse(
                     step.NewStatus,
                     step.Note,
                     step.ChangedByUserId is { } userId ? names[userId] : null,
@@ -125,7 +126,7 @@ internal sealed class OrderAdminService(
     }
 
     public Task<AdminOrderResponse> ChangeStatusAsync(
-        int id, Guid employeeId, OrderStatusRequest request, CancellationToken cancellationToken) =>
+        Guid id, Guid employeeId, OrderStatusRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, async (order, ct) =>
         {
             var effect = order.ChangeStatus(
@@ -141,7 +142,7 @@ internal sealed class OrderAdminService(
         }, cancellationToken);
 
     public Task<AdminOrderResponse> SetShipmentAsync(
-        int id, UpdateShipmentRequest request, CancellationToken cancellationToken) =>
+        Guid id, UpdateShipmentRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, (order, ct) =>
         {
             var old = order.Shipment;
@@ -152,7 +153,7 @@ internal sealed class OrderAdminService(
         }, cancellationToken);
 
     public Task<AdminOrderResponse> CollectPaymentAsync(
-        int id, CollectPaymentRequest request, CancellationToken cancellationToken) =>
+        Guid id, CollectPaymentRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, (order, ct) =>
         {
             var now = clock.GetUtcNow();
@@ -167,11 +168,11 @@ internal sealed class OrderAdminService(
         }, cancellationToken);
 
     private async Task<IReadOnlyList<AdminPaymentResponse>> GetPaymentsAsync(
-        int orderId, CancellationToken cancellationToken)
+        Guid orderId, CancellationToken cancellationToken)
     {
         var payments = await db.Payments.AsNoTracking()
             .Where(payment => payment.OrderId == orderId)
-            .OrderBy(payment => payment.Id)
+            .OrderBy(payment => payment.CreatedAt)
             .ToListAsync(cancellationToken);
         var ids = payments.Select(payment => payment.Id).ToList();
         var given = (await refunds.Read(db.Refunds.Where(refund => ids.Contains(refund.PaymentId)))
@@ -192,7 +193,7 @@ internal sealed class OrderAdminService(
 
     /// <summary>Changes the order that the employee saw, or nothing.</summary>
     private async Task<AdminOrderResponse> ChangeAsync(
-        int id, byte[] version, Func<Order, CancellationToken, Task> change, CancellationToken cancellationToken)
+        Guid id, byte[] version, Func<Order, CancellationToken, Task> change, CancellationToken cancellationToken)
     {
         try
         {

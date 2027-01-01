@@ -17,7 +17,7 @@ public sealed class InventoryTransaction
     public required int ReservedAfter { get; init; }
 
     public InventoryReferenceType? ReferenceType { get; init; }
-    public int? ReferenceId { get; init; }
+    public Guid? ReferenceId { get; init; }
 
     /// <summary>What the employee wrote.</summary>
     public string? Reason { get; init; }

@@ -18,9 +18,9 @@ public sealed class Payment : IAuditable
     {
     }
 
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
 
-    public int OrderId { get; private init; }
+    public Guid OrderId { get; private init; }
 
     /// <summary>What the provider calls the payment on our side. The same every time we ask for its session.</summary>
     public Guid Reference { get; private init; }
@@ -62,7 +62,7 @@ public sealed class Payment : IAuditable
 
     public bool HasSession => ProviderReference is not null;
 
-    public static Payment Start(int orderId, string provider, decimal amount, DateTimeOffset expiresAt)
+    public static Payment Start(Guid orderId, string provider, decimal amount, DateTimeOffset expiresAt)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
         return new Payment
@@ -78,7 +78,7 @@ public sealed class Payment : IAuditable
     }
 
     /// <summary>Records cash that the store received.</summary>
-    public static Payment Collect(int orderId, decimal amount, DateTimeOffset now)
+    public static Payment Collect(Guid orderId, decimal amount, DateTimeOffset now)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
         return new Payment

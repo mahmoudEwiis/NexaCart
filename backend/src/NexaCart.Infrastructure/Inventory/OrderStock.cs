@@ -9,7 +9,7 @@ namespace NexaCart.Infrastructure.Inventory;
 internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : IOrderStock
 {
     public async Task ReserveAsync(
-        int orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken)
+        Guid orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken)
     {
         var held = await LockAsync(orderId, cancellationToken);
         if (held.Exists(item => item.Deducted > 0))
@@ -28,7 +28,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
         await MoveAsync(orderId, InventoryTransactionType.OrderReservation, wanted, cancellationToken);
     }
 
-    public async Task ReleaseAsync(int orderId, CancellationToken cancellationToken)
+    public async Task ReleaseAsync(Guid orderId, CancellationToken cancellationToken)
     {
         var held = await LockAsync(orderId, cancellationToken);
         await MoveAsync(
@@ -38,7 +38,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
             cancellationToken);
     }
 
-    public async Task DeductAsync(int orderId, CancellationToken cancellationToken)
+    public async Task DeductAsync(Guid orderId, CancellationToken cancellationToken)
     {
         var held = await LockAsync(orderId, cancellationToken);
         if (held.TrueForAll(item => item.Reserved == 0 && item.Deducted == 0))
@@ -53,7 +53,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
             cancellationToken);
     }
 
-    public async Task RestockAsync(int orderId, CancellationToken cancellationToken)
+    public async Task RestockAsync(Guid orderId, CancellationToken cancellationToken)
     {
         var held = await LockAsync(orderId, cancellationToken);
         if (held.TrueForAll(item => item.Deducted == 0))
@@ -69,7 +69,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
     }
 
     public async Task RestockItemsAsync(
-        int orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken)
+        Guid orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken)
     {
         var held = await LockAsync(orderId, cancellationToken);
         var returned = items
@@ -90,7 +90,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
     /// Makes other calls for the same order wait until this transaction ends, then reads what the order holds. Without
     /// the lock, two cancellations at the same moment would both release it.
     /// </summary>
-    private async Task<List<HeldStock>> LockAsync(int orderId, CancellationToken cancellationToken)
+    private async Task<List<HeldStock>> LockAsync(Guid orderId, CancellationToken cancellationToken)
     {
         await db.LockAsync($"order-stock-{orderId}", cancellationToken);
 
@@ -126,7 +126,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
     }
 
     private async Task MoveAsync(
-        int orderId,
+        Guid orderId,
         InventoryTransactionType type,
         IEnumerable<(Guid VariantId, int Quantity)> items,
         CancellationToken cancellationToken)

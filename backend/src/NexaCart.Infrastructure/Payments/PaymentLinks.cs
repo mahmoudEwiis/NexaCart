@@ -9,7 +9,7 @@ internal sealed class PaymentLinks(IOptions<EmailOptions> web)
     private readonly string _baseUrl = web.Value.WebBaseUrl.TrimEnd('/');
 
     /// <summary>Where the customer goes after paying, or not.</summary>
-    public string Order(int orderId) => $"{_baseUrl}/checkout/payment/{orderId}";
+    public string Order(Guid orderId) => $"{_baseUrl}/checkout/payment/{orderId}";
 
     /// <summary>Where a provider reports what happened. Null when the store has no address that it can reach.</summary>
     public string? Webhook(string provider) => _baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)

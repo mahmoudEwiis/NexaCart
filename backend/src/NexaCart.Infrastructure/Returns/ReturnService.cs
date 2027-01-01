@@ -69,7 +69,8 @@ internal sealed class ReturnService(ApplicationDbContext db, ReturnPolicy policy
         var totalCount = await requests.CountAsync(cancellationToken);
         var page = await reader.ReadAsync(
             requests
-                .OrderByDescending(request => request.Id)
+                .OrderByDescending(request => request.CreatedAt)
+                .ThenByDescending(request => request.Id)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize),
             cancellationToken);
@@ -77,12 +78,12 @@ internal sealed class ReturnService(ApplicationDbContext db, ReturnPolicy policy
             [.. page.Select(found => found.Return)], query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<ReturnResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken) =>
+    public async Task<ReturnResponse> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken) =>
         (await reader.ReadAsync(Of(userId).Where(request => request.Id == id), cancellationToken)) is [var found]
             ? found.Return
             : throw ReturnErrors.NotFound();
 
-    public async Task<ReturnResponse> CancelAsync(Guid userId, int id, CancellationToken cancellationToken)
+    public async Task<ReturnResponse> CancelAsync(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var request = await Of(userId).SingleOrDefaultAsync(request => request.Id == id, cancellationToken)
             ?? throw ReturnErrors.NotFound();

@@ -14,19 +14,19 @@ export class CouponAdminService {
     return this.api.get(['admin', 'coupons'], { ...filter });
   }
 
-  get(id: number): Observable<Coupon> {
+  get(id: string): Observable<Coupon> {
     return this.api.get(['admin', 'coupons', id]);
   }
 
   /** Adds a coupon, or replaces the details of the one with this id. */
-  save(details: CouponDetails, id: number | null): Observable<Coupon> {
+  save(details: CouponDetails, id: string | null): Observable<Coupon> {
     return id === null
       ? this.api.post(['admin', 'coupons'], details)
       : this.api.put(['admin', 'coupons', id], details);
   }
 
   /** The latest first. Cancelled orders gave their use back, so they aren't there. */
-  usages(id: number, page: number): Observable<PagedResult<CouponUsage>> {
+  usages(id: string, page: number): Observable<PagedResult<CouponUsage>> {
     return this.api.get(['admin', 'coupons', id, 'usages'], { page });
   }
 }

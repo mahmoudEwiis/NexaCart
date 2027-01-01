@@ -74,7 +74,8 @@ export interface StockChange {
   readonly reservedChange: number;
   readonly onHandAfter: number;
   readonly reservedAfter: number;
-  readonly orderId: number | null;
+  /** Null when no order did it. */
+  readonly orderNumber: string | null;
   readonly reason: string | null;
   /** Null when the system did it. */
   readonly userName: string | null;

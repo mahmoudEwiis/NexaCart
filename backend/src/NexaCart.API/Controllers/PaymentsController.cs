@@ -26,9 +26,9 @@ public sealed class PaymentsController(IPaymentService payments, ICurrentUser cu
             await payments.CheckoutAsync(currentUser.Id, request.OrderId, cancellationToken), "Where to pay the order");
 
     /// <summary>Returns one of the customer's payments.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<PaymentResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await payments.GetAsync(currentUser.Id, id, cancellationToken), "The payment");
 }

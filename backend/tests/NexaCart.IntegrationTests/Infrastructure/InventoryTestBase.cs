@@ -15,8 +15,6 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
     protected const string Products = "/api/v1/admin/products";
 
     // Far from the ids of the orders that customers place in other tests.
-    private static int _lastOrderId = 1_000_000_000;
-
     private Guid _sizeId;
 
     protected sealed record AddedProduct(Guid Id, string Name, string Version, IReadOnlyList<Guid> VariantIds);
@@ -40,7 +38,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
     }
 
     /// <summary>Every test uses orders of its own.</summary>
-    protected static int NewOrderId() => Interlocked.Increment(ref _lastOrderId);
+    protected static Guid NewOrderId() => Guid.NewGuid();
 
     /// <summary>The SKUs are the product's name and the size.</summary>
     protected async Task<AddedProduct> AddProductAsync(params string[] sizes)
@@ -98,7 +96,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
     protected async Task ReceiveAsync(Guid variantId, int quantity) =>
         Assert.Equal(HttpStatusCode.OK, (await AdjustAsync(variantId, "StockReceived", quantity)).Status);
 
-    protected Task ReserveAsync(int orderId, params (Guid VariantId, int Quantity)[] items) => MoveOrderAsync(stock =>
+    protected Task ReserveAsync(Guid orderId, params (Guid VariantId, int Quantity)[] items) => MoveOrderAsync(stock =>
         stock.ReserveAsync(
             orderId, [.. items.Select(item => new OrderStockItem(item.VariantId, item.Quantity))], Cancellation));
 

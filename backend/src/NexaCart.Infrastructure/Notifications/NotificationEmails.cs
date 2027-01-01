@@ -26,7 +26,7 @@ internal sealed partial class NotificationEmails(
         var now = clock.GetUtcNow();
         var dueIds = await db.Notifications
             .Where(notification => notification.EmailDueAt <= now)
-            .OrderBy(notification => notification.Id)
+            .OrderBy(notification => notification.CreatedAt)
             .Select(notification => notification.Id)
             .ToListAsync(cancellationToken);
         foreach (var id in dueIds)
@@ -39,7 +39,7 @@ internal sealed partial class NotificationEmails(
     }
 
     /// <summary>Only one of several servers gets it. When that one stops, it is due again later.</summary>
-    private async Task<bool> ClaimAsync(int id, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<bool> ClaimAsync(Guid id, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var nextTry = clock.GetUtcNow() + RetryAfter;
         return await db.Notifications
@@ -51,7 +51,7 @@ internal sealed partial class NotificationEmails(
                 cancellationToken) > 0;
     }
 
-    private async Task SendAsync(int id, CancellationToken cancellationToken)
+    private async Task SendAsync(Guid id, CancellationToken cancellationToken)
     {
         var email = await (
             from notification in db.Notifications
@@ -94,5 +94,5 @@ internal sealed partial class NotificationEmails(
     [LoggerMessage(LogLevel.Error,
         "Sending the email of notification {NotificationId} failed (attempt {Attempt} of {MaxAttempts})")]
     private static partial void LogFailure(
-        ILogger logger, Exception exception, int notificationId, int attempt, int maxAttempts);
+        ILogger logger, Exception exception, Guid notificationId, int attempt, int maxAttempts);
 }

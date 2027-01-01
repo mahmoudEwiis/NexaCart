@@ -99,7 +99,7 @@ public sealed class OrderStockTests(ApiFactory factory) : InventoryTestBase(fact
         Assert.Equal(
             ["ReturnRestock", "OrderDeduction", "OrderReservation"],
             history.Select(transaction => transaction.GetProperty("type").GetString()));
-        Assert.All(history, transaction => Assert.Equal(orderId, transaction.GetProperty("orderId").GetInt32()));
+        Assert.All(history, transaction => Assert.Equal(orderId, transaction.GetProperty("orderId").GetGuid()));
     }
 
     [Fact]

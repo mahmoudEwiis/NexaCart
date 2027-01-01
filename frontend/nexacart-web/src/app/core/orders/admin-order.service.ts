@@ -22,26 +22,26 @@ export class AdminOrderService {
     return this.api.get(['admin', 'orders'], { ...filter });
   }
 
-  get(id: number): Observable<AdminOrder> {
+  get(id: string): Observable<AdminOrder> {
     return this.api.get(['admin', 'orders', id]);
   }
 
-  changeStatus(id: number, version: string, change: StatusChange): Observable<AdminOrder> {
+  changeStatus(id: string, version: string, change: StatusChange): Observable<AdminOrder> {
     return this.api.patch(['admin', 'orders', id, 'status'], { ...change, version });
   }
 
   /** Corrects who brings an order that is on its way. */
-  setShipment(id: number, version: string, shipment: OrderShipment): Observable<AdminOrder> {
+  setShipment(id: string, version: string, shipment: OrderShipment): Observable<AdminOrder> {
     return this.api.put(['admin', 'orders', id, 'shipment'], { shipment, version });
   }
 
   /** Records that the store has the cash. */
-  collectCash(id: number, version: string): Observable<AdminOrder> {
+  collectCash(id: string, version: string): Observable<AdminOrder> {
     return this.api.post(['admin', 'orders', id, 'cash-collection'], { version });
   }
 
   /** Gives money back, or records that somebody did. Sending the same key again doesn't refund twice. */
-  refund(paymentId: number, request: RefundRequest, key: string): Observable<Refund> {
+  refund(paymentId: string, request: RefundRequest, key: string): Observable<Refund> {
     return this.api.post(['admin', 'payments', paymentId, 'refunds'], request, {
       'Idempotency-Key': key,
     });

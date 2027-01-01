@@ -163,8 +163,8 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
             Assert.Equal(HttpStatusCode.BadRequest, result.Status);
         }
 
-        AssertError(await ChangeAsync(int.MaxValue, order, "Confirmed"), HttpStatusCode.NotFound, "order_not_found");
-        AssertError(await GetAsync($"{AdminOrders}/{int.MaxValue}", Token), HttpStatusCode.NotFound, "order_not_found");
+        AssertError(await ChangeAsync(Guid.NewGuid(), order, "Confirmed"), HttpStatusCode.NotFound, "order_not_found");
+        AssertError(await GetAsync($"{AdminOrders}/{Guid.NewGuid()}", Token), HttpStatusCode.NotFound, "order_not_found");
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         Assert.Equal(HttpStatusCode.OK, (await ChangeAsync(id, order, "Confirmed", token: manager)).Status);
     }
 
-    private async Task<(Customer Customer, int OrderId)> PlaceNewAsync(Guid variantId, int quantity = 1)
+    private async Task<(Customer Customer, Guid OrderId)> PlaceNewAsync(Guid variantId, int quantity = 1)
     {
         var customer = await NewCustomerAsync();
         await AddToCartAsync(customer, variantId, quantity);
@@ -222,16 +222,16 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         return (customer, Id(placed.Data));
     }
 
-    private async Task<JsonElement> ReadAsync(int id) => (await GetAsync($"{AdminOrders}/{id}", Token)).Data;
+    private async Task<JsonElement> ReadAsync(Guid id) => (await GetAsync($"{AdminOrders}/{id}", Token)).Data;
 
-    private async Task<List<int>> FindAsync(string query)
+    private async Task<List<Guid>> FindAsync(string query)
     {
         var result = await GetAsync($"{AdminOrders}?pageSize=100&{query}", Token);
         Assert.Equal(HttpStatusCode.OK, result.Status);
         return [.. result.Data.GetProperty("items").EnumerateArray().Select(Id)];
     }
 
-    private async Task<JsonElement> MoveAsync(int id, string status, string? note = null, object? shipment = null)
+    private async Task<JsonElement> MoveAsync(Guid id, string status, string? note = null, object? shipment = null)
     {
         var result = await ChangeAsync(id, await ReadAsync(id), status, note, shipment);
         Assert.Equal(HttpStatusCode.OK, result.Status);
@@ -239,17 +239,17 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
     }
 
     private Task<AuthResult> ChangeAsync(
-        int id, JsonElement order, string? status, string? note = null, object? shipment = null, string? token = null) =>
+        Guid id, JsonElement order, string? status, string? note = null, object? shipment = null, string? token = null) =>
         SendToAsync(
             HttpMethod.Patch,
             $"{AdminOrders}/{id}/status",
             token ?? Token,
             new { status, note, shipment, version = Version(order) });
 
-    private Task<AuthResult> SetShipmentAsync(int id, JsonElement order, object? shipment) => SendToAsync(
+    private Task<AuthResult> SetShipmentAsync(Guid id, JsonElement order, object? shipment) => SendToAsync(
         HttpMethod.Put, $"{AdminOrders}/{id}/shipment", Token, new { shipment, version = Version(order) });
 
-    private Task<AuthResult> CollectAsync(int id, JsonElement order) => SendToAsync(
+    private Task<AuthResult> CollectAsync(Guid id, JsonElement order) => SendToAsync(
         HttpMethod.Post, $"{AdminOrders}/{id}/cash-collection", Token, new { version = Version(order) });
 
     private static string? Version(JsonElement order) => order.GetProperty("version").GetString();

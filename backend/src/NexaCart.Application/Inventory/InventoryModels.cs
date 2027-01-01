@@ -75,7 +75,7 @@ public sealed record InventoryTransactionQuery : PageRequest
 
     public InventoryTransactionType? Type { get; init; }
 
-    public int? OrderId { get; init; }
+    public Guid? OrderId { get; init; }
 
     public DateTimeOffset? FromDate { get; init; }
 
@@ -153,7 +153,8 @@ public sealed record InventoryTransactionResponse(
     int ReservedChange,
     int OnHandAfter,
     int ReservedAfter,
-    int? OrderId,
+    Guid? OrderId,
+    string? OrderNumber,
     string? Reason,
     Guid? UserId,
     string? UserName,

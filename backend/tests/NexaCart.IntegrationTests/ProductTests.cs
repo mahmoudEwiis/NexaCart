@@ -409,8 +409,6 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         AssertError(await UpdateAsync(product, variants), HttpStatusCode.UnprocessableEntity, code);
     }
 
-    private static Guid Id(JsonElement element) => element.GetProperty("id").GetGuid();
-
     private static Guid Id(AuthResult result) => Id(result.Data);
 
     private static List<JsonElement> Variants(AuthResult result) =>

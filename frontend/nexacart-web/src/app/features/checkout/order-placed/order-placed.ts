@@ -26,7 +26,7 @@ export class OrderPlaced {
   readonly id = input.required<string>();
 
   protected readonly order = rxResource({
-    params: () => Number(this.id()),
+    params: () => this.id(),
     stream: ({ params }) => this.orders.get(params),
   });
 }

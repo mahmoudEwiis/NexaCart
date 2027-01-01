@@ -19,7 +19,7 @@ export class PayButton {
   private readonly payments = inject(PaymentService);
   protected readonly t = inject(I18nService).t;
 
-  readonly orderId = input.required<number>();
+  readonly orderId = input.required<string>();
   /** The customer is still here, or here again. The order may have changed. */
   readonly stopped = output();
 

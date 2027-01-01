@@ -94,7 +94,7 @@ public sealed class CollectPaymentRequestValidator : AbstractValidator<CollectPa
 
 /// <summary>An order in the list of the employees. ItemCount is the sum of the quantities.</summary>
 public sealed record AdminOrderSummary(
-    int Id,
+    Guid Id,
     string Number,
     OrderStatus Status,
     PaymentMethod PaymentMethod,

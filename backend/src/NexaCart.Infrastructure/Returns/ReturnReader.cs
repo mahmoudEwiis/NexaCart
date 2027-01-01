@@ -43,10 +43,11 @@ internal sealed class ReturnReader(ApplicationDbContext db)
                 var order = orders[request.OrderId];
                 List<ReturnItemResponse> items =
                 [
-                    .. request.Items.OrderBy(item => item.Id).Select(item =>
-                    {
-                        var ordered = order.Items.Single(ordered => ordered.Id == item.OrderItemId);
-                        return new ReturnItemResponse(
+                    .. order.Items.OrderBy(item => item.Position).Join(
+                        request.Items,
+                        ordered => ordered.Id,
+                        item => item.OrderItemId,
+                        (ordered, item) => new ReturnItemResponse(
                             item.Id,
                             item.OrderItemId,
                             ordered.Sku,
@@ -56,8 +57,7 @@ internal sealed class ReturnReader(ApplicationDbContext db)
                             ordered.VariantDescriptionAr,
                             item.Quantity,
                             ordered.PaidFor(item.Quantity),
-                            item.RestockedQuantity);
-                    })
+                            item.RestockedQuantity))
                 ];
                 return new AdminReturnResponse(
                     new ReturnResponse(

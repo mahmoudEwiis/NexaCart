@@ -15,15 +15,15 @@ public sealed class NotificationsQueryValidator : PageRequestValidator<Notificat
 /// <param name="IsRead">Whether the customer saw it.</param>
 /// <param name="CreatedAt">When it happened.</param>
 public sealed record NotificationResponse(
-    int Id, NotificationType Type, int OrderId, string OrderNumber, bool IsRead, DateTimeOffset CreatedAt);
+    Guid Id, NotificationType Type, Guid OrderId, string OrderNumber, bool IsRead, DateTimeOffset CreatedAt);
 
 /// <param name="UnreadCount">How many the customer didn't see yet.</param>
 public sealed record UnreadNotificationsResponse(int UnreadCount);
 
 /// <param name="LastId">The newest one that the customer saw. What came later stays unread.</param>
-public sealed record ReadNotificationsRequest(int LastId);
+public sealed record ReadNotificationsRequest(Guid LastId);
 
 public sealed class ReadNotificationsRequestValidator : AbstractValidator<ReadNotificationsRequest>
 {
-    public ReadNotificationsRequestValidator() => RuleFor(request => request.LastId).GreaterThan(0);
+    public ReadNotificationsRequestValidator() => RuleFor(request => request.LastId).NotEmpty();
 }

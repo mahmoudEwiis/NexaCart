@@ -38,7 +38,7 @@ const shirt: StoreProduct = {
   rating: 4.5,
   reviewCount: 2,
 };
-const review = (id: number, changes: Partial<Review> = {}): Review => ({
+const review = (id: string, changes: Partial<Review> = {}): Review => ({
   id,
   authorName: 'Mona',
   rating: 4,
@@ -51,7 +51,7 @@ const pending: MyReview = {
   review: { rating: 4, comment: 'Soft', status: 'Pending', answer: null },
 };
 const written: AdminReview = {
-  id: 9,
+  id: '9',
   product: { id: '5', name: 'Shirt', nameAr: null, slug: 'shirt' },
   customerName: 'Sara Ali',
   rating: 4,
@@ -87,7 +87,7 @@ describe('reviews', () => {
       'GET wishlist/product-ids': [],
       'GET products/slug/shirt': shirt,
       'GET products/5/related': [],
-      [PUBLIC]: list([review(2), review(1, { comment: null })]),
+      [PUBLIC]: list([review('2'), review('1', { comment: null })]),
       [MINE]: { canReview: true, review: null },
     };
     type Path = readonly (string | number)[];
@@ -174,8 +174,8 @@ describe('reviews', () => {
     });
 
     it('load more, each one once', async () => {
-      answers[PUBLIC] = list([review(3), review(2)], 2);
-      answers['GET products/5/reviews?page=2&pageSize=10'] = list([review(2), review(1)], 2);
+      answers[PUBLIC] = list([review('3'), review('2')], 2);
+      answers['GET products/5/reviews?page=2&pageSize=10'] = list([review('2'), review('1')], 2);
       await open('/products/shirt', false);
       await press('Show more reviews');
 

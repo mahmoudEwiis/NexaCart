@@ -48,7 +48,7 @@ internal sealed class CouponLedger(ApplicationDbContext db, TimeProvider clock)
     /// coupon until its end, so everybody who wants the last use waits here.
     /// </summary>
     public async Task RedeemAsync(
-        Coupon coupon, Guid userId, int orderId, decimal discount, CancellationToken cancellationToken)
+        Coupon coupon, Guid userId, Guid orderId, decimal discount, CancellationToken cancellationToken)
     {
         var counted = await db.Coupons
             .Where(stored => stored.Id == coupon.Id
@@ -81,7 +81,7 @@ internal sealed class CouponLedger(ApplicationDbContext db, TimeProvider clock)
     /// it doesn't matter whether the coupon is still valid, or exists.
     /// </summary>
     public async Task RedeemAgainAsync(
-        string code, Guid userId, int orderId, decimal discount, CancellationToken cancellationToken)
+        string code, Guid userId, Guid orderId, decimal discount, CancellationToken cancellationToken)
     {
         var coupon = await db.Coupons.AsNoTracking()
             .SingleOrDefaultAsync(coupon => coupon.Code == code, cancellationToken);
@@ -92,11 +92,11 @@ internal sealed class CouponLedger(ApplicationDbContext db, TimeProvider clock)
     }
 
     /// <summary>Lets the coupon of an order be used again. Does nothing without a coupon, or the second time.</summary>
-    public async Task ReleaseAsync(int orderId, CancellationToken cancellationToken)
+    public async Task ReleaseAsync(Guid orderId, CancellationToken cancellationToken)
     {
         var couponId = await db.CouponUsages
             .Where(usage => usage.OrderId == orderId)
-            .Select(usage => (int?)usage.CouponId)
+            .Select(usage => (Guid?)usage.CouponId)
             .SingleOrDefaultAsync(cancellationToken);
         if (couponId is null)
         {
@@ -111,7 +111,7 @@ internal sealed class CouponLedger(ApplicationDbContext db, TimeProvider clock)
         await db.CouponUsages.Where(usage => usage.OrderId == orderId).ExecuteDeleteAsync(cancellationToken);
     }
 
-    private Task<int> CountUsesAsync(int couponId, Guid userId, CancellationToken cancellationToken) =>
+    private Task<int> CountUsesAsync(Guid couponId, Guid userId, CancellationToken cancellationToken) =>
         db.CouponUsages.CountAsync(usage => usage.CouponId == couponId && usage.UserId == userId, cancellationToken);
 
     private async Task<List<CouponItem>> DescribeAsync(

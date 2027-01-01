@@ -5,8 +5,11 @@ namespace NexaCart.Domain.Orders;
 /// </summary>
 public sealed class OrderItem
 {
-    public int Id { get; private set; }
-    public int OrderId { get; private set; }
+    public Guid Id { get; private set; }
+    public Guid OrderId { get; private set; }
+
+    /// <summary>Its place in the order, which is the one it had in the cart.</summary>
+    public int Position { get; internal set; }
 
     /// <summary>Only leads to the product of today. A variant that was ordered can't be deleted.</summary>
     public required Guid ProductVariantId { get; init; }

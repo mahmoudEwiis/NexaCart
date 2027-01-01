@@ -57,29 +57,29 @@ public sealed class OrdersController(IOrderService orders, ICurrentUser currentU
         Success(await orders.GetAllAsync(currentUser.Id, query, cancellationToken), "The orders");
 
     /// <summary>Cancels an order that the store isn't preparing yet.</summary>
-    [HttpPost("{id:int}/cancel")]
+    [HttpPost("{id:guid}/cancel")]
     [ProducesResponseType<ApiResponse<OrderResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Cancel(
-        int id, CancelOrderRequest request, CancellationToken cancellationToken) =>
+        Guid id, CancelOrderRequest request, CancellationToken cancellationToken) =>
         Success(await orders.CancelAsync(currentUser.Id, id, request, cancellationToken), "The order was cancelled");
 
     /// <summary>
     /// Adds the items of an order to the cart, as far as they can still be bought. Returns the cart and what didn't
     /// fit.
     /// </summary>
-    [HttpPost("{id:int}/reorder")]
+    [HttpPost("{id:guid}/reorder")]
     [ProducesResponseType<ApiResponse<CartMergeResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Reorder(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Reorder(Guid id, CancellationToken cancellationToken) =>
         Success(await orders.ReorderAsync(currentUser.Id, id, cancellationToken), "The items are in the cart");
 
     /// <summary>Returns one of the customer's orders.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<OrderResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await orders.GetAsync(currentUser.Id, id, cancellationToken), "The order");
 }

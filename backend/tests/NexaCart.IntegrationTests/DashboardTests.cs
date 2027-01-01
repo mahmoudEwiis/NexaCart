@@ -139,7 +139,7 @@ public sealed class DashboardTests(ApiFactory factory) : PaymentTestBase(factory
             await db.SaveChangesAsync(Cancellation);
             // Only what the store has back counts.
             Assert.Equal((best.Id, 180), (await ReadTopAsync())[0]);
-            returned.Receive(new Dictionary<int, int>());
+            returned.Receive(new Dictionary<Guid, int>());
             await db.SaveChangesAsync(Cancellation);
         });
 
@@ -205,10 +205,10 @@ public sealed class DashboardTests(ApiFactory factory) : PaymentTestBase(factory
     private async Task<List<(Guid Id, int Quantity)>> ReadTopAsync() =>
     [
         .. (await ReadAsync()).GetProperty("topProducts").EnumerateArray()
-            .Select(sold => (GuidOf(sold.GetProperty("product")), sold.GetProperty("quantity").GetInt32()))
+            .Select(sold => (Id(sold.GetProperty("product")), sold.GetProperty("quantity").GetInt32()))
     ];
 
-    private async Task<int> OrderAsync(Customer customer)
+    private async Task<Guid> OrderAsync(Customer customer)
     {
         await AddToCartAsync(customer, await AddForSaleAsync(stock: 5));
         var placed = await PlaceAsync(customer, 160);
@@ -217,7 +217,7 @@ public sealed class DashboardTests(ApiFactory factory) : PaymentTestBase(factory
     }
 
     /// <summary>Orders one piece, and then changes how many it was.</summary>
-    private async Task<int> BuyAsync(Customer customer, Guid variantId, int quantity, bool cancel = false)
+    private async Task<Guid> BuyAsync(Customer customer, Guid variantId, int quantity, bool cancel = false)
     {
         await AddToCartAsync(customer, variantId);
         var orderId = Id((await PlaceAsync(customer, 160)).Data);

@@ -172,7 +172,7 @@ public sealed class RefundTests(ApiFactory factory) : PaymentTestBase(factory)
     {
         var unpaid = await StartAsync();
         AssertError(await RefundAsync(unpaid.PaymentId, 10), HttpStatusCode.Conflict, "payment_not_refundable");
-        AssertError(await RefundAsync(int.MaxValue, 10), HttpStatusCode.NotFound, "payment_not_found");
+        AssertError(await RefundAsync(Guid.NewGuid(), 10), HttpStatusCode.NotFound, "payment_not_found");
 
         var order = await PayAsync();
         AssertError(await RefundAsync(order.PaymentId, 0), HttpStatusCode.BadRequest, "validation_failed");
@@ -201,7 +201,7 @@ public sealed class RefundTests(ApiFactory factory) : PaymentTestBase(factory)
     private List<PaymentRefundRequest> RefundsOf(Waiting order) =>
         [.. Gateway.Refunds.Where(request => request.TransactionReference == $"txn-{order.Reference:N}")];
 
-    private async Task<List<int>> FindDueAsync() =>
+    private async Task<List<Guid>> FindDueAsync() =>
         [.. (await GetAsync($"{AdminOrders}?pageSize=100&refundDue=true", Token)).Data
             .GetProperty("items").EnumerateArray().Select(Id)];
 

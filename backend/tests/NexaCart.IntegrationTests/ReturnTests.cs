@@ -14,7 +14,7 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
     private const string Returns = "/api/v1/returns";
     private const string AdminReturns = "/api/v1/admin/returns";
 
-    private sealed record Delivered(Customer Customer, Guid VariantId, int OrderId, int ItemId);
+    private sealed record Delivered(Customer Customer, Guid VariantId, Guid OrderId, Guid ItemId);
 
     [Fact]
     public async Task Return_goes_from_the_request_to_the_refund()
@@ -188,7 +188,7 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
         return new Delivered(customer, variantId, Id(placed), Id(placed.GetProperty("items")[0]));
     }
 
-    private async Task<int> CollectAsync(int orderId)
+    private async Task<Guid> CollectAsync(Guid orderId)
     {
         var collected = await SendToAsync(
             HttpMethod.Post,
@@ -206,17 +206,17 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
             items = new[] { new { orderItemId = order.ItemId, quantity } }
         });
 
-    private Task<AuthResult> CancelAsync(Delivered order, int id) =>
+    private Task<AuthResult> CancelAsync(Delivered order, Guid id) =>
         SendToAsync(HttpMethod.Post, $"{Returns}/{id}/cancel", order.Customer.Token);
 
-    private async Task<AuthResult> DecideAsync(int id, string decision, string? answer, string? version = null) =>
+    private async Task<AuthResult> DecideAsync(Guid id, string decision, string? answer, string? version = null) =>
         await SendToAsync(
             HttpMethod.Post,
             $"{AdminReturns}/{id}/{decision}",
             Token,
             new { answer, version = version ?? await VersionAsync(id) });
 
-    private async Task<AuthResult> ReceiveReturnAsync(int id, int restocked)
+    private async Task<AuthResult> ReceiveReturnAsync(Guid id, int restocked)
     {
         var item = (await GetAsync($"{AdminReturns}/{id}", Token)).Data.GetProperty("return").GetProperty("items")[0];
         return await SendToAsync(HttpMethod.Post, $"{AdminReturns}/{id}/receive", Token, new
@@ -226,10 +226,10 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
         });
     }
 
-    private async Task<string?> VersionAsync(int id) =>
+    private async Task<string?> VersionAsync(Guid id) =>
         (await GetAsync($"{AdminReturns}/{id}", Token)).Data.GetProperty("version").GetString();
 
-    private async Task<JsonElement> ReadAsync(Delivered order, int id) =>
+    private async Task<JsonElement> ReadAsync(Delivered order, Guid id) =>
         (await GetAsync($"{Returns}/{id}", order.Customer.Token)).Data;
 
     private async Task<JsonElement> OrderAsync(Delivered order) =>

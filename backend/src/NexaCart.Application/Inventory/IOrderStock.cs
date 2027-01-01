@@ -10,23 +10,23 @@ public interface IOrderStock
     /// Keeps the items for the order: all of them, or none when one doesn't have enough. An order whose reservation
     /// was released can reserve again.
     /// </summary>
-    Task ReserveAsync(int orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken);
+    Task ReserveAsync(Guid orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken);
 
     /// <summary>Lets others buy what is still reserved for the order, if anything is.</summary>
-    Task ReleaseAsync(int orderId, CancellationToken cancellationToken);
+    Task ReleaseAsync(Guid orderId, CancellationToken cancellationToken);
 
     /// <summary>Takes what is reserved for the order out of the store.</summary>
-    Task DeductAsync(int orderId, CancellationToken cancellationToken);
+    Task DeductAsync(Guid orderId, CancellationToken cancellationToken);
 
     /// <summary>Puts back everything that left the store with the order.</summary>
-    Task RestockAsync(int orderId, CancellationToken cancellationToken);
+    Task RestockAsync(Guid orderId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Puts back some of what left the store with the order, but never more than that. Repeating this call adds them
     /// again, unlike the others.
     /// </summary>
     Task RestockItemsAsync(
-        int orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken);
+        Guid orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken);
 }
 
 public sealed record OrderStockItem(Guid ProductVariantId, int Quantity);

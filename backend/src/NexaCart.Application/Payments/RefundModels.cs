@@ -8,7 +8,7 @@ namespace NexaCart.Application.Payments;
 /// <param name="Reason">Only employees see it.</param>
 /// <param name="ReturnRequestId">The return it belongs to, whose items the store must have. Null without one.</param>
 public sealed record RefundRequest(
-    [property: JsonRequired] decimal Amount, string Reason, int? ReturnRequestId = null);
+    [property: JsonRequired] decimal Amount, string Reason, Guid? ReturnRequestId = null);
 
 public sealed class RefundRequestValidator : AbstractValidator<RefundRequest>
 {
@@ -27,8 +27,8 @@ public sealed class RefundRequestValidator : AbstractValidator<RefundRequest>
 /// <param name="UserName">Null when the system did it.</param>
 /// <param name="CreatedAt">When it was asked for.</param>
 public sealed record RefundResponse(
-    int Id,
-    int? ReturnRequestId,
+    Guid Id,
+    Guid? ReturnRequestId,
     decimal Amount,
     string Reason,
     RefundStatus Status,
@@ -45,7 +45,7 @@ public sealed record RefundResponse(
 /// <param name="PaidAt">Null when it didn't arrive.</param>
 /// <param name="Refunds">The oldest first.</param>
 public sealed record AdminPaymentResponse(
-    int Id,
+    Guid Id,
     string Provider,
     PaymentStatus Status,
     decimal Amount,

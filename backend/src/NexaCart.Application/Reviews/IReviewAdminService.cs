@@ -7,8 +7,8 @@ public interface IReviewAdminService
 {
     Task<PagedResult<AdminReviewResponse>> GetAllAsync(AdminReviewsQuery query, CancellationToken cancellationToken);
 
-    Task<AdminReviewResponse> ApproveAsync(int id, ApproveReviewRequest request, CancellationToken cancellationToken);
+    Task<AdminReviewResponse> ApproveAsync(Guid id, ApproveReviewRequest request, CancellationToken cancellationToken);
 
     /// <summary>Also takes an approved review out of the store.</summary>
-    Task<AdminReviewResponse> RejectAsync(int id, RejectReviewRequest request, CancellationToken cancellationToken);
+    Task<AdminReviewResponse> RejectAsync(Guid id, RejectReviewRequest request, CancellationToken cancellationToken);
 }

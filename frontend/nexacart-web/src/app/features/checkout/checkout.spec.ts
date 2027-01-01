@@ -58,7 +58,7 @@ const costing = (shippingFee: number): OrderPreview => ({
 });
 
 const order: Order = {
-  id: 40,
+  id: '40',
   number: '270101-048213',
   status: 'Confirmed',
   paymentMethod: 'CashOnDelivery',
@@ -71,7 +71,7 @@ const order: Order = {
   createdAt: '2027-01-01T10:00:00Z',
   items: [
     {
-      id: 1,
+      id: '1',
       variantId: '11',
       sku: 'SHIRT-S',
       productName: 'Shirt',

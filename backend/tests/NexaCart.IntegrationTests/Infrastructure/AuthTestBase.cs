@@ -33,7 +33,7 @@ public abstract class AuthTestBase(ApiFactory factory)
     protected static string? Message(AuthResult result) => result.Body.GetProperty("message").GetString();
 
     /// <summary>An id that is random. Orders and what belongs to them still have numbers.</summary>
-    protected static Guid GuidOf(JsonElement item) => item.GetProperty("id").GetGuid();
+    protected static Guid Id(JsonElement item) => item.GetProperty("id").GetGuid();
 
     protected static Guid UserId(AuthResult login) => login.Data.GetProperty("user").GetProperty("id").GetGuid();
 

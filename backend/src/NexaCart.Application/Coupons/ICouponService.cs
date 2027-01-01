@@ -7,14 +7,14 @@ public interface ICouponService
 {
     Task<PagedResult<CouponSummary>> GetAllAsync(CouponsQuery query, CancellationToken cancellationToken);
 
-    Task<CouponResponse> GetAsync(int id, CancellationToken cancellationToken);
+    Task<CouponResponse> GetAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>Returns the orders that have the coupon, without the cancelled ones.</summary>
     Task<PagedResult<CouponUsageResponse>> GetUsagesAsync(
-        int id, CouponUsagesQuery query, CancellationToken cancellationToken);
+        Guid id, CouponUsagesQuery query, CancellationToken cancellationToken);
 
     Task<CouponResponse> CreateAsync(CouponRequest request, CancellationToken cancellationToken);
 
     /// <summary>Only matters for orders from now on.</summary>
-    Task<CouponResponse> UpdateAsync(int id, CouponRequest request, CancellationToken cancellationToken);
+    Task<CouponResponse> UpdateAsync(Guid id, CouponRequest request, CancellationToken cancellationToken);
 }

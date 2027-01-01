@@ -30,7 +30,8 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
         var totalCount = await coupons.CountAsync(cancellationToken);
         var page = await coupons
             .AsNoTracking()
-            .OrderByDescending(coupon => coupon.Id)
+            .OrderByDescending(coupon => coupon.CreatedAt)
+            .ThenByDescending(coupon => coupon.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(coupon => new
@@ -62,7 +63,7 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
             totalCount);
     }
 
-    public async Task<CouponResponse> GetAsync(int id, CancellationToken cancellationToken)
+    public async Task<CouponResponse> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var coupon = await db.Coupons.AsNoTracking().SingleOrDefaultAsync(coupon => coupon.Id == id, cancellationToken)
             ?? throw CouponErrors.NotFound();
@@ -98,7 +99,7 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
     }
 
     public async Task<PagedResult<CouponUsageResponse>> GetUsagesAsync(
-        int id, CouponUsagesQuery query, CancellationToken cancellationToken)
+        Guid id, CouponUsagesQuery query, CancellationToken cancellationToken)
     {
         if (!await db.Coupons.AnyAsync(coupon => coupon.Id == id, cancellationToken))
         {
@@ -111,7 +112,7 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
             from usage in usages
             join order in db.Orders on usage.OrderId equals order.Id
             join customer in db.Users on usage.UserId equals customer.Id
-            orderby usage.Id descending
+            orderby usage.UsedAt descending, usage.Id
             select new CouponUsageResponse(
                 order.Id, order.Number, customer.FullName, usage.DiscountAmount, order.GrandTotal, usage.UsedAt))
             .Skip((query.Page - 1) * query.PageSize)
@@ -128,8 +129,6 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
             var coupon = new Coupon { Code = request.Code };
             await ApplyAsync(request, coupon, ct);
             db.Coupons.Add(coupon);
-            // The log needs the id, which the database chooses.
-            await db.SaveChangesAsync(ct);
             audit.Record(AuditActions.CouponCreated, "Coupon", coupon.Id, Describe(coupon));
             await db.SaveChangesAsync(ct);
             return coupon.Id;
@@ -138,7 +137,7 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
     }
 
     public async Task<CouponResponse> UpdateAsync(
-        int id, CouponRequest request, CancellationToken cancellationToken)
+        Guid id, CouponRequest request, CancellationToken cancellationToken)
     {
         await SaveAsync(async ct =>
         {
@@ -231,7 +230,7 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
     }
 
     /// <summary>Another request can take the code, or delete a product or category, after they were checked.</summary>
-    private async Task<int> SaveAsync(Func<CancellationToken, Task<int>> change, CancellationToken cancellationToken)
+    private async Task<T> SaveAsync<T>(Func<CancellationToken, Task<T>> change, CancellationToken cancellationToken)
     {
         try
         {

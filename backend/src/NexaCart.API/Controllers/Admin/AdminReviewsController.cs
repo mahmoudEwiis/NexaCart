@@ -21,22 +21,22 @@ public sealed class AdminReviewsController(IReviewAdminService reviews) : AdminC
         Success(await reviews.GetAllAsync(query, cancellationToken), "The reviews");
 
     /// <summary>Shows a review in the store.</summary>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [ProducesResponseType<ApiResponse<AdminReviewResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Approve(
-        int id, ApproveReviewRequest request, CancellationToken cancellationToken) =>
+        Guid id, ApproveReviewRequest request, CancellationToken cancellationToken) =>
         Success(await reviews.ApproveAsync(id, request, cancellationToken), "The review is in the store");
 
     /// <summary>Keeps a review out of the store, or takes it out again.</summary>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [ProducesResponseType<ApiResponse<AdminReviewResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Reject(
-        int id, RejectReviewRequest request, CancellationToken cancellationToken) =>
+        Guid id, RejectReviewRequest request, CancellationToken cancellationToken) =>
         Success(await reviews.RejectAsync(id, request, cancellationToken), "The review is not in the store");
 }

@@ -10,10 +10,10 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { Notification } from '../../../core/notifications/notification.models';
 import { customer, loginAs } from '../../../testing/users';
 
-const notification = (id: number, changes: Partial<Notification> = {}): Notification => ({
+const notification = (id: string, changes: Partial<Notification> = {}): Notification => ({
   id,
   type: 'OrderShipped',
-  orderId: 40,
+  orderId: '40',
   orderNumber: '270101-048213',
   isRead: false,
   createdAt: '2027-01-02T10:00:00Z',
@@ -42,9 +42,9 @@ describe('notifications', () => {
       'POST cart/merge': { cart: null, changes: [] },
       'GET notifications/unread': { unreadCount: 2 },
       'GET notifications': pageOf([
-        notification(9),
-        notification(8, { type: 'OrderNotPaid', orderId: 39, orderNumber: '270101-000001' }),
-        notification(7, { type: 'OrderConfirmed', isRead: true }),
+        notification('9'),
+        notification('8', { type: 'OrderNotPaid', orderId: '39', orderNumber: '270101-000001' }),
+        notification('7', { type: 'OrderConfirmed', isRead: true }),
       ]),
     };
     const answer =
@@ -124,12 +124,15 @@ describe('notifications', () => {
   it('can all be read at once', async () => {
     await open('/account/notifications');
     answers['POST notifications/read'] = { unreadCount: 0 };
-    answers['GET notifications'] = pageOf([notification(9, { isRead: true })]);
+    answers['GET notifications'] = pageOf([notification('9', { isRead: true })]);
     calls = [];
     readAll()?.click();
     await settle();
 
-    expect(calls).toEqual(['POST notifications/read {"lastId":9}', 'GET notifications {"page":1}']);
+    expect(calls).toEqual([
+      'POST notifications/read {"lastId":"9"}',
+      'GET notifications {"page":1}',
+    ]);
     expect(readAll()).toBeNull();
     expect(page.querySelector('app-notifications p-tag')).toBeNull();
     expect(bell()?.getAttribute('aria-label')).toBe('Notifications');

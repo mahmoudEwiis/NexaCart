@@ -17,7 +17,7 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images, Re
     /// <param name="id">The order to read.</param>
     /// <param name="cancellationToken">Stops the query.</param>
     public static async Task<Order> FindAsync(
-        IQueryable<Order> orders, int id, CancellationToken cancellationToken) =>
+        IQueryable<Order> orders, Guid id, CancellationToken cancellationToken) =>
         await orders
             .AsNoTracking()
             .AsSplitQuery()
@@ -46,14 +46,14 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images, Re
             from refund in db.Refunds
             join payment in db.Payments on refund.PaymentId equals payment.Id
             where payment.OrderId == order.Id
-            orderby refund.Id
+            orderby refund.CreatedAt
             select new OrderRefundResponse(refund.Amount, refund.Status, refund.CreatedAt)).ToListAsync(cancellationToken);
 
         // The latest attempt counts, unless money arrived with another one.
         var onlinePayment = await db.Payments
             .Where(payment => payment.OrderId == order.Id && payment.Provider != Payment.Cash)
             .OrderByDescending(payment => payment.Status == PaymentStatus.Paid)
-            .ThenByDescending(payment => payment.Id)
+            .ThenByDescending(payment => payment.CreatedAt)
             .Select(payment => (PaymentStatus?)payment.Status)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -63,7 +63,7 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images, Re
             order.Status,
             order.PaymentMethod,
             [
-                .. order.Items.OrderBy(item => item.Id).Select(item => new OrderItemResponse(
+                .. order.Items.OrderBy(item => item.Position).Select(item => new OrderItemResponse(
                     item.Id,
                     item.ProductVariantId,
                     item.Sku,
@@ -95,7 +95,7 @@ internal sealed class OrderReader(ApplicationDbContext db, ImageStore images, Re
             order.TaxTotal,
             order.GrandTotal,
             order.CreatedAt,
-            [.. order.History.OrderBy(step => step.Id).Select(step => new OrderStepResponse(step.NewStatus, step.CreatedAt))],
+            [.. order.History.OrderBy(step => step.CreatedAt).Select(step => new OrderStepResponse(step.NewStatus, step.CreatedAt))],
             order.Shipment is { } shipment ? new ShipmentResponse(shipment.CarrierName, shipment.TrackingNumber) : null,
             order.CanBeCancelledByCustomer,
             order.IsWaitingForPayment ? order.ReservationExpiresAt : null,

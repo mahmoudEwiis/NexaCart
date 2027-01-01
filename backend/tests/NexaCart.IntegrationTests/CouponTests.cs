@@ -53,8 +53,8 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
         Assert.Equal(7, updated.Data.GetProperty("usedCount").GetInt32());
         Assert.Equal(["coupon.created", "coupon.changed"], await GetAuditedActionsAsync(id));
 
-        AssertError(await UpdateAsync(int.MaxValue, Fixed(NewCode())), HttpStatusCode.NotFound, "coupon_not_found");
-        AssertError(await GetAsync($"{Coupons}/{int.MaxValue}", Token), HttpStatusCode.NotFound, "coupon_not_found");
+        AssertError(await UpdateAsync(Guid.NewGuid(), Fixed(NewCode())), HttpStatusCode.NotFound, "coupon_not_found");
+        AssertError(await GetAsync($"{Coupons}/{Guid.NewGuid()}", Token), HttpStatusCode.NotFound, "coupon_not_found");
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     {
         var word = NewCode();
         var (past, future) = (DateTimeOffset.UtcNow.AddDays(-2), DateTimeOffset.UtcNow.AddDays(2));
-        var ids = new Dictionary<string, int[]>
+        var ids = new Dictionary<string, Guid[]>
         {
             ["Active"] = [await AddAsync("A1"), await AddAsync("A2", past, future, limit: 2, used: 1)],
             ["Inactive"] = [await AddAsync("B", endsAt: past, isActive: false)],
@@ -166,7 +166,7 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
         Assert.Equal(ids["Expired"], await ListIdsAsync($"search={word}-d"));
         Assert.Equal(HttpStatusCode.BadRequest, (await GetAsync($"{Coupons}?state=Broken", Token)).Status);
 
-        async Task<int> AddAsync(
+        async Task<Guid> AddAsync(
             string suffix,
             DateTimeOffset? startsAt = null,
             DateTimeOffset? endsAt = null,
@@ -215,33 +215,31 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     private static object Fixed(string code, Guid[]? productIds = null, Guid[]? categoryIds = null) =>
         new { code, discountType = "FixedAmount", discountValue = 50, productIds, categoryIds };
 
-    private static int Id(JsonElement item) => item.GetProperty("id").GetInt32();
-
     private static IEnumerable<Guid> Ids(JsonElement coupon, string list) =>
-        coupon.GetProperty(list).EnumerateArray().Select(GuidOf);
+        coupon.GetProperty(list).EnumerateArray().Select(Id);
 
     private Task<AuthResult> CreateAsync(object coupon) => SendToAsync(HttpMethod.Post, Coupons, Token, coupon);
 
-    private Task<AuthResult> UpdateAsync(int id, object coupon) =>
+    private Task<AuthResult> UpdateAsync(Guid id, object coupon) =>
         SendToAsync(HttpMethod.Put, $"{Coupons}/{id}", Token, coupon);
 
     private Task<AuthResult> DeleteAsync(string path) => SendToAsync(HttpMethod.Delete, path, Token);
 
-    private async Task<List<int>> ListIdsAsync(string query) =>
+    private async Task<List<Guid>> ListIdsAsync(string query) =>
         [.. (await GetAsync($"{Coupons}?{query}", Token)).Data.GetProperty("items").EnumerateArray().Select(Id)];
 
     private async Task<Guid> AddCategoryAsync()
     {
         var added = await SendToAsync(HttpMethod.Post, "/api/v1/admin/categories", Token, new { name = NewCode() });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return GuidOf(added.Data);
+        return Id(added.Data);
     }
 
-    private Task SetUsedCountAsync(int id, int count) => WithDatabaseAsync(db => db.Coupons
+    private Task SetUsedCountAsync(Guid id, int count) => WithDatabaseAsync(db => db.Coupons
         .Where(coupon => coupon.Id == id)
         .ExecuteUpdateAsync(set => set.SetProperty(coupon => coupon.UsedCount, count), Cancellation));
 
-    private async Task<List<string>> GetAuditedActionsAsync(int id)
+    private async Task<List<string>> GetAuditedActionsAsync(Guid id)
     {
         List<string> actions = [];
         await WithDatabaseAsync(async db => actions = await db.AuditLogs

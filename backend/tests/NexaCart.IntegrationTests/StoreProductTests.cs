@@ -255,7 +255,5 @@ public sealed class StoreProductTests(ApiFactory factory) : AuthTestBase(factory
 
     private async Task<IEnumerable<Guid>> ListIdsAsync(string query) => (await ListAsync(query)).Select(Id);
 
-    private static Guid Id(JsonElement element) => element.GetProperty("id").GetGuid();
-
     private static IEnumerable<Guid> Ids(JsonElement items) => items.EnumerateArray().Select(Id);
 }

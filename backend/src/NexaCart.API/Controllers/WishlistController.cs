@@ -21,7 +21,7 @@ public sealed class WishlistController(IWishlistService wishlist, ICurrentUser c
 
     /// <summary>Returns the ids of all these products, to mark them in other lists.</summary>
     [HttpGet("ids")]
-    [ProducesResponseType<ApiResponse<IReadOnlyList<int>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<Guid>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProductIds(CancellationToken cancellationToken) =>
         Success(await wishlist.GetProductIdsAsync(currentUser.Id, cancellationToken), "The ids of the saved products");
 

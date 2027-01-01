@@ -50,7 +50,7 @@ const change = (id: number, changes: Partial<StockChange>): StockChange => ({
   reservedChange: 0,
   onHandAfter: 10,
   reservedAfter: 0,
-  orderId: null,
+  orderNumber: null,
   reason: null,
   userName: 'Sara Ali',
   createdAt: '2026-12-31T10:00:00Z',
@@ -87,7 +87,7 @@ describe('inventory', () => {
           onHandChange: -2,
           reservedChange: -2,
           onHandAfter: 8,
-          orderId: 31,
+          orderNumber: '270101-000031',
           userName: null,
         }),
         change(1, { reason: 'Delivery 7' }),
@@ -289,7 +289,9 @@ describe('inventory', () => {
     it('says what changed, why and by whom', async () => {
       await open('/admin/inventory/history');
 
-      expect(rows()[0]).toMatch(/^Shipped with an order ?Shirt ?SHIRT-M.*The system · Order 31/);
+      expect(rows()[0]).toMatch(
+        /^Shipped with an order ?Shirt ?SHIRT-M.*The system · Order 270101-000031/,
+      );
       expect(rows()[0]).toMatch(/−2 ?\(now 8\) ?−2 ?\(now 0\)/);
       expect(rows()[1]).toContain('Reason: Delivery 7');
       expect(rows()[1]).toContain('Sara Ali');

@@ -67,7 +67,7 @@ export class ReturnPage {
   readonly id = input.required<string>();
 
   protected readonly order = rxResource({
-    params: () => Number(this.id()),
+    params: () => this.id(),
     stream: ({ params }) => this.orders.get(params),
   });
   protected readonly items = computed(() =>
@@ -94,12 +94,12 @@ export class ReturnPage {
     const { quantities, reason, comment } = this.form.getRawValue();
     const items = Object.entries(quantities)
       .filter(([, quantity]) => quantity > 0)
-      .map(([id, quantity]) => ({ orderItemId: Number(id), quantity }));
+      .map(([id, quantity]) => ({ orderItemId: id, quantity }));
     if (items.length === 0) {
       throw new ApiError(400, 'return_items');
     }
 
-    const orderId = Number(this.id());
+    const orderId = this.id();
     try {
       await firstValueFrom(
         this.returns.create({
@@ -142,7 +142,7 @@ export class ReturnPage {
     for (const { id, returnableQuantity } of items) {
       // With a single item there is no question which one it is.
       const quantity = chosen[id] ?? (items.length === 1 ? 1 : 0);
-      quantities.addControl(String(id), this.fb.control(Math.min(quantity, returnableQuantity)));
+      quantities.addControl(id, this.fb.control(Math.min(quantity, returnableQuantity)));
     }
   }
 }

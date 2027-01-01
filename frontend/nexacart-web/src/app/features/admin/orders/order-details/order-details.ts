@@ -80,7 +80,7 @@ export class OrderDetails {
   readonly id = input.required<string>();
 
   protected readonly details = rxResource({
-    params: () => Number(this.id()),
+    params: () => this.id(),
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly canChange = computed(() => this.session.can('orders.update-status'));

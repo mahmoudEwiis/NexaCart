@@ -9,7 +9,7 @@ internal sealed record OrderEmail(
     NotificationType Type,
     string To,
     string Language,
-    int OrderId,
+    Guid OrderId,
     string OrderNumber,
     string? CarrierName,
     string? TrackingNumber);

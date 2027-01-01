@@ -79,7 +79,7 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
         Assert.Equal(50, usage.GetProperty("discountAmount").GetDecimal());
         Assert.Equal(310, usage.GetProperty("grandTotal").GetDecimal());
         AssertError(
-            await GetAsync($"{Coupons}/{int.MaxValue}/usages", Token), HttpStatusCode.NotFound, "coupon_not_found");
+            await GetAsync($"{Coupons}/{Guid.NewGuid()}/usages", Token), HttpStatusCode.NotFound, "coupon_not_found");
         AssertError(
             await GetAsync($"{Coupons}/{couponId}/usages", customer.Token), HttpStatusCode.Forbidden, "forbidden");
     }
@@ -289,7 +289,7 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
             coupon.GetProperty("freeShipping").GetBoolean());
     }
 
-    private async Task<(int Id, string Code)> AddCouponAsync(object terms)
+    private async Task<(Guid Id, string Code)> AddCouponAsync(object terms)
     {
         var body = JsonSerializer.SerializeToNode(terms)!.AsObject();
         var code = NewCode();
@@ -304,7 +304,7 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
         var added = await SendToAsync(
             HttpMethod.Post, "/api/v1/admin/categories", Token, new { name = NewCode(), parentId });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return GuidOf(added.Data);
+        return Id(added.Data);
     }
 
     private Task<AuthResult> ApplyAsync(Customer customer, string code) =>
@@ -316,7 +316,7 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
         (await PreviewAsync(customer)).Data.GetProperty("price").GetProperty("grandTotal").GetDecimal();
 
     /// <summary>One piece with 40 pounds off.</summary>
-    private async Task<int> OrderWithAsync(Customer customer, Guid variantId, string code)
+    private async Task<Guid> OrderWithAsync(Customer customer, Guid variantId, string code)
     {
         await AddToCartAsync(customer, variantId);
         await ApplyAsync(customer, code);
@@ -325,14 +325,14 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
         return Id(placed.Data);
     }
 
-    private async Task<List<JsonElement>> GetUsagesAsync(int couponId) =>
+    private async Task<List<JsonElement>> GetUsagesAsync(Guid couponId) =>
         [.. (await GetAsync($"{Coupons}/{couponId}/usages", Token)).Data.GetProperty("items").EnumerateArray()];
 
     /// <summary>The counter and the list have to agree.</summary>
-    private async Task AssertUsedAsync(int couponId, params int[] orderIds)
+    private async Task AssertUsedAsync(Guid couponId, params Guid[] orderIds)
     {
         var usages = await GetUsagesAsync(couponId);
-        Assert.Equal(orderIds.Reverse(), usages.Select(usage => usage.GetProperty("orderId").GetInt32()));
+        Assert.Equal(orderIds.Reverse(), usages.Select(usage => usage.GetProperty("orderId").GetGuid()));
         var coupon = (await GetAsync($"{Coupons}/{couponId}", Token)).Data;
         Assert.Equal(orderIds.Length, coupon.GetProperty("usedCount").GetInt32());
     }

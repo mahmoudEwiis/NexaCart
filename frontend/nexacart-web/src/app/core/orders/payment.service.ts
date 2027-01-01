@@ -11,7 +11,7 @@ export class PaymentService {
   private readonly openPage = inject(OPEN_PAGE);
 
   /** Leaves for the page of the payment provider, which sends the customer back to the payment page. */
-  async pay(orderId: number): Promise<void> {
+  async pay(orderId: string): Promise<void> {
     const { checkoutUrl } = await firstValueFrom(
       this.api.post<{ readonly checkoutUrl: string | null }>(['payments', 'checkout'], { orderId }),
     );

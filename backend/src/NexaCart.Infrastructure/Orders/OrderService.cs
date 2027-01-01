@@ -81,7 +81,8 @@ internal sealed class OrderService(
         var orders = Of(userId);
         var totalCount = await orders.CountAsync(cancellationToken);
         var page = await orders
-            .OrderByDescending(order => order.Id)
+            .OrderByDescending(order => order.CreatedAt)
+            .ThenByDescending(order => order.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(order => new OrderSummary(
@@ -97,14 +98,14 @@ internal sealed class OrderService(
         return new PagedResult<OrderSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<OrderResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken)
+    public async Task<OrderResponse> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var order = await OrderReader.FindAsync(Of(userId), id, cancellationToken);
         return await reader.ToResponseAsync(order, cancellationToken);
     }
 
     public async Task<OrderResponse> CancelAsync(
-        Guid userId, int id, CancelOrderRequest request, CancellationToken cancellationToken)
+        Guid userId, Guid id, CancelOrderRequest request, CancellationToken cancellationToken)
     {
         try
         {
@@ -130,23 +131,23 @@ internal sealed class OrderService(
         return await GetAsync(userId, id, cancellationToken);
     }
 
-    public async Task<CartMergeResponse> ReorderAsync(Guid userId, int id, CancellationToken cancellationToken)
+    public async Task<CartMergeResponse> ReorderAsync(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var order = await OrderReader.FindAsync(Of(userId), id, cancellationToken);
         return await carts.AddAllAsync(
             userId,
-            [.. order.Items.OrderBy(item => item.Id).Select(item => new AddCartItemRequest(item.ProductVariantId, item.Quantity))],
+            [.. order.Items.OrderBy(item => item.Position).Select(item => new AddCartItemRequest(item.ProductVariantId, item.Quantity))],
             cancellationToken);
     }
 
-    private async Task<(int Id, bool IsNew)> PlaceOnceAsync(
+    private async Task<(Guid Id, bool IsNew)> PlaceOnceAsync(
         Guid userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken)
     {
         // The cart can't change while it is being ordered, and two clicks come here one after the other.
         await db.LockAsync(CartService.LockName(userId), cancellationToken);
         var existingId = await Of(userId)
             .Where(order => order.IdempotencyKey == idempotencyKey)
-            .Select(order => (int?)order.Id)
+            .Select(order => (Guid?)order.Id)
             .SingleOrDefaultAsync(cancellationToken);
         if (existingId is { } id)
         {

@@ -52,7 +52,7 @@ export class Invoice {
   readonly forEmployees = input(false, { transform: booleanAttribute });
 
   protected readonly order = rxResource({
-    params: () => ({ id: Number(this.id()), forEmployees: this.forEmployees() }),
+    params: () => ({ id: this.id(), forEmployees: this.forEmployees() }),
     stream: ({ params: { id, forEmployees } }) =>
       forEmployees ? this.allOrders.get(id).pipe(map(({ order }) => order)) : this.orders.get(id),
   });

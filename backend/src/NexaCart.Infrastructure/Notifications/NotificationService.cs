@@ -17,7 +17,7 @@ internal sealed class NotificationService(ApplicationDbContext db, TimeProvider 
         var page = await (
             from notification in notifications
             join order in db.Orders on notification.OrderId equals order.Id
-            orderby notification.Id descending
+            orderby notification.CreatedAt descending, notification.Id
             select new NotificationResponse(
                 notification.Id,
                 notification.Type,
@@ -35,11 +35,16 @@ internal sealed class NotificationService(ApplicationDbContext db, TimeProvider 
         new(await Unread(userId).CountAsync(cancellationToken));
 
     public Task<UnreadNotificationsResponse> ReadUntilAsync(
-        Guid userId, int lastId, CancellationToken cancellationToken) =>
-        ReadAsync(userId, notification => notification.Id <= lastId, cancellationToken);
+        Guid userId, Guid lastId, CancellationToken cancellationToken) =>
+        ReadAsync(
+            userId,
+            notification => db.Notifications.Any(last => last.Id == lastId
+                && last.UserId == userId
+                && notification.CreatedAt <= last.CreatedAt),
+            cancellationToken);
 
     public Task<UnreadNotificationsResponse> ReadOrderAsync(
-        Guid userId, int orderId, CancellationToken cancellationToken) =>
+        Guid userId, Guid orderId, CancellationToken cancellationToken) =>
         ReadAsync(userId, notification => notification.OrderId == orderId, cancellationToken);
 
     private async Task<UnreadNotificationsResponse> ReadAsync(

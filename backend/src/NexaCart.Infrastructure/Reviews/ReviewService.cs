@@ -20,7 +20,8 @@ internal sealed class ReviewService(ApplicationDbContext db, StoreProducts produ
 
         var totalCount = await reviews.CountAsync(cancellationToken);
         var page = await reviews
-            .OrderByDescending(review => review.Id)
+            .OrderByDescending(review => review.CreatedAt)
+            .ThenByDescending(review => review.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Join(
@@ -28,7 +29,8 @@ internal sealed class ReviewService(ApplicationDbContext db, StoreProducts produ
                 review => review.UserId,
                 user => user.Id,
                 (review, user) => new { review.Id, user.FullName, review.Rating, review.Comment, review.CreatedAt })
-            .OrderByDescending(row => row.Id)
+            .OrderByDescending(row => row.CreatedAt)
+            .ThenByDescending(row => row.Id)
             .ToListAsync(cancellationToken);
         return new PagedResult<ReviewResponse>(
             [

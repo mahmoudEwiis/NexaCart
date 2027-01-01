@@ -48,7 +48,7 @@ const cart = {
 const price = { subtotal: 100, discountTotal: 0, shippingFee: 60, taxTotal: 0, grandTotal: 160 };
 
 const waiting: Order = {
-  id: 40,
+  id: '40',
   number: '270101-048213',
   status: 'Pending',
   paymentMethod: 'Online',
@@ -161,7 +161,7 @@ describe('online payment', () => {
     );
     expect(TestBed.inject(Router).url).toBe('/checkout/payment/40');
     expect(heading()).toBe('Taking you to the payment page…');
-    expect(started()).toEqual(['POST payments/checkout {"orderId":40}']);
+    expect(started()).toEqual(['POST payments/checkout {"orderId":"40"}']);
     expect(leave).toHaveBeenCalledExactlyOnceWith('https://pay.example/1');
   });
 

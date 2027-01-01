@@ -54,15 +54,15 @@ export interface AdminOrderStep {
 }
 
 export interface Refund extends OrderRefund {
-  readonly id: number;
-  readonly returnRequestId: number | null;
+  readonly id: string;
+  readonly returnRequestId: string | null;
   readonly reason: string;
   /** Null when the system did it. */
   readonly userName: string | null;
 }
 
 export interface AdminPayment {
-  readonly id: number;
+  readonly id: string;
   /** Cash is one too. */
   readonly provider: string;
   readonly status: PaymentStatus;
@@ -78,14 +78,14 @@ export interface RefundRequest {
   readonly amount: number;
   readonly reason: string;
   /** The return that the money is for. */
-  readonly returnRequestId: number | null;
+  readonly returnRequestId: string | null;
 }
 
 export interface AdminOrder {
   /** What the customer sees. */
   readonly order: Order;
   readonly customer: {
-    readonly id: number;
+    readonly id: string;
     readonly fullName: string;
     readonly email: string | null;
     readonly phoneNumber: string | null;

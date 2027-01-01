@@ -104,7 +104,7 @@ public sealed class CouponUsagesQueryValidator : PageRequestValidator<CouponUsag
 
 /// <summary>An order that has a coupon. The discount is zero for free shipping.</summary>
 public sealed record CouponUsageResponse(
-    int OrderId,
+    Guid OrderId,
     string OrderNumber,
     string CustomerName,
     decimal DiscountAmount,
@@ -131,7 +131,7 @@ public sealed class CouponsQueryValidator : PageRequestValidator<CouponsQuery>
 
 /// <summary>A coupon in the list. It is restricted when it is only for some products or categories.</summary>
 public sealed record CouponSummary(
-    int Id,
+    Guid Id,
     string Code,
     CouponState State,
     CouponDiscountType DiscountType,
@@ -147,7 +147,7 @@ public sealed record CouponSummary(
 
 /// <summary>The state is the one of this moment. UsedCount is the number of orders that have the coupon.</summary>
 public sealed record CouponResponse(
-    int Id,
+    Guid Id,
     string Code,
     CouponState State,
     CouponDiscountType DiscountType,

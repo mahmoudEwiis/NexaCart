@@ -72,7 +72,7 @@ export class ReturnDetails {
   readonly id = input.required<string>();
 
   protected readonly details = rxResource({
-    params: () => Number(this.id()),
+    params: () => this.id(),
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly actions = computed(() =>

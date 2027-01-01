@@ -22,45 +22,45 @@ public sealed class AdminOrdersController(IOrderAdminService orders, ICurrentUse
         Success(await orders.GetAllAsync(query, cancellationToken), "The orders");
 
     /// <summary>Returns an order with its customer, its history and what can be done with it.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [HasPermission(Permissions.OrdersRead)]
     [ProducesResponseType<ApiResponse<AdminOrderResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await orders.GetAsync(id, cancellationToken), "The order");
 
     /// <summary>
     /// Moves an order to one of its next statuses. Shipping takes the stock, cancelling and returning give it back.
     /// </summary>
-    [HttpPatch("{id:int}/status")]
+    [HttpPatch("{id:guid}/status")]
     [HasPermission(Permissions.OrdersUpdateStatus)]
     [ProducesResponseType<ApiResponse<AdminOrderResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ChangeStatus(
-        int id, OrderStatusRequest request, CancellationToken cancellationToken) => Success(
+        Guid id, OrderStatusRequest request, CancellationToken cancellationToken) => Success(
         await orders.ChangeStatusAsync(id, currentUser.Id, request, cancellationToken), "The status was changed");
 
     /// <summary>Corrects the carrier and the tracking number of an order that is on its way.</summary>
-    [HttpPut("{id:int}/shipment")]
+    [HttpPut("{id:guid}/shipment")]
     [HasPermission(Permissions.OrdersUpdateStatus)]
     [ProducesResponseType<ApiResponse<AdminOrderResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> SetShipment(
-        int id, UpdateShipmentRequest request, CancellationToken cancellationToken) =>
+        Guid id, UpdateShipmentRequest request, CancellationToken cancellationToken) =>
         Success(await orders.SetShipmentAsync(id, request, cancellationToken), "The shipment was saved");
 
     /// <summary>Records that the store received the cash of a delivered order.</summary>
-    [HttpPost("{id:int}/cash-collection")]
+    [HttpPost("{id:guid}/cash-collection")]
     [HasPermission(Permissions.OrdersUpdateStatus)]
     [ProducesResponseType<ApiResponse<AdminOrderResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CollectPayment(
-        int id, CollectPaymentRequest request, CancellationToken cancellationToken) =>
+        Guid id, CollectPaymentRequest request, CancellationToken cancellationToken) =>
         Success(await orders.CollectPaymentAsync(id, request, cancellationToken), "The cash was recorded");
 }

@@ -28,7 +28,7 @@ export class RefundDialog {
   private readonly dialog = viewChild.required(FormDialog);
 
   protected readonly payment = signal<AdminPayment | null>(null);
-  private returnRequestId: number | null = null;
+  private returnRequestId: string | null = null;
   /** The same for every attempt while the dialog is open, so a lost answer can't refund twice. */
   private key = '';
   private refund: Refund | null = null;
@@ -70,7 +70,7 @@ export class RefundDialog {
   async open(
     payment: AdminPayment,
     amount: number,
-    returnRequestId: number | null = null,
+    returnRequestId: string | null = null,
   ): Promise<Refund | null> {
     this.payment.set(payment);
     this.returnRequestId = returnRequestId;

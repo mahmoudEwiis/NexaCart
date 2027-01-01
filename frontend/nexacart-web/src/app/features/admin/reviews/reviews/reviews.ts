@@ -112,7 +112,7 @@ export class AdminReviews {
     computation: (loaded, previous) => loaded ?? previous?.value,
   });
 
-  protected readonly busy = signal<number | null>(null);
+  protected readonly busy = signal<string | null>(null);
 
   constructor() {
     effect(() => {

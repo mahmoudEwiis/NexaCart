@@ -23,8 +23,8 @@ export const COMMENT_MAX_LENGTH = 1000;
 export const ANSWER_MAX_LENGTH = 500;
 
 export interface ReturnItem {
-  readonly id: number;
-  readonly orderItemId: number;
+  readonly id: string;
+  readonly orderItemId: string;
   readonly sku: string;
   readonly productName: string;
   readonly productNameAr: string | null;
@@ -39,8 +39,8 @@ export interface ReturnItem {
 
 /** What a customer gives back after a delivery. */
 export interface ReturnRequest {
-  readonly id: number;
-  readonly orderId: number;
+  readonly id: string;
+  readonly orderId: string;
   readonly orderNumber: string;
   readonly status: ReturnStatus;
   readonly reason: ReturnReason;
@@ -56,11 +56,11 @@ export interface ReturnRequest {
 }
 
 export interface NewReturn {
-  readonly orderId: number;
+  readonly orderId: string;
   readonly reason: ReturnReason;
   /** Needed for another reason than those in the list. */
   readonly comment: string | null;
-  readonly items: readonly { readonly orderItemId: number; readonly quantity: number }[];
+  readonly items: readonly { readonly orderItemId: string; readonly quantity: number }[];
 }
 
 export interface AdminReturn {
