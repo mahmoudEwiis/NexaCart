@@ -7,6 +7,9 @@ public interface IOrderAdminService
 {
     Task<PagedResult<AdminOrderSummary>> GetAllAsync(AdminOrdersQuery query, CancellationToken cancellationToken);
 
+    /// <summary>Returns how many of the matching orders wait for each step.</summary>
+    Task<AdminOrderCounts> CountAsync(AdminOrderCountsQuery query, CancellationToken cancellationToken);
+
     Task<AdminOrderResponse> GetAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>Moves the order on, together with its stock: both or neither.</summary>

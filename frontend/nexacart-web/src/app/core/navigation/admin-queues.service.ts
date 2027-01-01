@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, firstValueFrom, fromEvent, merge } from 'rxjs';
 import { PagedResult } from '../api/models/api.models';
-import { ApiPath, ApiService } from '../api/services/api.service';
+import { ApiPath, ApiQuery, ApiService } from '../api/services/api.service';
 import { SessionService } from '../auth/services/session.service';
 import { ADMIN_NAVIGATION, AdminQueue } from './admin-navigation';
 
@@ -11,11 +11,15 @@ import { ADMIN_NAVIGATION, AdminQueue } from './admin-navigation';
 const MAX_AGE = 30_000;
 
 /** The lists that hold what waits. Only their length is used. */
-const LISTS: Readonly<Record<AdminQueue, { readonly path: ApiPath; readonly status?: string }>> = {
+const LISTS: Readonly<Record<AdminQueue, { readonly path: ApiPath; readonly query?: ApiQuery }>> = {
   inventory: { path: ['admin', 'inventory', 'low-stock'] },
-  orders: { path: ['admin', 'orders'], status: 'Pending' },
-  returns: { path: ['admin', 'returns'], status: 'Requested' },
-  reviews: { path: ['admin', 'reviews'], status: 'Pending' },
+  // Payments confirm the orders that are paid online.
+  orders: {
+    path: ['admin', 'orders'],
+    query: { status: 'Pending', paymentMethod: 'CashOnDelivery' },
+  },
+  returns: { path: ['admin', 'returns'], query: { status: 'Requested' } },
+  reviews: { path: ['admin', 'reviews'], query: { status: 'Pending' } },
 };
 
 export type QueueCounts = Readonly<Partial<Record<AdminQueue, number>>>;
@@ -60,10 +64,10 @@ export class AdminQueuesService {
 
   /** Never fails. The last count stays. */
   private async count(queue: AdminQueue): Promise<void> {
-    const { path, status } = LISTS[queue];
+    const { path, query } = LISTS[queue];
     try {
       const { totalCount } = await firstValueFrom(
-        this.api.get<PagedResult<unknown>>(path, { ...(status && { status }), pageSize: 1 }),
+        this.api.get<PagedResult<unknown>>(path, { ...query, pageSize: 1 }),
       );
       this.current.update((counts) => ({ ...counts, [queue]: totalCount }));
     } catch {

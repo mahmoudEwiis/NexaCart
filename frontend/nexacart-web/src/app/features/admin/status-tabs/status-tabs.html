@@ -1,4 +1,4 @@
-<nav [attr.aria-label]="t('product.status')">
+<nav #row [attr.aria-label]="t('product.status')">
   @for (tab of tabs(); track tab.value) {
     <a
       routerLink="."
@@ -8,7 +8,9 @@
     >
       {{ t(tab.label) }}
       @if (tab.count !== null) {
-        <span class="count">{{ i18n.formatNumber(tab.count) }}</span>
+        <span class="count" [class.hot]="tab.hot && tab.count > 0">{{
+          i18n.formatNumber(tab.count)
+        }}</span>
       }
     </a>
   }

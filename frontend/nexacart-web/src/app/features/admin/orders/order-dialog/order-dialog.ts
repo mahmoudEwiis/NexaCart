@@ -11,6 +11,7 @@ import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import {
   AdminOrder,
+  AdminOrderSummary,
   CARRIER_MAX_LENGTH,
   TRACKING_MAX_LENGTH,
 } from '../../../../core/orders/admin-order.models';
@@ -24,6 +25,23 @@ import { maximumLength, notEmpty } from '../../../../shared/forms/validators';
 
 /** What an employee can do with an order: move it to a status, correct the shipment, or record its cash. */
 export type OrderAction = Exclude<OrderStatus, 'Pending'> | 'Shipment' | 'Cash';
+
+export const ORDER_ACTION_ICONS: Readonly<Record<OrderAction, string>> = {
+  Confirmed: 'pi-check',
+  Processing: 'pi-box',
+  Shipped: 'pi-truck',
+  Delivered: 'pi-home',
+  Cancelled: 'pi-times',
+  Returned: 'pi-undo',
+  Shipment: 'pi-pencil',
+  Cash: 'pi-wallet',
+};
+
+/** What the dialog has to know of an order. The list and the page of an order both have it. */
+export type ChangingOrder = Pick<
+  AdminOrderSummary,
+  'id' | 'number' | 'grandTotal' | 'shipment' | 'version'
+>;
 
 /** Asks what an action needs to know, and does it. */
 @Component({
@@ -39,7 +57,7 @@ export class OrderDialog {
   protected readonly t = this.i18n.t;
   private readonly dialog = viewChild.required(FormDialog);
 
-  protected readonly details = signal<AdminOrder | null>(null);
+  protected readonly order = signal<ChangingOrder | null>(null);
   private readonly action = signal<OrderAction>('Confirmed');
   private saved: AdminOrder | null = null;
 
@@ -61,22 +79,22 @@ export class OrderDialog {
   });
 
   protected readonly submission = formSubmission(this.form, async () => {
-    this.saved = await firstValueFrom(this.send(this.details()!));
+    this.saved = await firstValueFrom(this.send(this.order()!));
     this.dialog().close();
   });
 
   /** Resolves to the changed order, or to null when nothing was changed. */
-  async open(action: OrderAction, details: AdminOrder): Promise<AdminOrder | null> {
+  async open(action: OrderAction, order: ChangingOrder): Promise<AdminOrder | null> {
     this.action.set(action);
-    this.details.set(details);
+    this.order.set(order);
     this.saved = null;
     this.submission.clear();
 
     const { shipment, note } = this.form.controls;
     this.form.reset({
       shipment: {
-        carrierName: details.order.shipment?.carrierName ?? '',
-        trackingNumber: details.order.shipment?.trackingNumber ?? '',
+        carrierName: order.shipment?.carrierName ?? '',
+        trackingNumber: order.shipment?.trackingNumber ?? '',
       },
       note: '',
     });
@@ -97,7 +115,7 @@ export class OrderDialog {
     return this.saved;
   }
 
-  private send({ order: { id }, version }: AdminOrder) {
+  private send({ id, version }: ChangingOrder) {
     const action = this.action();
     const { shipment, note } = this.form.getRawValue();
     const sent = {

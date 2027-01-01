@@ -33,6 +33,12 @@ const full: DashboardFigures = {
       paymentMethod: 'CashOnDelivery',
       isPaid: false,
       customerName: 'Sara Ali',
+      customerId: '7',
+      phoneNumber: '+201012345678',
+      shipment: null,
+      nextStatuses: ['Confirmed', 'Cancelled'],
+      canCollectPayment: false,
+      version: 'v3',
       governorateName: 'Cairo',
       governorateNameAr: 'القاهرة',
       itemCount: 2,
@@ -130,9 +136,11 @@ describe('dashboard', () => {
     expect(cells.slice(1, 4)).toEqual([
       'Sara AliCairo',
       'Cash on delivery Not paid yet',
-      'Waiting for confirmation',
+      'EGP 260Items: 2',
     ]);
-    expect(cells[4]).toContain('260');
+    expect(cells[4]).toBe('Waiting for confirmation');
+    // Only the list of all orders has buttons.
+    expect(cells).toHaveLength(5);
   });
 
   it('shows what became of the orders', async () => {

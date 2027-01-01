@@ -39,7 +39,11 @@ describe('AdminQueuesService', () => {
     const queues = await start('dashboard.read', 'orders.read', 'inventory.read');
 
     expect(asked()).toEqual(['admin/inventory/low-stock', 'admin/orders']);
-    expect(get).toHaveBeenLastCalledWith(['admin', 'orders'], { status: 'Pending', pageSize: 1 });
+    expect(get).toHaveBeenLastCalledWith(['admin', 'orders'], {
+      status: 'Pending',
+      paymentMethod: 'CashOnDelivery',
+      pageSize: 1,
+    });
     expect(queues.counts()).toEqual({ inventory: 4, orders: 4 });
   });
 

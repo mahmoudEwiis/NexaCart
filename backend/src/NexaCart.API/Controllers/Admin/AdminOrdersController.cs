@@ -21,6 +21,15 @@ public sealed class AdminOrdersController(IOrderAdminService orders, ICurrentUse
         [FromQuery] AdminOrdersQuery query, CancellationToken cancellationToken) =>
         Success(await orders.GetAllAsync(query, cancellationToken), "The orders");
 
+    /// <summary>Returns how many of the orders that match the filters wait for each step.</summary>
+    [HttpGet("counts")]
+    [HasPermission(Permissions.OrdersRead)]
+    [ProducesResponseType<ApiResponse<AdminOrderCounts>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCounts(
+        [FromQuery] AdminOrderCountsQuery query, CancellationToken cancellationToken) =>
+        Success(await orders.CountAsync(query, cancellationToken), "The number of orders");
+
     /// <summary>Returns an order with its customer, its history and what can be done with it.</summary>
     [HttpGet("{id:guid}")]
     [HasPermission(Permissions.OrdersRead)]

@@ -19,13 +19,17 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         var (customer, id) = await PlaceNewAsync(variantId, 2);
         var order = await ReadAsync(id);
         Assert.Equal(["Confirmed", "Cancelled"], Next(order));
+        await AssertRowAsync(order, "ToConfirm");
 
         order = await MoveAsync(id, "Confirmed");
+        await AssertRowAsync(order, "ToPrepare");
         order = await MoveAsync(id, "Processing", note: " Gift wrap ");
+        await AssertRowAsync(order, "ToShip");
         await AssertStockAsync(variantId, onHand: 5, reserved: 2);
         order = await MoveAsync(id, "Shipped", shipment: Shipment);
         await AssertStockAsync(variantId, onHand: 3, reserved: 0);
         Assert.Equal(["Delivered", "Returned"], Next(order));
+        await AssertRowAsync(order, "OnTheWay");
         AssertError(await CollectAsync(id, order), HttpStatusCode.Conflict, "payment_not_due");
 
         order = await MoveAsync(id, "Delivered");
@@ -33,12 +37,14 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         Assert.True(order.GetProperty("canCollectPayment").GetBoolean());
         Assert.Equal(JsonValueKind.Null, order.GetProperty("paidAt").ValueKind);
         Assert.Equal([id], await FindAsync($"cashDue=true&search={Number(order)}"));
+        await AssertRowAsync(order, "CashDue");
 
         var collected = await CollectAsync(id, order);
         Assert.Equal(HttpStatusCode.OK, collected.Status);
         Assert.False(collected.Data.GetProperty("canCollectPayment").GetBoolean());
         Assert.NotEqual(JsonValueKind.Null, collected.Data.GetProperty("paidAt").ValueKind);
         Assert.Empty(await FindAsync($"cashDue=true&search={Number(order)}"));
+        await AssertRowAsync(collected.Data, waitsFor: null);
         AssertError(await CollectAsync(id, collected.Data), HttpStatusCode.Conflict, "payment_not_due");
         await AssertStockAsync(variantId, onHand: 3, reserved: 0);
 
@@ -183,6 +189,12 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         Assert.Equal([first], await FindAsync($"search={number}&status=Confirmed"));
         Assert.Empty(await FindAsync($"search={number}&status=Pending"));
         Assert.Empty(await FindAsync($"search={number}&cashDue=true"));
+        Assert.Equal([first], await FindAsync($"search={number}&paymentMethod=CashOnDelivery"));
+        Assert.Empty(await FindAsync($"search={number}&paymentMethod=Online"));
+        Assert.Equal(
+            HttpStatusCode.BadRequest, (await GetAsync($"{AdminOrders}/counts?paymentMethod=Gold", Token)).Status);
+        var counts = (await GetAsync($"{AdminOrders}/counts?search={number}&paymentMethod=Online", Token)).Data;
+        Assert.Equal(0, counts.GetProperty("toPrepare").GetInt32());
         Assert.Empty(await FindAsync($"search={number}&toDate=2020-01-01T00:00:00Z"));
         Assert.Equal([first], await FindAsync($"search={number}&fromDate=2020-01-01T00:00:00Z"));
         Assert.Equal(
@@ -207,6 +219,7 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         foreach (var token in new[] { customer.Token, other })
         {
             AssertError(await GetAsync($"{AdminOrders}/{id}", token), HttpStatusCode.Forbidden, "forbidden");
+            AssertError(await GetAsync($"{AdminOrders}/counts", token), HttpStatusCode.Forbidden, "forbidden");
             AssertError(await ChangeAsync(id, order, "Confirmed", token: token), HttpStatusCode.Forbidden, "forbidden");
         }
 
@@ -229,6 +242,27 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         var result = await GetAsync($"{AdminOrders}?pageSize=100&{query}", Token);
         Assert.Equal(HttpStatusCode.OK, result.Status);
         return [.. result.Data.GetProperty("items").EnumerateArray().Select(Id)];
+    }
+
+    /// <summary>The row knows enough to move the order on, and the order is counted where it waits.</summary>
+    private async Task AssertRowAsync(JsonElement order, string? waitsFor)
+    {
+        var row = Assert.Single(
+            (await GetAsync($"{AdminOrders}?search={Number(order)}", Token)).Data.GetProperty("items").EnumerateArray());
+        Assert.Equal(Version(order), Version(row));
+        Assert.Equal(Next(order), Next(row));
+        Assert.Equal(
+            order.GetProperty("canCollectPayment").GetBoolean(), row.GetProperty("canCollectPayment").GetBoolean());
+        Assert.Equal(
+            order.GetProperty("order").GetProperty("shipment").GetRawText(), row.GetProperty("shipment").GetRawText());
+        Assert.Equal(
+            order.GetProperty("customer").GetProperty("phoneNumber").GetString(),
+            row.GetProperty("phoneNumber").GetString());
+        Assert.Equal(Id(order.GetProperty("customer")), row.GetProperty("customerId").GetGuid());
+
+        var counts = (await GetAsync($"{AdminOrders}/counts?search={Number(order)}", Token)).Data;
+        Assert.All(counts.EnumerateObject(), count => Assert.Equal(
+            count.Name.Equals(waitsFor, StringComparison.OrdinalIgnoreCase) ? 1 : 0, count.Value.GetInt32()));
     }
 
     private async Task<JsonElement> MoveAsync(Guid id, string status, string? note = null, object? shipment = null)

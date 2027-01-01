@@ -7,10 +7,10 @@
   [submission]="submission"
 >
   <div>
-    @if (details(); as details) {
+    @if (order(); as order) {
       <p>
-        {{ t('order.number') }}&ngsp; <bdi>{{ details.order.number }}</bdi> ·
-        <bdi>{{ i18n.formatPrice(details.order.grandTotal) }}</bdi>
+        {{ t('order.number') }}&ngsp; <bdi>{{ order.number }}</bdi> ·
+        <bdi>{{ i18n.formatPrice(order.grandTotal) }}</bdi>
       </p>
     }
     <p>{{ t(explanation()) }}</p>

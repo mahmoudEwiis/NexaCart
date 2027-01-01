@@ -1,6 +1,8 @@
 <!-- The roles are written out, because browsers forget them when the rows become cards. -->
 <p-table
   dataKey="id"
+  [class.busy]="actions()"
+  [rowTrackBy]="byId"
   [value]="rowsOf(orders())"
   [pt]="{ table: { 'aria-labelledby': labelledBy() } }"
 >
@@ -9,14 +11,19 @@
       <th role="columnheader" scope="col">{{ t('order.number') }}</th>
       <th role="columnheader" scope="col">{{ t('orders.customer') }}</th>
       <th role="columnheader" scope="col">{{ t('order.payment') }}</th>
-      <th role="columnheader" scope="col">{{ t('order.status') }}</th>
       <th role="columnheader" scope="col" class="total">{{ t('order.total') }}</th>
+      <th role="columnheader" scope="col">{{ t('order.status') }}</th>
+      @if (actions()) {
+        <th role="columnheader" scope="col">
+          <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+        </th>
+      }
     </tr>
   </ng-template>
   <ng-template #body let-order>
     <tr role="row" class="order">
       <th role="rowheader" scope="row" class="number">
-        <a [routerLink]="['/admin/orders', order.id]">
+        <a id="order-{{ order.id }}" [routerLink]="['/admin/orders', order.id]">
           <bdi>{{ order.number }}</bdi>
         </a>
         <time class="soft" [attr.datetime]="order.createdAt">{{
@@ -29,13 +36,27 @@
       </td>
       <td role="cell" class="payment">
         {{ t(paymentKey(order)) }}
-        <span class="soft">{{ t(order.isPaid ? 'orders.paid' : 'orders.notPaid') }}</span>
+        <span class="soft">{{ t(paidKey(order)) }}</span>
       </td>
-      <td role="cell" class="status"><app-order-status [status]="order.status" /></td>
       <td role="cell" class="total">
         <bdi>{{ i18n.formatPrice(order.grandTotal) }}</bdi>
         <span class="soft">{{ t('order.itemCount', { count: order.itemCount }) }}</span>
       </td>
+      <td role="cell" class="status">
+        @if (waitsForPayment(order)) {
+          <p-tag severity="secondary" icon="pi pi-clock" [value]="t('orders.unpaid')" />
+        } @else {
+          <app-order-status [status]="order.status" />
+        }
+      </td>
+      @if (actions(); as template) {
+        <td role="cell" class="actions">
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{ $implicit: order }"
+          />
+        </td>
+      }
     </tr>
   </ng-template>
 </p-table>

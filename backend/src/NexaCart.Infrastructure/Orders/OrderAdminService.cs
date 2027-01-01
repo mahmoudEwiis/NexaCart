@@ -5,6 +5,7 @@ using NexaCart.Application.Orders;
 using NexaCart.Application.Payments;
 using NexaCart.Domain.Orders;
 using NexaCart.Domain.Payments;
+using NexaCart.Infrastructure.Identity;
 using NexaCart.Infrastructure.Payments;
 using NexaCart.Infrastructure.Persistence;
 
@@ -21,58 +22,7 @@ internal sealed class OrderAdminService(
     public async Task<PagedResult<AdminOrderSummary>> GetAllAsync(
         AdminOrdersQuery query, CancellationToken cancellationToken)
     {
-        var rows =
-            from order in db.Orders
-            join customer in db.Users on order.UserId equals customer.Id
-            select new { Order = order, Customer = customer };
-
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var search = query.Search.Trim();
-            rows = rows.Where(row =>
-                row.Order.Number.Contains(search)
-                || row.Customer.FullName.Contains(search)
-                || row.Customer.Email!.Contains(search)
-                || row.Customer.PhoneNumber!.Contains(search)
-                || row.Order.Address.RecipientName.Contains(search)
-                || row.Order.Address.PhoneNumber.Contains(search));
-        }
-
-        if (query.CustomerId is not null)
-        {
-            rows = rows.Where(row => row.Order.UserId == query.CustomerId);
-        }
-
-        if (query.Status is not null)
-        {
-            rows = rows.Where(row => row.Order.Status == query.Status);
-        }
-
-        if (query.CashDue)
-        {
-            rows = rows.Where(row => row.Order.Status == OrderStatus.Delivered
-                && row.Order.PaymentMethod == PaymentMethod.CashOnDelivery
-                && row.Order.PaidAt == null);
-        }
-
-        if (query.RefundDue)
-        {
-            rows = rows.Where(row => db.Payments.Any(payment => payment.OrderId == row.Order.Id
-                && payment.Status == PaymentStatus.Paid
-                && ((payment.RefundDueAt != null && payment.RefundedAmount < payment.Amount)
-                    || (row.Order.Status == OrderStatus.Returned && payment.RefundedAmount == 0))));
-        }
-
-        if (query.FromDate is not null)
-        {
-            rows = rows.Where(row => row.Order.CreatedAt >= query.FromDate);
-        }
-
-        if (query.ToDate is not null)
-        {
-            rows = rows.Where(row => row.Order.CreatedAt < query.ToDate);
-        }
-
+        var rows = Find(query);
         var totalCount = await rows.CountAsync(cancellationToken);
         var page = await rows
             .OrderByDescending(row => row.Order.CreatedAt)
@@ -85,15 +35,50 @@ internal sealed class OrderAdminService(
                 row.Order.Status,
                 row.Order.PaymentMethod,
                 row.Order.PaidAt != null,
+                row.Customer.Id,
                 row.Customer.FullName,
+                row.Customer.PhoneNumber ?? row.Order.Address.PhoneNumber,
                 row.Order.Address.GovernorateName,
                 row.Order.Address.GovernorateNameAr,
                 row.Order.Items.Sum(item => item.Quantity),
                 row.Order.GrandTotal,
-                row.Order.CreatedAt))
+                row.Order.CreatedAt,
+                row.Order.Shipment == null
+                    ? null
+                    : new ShipmentResponse(row.Order.Shipment.CarrierName, row.Order.Shipment.TrackingNumber),
+                OrderLifecycle.NextFor(row.Order.Status, row.Order.PaymentMethod, OrderActor.Employee),
+                row.Order.Status == OrderStatus.Delivered
+                    && row.Order.PaymentMethod == PaymentMethod.CashOnDelivery
+                    && row.Order.PaidAt == null,
+                row.Order.RowVersion))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<AdminOrderSummary>(page, query.Page, query.PageSize, totalCount);
+    }
+
+    public async Task<AdminOrderCounts> CountAsync(
+        AdminOrderCountsQuery query, CancellationToken cancellationToken)
+    {
+        var all = new AdminOrdersQuery
+        {
+            Search = query.Search,
+            PaymentMethod = query.PaymentMethod,
+            FromDate = query.FromDate,
+            ToDate = query.ToDate
+        };
+        return new AdminOrderCounts(
+            await CountAsync(all with
+            {
+                Status = OrderStatus.Pending,
+                PaymentMethod = PaymentMethod.CashOnDelivery
+            }),
+            await CountAsync(all with { Status = OrderStatus.Confirmed }),
+            await CountAsync(all with { Status = OrderStatus.Processing }),
+            await CountAsync(all with { Status = OrderStatus.Shipped }),
+            await CountAsync(all with { CashDue = true, PaymentMethod = null }),
+            await CountAsync(all with { RefundDue = true }));
+
+        Task<int> CountAsync(AdminOrdersQuery filter) => Find(filter).CountAsync(cancellationToken);
     }
 
     public async Task<AdminOrderResponse> GetAsync(Guid id, CancellationToken cancellationToken)
@@ -167,6 +152,69 @@ internal sealed class OrderAdminService(
             return db.SaveChangesAsync(ct);
         }, cancellationToken);
 
+    /// <summary>Everything that matches, on any page and in any order.</summary>
+    private IQueryable<OrderRow> Find(AdminOrdersQuery query)
+    {
+        var rows =
+            from order in db.Orders
+            join customer in db.Users on order.UserId equals customer.Id
+            select new OrderRow { Order = order, Customer = customer };
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var search = query.Search.Trim();
+            rows = rows.Where(row =>
+                row.Order.Number.Contains(search)
+                || row.Customer.FullName.Contains(search)
+                || row.Customer.Email!.Contains(search)
+                || row.Customer.PhoneNumber!.Contains(search)
+                || row.Order.Address.RecipientName.Contains(search)
+                || row.Order.Address.PhoneNumber.Contains(search));
+        }
+
+        if (query.CustomerId is not null)
+        {
+            rows = rows.Where(row => row.Order.UserId == query.CustomerId);
+        }
+
+        if (query.Status is not null)
+        {
+            rows = rows.Where(row => row.Order.Status == query.Status);
+        }
+
+        if (query.PaymentMethod is not null)
+        {
+            rows = rows.Where(row => row.Order.PaymentMethod == query.PaymentMethod);
+        }
+
+        if (query.CashDue)
+        {
+            rows = rows.Where(row => row.Order.Status == OrderStatus.Delivered
+                && row.Order.PaymentMethod == PaymentMethod.CashOnDelivery
+                && row.Order.PaidAt == null);
+        }
+
+        if (query.RefundDue)
+        {
+            rows = rows.Where(row => db.Payments.Any(payment => payment.OrderId == row.Order.Id
+                && payment.Status == PaymentStatus.Paid
+                && ((payment.RefundDueAt != null && payment.RefundedAmount < payment.Amount)
+                    || (row.Order.Status == OrderStatus.Returned && payment.RefundedAmount == 0))));
+        }
+
+        if (query.FromDate is not null)
+        {
+            rows = rows.Where(row => row.Order.CreatedAt >= query.FromDate);
+        }
+
+        if (query.ToDate is not null)
+        {
+            rows = rows.Where(row => row.Order.CreatedAt < query.ToDate);
+        }
+
+        return rows;
+    }
+
     private async Task<IReadOnlyList<AdminPaymentResponse>> GetPaymentsAsync(
         Guid orderId, CancellationToken cancellationToken)
     {
@@ -225,4 +273,10 @@ internal sealed class OrderAdminService(
     };
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private sealed class OrderRow
+    {
+        public required Order Order { get; init; }
+        public required ApplicationUser Customer { get; init; }
+    }
 }

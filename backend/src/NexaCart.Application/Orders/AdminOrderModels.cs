@@ -16,6 +16,8 @@ public sealed record AdminOrdersQuery : PageRequest
 
     public OrderStatus? Status { get; init; }
 
+    public PaymentMethod? PaymentMethod { get; init; }
+
     /// <summary>Only delivered orders whose cash the store doesn't have yet.</summary>
     public bool CashDue { get; init; }
 
@@ -36,9 +38,37 @@ public sealed class AdminOrdersQueryValidator : PageRequestValidator<AdminOrders
     {
         RuleFor(query => query.Search).MaximumLength(OrderRules.SearchMaxLength);
         RuleFor(query => query.Status).IsInEnum();
+        RuleFor(query => query.PaymentMethod).IsInEnum();
         RuleFor(query => query.ToDate).GreaterThan(query => query.FromDate).When(query => query.FromDate is not null);
     }
 }
+
+/// <summary>The same filters as in the list. Only the payment method is left out where the list is only about cash.</summary>
+public sealed record AdminOrderCountsQuery(
+    string? Search = null,
+    PaymentMethod? PaymentMethod = null,
+    DateTimeOffset? FromDate = null,
+    DateTimeOffset? ToDate = null);
+
+public sealed class AdminOrderCountsQueryValidator : AbstractValidator<AdminOrderCountsQuery>
+{
+    public AdminOrderCountsQueryValidator()
+    {
+        RuleFor(query => query.Search).MaximumLength(OrderRules.SearchMaxLength);
+        RuleFor(query => query.PaymentMethod).IsInEnum();
+        RuleFor(query => query.ToDate).GreaterThan(query => query.FromDate).When(query => query.FromDate is not null);
+    }
+}
+
+/// <summary>How many orders wait for each step.</summary>
+/// <param name="ToConfirm">Without those that are paid online, which their payment confirms.</param>
+/// <param name="ToPrepare">Confirmed.</param>
+/// <param name="ToShip">Being prepared.</param>
+/// <param name="OnTheWay">Shipped.</param>
+/// <param name="CashDue">Delivered, and the store doesn't have the cash yet.</param>
+/// <param name="RefundDue">The customer should get money back.</param>
+public sealed record AdminOrderCounts(
+    int ToConfirm, int ToPrepare, int ToShip, int OnTheWay, int CashDue, int RefundDue);
 
 /// <summary>The tracking number is optional.</summary>
 public sealed record ShipmentRequest(string CarrierName, string? TrackingNumber = null);
@@ -92,19 +122,29 @@ public sealed class CollectPaymentRequestValidator : AbstractValidator<CollectPa
     public CollectPaymentRequestValidator() => RuleFor(request => request.Version).NotEmpty();
 }
 
-/// <summary>An order in the list of the employees. ItemCount is the sum of the quantities.</summary>
+/// <summary>
+/// An order in the list of the employees, with what they need to move it on. ItemCount is the sum of the quantities.
+/// PhoneNumber is the one of the customer, or of the recipient when the customer has none. NextStatuses,
+/// CanCollectPayment and Version are the same as in the details.
+/// </summary>
 public sealed record AdminOrderSummary(
     Guid Id,
     string Number,
     OrderStatus Status,
     PaymentMethod PaymentMethod,
     bool IsPaid,
+    Guid CustomerId,
     string CustomerName,
+    string PhoneNumber,
     string GovernorateName,
     string GovernorateNameAr,
     int ItemCount,
     decimal GrandTotal,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    ShipmentResponse? Shipment,
+    IReadOnlyList<OrderStatus> NextStatuses,
+    bool CanCollectPayment,
+    byte[] Version);
 
 /// <summary>The account that ordered. The recipient can be somebody else.</summary>
 public sealed record OrderCustomerResponse(Guid Id, string FullName, string? Email, string? PhoneNumber);

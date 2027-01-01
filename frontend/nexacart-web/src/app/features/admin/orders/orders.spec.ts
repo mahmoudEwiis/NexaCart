@@ -10,6 +10,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import {
   AdminOrder,
+  AdminOrderCounts,
   AdminOrderSummary,
   AdminPayment,
 } from '../../../core/orders/admin-order.models';
@@ -23,11 +24,26 @@ const row: AdminOrderSummary = {
   paymentMethod: 'CashOnDelivery',
   isPaid: false,
   customerName: 'Sara Ali',
+  customerId: '7',
+  phoneNumber: '+201012345678',
+  shipment: null,
+  nextStatuses: ['Shipped', 'Cancelled'],
+  canCollectPayment: false,
+  version: 'v3',
   governorateName: 'Cairo',
   governorateNameAr: 'القاهرة',
   itemCount: 2,
   grandTotal: 260,
   createdAt: '2027-01-01T10:00:00Z',
+};
+
+const counts: AdminOrderCounts = {
+  toConfirm: 5,
+  toPrepare: 8,
+  toShip: 6,
+  onTheWay: 21,
+  cashDue: 3,
+  refundDue: 0,
 };
 
 const processing: AdminOrder = {
@@ -130,14 +146,16 @@ describe('orders of the store', () => {
     localStorage.clear();
     permissions = ['dashboard.read', 'orders.read', 'orders.update-status'];
     details = processing;
-    list = [row, { ...row, id: '30', status: 'Delivered', isPaid: true }];
+    list = [row, { ...row, id: '30', status: 'Delivered', isPaid: true, nextStatuses: [] }];
     get
       .mockReset()
       .mockImplementation((path) =>
         of(
-          path.length === 3
-            ? details
-            : { items: list, page: 1, totalPages: 1, totalCount: list.length },
+          path[2] === 'counts'
+            ? counts
+            : path.length === 3
+              ? details
+              : { items: list, page: 1, totalPages: 1, totalCount: list.length },
         ),
       );
     post
@@ -176,6 +194,7 @@ describe('orders of the store', () => {
     await harness.fixture.whenStable();
   }
 
+  const lastList = () => get.mock.calls.filter(([path]) => path.length === 2).at(-1)![1];
   const url = () => TestBed.inject(Router).url;
   const textOf = (element: Element | null | undefined) =>
     element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
@@ -218,54 +237,231 @@ describe('orders of the store', () => {
     });
 
     it('is found by the filters in the address', async () => {
-      await open('/admin/orders?search=sara&status=Pending&from=2027-01-02&to=2027-01-01&page=2');
-      expect(get).toHaveBeenLastCalledWith(['admin', 'orders'], {
+      await open(
+        '/admin/orders?search=sara&status=Shipped&payment=Online&from=2027-01-02&to=2027-01-01&page=2',
+      );
+      const filter = {
         search: 'sara',
-        status: 'Pending',
-        cashDue: undefined,
-        refundDue: undefined,
+        paymentMethod: 'Online',
         fromDate: new Date(2027, 0, 1).toISOString(),
         // The last day counts too.
         toDate: new Date(2027, 0, 3).toISOString(),
+      };
+      expect(get).toHaveBeenCalledWith(['admin', 'orders'], {
+        ...filter,
+        status: 'Shipped',
         page: 2,
       });
+      expect(get).toHaveBeenCalledWith(['admin', 'orders', 'counts'], filter);
 
       fill('search', ' 048213 ');
-      fill('status', 'Shipped');
+      fill('payment', 'CashOnDelivery');
       fill('from', '');
       fill('to', '');
       await submit('search form');
-      expect(url()).toBe('/admin/orders?search=048213&status=Shipped');
+      expect(url()).toBe('/admin/orders?status=Shipped&search=048213&payment=CashOnDelivery');
+    });
+
+    it('has a tab for every step, with how many wait for it', async () => {
+      await open('/admin/orders');
+      const tabs = () => [...page.querySelectorAll('app-status-tabs a')].map(textOf);
+      expect(tabs()).toEqual([
+        'All',
+        'To confirm 5',
+        'To prepare 8',
+        'To ship 6',
+        'On the way 21',
+        'Cash to collect 3',
+        'Refund due 0',
+      ]);
+      // Nothing has to be refunded, so that one doesn't stand out.
+      expect([...page.querySelectorAll('.hot')].map(textOf)).toEqual(['5', '3']);
+
+      await press('To confirm 5');
+      expect(url()).toBe('/admin/orders?status=ToConfirm');
+      // The others are confirmed by their payment.
+      expect(lastList()).toMatchObject({ status: 'Pending', paymentMethod: 'CashOnDelivery' });
+      expect(field('payment')).toBeNull();
+    });
+
+    it('also shows a status without a step, as the dashboard asks for', async () => {
+      await open('/admin/orders?status=Cancelled');
+      expect(textOf(page.querySelector('app-status-tabs [aria-current]'))).toBe('Cancelled');
+      expect(lastList()).toMatchObject({ status: 'Cancelled' });
     });
 
     it('has a list of the cash to collect', async () => {
       list = [];
       await open('/admin/orders');
-      await press('Cash to collect');
+      await press('Cash to collect 3');
 
-      expect(url()).toBe('/admin/orders?view=cash');
-      expect(get.mock.lastCall![1]).toMatchObject({ cashDue: true, status: undefined });
-      expect(field('status')).toBeNull();
+      expect(url()).toBe('/admin/orders?status=CashDue');
+      expect(lastList()).toMatchObject({ cashDue: true });
+      expect(lastList()).not.toHaveProperty('status');
+      expect(field('payment')).toBeNull();
       expect(textOf(page.querySelector('app-admin-orders'))).toContain(
         'There is no cash to collect.',
       );
 
       fill('search', 'sara');
       await submit('search form');
-      expect(url()).toBe('/admin/orders?view=cash&search=sara');
+      expect(url()).toBe('/admin/orders?status=CashDue&search=sara');
       await press('Clear');
-      expect(url()).toBe('/admin/orders?view=cash');
+      expect(url()).toBe('/admin/orders?status=CashDue');
+    });
+
+    describe('moves an order on', () => {
+      const rowOf = (index: number) => page.querySelectorAll<HTMLElement>('.order')[index];
+      const labels = (index: number) =>
+        [...rowOf(index).querySelectorAll('.actions button')].map(
+          (button) => button.getAttribute('aria-label') ?? textOf(button),
+        );
+      const asked = () => get.mock.calls.map(([path]) => path.join('/'));
+      const menu = () =>
+        [...document.querySelectorAll<HTMLElement>('.p-menu-item-link')].map(textOf);
+
+      async function openMenu(index = 0): Promise<void> {
+        rowOf(index).querySelector<HTMLElement>('app-row-menu button')!.click();
+        await settle();
+      }
+
+      async function choose(label: string): Promise<void> {
+        [...document.querySelectorAll<HTMLElement>('.p-menu-item-link')]
+          .find((item) => textOf(item) === label)!
+          .click();
+        await settle();
+      }
+
+      it('with the step that comes next', async () => {
+        list = [
+          row,
+          { ...row, id: '1', status: 'Pending', nextStatuses: ['Confirmed', 'Cancelled'] },
+          { ...row, id: '2', status: 'Delivered', nextStatuses: [], canCollectPayment: true },
+          {
+            ...row,
+            id: '3',
+            status: 'Pending',
+            paymentMethod: 'Online',
+            nextStatuses: ['Cancelled'],
+          },
+        ];
+        await open('/admin/orders');
+
+        expect([0, 1, 2, 3].map(labels)).toEqual([
+          ['Ship', 'More actions'],
+          ['Confirm', 'More actions'],
+          ['Record the cash', 'More actions'],
+          ['More actions'],
+        ]);
+        expect(textOf(rowOf(2))).toContain('Not collected yet');
+        expect(textOf(rowOf(3))).toContain('Waiting for payment');
+        expect(textOf(rowOf(3))).toContain('The customer has to pay first');
+      });
+
+      it('and asks for the list again', async () => {
+        await open('/admin/orders');
+        get.mockClear();
+        await press('Ship');
+        fill('shipment.carrierName', 'Fast');
+        await submit('app-order-dialog form');
+
+        expect(patch).toHaveBeenCalledExactlyOnceWith(['admin', 'orders', '31', 'status'], {
+          status: 'Shipped',
+          note: null,
+          shipment: { carrierName: 'Fast', trackingNumber: null },
+          version: 'v3',
+        });
+        expect(shownToasts()).toEqual(['Order 270101-048213 was saved.']);
+        expect(asked().sort()).toEqual(['admin/orders', 'admin/orders/counts']);
+        expect(document.activeElement?.id).toBe('order-31');
+      });
+
+      it('and leaves a page that is empty now', async () => {
+        list = [row];
+        await open('/admin/orders?status=Processing&page=2');
+        await press('Ship');
+        fill('shipment.carrierName', 'Fast');
+        await submit('app-order-dialog form');
+
+        expect(url()).toBe('/admin/orders?status=Processing&page=1');
+        expect(document.activeElement?.tagName).toBe('H1');
+      });
+
+      it('unless somebody else was faster', async () => {
+        await open('/admin/orders');
+        await press('Ship');
+        patch.mockReturnValue(throwError(() => new ApiError(409, 'order_changed')));
+        fill('shipment.carrierName', 'Fast');
+        await submit('app-order-dialog form');
+        expect(textOf(page.querySelector('.p-dialog [role="alert"]'))).toContain(
+          'Someone else changed',
+        );
+
+        list = [{ ...row, status: 'Cancelled', nextStatuses: [] }];
+        await press('Back');
+        expect(labels(0)).toEqual(['More actions']);
+        expect(shownToasts()).toEqual([]);
+      });
+
+      it('and has the rest in a menu', async () => {
+        permissions = [...permissions, 'customers.read'];
+        list = [
+          {
+            ...row,
+            status: 'Shipped',
+            nextStatuses: ['Delivered', 'Returned'],
+            shipment: { carrierName: 'Fast', trackingNumber: 'F-1' },
+          },
+        ];
+        await open('/admin/orders');
+        await openMenu();
+        expect(menu()).toEqual([
+          'View the order',
+          "Copy the customer's number",
+          'Invoice',
+          'All orders of the customer',
+          'Correct the shipment',
+          'Mark as returned',
+        ]);
+        expect(textOf(document.querySelector('.p-menu .danger'))).toBe('Mark as returned');
+
+        await choose('Correct the shipment');
+        expect(field('shipment.trackingNumber')!.value).toBe('F-1');
+        await submit('app-order-dialog form');
+        expect(put).toHaveBeenCalledWith(['admin', 'orders', '31', 'shipment'], {
+          shipment: { carrierName: 'Fast', trackingNumber: 'F-1' },
+          version: 'v3',
+        });
+      });
+
+      it('copies the number as people dial it', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        await open('/admin/orders');
+        await openMenu();
+        await choose("Copy the customer's number");
+        expect(writeText).toHaveBeenCalledWith('01012345678');
+        expect(shownToasts()).toEqual(['01012345678 was copied']);
+      });
+
+      it('only with the permission', async () => {
+        permissions = ['dashboard.read', 'orders.read'];
+        await open('/admin/orders');
+        expect(labels(0)).toEqual(['More actions']);
+        await openMenu();
+        expect(menu()).toEqual(['View the order', "Copy the customer's number", 'Invoice']);
+      });
     });
   });
 
   it('has a list of the refunds that are due', async () => {
     list = [];
     await open('/admin/orders');
-    await press('Refund due');
+    await press('Refund due 0');
 
-    expect(url()).toBe('/admin/orders?view=refund');
-    expect(get.mock.lastCall![1]).toMatchObject({ refundDue: true, cashDue: undefined });
-    expect(field('status')).not.toBeNull();
+    expect(url()).toBe('/admin/orders?status=RefundDue');
+    expect(lastList()).toMatchObject({ refundDue: true });
+    expect(field('payment')).not.toBeNull();
     expect(page.textContent).toContain('There is nothing to refund.');
   });
 

@@ -1,62 +1,4 @@
-:host {
-  display: block;
-  container-type: inline-size;
-}
-
-th,
-td {
-  padding-inline: 0.5rem;
-  font-size: 0.875rem;
-  text-align: start;
-}
-
-.titles th {
-  font-size: 0.8125rem;
-}
-
-/* PrimeNG only expects plain cells here. */
-.order th {
-  padding-block: 0.875rem;
-  border-block-end: 1px solid var(--line);
-}
-
-.order:last-child > * {
-  border: 0;
-}
-
-.soft {
-  display: block;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
-.total {
-  text-align: end;
-}
-
-.order {
-  position: relative;
-
-  .number,
-  .total {
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  /* The whole row opens the order. */
-  a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  &:hover {
-    background: var(--canvas);
-  }
-}
-
-@container (width < 38rem) {
+@mixin cards {
   /* Screen readers still need the titles. */
   .titles {
     position: absolute;
@@ -71,7 +13,8 @@ td {
     grid-template:
       'number status' auto
       'customer total' auto
-      'payment payment' auto / minmax(0, 1fr) auto;
+      'payment payment' auto
+      'actions actions' auto / minmax(0, 1fr) auto;
     gap: 0.5rem 1rem;
     padding: 1rem 0;
     border-block-end: 1px solid var(--line);
@@ -120,6 +63,85 @@ td {
 
     .total {
       grid-area: total;
+      text-align: end;
     }
+
+    .actions {
+      grid-area: actions;
+      inline-size: auto;
+    }
+  }
+}
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+th,
+td {
+  padding-inline: 0.5rem;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.titles th {
+  font-size: 0.8125rem;
+}
+
+/* PrimeNG only expects plain cells here. */
+.order th {
+  padding-block: 0.875rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.order:last-child > * {
+  border: 0;
+}
+
+.soft {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.order {
+  position: relative;
+
+  .number,
+  .total {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* The whole row opens the order. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    background: var(--canvas);
+  }
+}
+
+/* Above the link of the whole row. */
+.actions {
+  position: relative;
+  z-index: 1;
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+@container (width < 38rem) {
+  @include cards;
+}
+
+/* The buttons need more room. */
+.busy {
+  @container (width < 56rem) {
+    @include cards;
   }
 }

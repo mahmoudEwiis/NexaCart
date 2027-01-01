@@ -9,20 +9,12 @@
   </div>
 </div>
 
-<nav class="views" [attr.aria-label]="t('orders.views')">
-  @for (link of views; track link.label) {
-    <a
-      routerLink="."
-      [queryParams]="{ view: link.view }"
-      [attr.aria-current]="link.view === shownView() ? 'page' : null"
-      >{{ t(link.label) }}</a
-    >
-  }
-</nav>
-
 <div class="box">
-  @if (shownView(); as view) {
-    <p class="soft">{{ t(view === 'cash' ? 'orders.cashDue.hint' : 'orders.refundDue.hint') }}</p>
+  <app-status-tabs param="status" [tabs]="tabs()" [selected]="shownTab()" />
+  @if (shownTab() === 'CashDue') {
+    <p class="soft">{{ t('orders.cashDue.hint') }}</p>
+  } @else if (shownTab() === 'RefundDue') {
+    <p class="soft">{{ t('orders.refundDue.hint') }}</p>
   }
   <search>
     <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
@@ -35,14 +27,14 @@
         [required]="false"
         [control]="form.controls.search"
       />
-      @if (shownView() !== 'cash') {
+      @if (!step()?.onlyCash) {
         <app-select-field
-          name="status"
-          label="product.status"
+          name="payment"
+          label="order.payment"
           [labelHidden]="true"
           [required]="false"
-          [options]="statusOptions()"
-          [control]="form.controls.status"
+          [options]="paymentOptions()"
+          [control]="form.controls.payment"
         />
       }
       <app-date-field
@@ -60,7 +52,7 @@
       <div class="buttons">
         <button pButton type="submit">{{ t('product.find') }}</button>
         @if (filtered()) {
-          <a pButton severity="secondary" routerLink="." [queryParams]="{ view: shownView() }">
+          <a pButton severity="secondary" routerLink="." [queryParams]="{ status: shownTab() }">
             <i class="pi pi-filter-slash" aria-hidden="true"></i>
             {{ t('product.clear') }}
           </a>
@@ -74,9 +66,31 @@
   } @else if (!orders.hasValue()) {
     <app-page-skeleton shape="table" />
   } @else if (orders.value().items.length > 0) {
-    <app-order-table labelledBy="orders-heading" [orders]="orders.value().items" />
+    <app-order-table labelledBy="orders-heading" [orders]="orders.value().items">
+      <ng-template #actions let-order>
+        <div class="actions">
+          @if (nextOf(order); as next) {
+            <button
+              pButton
+              type="button"
+              class="next"
+              [attr.aria-describedby]="'order-' + order.id"
+              (click)="run(next, order)"
+            >
+              <i class="pi {{ iconOf(next) }}" aria-hidden="true"></i>
+              {{ t(nextKey(next)) }}
+            </button>
+          } @else if (waitsForCustomer(order)) {
+            <span class="soft">{{ t('orders.waitsForCustomer') }}</span>
+          }
+          <app-row-menu [actions]="actionsOf(order)" [describedBy]="'order-' + order.id" />
+        </div>
+      </ng-template>
+    </app-order-table>
     <app-table-footer [list]="orders.value()" (moved)="heading.focus()" />
   } @else {
     <app-empty-state [icon]="filtered() ? 'pi-search' : 'pi-receipt'" [text]="emptyText()" />
   }
 </div>
+
+<app-order-dialog />

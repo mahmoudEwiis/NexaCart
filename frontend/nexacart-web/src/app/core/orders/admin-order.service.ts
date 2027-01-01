@@ -4,6 +4,8 @@ import { PagedResult } from '../api/models/api.models';
 import { ApiService } from '../api/services/api.service';
 import {
   AdminOrder,
+  AdminOrderCounts,
+  AdminOrderCountsFilter,
   AdminOrderFilter,
   AdminOrderSummary,
   Refund,
@@ -20,6 +22,10 @@ export class AdminOrderService {
   /** The newest first. */
   find(filter: AdminOrderFilter): Observable<PagedResult<AdminOrderSummary>> {
     return this.api.get(['admin', 'orders'], { ...filter });
+  }
+
+  count(filter: AdminOrderCountsFilter): Observable<AdminOrderCounts> {
+    return this.api.get(['admin', 'orders', 'counts'], { ...filter });
   }
 
   get(id: string): Observable<AdminOrder> {

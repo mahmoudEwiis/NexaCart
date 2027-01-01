@@ -1,6 +1,7 @@
 import {
   Order,
   OrderRefund,
+  PaymentMethod,
   OrderShipment,
   OrderStatus,
   OrderSummary,
@@ -27,6 +28,7 @@ export interface AdminOrderFilter {
   /** Only the orders of one customer. */
   readonly customerId?: string;
   readonly status?: OrderStatus;
+  readonly paymentMethod?: PaymentMethod;
   /** Only delivered orders whose cash the store doesn't have yet. */
   readonly cashDue?: boolean;
   /** Only orders whose customer should get money back. */
@@ -38,9 +40,35 @@ export interface AdminOrderFilter {
   readonly page: number;
 }
 
+/** The same filters as in the list, without what the counts are about. */
+export type AdminOrderCountsFilter = Pick<
+  AdminOrderFilter,
+  'search' | 'paymentMethod' | 'fromDate' | 'toDate'
+>;
+
+/** How many orders wait for each step. */
+export interface AdminOrderCounts {
+  /** Without those that are paid online, which their payment confirms. */
+  readonly toConfirm: number;
+  readonly toPrepare: number;
+  readonly toShip: number;
+  readonly onTheWay: number;
+  readonly cashDue: number;
+  readonly refundDue: number;
+}
+
+/** With what employees need to move it on. */
 export interface AdminOrderSummary extends OrderSummary {
   readonly isPaid: boolean;
+  readonly customerId: string;
   readonly customerName: string;
+  /** Of the recipient when the customer has none. */
+  readonly phoneNumber: string;
+  readonly shipment: OrderShipment | null;
+  readonly nextStatuses: readonly OrderStatus[];
+  readonly canCollectPayment: boolean;
+  /** Goes back with every change, so nobody changes an order that they haven't seen. */
+  readonly version: string;
   readonly governorateName: string;
   readonly governorateNameAr: string;
 }

@@ -24,21 +24,10 @@ import { OrderStatusBadge } from '../../../../shared/components/order-status/ord
 import { PriceBreakdown } from '../../../../shared/components/price-breakdown/price-breakdown';
 import { ShipmentLines } from '../../../../shared/components/shipment-lines/shipment-lines';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
-import { OrderAction, OrderDialog } from '../order-dialog/order-dialog';
+import { ORDER_ACTION_ICONS, OrderAction, OrderDialog } from '../order-dialog/order-dialog';
 import { OrderHistory } from '../order-history/order-history';
 import { RefundDialog } from '../refund-dialog/refund-dialog';
 import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
-
-const ICONS: Readonly<Record<OrderAction, string>> = {
-  Confirmed: 'pi-check',
-  Processing: 'pi-box',
-  Shipped: 'pi-truck',
-  Delivered: 'pi-home',
-  Cancelled: 'pi-times',
-  Returned: 'pi-undo',
-  Shipment: 'pi-pencil',
-  Cash: 'pi-wallet',
-};
 
 /** One order, with everything an employee can do to it. */
 @Component({
@@ -100,7 +89,7 @@ export class OrderDetails {
   });
 
   protected iconOf(action: OrderAction): string {
-    return ICONS[action];
+    return ORDER_ACTION_ICONS[action];
   }
 
   protected async refund(payment: AdminPayment): Promise<void> {
@@ -114,7 +103,10 @@ export class OrderDetails {
   }
 
   protected async run(action: OrderAction, details: AdminOrder): Promise<void> {
-    const changed = await this.dialog().open(action, details);
+    const changed = await this.dialog().open(action, {
+      ...details.order,
+      version: details.version,
+    });
     if (changed) {
       this.details.set(changed);
       this.toast.success('orders.saved');

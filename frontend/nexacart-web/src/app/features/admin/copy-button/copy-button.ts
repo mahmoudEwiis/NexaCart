@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
-import { ToastService } from '../../../core/toast/toast.service';
+import { CopyService } from './copy.service';
 
 /** In milliseconds. */
 const DONE = 2000;
@@ -22,7 +22,7 @@ const DONE = 2000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CopyButton {
-  private readonly toast = inject(ToastService);
+  private readonly service = inject(CopyService);
   protected readonly t = inject(I18nService).t;
 
   readonly text = input.required<string>();
@@ -35,18 +35,8 @@ export class CopyButton {
   }
 
   protected async copy(): Promise<void> {
-    const text = this.text();
     clearTimeout(this.timer);
-    try {
-      // Missing without https, and browsers may refuse it.
-      await navigator.clipboard.writeText(text);
-    } catch {
-      this.done.set(false);
-      this.toast.error('form.copyFailed');
-      return;
-    }
-    this.done.set(true);
-    this.toast.success('form.copied', { text });
+    this.done.set(await this.service.copy(this.text()));
     this.timer = setTimeout(() => this.done.set(false), DONE);
   }
 }

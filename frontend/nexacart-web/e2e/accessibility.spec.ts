@@ -139,7 +139,13 @@ class Inspector {
   /** While something fades in, its colors are not the real ones. */
   private async settle(): Promise<void> {
     await this.page.evaluate(() =>
-      Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+      Promise.allSettled(
+        document
+          .getAnimations()
+          // Those that follow the scrolling never finish.
+          .filter(({ timeline }) => timeline === document.timeline)
+          .map((animation) => animation.finished),
+      ),
     );
   }
 
@@ -296,6 +302,7 @@ for (const look of LOOKS) {
     await inspector.open('/admin/orders', look.calendar, 'dialog');
     await inspector.open('/admin/coupons/new', look.calendar, 'dialog');
     await inspector.open('/admin/coupons', look.more, 'menu');
+    await inspector.open('/admin/orders', look.more, 'menu');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {
