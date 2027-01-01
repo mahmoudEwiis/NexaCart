@@ -13,6 +13,26 @@ An online store for a single business in Egypt: a storefront for customers and a
 |---|---|
 | <img src="docs/images/dashboard.webp" alt="The dashboard, with the revenue of every day" width="560"> | <img src="docs/images/product-arabic.webp" alt="The page of a product in Arabic" width="230"> |
 
+## Try it
+
+The demo runs at **<https://nexacart.doasp.net>**. Sign in with one of these accounts, which all have the password `NexaDemo2027`:
+
+| Email | Role | What to try |
+|---|---|---|
+| `customer@nexacart.example` | Customer | Fill the cart, order with cash on delivery, and follow the order |
+| `manager@nexacart.example` | Store manager | Everything except employees, roles and the audit log |
+| `products@nexacart.example` | Product manager | Add a product, change its price, or hide it from the store |
+| `orders@nexacart.example` | Order manager | Confirm and ship the order of the customer |
+| `stock@nexacart.example` | Inventory manager | Receive stock, and correct it |
+
+Employees manage the store at [/admin](https://nexacart.doasp.net/admin). Their menus differ, because everybody only sees what their role allows. [Roles and permissions](#roles-and-permissions) has the details.
+
+- Everybody shares these accounts, so others see what you change. Please leave them usable, and don't enter real names, addresses or phone numbers.
+- The hosting is free, and stops the site when nobody visits it. The first page can take a minute.
+- The store, its customers and its orders are made up. Nothing is delivered.
+
+To have these accounts in a store of your own, see [Demo accounts](#demo-accounts).
+
 ## What it does
 
 **Customers** search and filter products, collect them in a cart with or without an account, use coupons, and order with cash on delivery or an online payment. They follow, cancel, repeat and return orders, print invoices, review what they received, and are told about their orders in the store and by email.
@@ -157,6 +177,12 @@ Two more scripts for a store with demo products. Run them in the same way as the
 
 - [`scripts/demo-customers.sql`](scripts/demo-customers.sql) adds 1000 customers with an address, who registered during the last year. It only runs once.
 - [`scripts/demo-reviews.sql`](scripts/demo-reviews.sql) gives every demo product at least 3 reviews, in Arabic and English. It needs the customers of one of the other scripts. Run it again after adding products, and it only adds what is missing. These customers didn't buy what they write about, so don't use it in a real store.
+
+### Demo accounts
+
+[`scripts/demo-accounts.sql`](scripts/demo-accounts.sql) adds the accounts of [Try it](#try-it). Run it in the same way. Everybody can read their password here, so never run it in a store with real customers. There is no super admin among them, who could lock you out.
+
+Run it again when a visitor changed a password: every account gets its password, name and role back.
 
 ## Getting started for development
 

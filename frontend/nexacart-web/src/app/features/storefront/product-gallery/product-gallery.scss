@@ -6,7 +6,7 @@
 }
 
 .main {
-  display: block;
+  position: relative;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 1.5rem;
@@ -29,6 +29,55 @@ img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: contain;
+}
+
+/* The image can be looked at closely: with a mouse above it, or after a tap. */
+.main img {
+  /* The whole square, also around an image that is wider or higher. */
+  aspect-ratio: 1;
+  cursor: zoom-in;
+  transition: transform 0.2s ease-out;
+}
+
+.zoomed {
+  /* A finger moves the image, not the page. */
+  touch-action: none;
+
+  img {
+    /* As large as ZOOM in the code. */
+    transform: scale(2.5);
+    transform-origin: var(--x) var(--y);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main img {
+    transition: none;
+  }
+}
+
+.zoom {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  border-radius: 50%;
+  color: var(--ink);
+
+  &[aria-pressed='true'] {
+    border: 1px solid var(--brand);
+    color: var(--brand);
+  }
+}
+
+/* A mouse doesn't need the button, but a keyboard next to it does. */
+@media (hover: hover) and (pointer: fine) {
+  .zoom:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 ul {
@@ -84,7 +133,7 @@ button {
     min-block-size: 100%;
   }
 
-  button {
+  li button {
     inline-size: 5.5rem;
   }
 }

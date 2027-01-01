@@ -3,9 +3,9 @@ name: Backend
 on:
   push:
     branches: [main]
-    paths: [backend/**, .editorconfig, .github/workflows/backend.yml]
+    paths: [backend/**, scripts/demo-accounts.sql, .editorconfig, .github/workflows/backend.yml]
   pull_request:
-    paths: [backend/**, .editorconfig, .github/workflows/backend.yml]
+    paths: [backend/**, scripts/demo-accounts.sql, .editorconfig, .github/workflows/backend.yml]
 
 permissions:
   contents: read

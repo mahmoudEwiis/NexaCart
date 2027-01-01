@@ -1,17 +1,39 @@
 @if (slides().length > 0) {
-  <p-galleria
+  <div
     class="main"
-    [value]="slides()"
-    [(activeIndex)]="index"
-    [showThumbnails]="false"
-    [showItemNavigators]="slides().length > 1"
-    [circular]="true"
-    [pt]="attributes()"
+    [class.zoomed]="zoomed()"
+    [style.--x.%]="point().x"
+    [style.--y.%]="point().y"
+    (pointerdown)="press($event)"
+    (pointermove)="move($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="leave($event)"
+    (pointerleave)="leave($event)"
   >
-    <ng-template #item let-image>
-      <img [src]="image.image.url" [alt]="alt()" fetchpriority="high" />
-    </ng-template>
-  </p-galleria>
+    <p-galleria
+      [value]="slides()"
+      [(activeIndex)]="index"
+      [showThumbnails]="false"
+      [showItemNavigators]="slides().length > 1"
+      [circular]="true"
+      [pt]="attributes()"
+    >
+      <ng-template #item let-image>
+        <img [src]="image.image.url" [alt]="alt()" fetchpriority="high" />
+      </ng-template>
+    </p-galleria>
+    <button
+      type="button"
+      class="zoom"
+      [attr.aria-label]="t('productPage.zoom')"
+      [attr.aria-pressed]="zoomed()"
+      (click)="toggle()"
+      (keydown)="steer($event)"
+      (keydown.escape)="zoomed.set(false)"
+    >
+      <i class="pi {{ zoomed() ? 'pi-search-minus' : 'pi-search-plus' }}" aria-hidden="true"></i>
+    </button>
+  </div>
 } @else {
   <div class="main empty"><i class="pi pi-image" aria-hidden="true"></i></div>
 }
