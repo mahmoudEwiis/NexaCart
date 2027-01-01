@@ -467,6 +467,14 @@ describe('storefront', () => {
   });
 
   describe('product page', () => {
+    /** Presses one of the values of a variant. */
+    async function choose(value: string): Promise<void> {
+      [...page.querySelectorAll<HTMLElement>('app-variant-picker [role="button"]')]
+        .find((button) => button.textContent.trim().startsWith(value))!
+        .click();
+      await settle();
+    }
+
     it('shows the product with its first variant', async () => {
       await open('/products/shirt');
 
@@ -489,11 +497,12 @@ describe('storefront', () => {
 
     it('changes the price and the code with the variant', async () => {
       await open('/products/shirt');
-      page.querySelector<HTMLInputElement>('input[type="radio"][value="White"]')!.click();
-      await settle();
+      await choose('White');
 
       expect(text('.info app-price')).toBe('EGP 260.50');
       expect(text('.sku')).toContain('SHIRT-WHITE');
+      expect(text('app-variant-picker .label')).toBe('Color: White');
+      expect(text('app-variant-picker [aria-pressed="true"]')).toBe('White');
     });
 
     it('starts with a variant that is in stock, and marks the others', async () => {
@@ -507,11 +516,10 @@ describe('storefront', () => {
       await open('/products/shirt');
       expect(text('.sku')).toContain('SHIRT-WHITE');
       expect(text('.stock')).toBe('Only 3 left');
-      expect(text('.sold-out')).toBe('Black(Out of stock)');
+      expect(text('.sold-out')).toBe('Black (Out of stock)');
 
       // Its price can still be seen.
-      page.querySelector<HTMLInputElement>('input[type="radio"][value="Black"]')!.click();
-      await settle();
+      await choose('Black');
       expect(text('.stock')).toBe('Out of stock');
       expect(text('.info app-price')).toContain('EGP 250');
     });
@@ -527,6 +535,28 @@ describe('storefront', () => {
       expect(page.querySelector('[aria-pressed="true"]')?.getAttribute('aria-label')).toContain(
         '1',
       );
+
+      page.querySelector<HTMLElement>('button[aria-label="Previous image"]')!.click();
+      await settle();
+      expect(main()).toBe('/uploads/2.webp');
+      expect(page.querySelector('[aria-pressed="true"]')?.getAttribute('aria-label')).toContain(
+        '2',
+      );
+    });
+
+    it('has the details and the reviews behind tabs', async () => {
+      await open('/products/shirt');
+      const tabs = [...page.querySelectorAll<HTMLElement>('[role="tab"]')];
+      const shown = () => text('[role="tabpanel"]:not([hidden]) h2');
+      expect(shown()).toBe('Details');
+
+      tabs[1].click();
+      await settle();
+      expect(shown()).toBe('Reviews');
+      expect(tabs.map((tab) => tab.ariaSelected ?? tab.getAttribute('aria-selected'))).toEqual([
+        'false',
+        'true',
+      ]);
     });
 
     it('is in Arabic where there is Arabic, and in English elsewhere', async () => {
@@ -534,8 +564,8 @@ describe('storefront', () => {
       await open('/products/shirt');
 
       expect(text('main h1')).toBe('قميص');
-      expect(text('legend')).toBe('اللون');
-      expect(text('.options')).toBe('أسودأبيض');
+      expect(text('app-variant-picker .label')).toBe('اللون: أسود');
+      expect(text('p-selectbutton')).toBe('أسودأبيض');
       expect(text('.description')).toBe('Soft cotton');
       expect(title()).toBe('قميص · NexaCart');
     });

@@ -137,9 +137,12 @@ export class Customer {
     await this.page.keyboard.press('Enter');
     await this.page.getByRole('link', { name: product.name }).first().click();
     await expect(this.page.getByRole('heading', { level: 1 })).toHaveText(product.name);
-    // The input itself is hidden below its label.
-    await this.page.getByRole('radio', { name: 'M', exact: true }).check({ force: true });
-    await this.page.getByLabel('Quantity').selectOption(String(quantity));
+    await this.page.getByRole('button', { name: 'M', exact: true }).click();
+    const field = this.page.getByRole('spinbutton', { name: 'Quantity' });
+    await field.press('Control+a');
+    await field.pressSequentially(String(quantity));
+    await field.press('Tab');
+    await expect(field).toHaveValue(String(quantity));
     await this.page.getByRole('button', { name: 'Add to cart' }).click();
     await this.page.getByRole('link', { name: 'View the cart' }).click();
   }

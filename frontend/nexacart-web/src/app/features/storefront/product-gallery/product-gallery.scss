@@ -1,0 +1,90 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.main {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  color: var(--line-strong);
+
+  .pi {
+    font-size: 4rem;
+  }
+}
+
+img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+ul {
+  display: flex;
+  gap: 0.75rem;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+li {
+  flex: none;
+}
+
+button {
+  display: block;
+  inline-size: 4.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--brand);
+  }
+
+  /* Inside, because the list cuts off what is around it. */
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &[aria-pressed='true'] {
+    border: 3px solid var(--brand);
+  }
+}
+
+@media (min-width: 64rem) {
+  :host:has(ul) {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .main {
+    order: 2;
+  }
+
+  /* As high as the large image, and no higher. */
+  ul {
+    flex-direction: column;
+    block-size: 0;
+    min-block-size: 100%;
+  }
+
+  button {
+    inline-size: 5.5rem;
+  }
+}

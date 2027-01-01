@@ -391,9 +391,15 @@ describe('cart', () => {
     it('offers what is left, and shows the result', async () => {
       answers['POST cart/items'] = cartOf(item(1, { quantity: 3 }));
       await open('/products/mug');
-      expect(selects()[0].options).toHaveLength(3);
+      const quantity = page.querySelector<HTMLInputElement>('input[name="quantity"]')!;
+      expect(quantity.getAttribute('aria-valuemax')).toBe('3');
 
-      await choose(selects()[0], 3);
+      // Once more than there are.
+      for (let i = 0; i < 3; i++) {
+        quantity.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      }
+      await settle();
+      expect(quantity.value).toBe('3');
       await press('Add to cart');
 
       expect(cartCalls().at(-1)).toBe('POST cart/items {"variantId":21,"quantity":3}');

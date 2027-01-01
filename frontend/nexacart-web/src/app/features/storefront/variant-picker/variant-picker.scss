@@ -1,0 +1,27 @@
+:host {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.choice {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.label {
+  margin: 0;
+}
+
+.name {
+  font-weight: 600;
+}
+
+/* Can be chosen too, to see the price. */
+.sold-out {
+  color: var(--ink-soft);
+
+  bdi {
+    text-decoration: line-through;
+  }
+}

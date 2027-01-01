@@ -1,0 +1,14 @@
+<nav [attr.aria-label]="t('breadcrumbs.label')">
+  <ol>
+    @for (item of items(); track item.path) {
+      <li>
+        @if (!$first) {
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+        }
+        <a [routerLink]="item.path" [attr.aria-current]="$last ? 'page' : null">
+          <bdi>{{ item.label }}</bdi>
+        </a>
+      </li>
+    }
+  </ol>
+</nav>

@@ -1,0 +1,41 @@
+ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.pi {
+  color: var(--line-strong);
+  font-size: 0.875rem;
+}
+
+:host-context([dir='rtl']) .pi {
+  transform: scaleX(-1);
+}
+
+a {
+  padding-block: 0.25rem;
+  color: var(--ink-soft);
+
+  &:hover {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  &[aria-current] {
+    color: var(--ink);
+    font-weight: 500;
+  }
+}

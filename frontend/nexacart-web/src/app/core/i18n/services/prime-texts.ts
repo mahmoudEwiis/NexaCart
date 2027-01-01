@@ -18,6 +18,7 @@ export function translatePrimeNG(): void {
         pageLabel: t('pager.page'),
         prevPageLabel: t('pager.previous'),
         nextPageLabel: t('pager.next'),
+        slide: t('productPage.image'),
       },
     }),
   );

@@ -2,16 +2,20 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   afterRenderEffect,
   computed,
   inject,
   input,
   linkedSignal,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { Avatar } from 'primeng/avatar';
 import { ButtonDirective } from 'primeng/button';
 import { firstValueFrom } from 'rxjs';
 import { errorKey } from '../../../core/api/models/api-error';
@@ -27,50 +31,8 @@ import { OwnReviewBox } from './own-review';
 /** What customers think of a product. */
 @Component({
   selector: 'app-product-reviews',
-  imports: [ButtonDirective, LoadError, OwnReviewBox, Rating],
-  template: `
-    <h2 #heading tabindex="-1">{{ t('reviews.title') }}</h2>
-    <app-own-review [productId]="productId()" (changed)="first.reload()" />
-    @if (first.error(); as loadError) {
-      <app-load-error [error]="loadError" (retry)="first.reload()" />
-    } @else if (first.hasValue()) {
-      @if (shown().length > 0) {
-        <ul>
-          @for (review of shown(); track review.id) {
-            <li>
-              <div class="by">
-                <bdi class="name">{{ review.authorName }}</bdi>
-                <app-rating [value]="review.rating" />
-                <time class="soft" [attr.datetime]="review.createdAt">{{
-                  i18n.formatDay(review.createdAt)
-                }}</time>
-              </div>
-              @if (review.comment) {
-                <p class="comment" dir="auto">{{ review.comment }}</p>
-              }
-            </li>
-          }
-        </ul>
-        @if (error(); as text) {
-          <p class="alert" role="alert">{{ t(text) }}</p>
-        }
-        @if (lastPage() < first.value().totalPages) {
-          <button
-            pButton
-            type="button"
-            severity="secondary"
-            loadingIcon="pi pi-spin pi-spinner"
-            [loading]="busy()"
-            (click)="loadMore()"
-          >
-            {{ t('reviews.more') }}
-          </button>
-        }
-      } @else {
-        <p>{{ t('reviews.none') }}</p>
-      }
-    }
-  `,
+  imports: [Avatar, ButtonDirective, LoadError, OwnReviewBox, Rating],
+  templateUrl: './product-reviews.html',
   styleUrls: ['../../../shared/styles/page.scss', './product-reviews.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -78,10 +40,13 @@ export class ProductReviews {
   private readonly reviews = inject(ReviewService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
+  private readonly injector = inject(Injector);
   private readonly own = viewChild.required(OwnReviewBox);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   readonly product = input.required<StoreProduct>();
+  /** The page has to make room for them. */
+  readonly opened = output();
   protected readonly productId = computed(() => this.product().id);
 
   protected readonly first = rxResource({
@@ -121,9 +86,22 @@ export class ProductReviews {
   }
 
   show(): void {
-    const heading = this.heading().nativeElement;
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView();
+    this.opened.emit();
+    afterNextRender(
+      {
+        read: () => {
+          const heading = this.heading().nativeElement;
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView();
+        },
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** The first letter of a name, for the circle next to it. */
+  protected initial(name: string): string {
+    return [...name.trim()][0]?.toLocaleUpperCase(this.i18n.locale()) ?? '';
   }
 
   protected async loadMore(): Promise<void> {

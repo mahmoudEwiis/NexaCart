@@ -1,66 +1,79 @@
+@use './comment';
+
 :host {
-  gap: 1rem;
-
-  > button,
-  > .link {
-    justify-self: start;
-  }
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
 }
 
-h2:focus {
-  outline: none;
-}
-
-h3 {
-  margin: 0;
-  font-size: 1.0625rem;
-}
-
-.box {
+.summary,
+.written {
   display: grid;
   justify-items: start;
-  gap: 0.75rem;
-  max-inline-size: 40rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  gap: 1.25rem;
 }
 
-form.box {
-  justify-items: stretch;
-  gap: 1.125rem;
+app-own-review {
+  justify-self: stretch;
 }
 
-header,
-.by {
+/* So the tabs above it can be seen too. */
+h2 {
+  scroll-margin-block-start: 5.5rem;
+}
+
+.average {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.75rem;
+  gap: 1rem;
+}
+
+.number {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+ul {
+  display: grid;
+  justify-self: stretch;
+  gap: 0.75rem;
 }
 
 li {
+  display: flex;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--canvas);
+}
+
+p-avatar {
+  flex: none;
+}
+
+.review {
   display: grid;
+  flex: 1;
+  justify-items: start;
   gap: 0.375rem;
-  padding-block: 1rem;
-  border-block-start: 1px solid var(--line);
+  min-inline-size: 0;
 }
 
-.comment {
-  max-inline-size: 65ch;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
+.by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+
+  .soft {
+    font-size: 0.875rem;
+  }
 }
 
-.link {
-  color: var(--brand);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-/* Starts where the page does, also when the text itself runs from left to right. */
-:host-context([dir='rtl']) .comment {
-  text-align: right;
+@media (min-width: 64rem) {
+  :host {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 3rem;
+  }
 }

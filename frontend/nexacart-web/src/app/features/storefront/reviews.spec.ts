@@ -190,6 +190,16 @@ describe('reviews', () => {
       expect(textOf('app-product-reviews')).not.toContain('Show more reviews');
     });
 
+    it('open from the stars below the name', async () => {
+      await open('/products/shirt', false);
+      expect(page.querySelector('app-product-reviews')!.closest('[hidden]')).not.toBeNull();
+      page.querySelector<HTMLElement>('.title .rating')!.click();
+      await settle();
+
+      expect(page.querySelector('app-product-reviews')!.closest('[hidden]')).toBeNull();
+      expect(document.activeElement?.textContent).toBe('Reviews');
+    });
+
     it('are where the links of other pages lead', async () => {
       await open('/products/shirt#reviews');
       expect(document.activeElement?.textContent).toBe('Reviews');

@@ -242,6 +242,52 @@ main:focus {
   }
 }
 
+/* Choices stand apart, and go on below when there are many. */
+.p-selectbutton {
+  flex-wrap: wrap;
+  gap: 0.625rem;
+
+  .p-togglebutton {
+    min-inline-size: 3.25rem;
+    min-block-size: 3rem;
+    border-width: 1px;
+    border-radius: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* Can still be chosen: the other choices then move to what exists. */
+  .p-togglebutton:has(.other) {
+    border-style: dashed;
+  }
+
+  /* Thicker, so the choice shows without its color. The room inside gets as much smaller. */
+  .p-togglebutton-checked {
+    border-width: 2px;
+    padding: calc(0.625rem - 1px) calc(1rem - 1px);
+  }
+}
+
+.p-tablist-tab-list {
+  gap: 1.5rem;
+}
+
+.p-inputnumber-horizontal {
+  block-size: 3.25rem;
+
+  .p-inputnumber-input {
+    inline-size: 3.25rem;
+    padding-inline: 0;
+    border-inline-width: 0;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .limit {
+    color: var(--line-strong);
+    cursor: default;
+  }
+}
+
 /* The cross alone is too small for a finger. */
 .p-chip-remove-icon {
   box-sizing: content-box;

@@ -15,11 +15,11 @@ import { StoreVariant } from '../../../core/catalog/store.models';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../core/toast/toast.service';
-import { QuantitySelect } from '../../../shared/components/quantity-select/quantity-select';
+import { QuantityField } from '../../../shared/components/quantity-field/quantity-field';
 
 @Component({
   selector: 'app-add-to-cart',
-  imports: [ButtonDirective, QuantitySelect],
+  imports: [ButtonDirective, QuantityField],
   templateUrl: './add-to-cart.html',
   styleUrl: './add-to-cart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -10,6 +10,13 @@
   }
 }
 
+/* Next to other buttons, in place of on a picture. */
+:host(.framed) .icon-only {
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-color: var(--line-strong);
+}
+
 .pi-heart-fill {
   color: var(--danger);
 }

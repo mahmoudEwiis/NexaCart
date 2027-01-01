@@ -58,7 +58,7 @@ export function choicesOf(
 export function choose(
   variants: readonly StoreVariant[],
   selected: StoreVariant,
-  { attributeId, value }: VariantAttribute,
+  { attributeId, value }: Pick<VariantAttribute, 'attributeId' | 'value'>,
 ): StoreVariant {
   return variants
     .filter((variant) => valueOf(variant, attributeId) === value)

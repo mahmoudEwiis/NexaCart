@@ -1,0 +1,31 @@
+@for (choice of choices(); track choice.attribute.attributeId) {
+  <div class="choice">
+    <p class="label">
+      <bdi class="name" id="attribute-{{ choice.attribute.attributeId }}">{{
+        i18n.nameOf(choice.attribute)
+      }}</bdi>:
+      <bdi>{{ i18n.textOf(choice.attribute.value, choice.attribute.valueAr) }}</bdi>
+    </p>
+    <p-selectbutton
+      [options]="choice.options"
+      optionLabel="value.value"
+      optionValue="value.value"
+      [allowEmpty]="false"
+      [ariaLabelledBy]="'attribute-' + choice.attribute.attributeId"
+      [ngModel]="choice.attribute.value"
+      (onChange)="select(choice.attribute, $event.value)"
+    >
+      <ng-template #item let-option>
+        <span [class.other]="!option.fits" [class.sold-out]="option.soldOut">
+          <bdi>{{ i18n.textOf(option.value.value, option.value.valueAr) }}</bdi>
+          @if (!option.fits) {
+            <span class="cdk-visually-hidden"> ({{ i18n.t('productPage.unavailable') }})</span>
+          }
+          @if (option.soldOut) {
+            <span class="cdk-visually-hidden"> ({{ i18n.t('stock.out') }})</span>
+          }
+        </span>
+      </ng-template>
+    </p-selectbutton>
+  </div>
+}

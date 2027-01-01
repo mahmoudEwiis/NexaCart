@@ -1,0 +1,35 @@
+@if (slides().length > 0) {
+  <p-galleria
+    class="main"
+    [value]="slides()"
+    [(activeIndex)]="index"
+    [showThumbnails]="false"
+    [showItemNavigators]="slides().length > 1"
+    [circular]="true"
+    [pt]="attributes()"
+  >
+    <ng-template #item let-image>
+      <img [src]="image.image.url" [alt]="alt()" fetchpriority="high" />
+    </ng-template>
+  </p-galleria>
+} @else {
+  <div class="main empty"><i class="pi pi-image" aria-hidden="true"></i></div>
+}
+@if (images().length > 1) {
+  <ul [attr.aria-label]="t('productPage.images')">
+    @for (image of images(); track image.id) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-label]="
+            t('productPage.showImage', { number: $index + 1, total: images().length })
+          "
+          [attr.aria-pressed]="$index === index()"
+          (click)="index.set($index)"
+        >
+          <img [src]="image.image.smallUrl" alt="" />
+        </button>
+      </li>
+    }
+  </ul>
+}

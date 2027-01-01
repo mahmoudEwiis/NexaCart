@@ -1,0 +1,25 @@
+/* Shared by the page and what takes its place while it is loading. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.info {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .columns {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  }
+}

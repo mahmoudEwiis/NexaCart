@@ -72,6 +72,12 @@ export const NexaCartPreset = definePreset(Aura, {
       },
       content: { padding: '0 0 1.25rem' },
     },
+    avatar: {
+      root: { width: '2.75rem', height: '2.75rem', fontSize: '1.125rem' },
+      colorScheme: {
+        light: { root: { background: '{primary.50}', color: '{primary.700}' } },
+      },
+    },
     chip: {
       root: { borderRadius: '1.5rem', paddingX: '1rem' },
       removeIcon: { size: '0.75rem' },
@@ -79,6 +85,33 @@ export const NexaCartPreset = definePreset(Aura, {
         light: {
           root: { background: '{primary.50}', color: '{primary.700}' },
           removeIcon: { color: '{primary.700}' },
+        },
+      },
+    },
+    galleria: {
+      root: { borderWidth: '0', borderRadius: '1.5rem' },
+      navButton: {
+        background: '#fff',
+        hoverBackground: '{primary.50}',
+        color: '{text.color}',
+        hoverColor: '{primary.700}',
+        size: '2.75rem',
+        gutter: '0.75rem',
+      },
+      navIcon: { size: '1rem' },
+    },
+    inputnumber: {
+      button: { width: '2.75rem' },
+      colorScheme: {
+        light: {
+          button: {
+            background: '#fff',
+            hoverBackground: '{primary.50}',
+            activeBackground: '{primary.100}',
+            color: '{text.color}',
+            hoverColor: '{primary.700}',
+            activeColor: '{primary.700}',
+          },
         },
       },
     },
@@ -103,6 +136,31 @@ export const NexaCartPreset = definePreset(Aura, {
         background: '{primary.color}',
         hoverBackground: '{primary.hover.color}',
         content: { width: '0.625rem', height: '0.625rem', shadow: 'none' },
+      },
+    },
+    tabs: {
+      tablist: { background: 'transparent' },
+      tab: { padding: '1rem 0.25rem', margin: '0 0 -1px' },
+      tabpanel: { background: 'transparent', padding: '1.5rem 0 0' },
+      activeBar: { height: '3px' },
+    },
+    togglebutton: {
+      root: { padding: '0.625rem 1rem', borderRadius: '0.75rem', fontWeight: '600' },
+      content: { padding: '0', checkedShadow: 'none' },
+      colorScheme: {
+        light: {
+          root: {
+            background: '#fff',
+            hoverBackground: '{primary.50}',
+            checkedBackground: '{primary.50}',
+            borderColor: '{form.field.border.color}',
+            checkedBorderColor: '{primary.color}',
+            color: '{text.color}',
+            hoverColor: '{text.color}',
+            checkedColor: '{primary.700}',
+          },
+          content: { checkedBackground: 'transparent' },
+        },
       },
     },
     button: {

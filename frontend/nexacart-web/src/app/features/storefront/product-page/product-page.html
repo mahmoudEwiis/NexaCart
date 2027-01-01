@@ -23,21 +23,27 @@
           <bdi>{{ i18n.nameOf(item) }}</bdi>
         </h1>
         @if (item.rating; as rating) {
-          <a class="rating" [routerLink]="[]" fragment="reviews" (click)="reviews.show()">
+          <!-- Not a link: after one, the router goes back to the top of the page. -->
+          <button
+            class="rating"
+            type="button"
+            [attr.aria-label]="
+              t('rating.of', { stars: rating }) +
+              ', ' +
+              t('reviews.count', { count: item.reviewCount })
+            "
+            (click)="reviews.show()"
+          >
             <app-rating [value]="rating" [count]="item.reviewCount" />
-          </a>
+          </button>
         }
       </div>
 
-      <div role="status">
+      <div class="offer" role="status">
         <app-price class="price" [price]="chosen.price" [compareAt]="chosen.compareAtPrice" />
-        <p class="stock" [class.out]="chosen.stock === 'OutOfStock'">
-          {{
-            chosen.quantityLeft
-              ? t('stock.left', { count: chosen.quantityLeft })
-              : t(chosen.stock === 'OutOfStock' ? 'stock.out' : 'stock.in')
-          }}
-        </p>
+        @if (stock(); as left) {
+          <p-tag class="stock" [severity]="left.color" [icon]="left.icon" [value]="left.text" />
+        }
         <p class="soft sku">
           {{ t('productPage.sku') }} <bdi>{{ chosen.sku }}</bdi>
         </p>
@@ -52,20 +58,89 @@
       }
 
       <div class="actions">
-        <app-add-to-cart [variant]="chosen" />
-        <app-save-button [product]="item" [withText]="true" />
+        @if (chosen.stock !== 'OutOfStock') {
+          <app-add-to-cart [variant]="chosen" />
+        }
+        <!-- When it can't be bought, saving it is what is left to do. -->
+        <app-save-button
+          class="framed"
+          [product]="item"
+          [withText]="chosen.stock === 'OutOfStock'"
+        />
       </div>
 
-      @if (description(); as text) {
-        <section>
-          <h2>{{ t('productPage.description') }}</h2>
-          <p class="description" dir="auto">{{ text }}</p>
-        </section>
-      }
+      <ul class="promises" [attr.aria-label]="t('home.reasons')">
+        @for (promise of promises; track promise.name) {
+          <li>
+            <i class="pi {{ promise.icon }}" aria-hidden="true"></i>
+            <div>
+              <p class="promise">{{ t(`home.reason.${promise.name}`) }}</p>
+              <p class="soft">{{ t(`home.reason.${promise.name}.text`) }}</p>
+            </div>
+          </li>
+        }
+      </ul>
     </div>
   </div>
 
-  <app-product-reviews #reviews [product]="item" />
+  <p-tabs [(value)]="tab" [showNavigators]="false">
+    <p-tablist>
+      <p-tab value="details">{{ t('productPage.details') }}</p-tab>
+      <p-tab value="reviews">
+        {{ t('reviews.title') }}
+        @if (item.reviewCount > 0) {
+          <span class="soft">({{ item.reviewCount }})</span>
+        }
+      </p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="details">
+        <section>
+          <h2 class="cdk-visually-hidden">{{ t('productPage.details') }}</h2>
+          @if (description(); as text) {
+            <p class="description" dir="auto">{{ text }}</p>
+          }
+          <dl>
+            @if (item.brand; as brand) {
+              <div>
+                <dt>{{ t('productPage.brand') }}</dt>
+                <dd>
+                  <a class="link" routerLink="/products" [queryParams]="{ brandIds: brand.id }">
+                    <bdi>{{ i18n.nameOf(brand) }}</bdi>
+                  </a>
+                </dd>
+              </div>
+            }
+            @if (item.categories.length > 0) {
+              <div>
+                <dt>{{ t('store.categories') }}</dt>
+                <dd>
+                  @for (category of item.categories; track category.id) {
+                    <a class="link" routerLink="/categories/{{ category.slug }}">
+                      <bdi>{{ i18n.nameOf(category) }}</bdi>
+                    </a>
+                  }
+                </dd>
+              </div>
+            }
+            @for (attribute of chosen.attributes; track attribute.attributeId) {
+              <div>
+                <dt>
+                  <bdi>{{ i18n.nameOf(attribute) }}</bdi>
+                </dt>
+                <dd>
+                  <bdi>{{ i18n.textOf(attribute.value, attribute.valueAr) }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+      </p-tabpanel>
+      <p-tabpanel value="reviews">
+        <app-product-reviews #reviews [product]="item" (opened)="tab.set('reviews')" />
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
 
   @if (related().length > 0) {
     <section>
@@ -73,4 +148,6 @@
       <app-product-grid [products]="related()" [headingLevel]="3" />
     </section>
   }
+} @else {
+  <app-product-page-skeleton />
 }

@@ -1,0 +1,11 @@
+/* What a customer wrote. */
+.comment {
+  max-inline-size: 65ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Starts where the page does, also when the text itself runs from left to right. */
+:host-context([dir='rtl']) .comment {
+  text-align: right;
+}

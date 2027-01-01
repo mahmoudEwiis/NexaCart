@@ -173,6 +173,7 @@ for (const look of LOOKS) {
       '/products',
       `/products?search=${encodeURIComponent(product.name)}&inStock=true&minPrice=1`,
       `/products/${slug}`,
+      `/products/${slug}#reviews`,
       '/categories',
       '/cart',
       '/checkout',

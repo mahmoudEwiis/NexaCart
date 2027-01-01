@@ -1,0 +1,57 @@
+<div class="summary">
+  <h2 #heading tabindex="-1" class="cdk-visually-hidden">{{ t('reviews.title') }}</h2>
+  @if (product().rating; as rating) {
+    <div class="average">
+      <p class="number" aria-hidden="true">{{ rating.toFixed(1) }}</p>
+      <div>
+        <app-rating [value]="rating" />
+        <p class="soft">{{ t('reviews.count', { count: product().reviewCount }) }}</p>
+      </div>
+    </div>
+  }
+  <app-own-review [productId]="productId()" (changed)="first.reload()" />
+</div>
+<div class="written">
+  @if (first.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="first.reload()" />
+  } @else if (first.hasValue()) {
+    @if (shown().length > 0) {
+      <ul>
+        @for (review of shown(); track review.id) {
+          <li>
+            <p-avatar shape="circle" [label]="initial(review.authorName)" aria-hidden="true" />
+            <div class="review">
+              <div class="by">
+                <bdi class="name">{{ review.authorName }}</bdi>
+                <time class="soft" [attr.datetime]="review.createdAt">{{
+                  i18n.formatDay(review.createdAt)
+                }}</time>
+              </div>
+              <app-rating [value]="review.rating" />
+              @if (review.comment) {
+                <p class="comment" dir="auto">{{ review.comment }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (error(); as text) {
+        <p class="alert" role="alert">{{ t(text) }}</p>
+      }
+      @if (lastPage() < first.value().totalPages) {
+        <button
+          pButton
+          type="button"
+          severity="secondary"
+          loadingIcon="pi pi-spin pi-spinner"
+          [loading]="busy()"
+          (click)="loadMore()"
+        >
+          {{ t('reviews.more') }}
+        </button>
+      }
+    } @else {
+      <p>{{ t('reviews.none') }}</p>
+    }
+  }
+</div>
