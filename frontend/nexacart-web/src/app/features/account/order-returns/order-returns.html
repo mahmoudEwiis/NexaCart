@@ -6,7 +6,7 @@
       <app-load-error [error]="loadError" (retry)="requests.reload()" />
     }
     @if (error(); as text) {
-      <p class="alert" role="alert">{{ t(text) }}</p>
+      <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
     }
     @for (request of items; track request.id) {
       <article class="box">
@@ -37,7 +37,10 @@
         {{ t('return.before', { time: i18n.formatDateTime(returnBefore) }) }}
       </p>
       <div class="buttons">
-        <a pButton severity="secondary" routerLink="return">{{ t('return.new') }}</a>
+        <a pButton severity="secondary" routerLink="return">
+          <i class="pi pi-undo" aria-hidden="true"></i>
+          {{ t('return.new') }}
+        </a>
       </div>
     }
   </section>

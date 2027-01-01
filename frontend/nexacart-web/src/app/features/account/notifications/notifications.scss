@@ -1,54 +1,21 @@
-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-}
-
-ul {
-  display: grid;
-  gap: 0.75rem;
-}
-
-li {
-  position: relative;
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-
-  &:hover {
-    border-color: var(--brand);
-  }
-
-  /* The whole card opens the order. */
-  a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-}
+@use '../../../shared/styles/page';
+@use '../../../shared/styles/account';
 
 a bdi {
   white-space: nowrap;
 }
 
-.unread a {
-  font-weight: 600;
+.unread {
+  a {
+    font-weight: 600;
+  }
+
+  .mark {
+    background: var(--brand);
+    color: #fff;
+  }
 }
 
-.badge {
+p-tag {
   flex: none;
-}
-
-.link {
-  justify-self: start;
-  color: var(--brand);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }

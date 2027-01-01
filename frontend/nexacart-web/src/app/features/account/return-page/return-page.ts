@@ -32,6 +32,9 @@ import { SelectField } from '../../../shared/components/select-field/select-fiel
 import { TextareaField } from '../../../shared/components/textarea-field/textarea-field';
 import { formSubmission } from '../../../shared/forms/form-submission';
 import { maximumLength, notEmpty } from '../../../shared/forms/validators';
+import { Message } from 'primeng/message';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
+import { QuantityField } from '../../../shared/components/quantity-field/quantity-field';
 
 /** Asks the store to take back some items of a delivered order. */
 @Component({
@@ -43,13 +46,12 @@ import { maximumLength, notEmpty } from '../../../shared/forms/validators';
     LoadError,
     SelectField,
     TextareaField,
+    Message,
+    ListSkeleton,
+    QuantityField,
   ],
   templateUrl: './return-page.html',
-  styleUrls: [
-    '../../../shared/styles/page.scss',
-    '../../../shared/styles/order.scss',
-    './return-page.scss',
-  ],
+  styleUrl: './return-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReturnPage {
@@ -126,10 +128,6 @@ export class ReturnPage {
 
   protected controlOf(item: OrderItem): FormControl<number> | null {
     return this.quantities.controls[item.id] ?? null;
-  }
-
-  protected choicesOf({ returnableQuantity }: OrderItem): number[] {
-    return Array.from({ length: returnableQuantity + 1 }, (_, count) => count);
   }
 
   /** Keeps what the customer chose, as far as it is still possible. */

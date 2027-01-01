@@ -24,11 +24,20 @@ import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { ReturnLines } from '../../../shared/components/return-lines/return-lines';
 import { ReturnStatusBadge } from '../../../shared/components/return-status/return-status';
+import { Message } from 'primeng/message';
 
 /** What the customer gave back of a delivered order, and the way to give back more. */
 @Component({
   selector: 'app-order-returns',
-  imports: [RouterLink, ButtonDirective, ConfirmDialog, LoadError, ReturnLines, ReturnStatusBadge],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    ConfirmDialog,
+    LoadError,
+    ReturnLines,
+    ReturnStatusBadge,
+    Message,
+  ],
   templateUrl: './order-returns.html',
   styleUrl: './order-returns.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,6 @@
 <form [formGroup]="form" (ngSubmit)="submission.submit()">
   @if (submission.error(); as error) {
-    <p class="alert" role="alert">{{ t(error) }}</p>
+    <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
   }
   <app-text-field
     name="recipientName"
@@ -43,6 +43,7 @@
     [control]="form.controls.buildingNumber"
   />
   <app-text-field
+    class="wide"
     name="additionalDetails"
     autocomplete="address-line3"
     label="field.additionalDetails"

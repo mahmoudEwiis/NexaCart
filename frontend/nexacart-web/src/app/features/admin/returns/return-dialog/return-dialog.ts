@@ -81,7 +81,7 @@ export type ReturnAction = 'approve' | 'reject' | 'receive';
     </dialog>
   `,
   styleUrls: [
-    '../../../../shared/components/confirm-dialog/confirm-dialog.scss',
+    '../../../../shared/styles/dialog.scss',
     '../../../account/return-page/return-page.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,16 @@
+<div class="main">
+  <h1>{{ t(heading()) }}</h1>
+  @if (intro(); as text) {
+    <p class="intro">{{ t(text) }}</p>
+  }
+  <ng-content />
+</div>
+<div class="side">
+  <img src="/images/headphones.webp" alt="" width="720" height="720" />
+  <h2>{{ t('auth.side.title') }}</h2>
+  <ul>
+    @for (reason of reasons; track reason.text) {
+      <li><i class="pi {{ reason.icon }}" aria-hidden="true"></i> {{ t(reason.text) }}</li>
+    }
+  </ul>
+</div>

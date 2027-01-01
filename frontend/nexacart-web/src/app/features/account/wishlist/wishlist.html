@@ -1,7 +1,7 @@
 <h1 #heading tabindex="-1">{{ t('store.wishlist') }}</h1>
 
 @if (error(); as text) {
-  <p class="alert" role="alert">{{ t(text) }}</p>
+  <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
 }
 @if (products.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="products.reload()" />
@@ -13,10 +13,9 @@
     <!-- The address has a page after the last one. -->
     <a class="link" [routerLink]="[]" (click)="focusHeading()">{{ t('list.firstPage') }}</a>
   } @else {
-    <p>{{ t('wishlist.empty') }}</p>
-    <div class="buttons">
+    <app-empty-state icon="pi-heart" text="wishlist.empty">
       <a pButton routerLink="/products">{{ t('home.browse') }}</a>
-    </div>
+    </app-empty-state>
   }
 } @else {
   <app-product-grid-skeleton [count]="4" />
@@ -33,6 +32,7 @@
           [attr.aria-describedby]="'product-' + product.id"
           (click)="moveToCart(product, variantId)"
         >
+          <i class="pi pi-shopping-cart" aria-hidden="true"></i>
           {{ t('wishlist.moveToCart') }}
         </button>
       } @else {
@@ -54,6 +54,7 @@
       [attr.aria-describedby]="'product-' + product.id"
       (click)="remove(product)"
     >
+      <i class="pi pi-trash" aria-hidden="true"></i>
       {{ t('wishlist.remove') }}
     </button>
   </div>

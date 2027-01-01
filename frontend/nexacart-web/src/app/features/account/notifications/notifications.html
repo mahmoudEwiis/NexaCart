@@ -1,4 +1,4 @@
-<header>
+<header class="head">
   <h1 #heading tabindex="-1">{{ t('account.notifications') }}</h1>
   @if (lastId(); as id) {
     <button
@@ -8,26 +8,30 @@
       [attr.aria-disabled]="busy()"
       (click)="readAll(id)"
     >
+      <i class="pi pi-check" aria-hidden="true"></i>
       {{ t('notifications.readAll') }}
     </button>
   }
 </header>
 
 @if (error(); as key) {
-  <p class="alert" role="alert">{{ t(key) }}</p>
+  <p-message severity="error" icon="pi pi-times-circle">{{ t(key) }}</p-message>
 }
 
 @if (notifications.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="notifications.reload()" />
 } @else if (shown(); as list) {
   @if (list.items.length > 0) {
-    <ul>
+    <ul class="list">
       @for (notification of list.items; track notification.id) {
         @let words = wordsOf(notification.type);
         <li [class.unread]="!notification.isRead">
-          <div>
+          <span class="mark"
+            ><i class="pi {{ icons[notification.type] }}" aria-hidden="true"></i
+          ></span>
+          <div class="text">
             <p>
-              <a [routerLink]="['/account/orders', notification.orderId]"
+              <a class="open" [routerLink]="['/account/orders', notification.orderId]"
                 >{{ words[0] }}<bdi>{{ notification.orderNumber }}</bdi
                 >{{ words[1] }}</a
               >
@@ -37,7 +41,7 @@
             </p>
           </div>
           @if (!notification.isRead) {
-            <span class="badge">{{ t('notifications.new') }}</span>
+            <p-tag severity="info" [value]="t('notifications.new')" />
           }
         </li>
       }
@@ -47,6 +51,8 @@
     <!-- The address has a page after the last one. -->
     <a class="link" [routerLink]="[]" (click)="focusHeading()">{{ t('list.firstPage') }}</a>
   } @else {
-    <p>{{ t('notifications.none') }}</p>
+    <app-empty-state icon="pi-bell" text="notifications.none" />
   }
+} @else {
+  <app-list-skeleton />
 }

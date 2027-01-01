@@ -233,6 +233,7 @@ describe('account area', () => {
 
     fill('currentPassword', 'Passw0rd1');
     fill('newPassword', 'N3w-password');
+    await harness.fixture.whenStable();
     await submit();
 
     expect(post).toHaveBeenCalledWith(['auth', 'change-password'], {

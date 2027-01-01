@@ -87,28 +87,6 @@ li {
   font-weight: 600;
 }
 
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 1.25rem;
-  padding-block: 3rem;
-  text-align: center;
-
-  .icon {
-    display: grid;
-    place-items: center;
-    inline-size: 5.5rem;
-    block-size: 5.5rem;
-    border-radius: 50%;
-    background: var(--brand-soft);
-    color: var(--brand);
-  }
-
-  .pi {
-    font-size: 2.25rem;
-  }
-}
-
 @media (min-width: 40rem) {
   li {
     grid-template-columns: 8rem minmax(0, 1fr);

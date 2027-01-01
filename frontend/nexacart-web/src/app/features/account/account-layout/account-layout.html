@@ -1,0 +1,30 @@
+<div class="menu">
+  @if (user(); as customer) {
+    <div class="who">
+      <p-avatar shape="circle" [label]="initialOf(customer.fullName)" aria-hidden="true" />
+      <div>
+        <p class="name">
+          <bdi>{{ customer.fullName }}</bdi>
+        </p>
+        <p class="soft">
+          <bdi>{{ customer.email }}</bdi>
+        </p>
+      </div>
+    </div>
+  }
+  <nav [attr.aria-label]="t('store.account')">
+    <ul>
+      @for (link of links; track link.path) {
+        <li>
+          <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <i class="pi {{ link.icon }}" aria-hidden="true"></i>
+            {{ t(link.label) }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</div>
+<div class="page">
+  <router-outlet />
+</div>

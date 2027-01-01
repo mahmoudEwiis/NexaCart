@@ -19,10 +19,24 @@ import { ToastService } from '../../../core/toast/toast.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadError } from '../../../shared/components/load-error/load-error';
+import { Message } from 'primeng/message';
+import { Tag } from 'primeng/tag';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
 
 @Component({
   selector: 'app-addresses',
-  imports: [RouterLink, ButtonDirective, AddressLines, ConfirmDialog, LoadError],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    AddressLines,
+    ConfirmDialog,
+    LoadError,
+    Message,
+    Tag,
+    EmptyState,
+    ListSkeleton,
+  ],
   templateUrl: './addresses.html',
   styleUrl: './addresses.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

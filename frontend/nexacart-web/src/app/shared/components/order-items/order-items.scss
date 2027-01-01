@@ -1,6 +1,6 @@
 ul {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 1.25rem;
   background: var(--surface);
 }
 
@@ -21,15 +21,15 @@ li {
   align-self: start;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 0.875rem;
+  background: var(--canvas);
   color: var(--line-strong);
 
   img {
     inline-size: 100%;
     block-size: 100%;
     min-block-size: 0;
-    object-fit: contain;
+    object-fit: cover;
   }
 }
 

@@ -108,6 +108,23 @@ describe('account pages', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
+  it('ticks what a new password has, and shows it on request', async () => {
+    await open('/register');
+    const rules = () =>
+      [...page.querySelectorAll('#password-rules li')].map((rule) => rule.matches('.met'));
+    const password = page.querySelector<HTMLInputElement>('#password')!;
+    expect(rules()).toEqual([false, false]);
+    expect(password.type).toBe('password');
+    expect(password.getAttribute('aria-describedby')).toBe('password-rules');
+    expect(password.autocomplete).toBe('new-password');
+
+    fill('password', 'longenough');
+    page.querySelector<HTMLElement>('app-password-field button')!.click();
+    await harness.fixture.whenStable();
+    expect(rules()).toEqual([true, false]);
+    expect(password.type).toBe('text');
+  });
+
   it('registers in the current language, then signs in', async () => {
     post.mockImplementation((path) => of(path[1] === 'login' ? loginAs(customer) : undefined));
     await open('/register');

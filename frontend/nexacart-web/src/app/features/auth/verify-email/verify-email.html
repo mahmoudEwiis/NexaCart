@@ -1,0 +1,19 @@
+<app-auth-page heading="auth.verify.title">
+  @if (error(); as text) {
+    <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
+    <p>{{ t('auth.verify.help') }}</p>
+  } @else {
+    <div role="status">
+      @if (done()) {
+        <p-message severity="success" icon="pi pi-check-circle" role="none" aria-live="off">{{
+          t('auth.verify.done')
+        }}</p-message>
+      } @else {
+        <p>
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ t('auth.verify.pending') }}
+        </p>
+      }
+    </div>
+  }
+  <a pButton routerLink="/">{{ t('notFound.back') }}</a>
+</app-auth-page>

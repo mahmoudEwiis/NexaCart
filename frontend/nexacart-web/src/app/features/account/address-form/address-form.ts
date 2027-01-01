@@ -18,12 +18,13 @@ import { SelectField } from '../../../shared/components/select-field/select-fiel
 import { TextField } from '../../../shared/components/text-field/text-field';
 import { formSubmission } from '../../../shared/forms/form-submission';
 import { localPhoneNumber, notEmpty, phoneNumber } from '../../../shared/forms/validators';
+import { Message } from 'primeng/message';
 
 @Component({
   selector: 'app-address-form',
-  imports: [ReactiveFormsModule, ButtonDirective, SelectField, TextField],
+  imports: [ReactiveFormsModule, ButtonDirective, SelectField, TextField, Message],
   templateUrl: './address-form.html',
-  styleUrl: '../../../shared/styles/page.scss',
+  styleUrl: './address-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressForm implements OnInit {

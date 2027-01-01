@@ -14,11 +14,12 @@
   </header>
 
   @if (error(); as text) {
-    <p class="alert" role="alert">{{ t(text) }}</p>
+    <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
   }
   @if (details.payBefore; as payBefore) {
     <section class="box notice" aria-labelledby="pay-heading">
       <h2 id="pay-heading">
+        <i class="pi pi-clock" aria-hidden="true"></i>
         {{ t(details.onlinePayment === 'Failed' ? 'payment.failed' : 'payment.waiting') }}
       </h2>
       <p>{{ t('payment.before', { time: i18n.formatDateTime(payBefore) }) }}</p>
@@ -34,10 +35,14 @@
       [loading]="busy()"
       (click)="reorder(details)"
     >
+      <i class="pi pi-refresh" aria-hidden="true"></i>
       {{ t('order.again') }}
     </button>
     @if (hasInvoice(details)) {
-      <a pButton severity="secondary" routerLink="invoice">{{ t('invoice.title') }}</a>
+      <a pButton severity="secondary" routerLink="invoice">
+        <i class="pi pi-file" aria-hidden="true"></i>
+        {{ t('invoice.title') }}
+      </a>
     }
     @if (details.canCancel) {
       <button pButton type="button" severity="danger" [outlined]="true" (click)="cancel()">
@@ -57,6 +62,10 @@
   }
 
   <div class="columns">
+    <section class="box" aria-labelledby="history-heading">
+      <h2 id="history-heading">{{ t('order.history') }}</h2>
+      <app-order-progress [history]="details.history" />
+    </section>
     <section class="box" aria-labelledby="price-heading">
       <h2 id="price-heading">{{ t('order.price') }}</h2>
       <app-price-breakdown [price]="details" [coupon]="details.couponCode" />
@@ -90,19 +99,7 @@
         <app-shipment-lines [shipment]="shipment" />
       </section>
     }
-
-    <section class="box" aria-labelledby="history-heading">
-      <h2 id="history-heading">{{ t('order.history') }}</h2>
-      <ol>
-        @for (step of details.history; track $index) {
-          <li>
-            <p class="name">{{ t(`order.status.${step.status}`) }}</p>
-            <p class="soft">
-              <bdi>{{ i18n.formatDateTime(step.createdAt) }}</bdi>
-            </p>
-          </li>
-        }
-      </ol>
-    </section>
   </div>
+} @else {
+  <app-list-skeleton />
 }

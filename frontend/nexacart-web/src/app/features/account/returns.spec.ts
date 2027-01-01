@@ -160,6 +160,13 @@ describe('returns', () => {
     field(name).dispatchEvent(new Event('change'));
   }
 
+  /** How many pieces of an item go back, with the arrow key. */
+  function giveBack(itemId: number, pieces: number): void {
+    for (let i = 0; i < pieces; i++) {
+      field(`quantities.${itemId}`).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    }
+  }
+
   function fill(name: string, value: string): void {
     field(name).value = value;
     field(name).dispatchEvent(new Event('input'));
@@ -204,19 +211,20 @@ describe('returns', () => {
       await press('Return items');
 
       expect(url()).toBe('/account/orders/40/return');
-      expect(
-        [...page.querySelectorAll('.item label .name')].map((name) => name.textContent),
-      ).toEqual(['Shirt', 'Belt']);
-      expect(field('quantities.1').options).toHaveLength(3);
+      expect([...page.querySelectorAll('.item p .name')].map((name) => name.textContent)).toEqual([
+        'Shirt',
+        'Belt',
+      ]);
+      expect(field('quantities.1').getAttribute('aria-valuemax')).toBe('2');
 
       await submit('app-return-page form');
       expect(textOf('[id="reason-error"]')).toBe('Fill in this field.');
       choose('reason', 1);
       await submit('app-return-page form');
-      expect(textOf('.alert')).toBe('Choose at least one piece.');
+      expect(textOf('app-return-page p-message')).toBe('Choose at least one piece.');
       expect(posts()).toEqual([]);
 
-      choose('quantities.1', 2);
+      giveBack(1, 2);
       await submit('app-return-page form');
       expect(posts()).toEqual([
         'POST returns {"orderId":40,"reason":"WrongItem","comment":null,"items":[{"orderItemId":1,"quantity":2}]}',
@@ -226,7 +234,7 @@ describe('returns', () => {
 
     it('need words for another reason', async () => {
       await open('/account/orders/40/return');
-      choose('quantities.2', 1);
+      giveBack(2, 1);
       choose('reason', 4);
       await submit('app-return-page form');
       expect(textOf('[id="comment-error"]')).toBe('Fill in this field.');
@@ -239,14 +247,14 @@ describe('returns', () => {
 
     it('show what is left after a refusal', async () => {
       await open('/account/orders/40/return');
-      choose('quantities.1', 2);
+      giveBack(1, 2);
       choose('reason', 1);
       answers['POST returns'] = new ApiError(422, 'return_quantity_too_high');
       answers['GET orders/40'] = { ...delivered, items: [{ ...shirt, returnableQuantity: 1 }] };
       await submit('app-return-page form');
 
-      expect(textOf('.alert')).toContain("aren't that many pieces");
-      expect(field('quantities.1').selectedIndex).toBe(1);
+      expect(textOf('app-return-page p-message')).toContain("aren't that many pieces");
+      expect(field('quantities.1').value).toBe('1');
       expect(field('quantities.2')).toBeNull();
     });
 

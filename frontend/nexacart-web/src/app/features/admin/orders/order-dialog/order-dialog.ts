@@ -92,7 +92,7 @@ export type OrderAction = Exclude<OrderStatus, 'Pending'> | 'Shipment' | 'Cash';
       </form>
     </dialog>
   `,
-  styleUrl: '../../../../shared/components/confirm-dialog/confirm-dialog.scss',
+  styleUrl: '../../../../shared/styles/dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderDialog {

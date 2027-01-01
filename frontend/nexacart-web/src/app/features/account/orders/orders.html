@@ -4,12 +4,13 @@
   <app-load-error [error]="loadError" (retry)="orders.reload()" />
 } @else if (shown(); as list) {
   @if (list.items.length > 0) {
-    <ul>
+    <ul class="list">
       @for (order of list.items; track order.id) {
         <li>
-          <div>
+          <span class="mark"><i class="pi pi-box" aria-hidden="true"></i></span>
+          <div class="text">
             <p>
-              <a class="name" [routerLink]="['/account/orders', order.id]">
+              <a class="name open" [routerLink]="['/account/orders', order.id]">
                 {{ t('order.number') }}&ngsp;
                 <bdi>{{ order.number }}</bdi>
               </a>
@@ -33,9 +34,10 @@
     <!-- The address has a page after the last one. -->
     <a class="link" [routerLink]="[]" (click)="focusHeading()">{{ t('list.firstPage') }}</a>
   } @else {
-    <p>{{ t('order.none') }}</p>
-    <div class="buttons">
+    <app-empty-state icon="pi-box" text="order.none">
       <a pButton routerLink="/products">{{ t('home.browse') }}</a>
-    </div>
+    </app-empty-state>
   }
+} @else {
+  <app-list-skeleton />
 }

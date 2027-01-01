@@ -1,6 +1,6 @@
 :host {
-  display: grid;
-  grid-template: auto auto auto auto 1fr auto auto / minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-block-size: 100dvh;
   background: var(--surface);
 }
@@ -44,6 +44,8 @@ app-search-box {
 }
 
 main {
+  /* Keeps the footer at the bottom of short pages. */
+  flex: 1 0 auto;
   inline-size: 100%;
   max-inline-size: var(--page-width);
   margin-inline: auto;

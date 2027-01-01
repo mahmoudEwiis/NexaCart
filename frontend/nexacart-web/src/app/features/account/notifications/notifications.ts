@@ -20,19 +20,34 @@ import { Notification, NotificationType } from '../../../core/notifications/noti
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Pager } from '../../../shared/components/pager/pager';
+import { Message } from 'primeng/message';
+import { Tag } from 'primeng/tag';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
+
+const ICONS: Readonly<Record<NotificationType, string>> = {
+  OrderConfirmed: 'pi-check',
+  OrderProcessing: 'pi-box',
+  OrderShipped: 'pi-truck',
+  OrderDelivered: 'pi-home',
+  OrderCancelled: 'pi-times',
+  OrderNotPaid: 'pi-credit-card',
+  OrderReturned: 'pi-undo',
+};
 
 /** Everything the customer was told. Opening the order marks what is about it as read. */
 @Component({
   selector: 'app-notifications',
-  imports: [RouterLink, ButtonDirective, LoadError, Pager],
+  imports: [RouterLink, ButtonDirective, LoadError, Pager, Message, Tag, EmptyState, ListSkeleton],
   templateUrl: './notifications.html',
-  styleUrls: ['../../../shared/styles/page.scss', './notifications.scss'],
+  styleUrl: './notifications.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Notifications {
   private readonly service = inject(NotificationService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
+  protected readonly icons = ICONS;
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 

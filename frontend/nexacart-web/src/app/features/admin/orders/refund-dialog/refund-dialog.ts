@@ -64,7 +64,7 @@ import { maximumLength, notEmpty, price } from '../../../../shared/forms/validat
       </form>
     </dialog>
   `,
-  styleUrl: '../../../../shared/components/confirm-dialog/confirm-dialog.scss',
+  styleUrl: '../../../../shared/styles/dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RefundDialog {

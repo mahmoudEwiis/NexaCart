@@ -9,12 +9,22 @@ import { TextField } from '../../../shared/components/text-field/text-field';
 import { formSubmission } from '../../../shared/forms/form-submission';
 import { email, notEmpty } from '../../../shared/forms/validators';
 import { AuthPage } from '../auth-page/auth-page';
+import { PasswordField } from '../../../shared/components/password-field/password-field';
+import { Message } from 'primeng/message';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, ButtonDirective, AuthPage, TextField],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonDirective,
+    AuthPage,
+    TextField,
+    PasswordField,
+    Message,
+  ],
   templateUrl: './login.html',
-  styleUrl: '../auth-form.scss',
+  styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {

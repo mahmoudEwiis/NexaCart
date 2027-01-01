@@ -414,10 +414,15 @@ describe('checkout and orders', () => {
     expect(text('app-shipment-lines')).toBe('Fast Tracking number: F-1');
     expect(text('app-price-breakdown')).toContain('DeliveryFree');
     expect(text('app-address-lines')).toContain('Nasr City, Cairo');
-    expect([...main().querySelectorAll('ol .name')].map((step) => step.textContent)).toEqual([
-      'Waiting for confirmation',
-      'Confirmed',
-    ]);
+    expect(
+      [...main().querySelectorAll('app-order-progress .name:not(.later)')].map((step) =>
+        step.textContent.trim(),
+      ),
+    ).toEqual(['Waiting for confirmation', 'Confirmed']);
+    expect(main().querySelectorAll('app-order-progress [role="listitem"]')).toHaveLength(5);
+    expect(text('app-order-progress .later p, app-order-progress p.later')).toBe(
+      'Being prepared (not yet)',
+    );
 
     await TestBed.inject(I18nService).select('ar');
     await settle();
@@ -486,7 +491,7 @@ describe('checkout and orders', () => {
       await open('/account/orders/40');
       await cancel('');
       expect(placed()).toEqual(['POST orders/40/cancel {"reason":null}']);
-      expect(text('dialog .alert')).toContain('already preparing');
+      expect(text('dialog p-message')).toContain('already preparing');
 
       answers['GET orders/40'] = { ...order, status: 'Processing', canCancel: false };
       await press('Keep it');
@@ -525,7 +530,7 @@ describe('checkout and orders', () => {
       await press('Order again');
 
       expect(url()).toBe('/account/orders/40');
-      expect(main().querySelector('app-order-page > .alert')).not.toBeNull();
+      expect(main().querySelector('app-order-page > p-message')).not.toBeNull();
     });
   });
 

@@ -9,13 +9,24 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
-import { TextField } from '../../../shared/components/text-field/text-field';
 import { asFieldError, formSubmission } from '../../../shared/forms/form-submission';
 import { newPassword, notEmpty } from '../../../shared/forms/validators';
+import { PasswordField } from '../../../shared/components/password-field/password-field';
+import { Message } from 'primeng/message';
+import { Tag } from 'primeng/tag';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
 
 @Component({
   selector: 'app-security',
-  imports: [ReactiveFormsModule, ButtonDirective, LoadError, TextField],
+  imports: [
+    ReactiveFormsModule,
+    ButtonDirective,
+    LoadError,
+    PasswordField,
+    Message,
+    Tag,
+    ListSkeleton,
+  ],
   templateUrl: './security.html',
   styleUrl: './security.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +61,10 @@ export class Security {
   protected readonly devices = rxResource({ stream: () => this.account.getDevices() });
   protected readonly signingOut = signal(false);
   protected readonly signOutError = signal<TranslationKey | null>(null);
+
+  protected iconOf(userAgent: string | null): string {
+    return /Android|iPhone|iPad/.test(userAgent ?? '') ? 'pi-mobile' : 'pi-desktop';
+  }
 
   /** Without an id, signs every other device out. */
   protected async signOut(id?: string): Promise<void> {

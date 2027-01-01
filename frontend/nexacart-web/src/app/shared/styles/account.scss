@@ -1,0 +1,82 @@
+/* Shared by the pages of the account: everything stands in soft blocks on the white page. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.block,
+.cards > li {
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--canvas);
+}
+
+.block {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.cards > li {
+  padding: 1.25rem;
+}
+
+/* An icon in front of a card. */
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 0.875rem;
+  background: var(--brand-soft);
+  color: var(--brand);
+
+  .pi {
+    font-size: 1.125rem;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+
+  > li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 1.25rem;
+    background: var(--canvas);
+
+    &:hover {
+      border-color: var(--brand);
+    }
+
+    > .text {
+      flex: 1;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* The whole card opens the order. */
+  .open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+}
+
+.link {
+  justify-self: start;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

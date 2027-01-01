@@ -57,7 +57,7 @@ const NAME_MAX_LENGTH = 50;
       </form>
     </dialog>
   `,
-  styleUrl: '../../../../shared/components/confirm-dialog/confirm-dialog.scss',
+  styleUrl: '../../../../shared/styles/dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttributeDialog {

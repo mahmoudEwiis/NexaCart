@@ -21,6 +21,7 @@ import { LoadError } from '../../../shared/components/load-error/load-error';
 import { OrderSkeleton } from '../../../shared/components/order-skeleton/order-skeleton';
 import { Price } from '../../../shared/components/price/price';
 import { QuantityField } from '../../../shared/components/quantity-field/quantity-field';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-cart-page',
@@ -35,6 +36,7 @@ import { QuantityField } from '../../../shared/components/quantity-field/quantit
     OrderSkeleton,
     Price,
     QuantityField,
+    EmptyState,
   ],
   templateUrl: './cart-page.html',
   styleUrls: [

@@ -8,22 +8,13 @@ import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { AuthPage } from '../auth-page/auth-page';
 import { takeLinkToken } from '../link-token';
+import { Message } from 'primeng/message';
 
 @Component({
   selector: 'app-verify-email',
-  imports: [RouterLink, ButtonDirective, AuthPage],
-  template: `
-    <app-auth-page heading="auth.verify.title">
-      @if (error(); as text) {
-        <p class="alert" role="alert">{{ t(text) }}</p>
-        <p>{{ t('auth.verify.help') }}</p>
-      } @else {
-        <p role="status">{{ t(done() ? 'auth.verify.done' : 'auth.verify.pending') }}</p>
-      }
-      <a pButton routerLink="/">{{ t('notFound.back') }}</a>
-    </app-auth-page>
-  `,
-  styleUrl: '../auth-form.scss',
+  imports: [RouterLink, ButtonDirective, AuthPage, Message],
+  templateUrl: './verify-email.html',
+  styleUrl: './verify-email.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VerifyEmail implements OnInit {

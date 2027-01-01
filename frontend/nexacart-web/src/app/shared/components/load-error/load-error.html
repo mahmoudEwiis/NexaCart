@@ -1,4 +1,5 @@
-<p role="alert">{{ t(errorKey(error())) }}</p>
+<p-message severity="error" icon="pi pi-times-circle">{{ t(errorKey(error())) }}</p-message>
 <button pButton type="button" severity="secondary" (click)="retry.emit()">
+  <i class="pi pi-refresh" aria-hidden="true"></i>
   {{ t('app.retry') }}
 </button>

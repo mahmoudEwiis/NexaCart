@@ -1,0 +1,14 @@
+<h1>{{ t(id() ? 'address.edit' : 'address.add') }}</h1>
+@if (data.error(); as error) {
+  <app-load-error [error]="error" (retry)="data.reload()" />
+} @else if (data.hasValue()) {
+  <app-address-form
+    class="block"
+    [address]="data.value().address"
+    [governorates]="data.value().governorates"
+    (saved)="close()"
+    (cancelled)="close()"
+  />
+} @else {
+  <app-list-skeleton />
+}

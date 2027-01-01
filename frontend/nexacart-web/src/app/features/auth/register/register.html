@@ -1,7 +1,7 @@
 <app-auth-page heading="auth.register.title">
   <form [formGroup]="form" (ngSubmit)="submission.submit()">
     @if (submission.error(); as error) {
-      <p class="alert" role="alert">{{ t(error) }}</p>
+      <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
     }
     <app-text-field
       name="fullName"
@@ -24,12 +24,10 @@
       hint="field.phoneNumber.hint"
       [control]="form.controls.phoneNumber"
     />
-    <app-text-field
+    <app-password-field
       name="password"
-      type="password"
-      autocomplete="new-password"
+      isNew
       label="field.password"
-      hint="field.newPassword.hint"
       [control]="form.controls.password"
     />
     <button pButton type="submit" loadingIcon="pi pi-spin pi-spinner" [loading]="submission.busy()">

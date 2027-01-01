@@ -210,7 +210,7 @@ describe('wishlist', () => {
       await press('Move to cart');
 
       expect(changes()).toEqual(['POST cart/items']);
-      expect(page.querySelector('main .alert')?.textContent).toContain("aren't that many left");
+      expect(page.querySelector('main p-message')?.textContent).toContain("aren't that many left");
       expect(shownToasts()).toEqual([]);
       expect(cards()).toHaveLength(3);
     });

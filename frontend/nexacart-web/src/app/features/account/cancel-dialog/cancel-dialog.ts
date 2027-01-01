@@ -16,44 +16,14 @@ import { OrderService } from '../../../core/orders/order.service';
 import { TextareaField } from '../../../shared/components/textarea-field/textarea-field';
 import { formSubmission } from '../../../shared/forms/form-submission';
 import { maximumLength } from '../../../shared/forms/validators';
+import { Message } from 'primeng/message';
 
 /** Asks the customer whether, and why, to cancel an order, and does it. */
 @Component({
   selector: 'app-cancel-dialog',
-  imports: [ReactiveFormsModule, ButtonDirective, TextareaField],
-  template: `
-    <dialog #dialog aria-labelledby="cancel-heading">
-      <form [formGroup]="form" (ngSubmit)="submission.submit()">
-        <h1 id="cancel-heading">{{ t('order.cancel.ask') }}</h1>
-        <p>{{ t('order.cancel.text') }}</p>
-        @if (submission.error(); as error) {
-          <p class="alert" role="alert">{{ t(error) }}</p>
-        }
-        <app-textarea-field
-          name="reason"
-          label="field.reason.optional"
-          hint="order.cancel.hint"
-          [required]="false"
-          [control]="form.controls.reason"
-        />
-        <div class="buttons">
-          <button pButton type="button" severity="secondary" autofocus (click)="dialog.close()">
-            {{ t('order.cancel.keep') }}
-          </button>
-          <button
-            pButton
-            type="submit"
-            severity="danger"
-            loadingIcon="pi pi-spin pi-spinner"
-            [loading]="submission.busy()"
-          >
-            {{ t('order.cancel') }}
-          </button>
-        </div>
-      </form>
-    </dialog>
-  `,
-  styleUrl: '../../../shared/components/confirm-dialog/confirm-dialog.scss',
+  imports: [ReactiveFormsModule, ButtonDirective, TextareaField, Message],
+  templateUrl: './cancel-dialog.html',
+  styleUrl: './cancel-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CancelDialog {

@@ -5,6 +5,12 @@
   display: contents;
 }
 
+.box {
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--canvas);
+}
+
 article {
   display: grid;
   gap: 0.75rem;

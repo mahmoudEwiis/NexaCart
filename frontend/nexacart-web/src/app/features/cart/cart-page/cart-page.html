@@ -126,11 +126,9 @@
       </section>
     </div>
   } @else {
-    <div class="empty">
-      <span class="icon"><i class="pi pi-shopping-cart" aria-hidden="true"></i></span>
-      <p>{{ t('cart.empty') }}</p>
+    <app-empty-state icon="pi-shopping-cart" text="cart.empty">
       <a pButton routerLink="/products">{{ t('home.browse') }}</a>
-    </div>
+    </app-empty-state>
   }
 } @else if (service.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="service.reload()" />

@@ -6,25 +6,14 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { AddressService } from '../../../core/shipping/address.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { AddressForm } from '../address-form/address-form';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
 
 /** The page around the form, to add an address or change one. */
 @Component({
   selector: 'app-address-editor',
-  imports: [AddressForm, LoadError],
-  template: `
-    <h1>{{ t(id() ? 'address.edit' : 'address.add') }}</h1>
-    @if (data.error(); as error) {
-      <app-load-error [error]="error" (retry)="data.reload()" />
-    } @else if (data.hasValue()) {
-      <app-address-form
-        [address]="data.value().address"
-        [governorates]="data.value().governorates"
-        (saved)="close()"
-        (cancelled)="close()"
-      />
-    }
-  `,
-  styleUrl: '../../../shared/styles/page.scss',
+  imports: [AddressForm, LoadError, ListSkeleton],
+  templateUrl: './address-editor.html',
+  styleUrl: './address-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressEditor {

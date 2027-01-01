@@ -288,6 +288,34 @@ main:focus {
   }
 }
 
+/* PrimeNG keeps a second column free, and always runs from left to right. */
+app-order-progress .p-timeline {
+  direction: inherit;
+
+  .p-timeline-event-opposite {
+    display: none;
+  }
+
+  .p-timeline-event-content {
+    text-align: start;
+  }
+
+  .p-timeline-event:not(:last-child) .p-timeline-event-content {
+    padding-block-end: 1rem;
+  }
+}
+
+/* Room for our button, which shows the password. */
+.p-password .p-password-input {
+  padding-inline-end: 3.25rem;
+}
+
+/* A password runs from left to right in every language, but starts beside its label. */
+[dir='rtl'] .p-password .p-password-input {
+  padding-inline: 3.25rem 1rem;
+  text-align: right;
+}
+
 /* After loading, PrimeNG leaves an empty icon in the button that pushes the text aside. */
 .p-button-icon.p-hidden {
   display: none;

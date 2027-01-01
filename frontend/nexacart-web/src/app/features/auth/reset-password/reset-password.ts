@@ -5,17 +5,18 @@ import { ButtonDirective } from 'primeng/button';
 import { AccountService } from '../../../core/auth/services/account.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
-import { TextField } from '../../../shared/components/text-field/text-field';
 import { formSubmission } from '../../../shared/forms/form-submission';
 import { newPassword } from '../../../shared/forms/validators';
 import { AuthPage } from '../auth-page/auth-page';
 import { takeLinkToken } from '../link-token';
+import { PasswordField } from '../../../shared/components/password-field/password-field';
+import { Message } from 'primeng/message';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, RouterLink, ButtonDirective, AuthPage, TextField],
+  imports: [ReactiveFormsModule, RouterLink, ButtonDirective, AuthPage, PasswordField, Message],
   templateUrl: './reset-password.html',
-  styleUrl: '../auth-form.scss',
+  styleUrl: './reset-password.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResetPassword {

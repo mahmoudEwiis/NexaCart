@@ -1,38 +1,22 @@
 <label [attr.for]="name()">{{ caption() }}</label>
-<div class="box">
-  <input
-    pInputText
-    [fluid]="true"
-    [id]="name()"
-    [attr.name]="name()"
-    [type]="inputType()"
-    [formControl]="control()"
-    [attr.autocomplete]="autocomplete()"
-    [attr.required]="required() ? '' : null"
-    [attr.spellcheck]="type() === 'text' ? null : 'false'"
-    [attr.autocapitalize]="type() === 'text' ? null : 'none'"
-    [attr.inputmode]="inputMode()"
-    [attr.dir]="direction()"
-    [attr.aria-invalid]="error() !== null"
-    [attr.aria-describedby]="describedBy()"
-    [invalid]="error() !== null"
-    (blur)="announceError()"
-  />
-  @if (type() === 'password') {
-    <button
-      pButton
-      type="button"
-      severity="secondary"
-      [text]="true"
-      [attr.aria-pressed]="revealed()"
-      [attr.aria-label]="t('form.showPassword')"
-      [title]="t('form.showPassword')"
-      (click)="revealed.set(!revealed())"
-    >
-      <i class="pi {{ revealed() ? 'pi-eye-slash' : 'pi-eye' }}" aria-hidden="true"></i>
-    </button>
-  }
-</div>
+<input
+  pInputText
+  [fluid]="true"
+  [id]="name()"
+  [attr.name]="name()"
+  [type]="inputType()"
+  [formControl]="control()"
+  [attr.autocomplete]="autocomplete()"
+  [attr.required]="required() ? '' : null"
+  [attr.spellcheck]="type() === 'text' ? null : 'false'"
+  [attr.autocapitalize]="type() === 'text' ? null : 'none'"
+  [attr.inputmode]="inputMode()"
+  [attr.dir]="direction()"
+  [attr.aria-invalid]="error() !== null"
+  [attr.aria-describedby]="describedBy()"
+  [invalid]="error() !== null"
+  (blur)="announceError()"
+/>
 @if (hint(); as text) {
   <p class="hint" id="{{ name() }}-hint">{{ t(text) }}</p>
 }

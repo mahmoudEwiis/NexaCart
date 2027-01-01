@@ -172,6 +172,11 @@ export const NexaCartPreset = definePreset(Aura, {
         content: { width: '0.625rem', height: '0.625rem', shadow: 'none' },
       },
     },
+    timeline: {
+      event: { minHeight: '4.25rem' },
+      vertical: { eventContent: { padding: '0 1rem' } },
+      eventConnector: { color: '{form.field.border.color}' },
+    },
     tabs: {
       tablist: { background: 'transparent' },
       tab: { padding: '1rem 0.25rem', margin: '0 0 -1px' },

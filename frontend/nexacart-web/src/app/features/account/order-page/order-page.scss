@@ -1,2 +1,21 @@
 @use '../../../shared/styles/page';
 @use '../../../shared/styles/order';
+
+.box {
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--canvas);
+}
+
+.columns .box {
+  padding: 1.5rem;
+}
+
+.notice {
+  background: var(--warning-soft);
+  color: var(--warning);
+
+  .pi {
+    font-size: inherit;
+  }
+}

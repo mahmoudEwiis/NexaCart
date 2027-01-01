@@ -18,12 +18,22 @@ import { OrderService } from '../../../core/orders/order.service';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { OrderStatusBadge } from '../../../shared/components/order-status/order-status';
 import { Pager } from '../../../shared/components/pager/pager';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
 
 @Component({
   selector: 'app-orders',
-  imports: [RouterLink, ButtonDirective, LoadError, OrderStatusBadge, Pager],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    LoadError,
+    OrderStatusBadge,
+    Pager,
+    EmptyState,
+    ListSkeleton,
+  ],
   templateUrl: './orders.html',
-  styleUrls: ['../../../shared/styles/page.scss', './orders.scss'],
+  styleUrl: './orders.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Orders {

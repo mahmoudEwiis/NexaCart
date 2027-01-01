@@ -55,7 +55,7 @@ import { maximumLength, notEmpty } from '../../../shared/forms/validators';
       </form>
     </dialog>
   `,
-  styleUrl: '../../../shared/components/confirm-dialog/confirm-dialog.scss',
+  styleUrl: '../../../shared/styles/dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeactivateDialog {

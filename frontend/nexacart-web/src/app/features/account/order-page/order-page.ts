@@ -30,6 +30,9 @@ import { PayButton } from '../../../shared/components/pay-button/pay-button';
 import { ShipmentLines } from '../../../shared/components/shipment-lines/shipment-lines';
 import { CancelDialog } from '../cancel-dialog/cancel-dialog';
 import { OrderReturns } from '../order-returns/order-returns';
+import { Message } from 'primeng/message';
+import { ListSkeleton } from '../../../shared/components/list-skeleton/list-skeleton';
+import { OrderProgress } from '../../../shared/components/order-progress/order-progress';
 
 /** One order of the customer. */
 @Component({
@@ -46,6 +49,9 @@ import { OrderReturns } from '../order-returns/order-returns';
     PayButton,
     PriceBreakdown,
     ShipmentLines,
+    Message,
+    ListSkeleton,
+    OrderProgress,
   ],
   templateUrl: './order-page.html',
   styleUrl: './order-page.scss',

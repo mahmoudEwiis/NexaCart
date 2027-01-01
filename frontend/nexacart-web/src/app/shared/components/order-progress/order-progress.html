@@ -1,0 +1,24 @@
+<p-timeline role="list" [value]="steps()" [pt]="attributes">
+  <ng-template #marker let-step>
+    <span
+      class="marker"
+      [class.later]="!step.createdAt"
+      [class.bad]="step.status === 'Cancelled' || step.status === 'Returned'"
+    >
+      <i [class]="lookOf(step).icon" aria-hidden="true"></i>
+    </span>
+  </ng-template>
+  <ng-template #content let-step>
+    <p class="name" [class.later]="!step.createdAt">
+      {{ t(labelOf(step)) }}
+      @if (!step.createdAt) {
+        <span class="cdk-visually-hidden">({{ t('order.step.later') }})</span>
+      }
+    </p>
+    @if (step.createdAt; as time) {
+      <p class="soft">
+        <bdi>{{ i18n.formatDateTime(time) }}</bdi>
+      </p>
+    }
+  </ng-template>
+</p-timeline>

@@ -24,12 +24,23 @@ import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Pager } from '../../../shared/components/pager/pager';
 import { ProductGridSkeleton } from '../../../shared/components/product-grid-skeleton/product-grid-skeleton';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
+import { Message } from 'primeng/message';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-wishlist',
-  imports: [RouterLink, ButtonDirective, LoadError, Pager, ProductGrid, ProductGridSkeleton],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    LoadError,
+    Pager,
+    ProductGrid,
+    ProductGridSkeleton,
+    Message,
+    EmptyState,
+  ],
   templateUrl: './wishlist.html',
-  styleUrls: ['../../../shared/styles/page.scss', './wishlist.scss'],
+  styleUrl: './wishlist.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Wishlist {

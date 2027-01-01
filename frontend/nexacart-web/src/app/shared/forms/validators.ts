@@ -115,8 +115,11 @@ export const maximumLength = (length: number): ValidatorFn =>
 export const localPhoneNumber = (value: string | null | undefined): string =>
   (value ?? '').replace(/^\+2(?=0)/, '');
 
+export const isLongPassword = (value: string) => value.length >= 8;
+export const hasLetterAndNumber = (value: string) => /\p{L}/u.test(value) && /[0-9]/.test(value);
+
 export const newPassword: ValidatorFn = Validators.compose([
   notEmpty,
-  rule('minimum_length', (value) => value.length >= 8),
-  rule('password_too_simple', (value) => /\p{L}/u.test(value) && /[0-9]/.test(value)),
+  rule('minimum_length', isLongPassword),
+  rule('password_too_simple', hasLetterAndNumber),
 ])!;

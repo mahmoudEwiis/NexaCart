@@ -1,1 +1,9 @@
 @use '../../../shared/styles/page';
+@use '../../../shared/styles/account';
+
+.device {
+  display: flex;
+  align-items: start;
+  gap: 1rem;
+  min-inline-size: 0;
+}

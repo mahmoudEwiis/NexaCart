@@ -114,7 +114,7 @@ describe('notifications', () => {
       '/account/orders/39',
       '/account/orders/40',
     ]);
-    expect(cards().map((card) => card.querySelector('.badge')?.textContent)).toEqual([
+    expect(cards().map((card) => card.querySelector('p-tag')?.textContent)).toEqual([
       'New',
       'New',
       undefined,
@@ -131,7 +131,7 @@ describe('notifications', () => {
 
     expect(calls).toEqual(['POST notifications/read {"lastId":9}', 'GET notifications {"page":1}']);
     expect(readAll()).toBeNull();
-    expect(page.querySelector('app-notifications .badge')).toBeNull();
+    expect(page.querySelector('app-notifications p-tag')).toBeNull();
     expect(bell()?.getAttribute('aria-label')).toBe('Notifications');
     expect(document.activeElement?.textContent).toBe('Notifications');
   });
@@ -157,6 +157,7 @@ describe('notifications', () => {
       id: 40,
       number: '270101-048213',
       status: 'Shipped',
+      history: [],
       paymentMethod: 'CashOnDelivery',
       items: [],
       address: {},
