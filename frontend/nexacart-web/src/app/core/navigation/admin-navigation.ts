@@ -2,9 +2,14 @@ import { Permission } from '../auth/models/auth.models';
 import { TranslationKey } from '../i18n/models/translation.models';
 import { NavItem } from './nav-item';
 
+/** Pages where something can wait for the staff. */
+export type AdminQueue = 'inventory' | 'orders' | 'returns' | 'reviews';
+
 export interface AdminNavItem extends NavItem {
   /** One of these is enough to open the page. */
   readonly permissions: readonly Permission[];
+  /** Shows how many wait on this page. */
+  readonly queue?: AdminQueue;
 }
 
 export interface AdminNavGroup {
@@ -41,18 +46,26 @@ export const ADMIN_NAVIGATION: readonly AdminNavGroup[] = [
         label: 'admin.inventory',
         icon: 'pi-warehouse',
         permissions: ['inventory.read'],
+        queue: 'inventory',
       },
     ],
   },
   {
     heading: 'admin.group.sales',
     items: [
-      { path: 'orders', label: 'admin.orders', icon: 'pi-receipt', permissions: ['orders.read'] },
+      {
+        path: 'orders',
+        label: 'admin.orders',
+        icon: 'pi-receipt',
+        permissions: ['orders.read'],
+        queue: 'orders',
+      },
       {
         path: 'returns',
         label: 'admin.returns',
         icon: 'pi-replay',
         permissions: ['returns.manage'],
+        queue: 'returns',
       },
       {
         path: 'customers',
@@ -66,7 +79,13 @@ export const ADMIN_NAVIGATION: readonly AdminNavGroup[] = [
         icon: 'pi-ticket',
         permissions: ['coupons.manage'],
       },
-      { path: 'reviews', label: 'admin.reviews', icon: 'pi-star', permissions: ['reviews.manage'] },
+      {
+        path: 'reviews',
+        label: 'admin.reviews',
+        icon: 'pi-star',
+        permissions: ['reviews.manage'],
+        queue: 'reviews',
+      },
     ],
   },
   {

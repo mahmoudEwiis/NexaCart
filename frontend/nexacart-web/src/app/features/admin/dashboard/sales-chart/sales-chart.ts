@@ -10,7 +10,7 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { DailySales } from '../../../../core/insights/dashboard.models';
 import { scaleOf } from './scale';
 
-/** The revenue of every day as bars, and the same numbers as a table. */
+/** The revenue of every day as a line, and the same numbers as a table. */
 @Component({
   selector: 'app-sales-chart',
   templateUrl: './sales-chart.html',
@@ -28,13 +28,26 @@ export class SalesChart {
   protected readonly ticks = computed(() =>
     this.scale().ticks.map((value) => ({ value, position: this.positionOf(value) })),
   );
-  protected readonly bars = computed(() =>
-    this.days().map((day) => ({
+  protected readonly points = computed(() =>
+    this.days().map((day, index, days) => ({
       day,
-      start: this.positionOf(Math.min(0, day.revenue)),
-      size: Math.abs(this.positionOf(day.revenue) - this.positionOf(0)),
+      // In the middle of its part of the width.
+      x: ((index + 0.5) / days.length) * 100,
+      y: this.positionOf(day.revenue),
     })),
   );
+  /** In the box of 100 by 100 that the picture is stretched from. It counts from above. */
+  protected readonly line = computed(() =>
+    this.points()
+      .map(({ x, y }) => `${x},${100 - y}`)
+      .join(' '),
+  );
+  /** Between the line and zero. */
+  protected readonly area = computed(() => {
+    const points = this.points();
+    const zero = 100 - this.positionOf(0);
+    return `${points[0].x},${zero} ${this.line()} ${points[points.length - 1].x},${zero}`;
+  });
   /** The day that is pointed at. */
   protected readonly shown = linkedSignal<readonly DailySales[], DailySales | null>({
     source: this.days,

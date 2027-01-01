@@ -1,0 +1,40 @@
+<!-- The roles are written out, because browsers forget them when the rows become cards. -->
+<p-table
+  dataKey="id"
+  [value]="rowsOf(orders())"
+  [pt]="{ table: { 'aria-labelledby': labelledBy() } }"
+>
+  <ng-template #header>
+    <tr role="row" class="titles">
+      <th role="columnheader" scope="col">{{ t('order.number') }}</th>
+      <th role="columnheader" scope="col">{{ t('orders.customer') }}</th>
+      <th role="columnheader" scope="col">{{ t('order.payment') }}</th>
+      <th role="columnheader" scope="col">{{ t('order.status') }}</th>
+      <th role="columnheader" scope="col" class="total">{{ t('order.total') }}</th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-order>
+    <tr role="row" class="order">
+      <th role="rowheader" scope="row" class="number">
+        <a [routerLink]="['/admin/orders', order.id]">
+          <bdi>{{ order.number }}</bdi>
+        </a>
+        <time class="soft" [attr.datetime]="order.createdAt">{{
+          i18n.formatDateTime(order.createdAt)
+        }}</time>
+      </th>
+      <td role="cell" class="customer">
+        <bdi>{{ order.customerName }}</bdi>
+        <bdi class="soft">{{ i18n.textOf(order.governorateName, order.governorateNameAr) }}</bdi>
+      </td>
+      <td role="cell" class="payment">
+        {{ t(paymentKey(order)) }}
+        <span class="soft">{{ t(order.isPaid ? 'orders.paid' : 'orders.notPaid') }}</span>
+      </td>
+      <td role="cell" class="status"><app-order-status [status]="order.status" /></td>
+      <td role="cell" class="total">
+        <bdi>{{ i18n.formatPrice(order.grandTotal) }}</bdi>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

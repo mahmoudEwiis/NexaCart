@@ -6,13 +6,11 @@
 }
 
 figure {
+  /* Keeps the hidden title inside. */
+  position: relative;
   display: grid;
   gap: 0.75rem;
   margin: 0;
-}
-
-figcaption {
-  font-weight: 500;
 }
 
 .readout {
@@ -53,7 +51,8 @@ figcaption {
   min-inline-size: 4rem;
   font-variant-numeric: tabular-nums;
 
-  bdi {
+  /* Not the number itself, which has its own direction. */
+  span {
     position: absolute;
     inset-inline-end: 0;
     line-height: 1;
@@ -79,31 +78,59 @@ figcaption {
   }
 }
 
-/* The whole height can be pointed at, also where the bar is short. */
+svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  /* Time runs in the reading direction. */
+  transform: scaleX(var(--inline-direction));
+}
+
+polygon {
+  fill: var(--brand);
+  fill-opacity: 0.09;
+}
+
+polyline {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The whole height can be pointed at, also where the line is low. */
 .day {
   position: relative;
   flex: 1;
   min-inline-size: 0;
 
-  &.shown {
-    background: var(--brand-soft);
+  &.shown::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    border-inline-start: 1px solid var(--line-strong);
+  }
+
+  &:not(.shown) .dot {
+    display: none;
   }
 }
 
-.bar {
+.dot {
   position: absolute;
-  inset-inline: 0;
-  inline-size: min(1.5rem, max(70%, 100% - 2px));
-  margin-inline: auto;
-  border-start-start-radius: 0.25rem;
-  border-start-end-radius: 0.25rem;
-  background: var(--brand);
-
-  &.below {
-    border-radius: 0;
-    border-end-start-radius: 0.25rem;
-    border-end-end-radius: 0.25rem;
-  }
+  inset-inline-start: 50%;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  margin-inline-start: -0.4375rem;
+  border: 3px solid var(--brand);
+  border-radius: 50%;
+  background: var(--surface);
+  transform: translateY(50%);
 }
 
 .ends {
@@ -123,12 +150,4 @@ summary {
 
 .table {
   max-block-size: 22rem;
-}
-
-/* Browsers drop backgrounds here, which would leave no bars. */
-@media (forced-colors: active) {
-  .bar {
-    forced-color-adjust: none;
-    background: CanvasText;
-  }
 }

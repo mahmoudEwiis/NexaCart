@@ -14,7 +14,11 @@
             ariaCurrentWhenActive="page"
           >
             <i class="pi {{ item.icon }}" aria-hidden="true"></i>
-            {{ t(item.label) }}
+            <span class="label">{{ t(item.label) }}</span>
+            @if (item.queue && waiting()[item.queue]; as count) {
+              <p-badge aria-hidden="true" [value]="count | count" />
+              <span class="cdk-visually-hidden">{{ t('admin.waiting', { count }) }}</span>
+            }
           </a>
         </li>
       }
@@ -48,7 +52,10 @@
   </button>
   <p>{{ t('admin.title') }}</p>
   <app-language-switch />
-  <a class="store-link" routerLink="/">{{ t('admin.viewStore') }}</a>
+  <a class="store-link" routerLink="/">
+    <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+    {{ t('admin.viewStore') }}
+  </a>
   <app-account-menu />
 </header>
 

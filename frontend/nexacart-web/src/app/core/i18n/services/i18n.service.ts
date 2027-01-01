@@ -75,6 +75,15 @@ export class I18nService {
     return new Intl.NumberFormat(LOCALES[this.language()]).format(value);
   }
 
+  /** A share such as 0.124 as +12.4%. */
+  formatChange(value: number): string {
+    return new Intl.NumberFormat(LOCALES[this.language()], {
+      style: 'percent',
+      signDisplay: 'exceptZero',
+      maximumFractionDigits: 1,
+    }).format(value);
+  }
+
   /** Long numbers are shortened, such as 12.5K. */
   formatAmount(value: number): string {
     return new Intl.NumberFormat(LOCALES[this.language()], {

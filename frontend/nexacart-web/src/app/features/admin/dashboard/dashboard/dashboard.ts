@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,18 +9,20 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Params, RouterLink } from '@angular/router';
-import { ButtonDirective } from 'primeng/button';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { DashboardFigures, PERIODS } from '../../../../core/insights/dashboard.models';
 import { DashboardService } from '../../../../core/insights/dashboard.service';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { OrderRows } from '../../orders/order-rows/order-rows';
+import { OrderTable } from '../../orders/order-table/order-table';
 import { SalesChart } from '../sales-chart/sales-chart';
 
 interface Tile {
   readonly label: TranslationKey;
   readonly value: number;
+  readonly icon: string;
+  readonly tone: 'brand' | 'accent' | 'success' | 'warning';
   /** The page with what was counted. */
   readonly link: string;
   readonly query?: Params;
@@ -28,13 +31,9 @@ interface Tile {
 /** How the store is doing. Employees only see what belongs to their work. The period is in the address. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, ButtonDirective, LoadError, OrderRows, SalesChart],
+  imports: [NgTemplateOutlet, RouterLink, ListSkeleton, LoadError, OrderTable, SalesChart],
   templateUrl: './dashboard.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../inventory/inventory.scss',
-    './dashboard.scss',
-  ],
+  styleUrls: ['../../../../shared/styles/page.scss', './dashboard.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dashboard {
@@ -59,25 +58,23 @@ export class Dashboard {
     computation: (figures, previous) => figures ?? previous?.value ?? null,
   });
 
-  private readonly tilesOfPeriod = computed<readonly Tile[]>(() => {
+  protected readonly tilesOfPeriod = computed<readonly Tile[]>(() => {
     const figures = this.shown();
     if (!figures) {
       return [];
     }
     const { orders, customers, from, to } = figures;
-    const ordersWith = (label: TranslationKey, value: number, status?: string): Tile => ({
-      label,
-      value,
-      link: '/admin/orders',
-      query: { ...(status && { status }), from, to },
-    });
     return [
       ...(orders
         ? [
-            ordersWith('dashboard.placed', orders.placed),
-            ordersWith('order.status.Delivered', orders.completed, 'Delivered'),
-            ordersWith('order.status.Cancelled', orders.cancelled, 'Cancelled'),
-            ordersWith('order.status.Returned', orders.returned, 'Returned'),
+            {
+              label: 'dashboard.placed',
+              value: orders.placed,
+              icon: 'pi-receipt',
+              tone: 'accent',
+              link: '/admin/orders',
+              query: { from, to },
+            } as const,
           ]
         : []),
       ...(customers
@@ -85,6 +82,8 @@ export class Dashboard {
             {
               label: 'dashboard.newCustomers',
               value: customers.new,
+              icon: 'pi-users',
+              tone: 'success',
               link: '/admin/customers',
             } as const,
           ]
@@ -92,15 +91,17 @@ export class Dashboard {
     ];
   });
 
-  private readonly tilesOfNow = computed<readonly Tile[]>(() => {
+  protected readonly tilesOfNow = computed<readonly Tile[]>(() => {
     const { orders, stock, activeProducts, customers } = this.shown() ?? {};
-    const lowStock = { link: '/admin/inventory', query: { view: 'low' } };
+    const lowStock = { tone: 'accent', link: '/admin/inventory', query: { view: 'low' } } as const;
     return [
       ...(orders
         ? [
             {
               label: 'dashboard.pending',
               value: orders.pending,
+              icon: 'pi-clock',
+              tone: 'warning',
               link: '/admin/orders',
               query: { status: 'Pending' },
             } as const,
@@ -108,8 +109,18 @@ export class Dashboard {
         : []),
       ...(stock
         ? [
-            { label: 'inventory.status.LowStock', value: stock.low, ...lowStock } as const,
-            { label: 'inventory.status.OutOfStock', value: stock.out, ...lowStock } as const,
+            {
+              label: 'inventory.status.LowStock',
+              value: stock.low,
+              icon: 'pi-exclamation-triangle',
+              ...lowStock,
+            } as const,
+            {
+              label: 'inventory.status.OutOfStock',
+              value: stock.out,
+              icon: 'pi-ban',
+              ...lowStock,
+            } as const,
           ]
         : []),
       ...(typeof activeProducts === 'number'
@@ -117,6 +128,8 @@ export class Dashboard {
             {
               label: 'dashboard.products',
               value: activeProducts,
+              icon: 'pi-box',
+              tone: 'brand',
               link: '/admin/products',
             } as const,
           ]
@@ -126,6 +139,8 @@ export class Dashboard {
             {
               label: 'dashboard.customers',
               value: customers.total,
+              icon: 'pi-users',
+              tone: 'success',
               link: '/admin/customers',
             } as const,
           ]
@@ -133,14 +148,35 @@ export class Dashboard {
     ];
   });
 
-  protected readonly groups = computed(() =>
-    (
-      [
-        { id: 'period', heading: 'dashboard.inPeriod', tiles: this.tilesOfPeriod() },
-        { id: 'now', heading: 'dashboard.now', tiles: this.tilesOfNow() },
-      ] as const
-    ).filter(({ tiles }) => tiles.length > 0),
-  );
+  /** How much more the store earned than in the days before, or less. Unknown when that was nothing. */
+  protected readonly change = computed(() => {
+    const sales = this.shown()?.sales;
+    return sales && sales.previousRevenue > 0
+      ? (sales.revenue - sales.previousRevenue) / sales.previousRevenue
+      : null;
+  });
+
+  /** What became of the orders of the period. Each bar is their share of all orders. */
+  protected readonly outcomes = computed(() => {
+    const { orders, from, to } = this.shown() ?? {};
+    if (!orders) {
+      return null;
+    }
+    const { placed, completed, cancelled, returned } = orders;
+    const outcome = (label: TranslationKey, value: number, tone: string, status?: string) => ({
+      label,
+      value,
+      tone,
+      share: placed > 0 ? (value / placed) * 100 : 0,
+      query: status ? { status, from, to } : null,
+    });
+    return [
+      outcome('order.status.Delivered', completed, 'delivered', 'Delivered'),
+      outcome('dashboard.open', placed - completed - cancelled - returned, 'open'),
+      outcome('order.status.Cancelled', cancelled, 'cancelled', 'Cancelled'),
+      outcome('order.status.Returned', returned, 'returned', 'Returned'),
+    ];
+  });
 
   /** The longest bar belongs to the best product. */
   protected readonly topProducts = computed(() => {
@@ -150,6 +186,11 @@ export class Dashboard {
       share: (sold.quantity / products[0].quantity) * 100,
     }));
   });
+  /** Templates don't know the type of what they are given. */
+  protected asTiles(tiles: unknown): readonly Tile[] {
+    return tiles as readonly Tile[];
+  }
+
   /** Whether anything on the page depends on the period. */
   protected readonly hasPeriod = computed(() => {
     const figures = this.shown();

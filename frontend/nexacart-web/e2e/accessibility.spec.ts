@@ -249,6 +249,11 @@ for (const look of LOOKS) {
       '/admin/settings',
       '/admin/settings/shipping',
     ]);
+    // The page stands beside the menu, not below it.
+    await page.goto('/admin/brands');
+    const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(heading!.y).toBeLessThan(200);
+
     await inspector.open('/admin/brands', look.delete, 'alertdialog');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);

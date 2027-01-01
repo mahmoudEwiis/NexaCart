@@ -1,5 +1,5 @@
 <figure>
-  <figcaption>{{ t('dashboard.chart') }}</figcaption>
+  <figcaption class="cdk-visually-hidden">{{ t('dashboard.chart') }}</figcaption>
   <p class="readout" aria-hidden="true">
     @if (shown(); as day) {
       <strong
@@ -14,7 +14,9 @@
   <div class="chart" role="img" [attr.aria-label]="t('dashboard.chart.label')">
     <div class="axis">
       @for (tick of ticks(); track tick.value) {
-        <bdi [style.inset-block-end.%]="tick.position">{{ i18n.formatAmount(tick.value) }}</bdi>
+        <span [style.inset-block-end.%]="tick.position"
+          ><bdi>{{ i18n.formatAmount(tick.value) }}</bdi></span
+        >
       }
     </div>
     <div class="plot" (pointerleave)="shown.set(null)">
@@ -25,19 +27,18 @@
           [style.inset-block-end.%]="tick.position"
         ></div>
       }
-      @for (bar of bars(); track bar.day.day) {
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon [attr.points]="area()" />
+        <polyline [attr.points]="line()" vector-effect="non-scaling-stroke" />
+      </svg>
+      @for (point of points(); track point.day.day) {
         <div
           class="day"
-          [class.shown]="shown() === bar.day"
-          (pointerenter)="shown.set(bar.day)"
-          (pointerdown)="shown.set(bar.day)"
+          [class.shown]="shown() === point.day"
+          (pointerenter)="shown.set(point.day)"
+          (pointerdown)="shown.set(point.day)"
         >
-          <div
-            class="bar"
-            [class.below]="bar.day.revenue < 0"
-            [style.inset-block-end.%]="bar.start"
-            [style.block-size.%]="bar.size"
-          ></div>
+          <div class="dot" [style.inset-block-end.%]="point.y"></div>
         </div>
       }
     </div>

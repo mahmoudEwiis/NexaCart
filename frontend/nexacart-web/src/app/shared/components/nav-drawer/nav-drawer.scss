@@ -1,4 +1,4 @@
-/* Keeps the closed drawer from taking a row in the grid of the layout. */
+/* Takes no place in the layout. What PrimeNG leaves here would otherwise push the page aside. */
 :host {
-  display: contents;
+  position: absolute;
 }

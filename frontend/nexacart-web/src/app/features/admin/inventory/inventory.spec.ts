@@ -144,7 +144,11 @@ describe('inventory', () => {
   const errorOf = (name: string) => textOf(page.querySelector(`#${name}-error`));
   const adjustments = () => post.mock.calls.filter(([path]) => path[0] === 'admin');
   const isOpen = () => page.querySelector('dialog[open]') !== null;
-  const loads = (path: string) => get.mock.calls.filter(([p]) => p.join('/') === path).length;
+  /** Without the count in the menu, which asks for a single item. */
+  const loads = (path: string) =>
+    get.mock.calls.filter(
+      ([p, query]) => p.join('/') === path && !(query as { pageSize?: number })?.pageSize,
+    ).length;
 
   function fill(name: string, value: string): void {
     field(name).value = value;

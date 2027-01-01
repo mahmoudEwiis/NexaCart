@@ -1,119 +1,202 @@
-<h1>{{ t('admin.dashboard') }}</h1>
+<div class="head">
+  <div>
+    <h1>{{ t('admin.dashboard') }}</h1>
+    @if (shown(); as shown) {
+      @if (hasPeriod()) {
+        <p class="soft" role="status">
+          {{
+            t('dashboard.fromTo', {
+              from: i18n.formatDate(shown.from),
+              to: i18n.formatDate(shown.to),
+            })
+          }}
+        </p>
+      }
+    }
+  </div>
+  @if (hasPeriod() && !figures.error()) {
+    <nav class="periods" [attr.aria-label]="t('dashboard.period')">
+      @for (period of periods; track period) {
+        <a
+          routerLink="."
+          [queryParams]="{ days: period }"
+          [attr.aria-current]="period === this.period() ? 'page' : null"
+          >{{ t(`dashboard.period.${period}`) }}</a
+        >
+      }
+    </nav>
+  }
+</div>
+
+<ng-template #tileList let-tiles>
+  @for (tile of asTiles(tiles); track tile.label) {
+    <li>
+      <a class="box" [routerLink]="tile.link" [queryParams]="tile.query">
+        <span class="label">{{ t(tile.label) }}</span>
+        <strong>{{ i18n.formatAmount(tile.value) }}</strong>
+        <i class="mark pi {{ tile.icon }} {{ tile.tone }}" aria-hidden="true"></i>
+      </a>
+    </li>
+  }
+</ng-template>
 
 @if (figures.error(); as error) {
   <app-load-error [error]="error" (retry)="figures.reload()" />
 } @else if (shown(); as shown) {
-  @if (hasPeriod()) {
-    <div class="period">
-      <nav class="views" [attr.aria-label]="t('dashboard.period')">
-        @for (period of periods; track period) {
-          <a
-            pButton
-            [text]="true"
-            routerLink="."
-            [queryParams]="{ days: period }"
-            [attr.aria-current]="period === this.period() ? 'page' : null"
-            >{{ t(`dashboard.period.${period}`) }}</a
-          >
-        }
-      </nav>
-      <p class="soft" role="status">
-        {{
-          t('dashboard.fromTo', {
-            from: i18n.formatDate(shown.from),
-            to: i18n.formatDate(shown.to),
-          })
-        }}
-      </p>
-    </div>
-  }
-
   <div class="content" [class.loading]="figures.isLoading()">
-    @if (shown.sales; as sales) {
-      <section class="box" aria-labelledby="revenue-heading">
-        <h2 id="revenue-heading">{{ t('dashboard.revenue') }}</h2>
-        <p class="hero">
-          <bdi>{{ i18n.formatPrice(sales.revenue) }}</bdi>
-        </p>
-        <dl>
-          <div>
-            <dt>{{ t('dashboard.paid') }}</dt>
-            <dd>
-              <bdi>{{ i18n.formatPrice(sales.paid) }}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ t('dashboard.refunded') }}</dt>
-            <dd>
-              <bdi>{{ i18n.formatPrice(sales.refunded) }}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ t('dashboard.previous') }}</dt>
-            <dd>
-              <bdi>{{ i18n.formatPrice(sales.previousRevenue) }}</bdi>
-            </dd>
-          </div>
-        </dl>
-        <p class="soft">{{ t('dashboard.revenue.hint') }}</p>
-        @if (sales.paid > 0 || sales.refunded > 0) {
-          <app-sales-chart [days]="sales.days" />
-        }
-      </section>
-    }
-
-    @for (group of groups(); track group.id) {
-      <section [attr.aria-labelledby]="group.id + '-heading'">
-        <h2 id="{{ group.id }}-heading">{{ t(group.heading) }}</h2>
+    @if (shown.sales || tilesOfPeriod().length > 0) {
+      <section aria-labelledby="period-heading">
+        <h2 id="period-heading" class="cdk-visually-hidden">{{ t('dashboard.inPeriod') }}</h2>
         <ul class="tiles">
-          @for (tile of group.tiles; track tile.label) {
-            <li>
-              <a class="box" [routerLink]="tile.link" [queryParams]="tile.query">
-                <span>{{ t(tile.label) }}</span>
-                <strong>{{ i18n.formatAmount(tile.value) }}</strong>
-              </a>
+          @if (shown.sales; as sales) {
+            <li class="revenue">
+              <div class="box">
+                <span class="label">{{ t('dashboard.revenue') }}</span>
+                <strong
+                  ><bdi>{{ i18n.formatPrice(sales.revenue) }}</bdi></strong
+                >
+                <i class="mark pi pi-wallet brand" aria-hidden="true"></i>
+                @if (change(); as change) {
+                  <p class="change" [class.less]="change < 0">
+                    <i
+                      class="pi {{ change < 0 ? 'pi-arrow-down-right' : 'pi-arrow-up-right' }}"
+                      aria-hidden="true"
+                    ></i>
+                    <b
+                      ><bdi>{{ i18n.formatChange(change) }}</bdi></b
+                    >
+                    {{ t('dashboard.change') }}
+                  </p>
+                }
+              </div>
             </li>
           }
+          <ng-container
+            [ngTemplateOutlet]="tileList"
+            [ngTemplateOutletContext]="{ $implicit: tilesOfPeriod() }"
+          />
         </ul>
-        @if (group.id === 'period' && shown.orders) {
-          <p class="soft">{{ t('dashboard.orders.hint') }}</p>
-        }
       </section>
     }
 
-    @if (topProducts(); as products) {
-      <section aria-labelledby="top-heading">
-        <h2 id="top-heading">{{ t('dashboard.top') }}</h2>
-        @if (products.length > 0) {
-          <ol class="box">
-            @for (sold of products; track sold.product.id) {
-              <li>
-                <bdi>{{ i18n.nameOf(sold.product) }}</bdi>
-                <span>{{ t('dashboard.sold', { count: sold.quantity }) }}</span>
-                <div class="share" [style.inline-size.%]="sold.share"></div>
-              </li>
+    @if (tilesOfNow().length > 0) {
+      <section aria-labelledby="now-heading">
+        <h2 id="now-heading">{{ t('dashboard.now') }}</h2>
+        <ul class="tiles small">
+          <ng-container
+            [ngTemplateOutlet]="tileList"
+            [ngTemplateOutletContext]="{ $implicit: tilesOfNow() }"
+          />
+        </ul>
+      </section>
+    }
+
+    @if (shown.sales || outcomes()) {
+      <div class="columns">
+        @if (shown.sales; as sales) {
+          <section class="box wide" aria-labelledby="revenue-heading">
+            <h2 id="revenue-heading">{{ t('dashboard.chart') }}</h2>
+            <dl>
+              <div>
+                <dt>{{ t('dashboard.paid') }}</dt>
+                <dd>
+                  <bdi>{{ i18n.formatPrice(sales.paid) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('dashboard.refunded') }}</dt>
+                <dd>
+                  <bdi>{{ i18n.formatPrice(sales.refunded) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('dashboard.previous') }}</dt>
+                <dd>
+                  <bdi>{{ i18n.formatPrice(sales.previousRevenue) }}</bdi>
+                </dd>
+              </div>
+            </dl>
+            @if (sales.paid > 0 || sales.refunded > 0) {
+              <app-sales-chart [days]="sales.days" />
+            } @else {
+              <p>{{ t('dashboard.chart.none') }}</p>
             }
-          </ol>
-          <p class="soft">{{ t('dashboard.top.hint') }}</p>
-        } @else {
-          <p>{{ t('dashboard.top.none') }}</p>
+            <p class="soft">{{ t('dashboard.revenue.hint') }}</p>
+          </section>
         }
-      </section>
+        @if (outcomes(); as outcomes) {
+          <section class="box" aria-labelledby="outcomes-heading">
+            <h2 id="outcomes-heading">{{ t('dashboard.outcomes') }}</h2>
+            <ul class="bars">
+              @for (outcome of outcomes; track outcome.label) {
+                <li>
+                  @if (outcome.query; as query) {
+                    <a routerLink="/admin/orders" [queryParams]="query">{{ t(outcome.label) }}</a>
+                  } @else {
+                    <span>{{ t(outcome.label) }}</span>
+                  }
+                  <strong>{{ i18n.formatAmount(outcome.value) }}</strong>
+                  <div class="track">
+                    <div
+                      class="share {{ outcome.tone }}"
+                      [style.inline-size.%]="outcome.share"
+                    ></div>
+                  </div>
+                </li>
+              }
+            </ul>
+            <p class="soft">{{ t('dashboard.orders.hint') }}</p>
+          </section>
+        }
+      </div>
     }
 
-    @if (shown.recentOrders; as orders) {
-      <section aria-labelledby="recent-heading">
-        <h2 id="recent-heading">{{ t('dashboard.recent') }}</h2>
-        @if (orders.length > 0) {
-          <app-order-rows [orders]="orders" />
-        } @else {
-          <p>{{ t('orders.none') }}</p>
+    @if (shown.recentOrders || topProducts()) {
+      <div class="columns">
+        @if (shown.recentOrders; as orders) {
+          <section class="box wide" aria-labelledby="recent-heading">
+            <div class="head">
+              <h2 id="recent-heading">{{ t('dashboard.recent') }}</h2>
+              <a class="all" routerLink="/admin/orders">
+                {{ t('orders.all') }}
+                <i class="pi pi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+            @if (orders.length > 0) {
+              <app-order-table labelledBy="recent-heading" [orders]="orders" />
+            } @else {
+              <p>{{ t('orders.none') }}</p>
+            }
+          </section>
         }
-      </section>
+        @if (topProducts(); as products) {
+          <section class="box" aria-labelledby="top-heading">
+            <h2 id="top-heading">{{ t('dashboard.top') }}</h2>
+            @if (products.length > 0) {
+              <ol class="bars">
+                @for (sold of products; track sold.product.id) {
+                  <li>
+                    <bdi>{{ i18n.nameOf(sold.product) }}</bdi>
+                    <span>{{ t('dashboard.sold', { count: sold.quantity }) }}</span>
+                    <div class="track">
+                      <div class="share" [style.inline-size.%]="sold.share"></div>
+                    </div>
+                  </li>
+                }
+              </ol>
+              <p class="soft">{{ t('dashboard.top.hint') }}</p>
+            } @else {
+              <p>{{ t('dashboard.top.none') }}</p>
+            }
+          </section>
+        }
+      </div>
     }
 
-    @if (!hasPeriod() && groups().length === 0) {
+    @if (!hasPeriod() && tilesOfNow().length === 0) {
       <p>{{ t('dashboard.nothing') }}</p>
     }
   </div>
+} @else {
+  <app-list-skeleton />
 }

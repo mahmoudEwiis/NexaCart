@@ -243,6 +243,17 @@ export const NexaCartPreset = definePreset(Aura, {
         light: { primary: { background: '#ff6b42', color: '#10131a' } },
       },
     },
+    datatable: {
+      headerCell: {
+        background: 'transparent',
+        color: '{text.muted.color}',
+        borderColor: '#e4e6ed',
+        padding: '0.75rem 0.875rem',
+      },
+      columnTitle: { fontWeight: '600' },
+      row: { background: 'transparent', color: '{text.color}' },
+      bodyCell: { borderColor: '#e4e6ed', padding: '0.875rem' },
+    },
     drawer: {
       root: { borderColor: 'transparent' },
       header: { padding: '1rem 1.25rem' },
