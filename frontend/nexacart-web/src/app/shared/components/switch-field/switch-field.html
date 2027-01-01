@@ -5,7 +5,7 @@
     [formControl]="control()"
     [pt]="attributes()"
   />
-  <label [attr.for]="name()">{{ t(label()) }}</label>
+  <label [attr.for]="name()">{{ caption() }}</label>
 </div>
 @if (hint(); as text) {
   <p id="{{ name() }}-hint">{{ t(text) }}</p>

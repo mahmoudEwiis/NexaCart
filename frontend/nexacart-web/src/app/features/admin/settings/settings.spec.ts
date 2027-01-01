@@ -21,7 +21,7 @@ const rate = (id: number, nameEn: string, price: number | null): ShippingRate =>
   governorate: { id, nameEn, nameAr: nameEn },
   price,
 });
-const rates = [rate(1, 'Cairo', 50), rate(2, 'Giza', null), rate(3, 'Alexandria', null)];
+const rates = [rate(1, 'Cairo', 50), rate(2, 'Giza', null), rate(4, 'Qalyubia', 55)];
 
 type Call = (path: readonly (string | number)[], body?: unknown) => Observable<unknown>;
 
@@ -72,7 +72,19 @@ describe('settings', () => {
 
   const field = (name: string) => page.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
   const errorOf = (name: string) => page.querySelector(`[id="${name}-error"]`)?.textContent ?? null;
-  const priceValues = () => [0, 1, 2].map((index) => field(`rates.${index}.price`).value);
+  const priceValues = () =>
+    [0, 1, 2].map(
+      (index) =>
+        page.querySelector(`input[name="rates.${index}.price"]`) &&
+        field(`rates.${index}.price`).value,
+    );
+  const bar = () => page.querySelector('.bar');
+  const buttonOf = (text: string) =>
+    [...page.querySelectorAll('button')].find((button) => button.textContent.includes(text))!;
+  async function press(element: HTMLElement): Promise<void> {
+    element.click();
+    await settle();
+  }
 
   function fill(name: string, value: string): void {
     field(name).value = value;
@@ -136,42 +148,89 @@ describe('settings', () => {
     expect(url()).toBe('/admin/settings/shipping');
   });
 
-  it('fills the empty prices, and saves all of them together', async () => {
-    put.mockReturnValue(of([rates[0], rate(2, 'Giza', 0), rate(3, 'Alexandria', 75.5)]));
+  it('opens a governorate with the price of its zone, and saves only what changed', async () => {
+    put.mockReturnValue(of([rates[0], rate(2, 'Giza', 50), rates[2]]));
     await open('/admin/settings/shipping');
-    expect(page.querySelector('main')?.textContent).toContain('You deliver to 1 of 3');
-    expect(page.querySelector('label[for="rates.0.price"]')?.textContent).toBe('Cairo');
-    expect(priceValues()).toEqual(['50', '', '']);
+    expect(page.querySelector('main')?.textContent).toContain('You deliver to 2 of 3');
+    expect(page.querySelector('.zone h3')?.textContent).toBe('Greater Cairo');
+    expect(priceValues()).toEqual(['50', null, '55']);
+    expect(page.querySelectorAll('.rate')[1].textContent).toContain('No delivery');
+    expect(bar()).toBeNull();
 
-    fill('rates.1.price', '0');
-    fill('fillPrice', '75.5');
-    await submit('fillPrice');
-    expect(priceValues()).toEqual(['50', '0', '75.5']);
-    expect(put).not.toHaveBeenCalled();
+    await press(field('rates.1.delivered'));
+    expect(priceValues()).toEqual(['50', '50', '55']);
+    expect(page.querySelector('form [role="status"]')?.textContent).toContain('Unsaved changes: 1');
+    await submit('rates.1.price');
 
-    await submit('rates.0.price');
-    expect(put).toHaveBeenCalledWith(['admin', 'shipping-rates'], {
-      rates: [
-        { governorateId: 1, price: 50 },
-        { governorateId: 2, price: 0 },
-        { governorateId: 3, price: 75.5 },
-      ],
+    expect(put).toHaveBeenCalledExactlyOnceWith(['admin', 'shipping-rates'], {
+      rates: [{ governorateId: 2, price: 50 }],
     });
     expect(page.querySelector('main')?.textContent).toContain('You deliver to 3 of 3');
-    expect(field('fillPrice')).toBeNull();
+    expect(bar()).toBeNull();
+    expect(document.activeElement?.id).toBe('shipping-heading');
     expect(shownToasts()).toEqual(['Saved.']);
   });
 
-  it('stops the delivery where the price is removed', async () => {
+  it('gives a zone one price, but leaves closed governorates closed', async () => {
+    await open('/admin/settings/shipping');
+    fill('rates.0.price', '65.5');
+    await settle();
+    await press(buttonOf('One price for the zone'));
+
+    expect(priceValues()).toEqual(['65.5', null, '65.5']);
+    expect(bar()?.textContent).toContain('Unsaved changes: 2');
+  });
+
+  it('forgets changes', async () => {
+    await open('/admin/settings/shipping');
+    fill('rates.0.price', '0');
+    await press(field('rates.2.delivered'));
+    expect(priceValues()).toEqual(['0', null, null]);
+
+    await press(buttonOf('Discard'));
+    expect(priceValues()).toEqual(['50', null, '55']);
+    expect(bar()).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect(await TestBed.inject(Router).navigateByUrl('/admin/settings')).toBe(true);
+  });
+
+  it('counts only what differs from what is saved', async () => {
+    await open('/admin/settings/shipping');
+    fill('rates.0.price', '50.00');
+    await settle();
+    expect(bar()).toBeNull();
+
+    // Closed and opened again, it still has its price.
+    await press(field('rates.0.delivered'));
+    expect(bar()).not.toBeNull();
+    await press(field('rates.0.delivered'));
+    expect(bar()).toBeNull();
+  });
+
+  it('stops the delivery to a governorate', async () => {
     put.mockReturnValue(of(rates.map((item) => ({ ...item, price: null }))));
     await open('/admin/settings/shipping');
-    fill('rates.0.price', '');
-    await submit('rates.0.price');
+    await press(field('rates.0.delivered'));
+    await press(field('rates.2.delivered'));
+    await press(buttonOf('Save the prices'));
 
-    expect(put.mock.calls[0][1]).toMatchObject({
-      rates: [{ governorateId: 1, price: null }, {}, {}],
+    expect(put.mock.calls[0][1]).toEqual({
+      rates: [
+        { governorateId: 1, price: null },
+        { governorateId: 4, price: null },
+      ],
     });
     expect(page.querySelector('main p-message')?.textContent).toContain("don't deliver anywhere");
+  });
+
+  it('needs a price where the store delivers', async () => {
+    await open('/admin/settings/shipping');
+    fill('rates.2.price', '');
+    await submit('rates.2.price');
+
+    expect(put).not.toHaveBeenCalled();
+    expect(errorOf('rates.2.price')).toContain('Fill in');
+    expect(document.activeElement).toBe(field('rates.2.price'));
   });
 
   it('shows on the field which price the server refused', async () => {
@@ -179,14 +238,16 @@ describe('settings', () => {
       throwError(
         () =>
           new ApiError(400, 'validation_failed', [
-            { field: 'rates[1].price', code: 'shipping_price', message: '' },
+            // The first one that was sent, which is the last one on the page.
+            { field: 'rates[0].price', code: 'shipping_price', message: '' },
           ]),
       ),
     );
     await open('/admin/settings/shipping');
-    await submit('rates.0.price');
+    fill('rates.2.price', '70');
+    await submit('rates.2.price');
 
-    expect(errorOf('rates.1.price')).toContain('from 0 to 10000');
-    expect(document.activeElement).toBe(field('rates.1.price'));
+    expect(errorOf('rates.2.price')).toContain('from 0 to 10000');
+    expect(document.activeElement).toBe(field('rates.2.price'));
   });
 });

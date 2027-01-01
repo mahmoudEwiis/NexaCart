@@ -17,6 +17,9 @@ export class TextField extends FormField {
   /** In front of the text. Only for fields without a visible label. */
   readonly icon = input<string>();
 
+  /** In place of the label in a field without a visible one, where the label would be too long. */
+  readonly placeholder = input<string>();
+
   /** Which keyboard phones show. */
   protected readonly inputMode = computed(
     () => ({ digits: 'numeric', decimal: 'decimal' })[this.type() as string] ?? null,

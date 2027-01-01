@@ -9,7 +9,7 @@
   [attr.name]="name()"
   [type]="inputType()"
   [class.with-icon]="icon()"
-  [attr.placeholder]="labelHidden() ? caption() : null"
+  [attr.placeholder]="placeholder() ?? (labelHidden() ? caption() : null)"
   [formControl]="control()"
   [attr.autocomplete]="autocomplete()"
   [attr.required]="required() ? '' : null"

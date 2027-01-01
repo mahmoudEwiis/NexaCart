@@ -127,6 +127,18 @@ class Inspector {
     await expect(this.page.getByRole('dialog')).toBeHidden();
   }
 
+  /** Checks the page after something was switched, with the bar that offers to save it. */
+  async switch(path: string): Promise<void> {
+    this.path = `${path} (changed)`;
+    await this.page.goto(path);
+    await this.page.getByRole('switch').first().click();
+    await expect(this.page.locator('.bar')).toBeVisible();
+    await this.settle();
+    await this.check();
+    await this.page.locator('.bar button').first().click();
+    await expect(this.page.locator('.bar')).toBeHidden();
+  }
+
   /** Checks the list of choices of a field. */
   async openChoices(path: string, label: string): Promise<void> {
     this.path = `${path} (${label})`;
@@ -311,6 +323,7 @@ for (const look of LOOKS) {
     await inspector.open('/admin/users', look.more, 'menu');
     await inspector.openFromMenu('/admin/users?status=invited', look.more, look.changeRoles);
     await inspector.open('/admin/roles', look.more, 'menu');
+    await inspector.switch('/admin/settings/shipping');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {

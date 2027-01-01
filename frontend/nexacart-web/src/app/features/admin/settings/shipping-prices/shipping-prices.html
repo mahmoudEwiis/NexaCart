@@ -3,69 +3,121 @@
 } @else if (!data.hasValue()) {
   <app-page-skeleton shape="form" />
 } @else {
-  <section class="box" aria-labelledby="shipping-heading">
-    <div>
-      <h2 id="shipping-heading">{{ t('settings.shipping') }}</h2>
-      <p class="soft">{{ t('settings.shipping.hint') }}</p>
-    </div>
-    @if (delivered() === 0) {
-      <p-message severity="warn" icon="pi pi-exclamation-triangle" role="note">{{
-        t('settings.shipping.nowhere')
-      }}</p-message>
-    } @else {
-      <p>
-        {{
-          t('settings.shipping.count', {
-            count: i18n.formatNumber(delivered()),
-            total: i18n.formatNumber(rates().length),
-          })
-        }}
-      </p>
-    }
-
-    @if (delivered() < rates().length) {
-      <form class="fill" [formGroup]="fillForm" (ngSubmit)="fillSubmission.submit()">
-        <app-text-field
-          name="fillPrice"
-          type="decimal"
-          label="field.fillPrice"
-          [control]="fillForm.controls.fillPrice"
-        />
-        <button pButton type="submit" severity="secondary">
-          <i class="pi pi-pencil" aria-hidden="true"></i>
-          {{ t('settings.shipping.fill') }}
-        </button>
-      </form>
-    }
-
-    <form class="prices" [formGroup]="form" (ngSubmit)="submission.submit()">
-      <div class="grid">
-        @for (rate of rates(); track rate.governorate.id; let index = $index) {
-          <app-text-field
-            type="decimal"
-            label="field.shippingPrice"
-            [labelText]="i18n.nameOf(rate.governorate)"
-            [name]="'rates.' + index + '.price'"
-            [required]="false"
-            [control]="form.controls.rates.at(index).controls.price"
-          />
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <section class="box" aria-labelledby="shipping-heading">
+      <div>
+        <h2 #heading id="shipping-heading" tabindex="-1">{{ t('settings.shipping') }}</h2>
+        @if (delivered() > 0) {
+          <p class="soft">
+            {{
+              t('settings.shipping.count', {
+                count: i18n.formatNumber(delivered()),
+                total: i18n.formatNumber(rates().length),
+              })
+            }}
+          </p>
         }
+        <p class="soft">{{ t('settings.shipping.hint') }}</p>
       </div>
-      @if (submission.error(); as error) {
-        <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
+      @if (delivered() === 0) {
+        <p-message severity="warn" icon="pi pi-exclamation-triangle" role="note">{{
+          t('settings.shipping.nowhere')
+        }}</p-message>
       }
-      <div class="buttons">
+
+      @for (zone of zones(); track zone.name; let zoneIndex = $index) {
+        <div class="zone" role="group" [attr.aria-labelledby]="'zone-' + zoneIndex">
+          <div class="head">
+            <h3 [id]="'zone-' + zoneIndex">{{ t(zone.name) }}</h3>
+            @if (zonePrices()[zoneIndex] !== null) {
+              @let onePrice =
+                t('settings.shipping.onePrice', {
+                  price: i18n.formatPrice(zonePrices()[zoneIndex]!),
+                });
+              <button
+                pButton
+                type="button"
+                class="level"
+                severity="secondary"
+                [attr.aria-label]="onePrice + ' – ' + t(zone.name)"
+                (click)="level(zoneIndex)"
+              >
+                <i pButtonIcon class="pi pi-clone" aria-hidden="true"></i>
+                <span pButtonLabel>{{ onePrice }}</span>
+              </button>
+            }
+          </div>
+          <ul>
+            @for (place of zone.places; track place.rate.governorate.id) {
+              @let rate = form.controls.rates.at(place.index).controls;
+              @let name = i18n.nameOf(place.rate.governorate);
+              <li
+                class="rate"
+                [class.changed]="changed().has(place.index)"
+                [class.closed]="!rate.delivered.value"
+              >
+                <app-switch-field
+                  label="field.governorate"
+                  [labelText]="name"
+                  [name]="'rates.' + place.index + '.delivered'"
+                  [control]="rate.delivered"
+                />
+                @if (rate.delivered.value) {
+                  <app-text-field
+                    type="decimal"
+                    label="settings.shipping.priceOf"
+                    placeholder=""
+                    [labelHidden]="true"
+                    [labelText]="t('settings.shipping.priceOf', { name })"
+                    [name]="'rates.' + place.index + '.price'"
+                    [control]="rate.price"
+                  />
+                  <span class="soft unit" aria-hidden="true">{{
+                    t('settings.shipping.currency')
+                  }}</span>
+                } @else {
+                  <span class="soft">{{ t('settings.shipping.closed') }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+
+    <!-- Always there, so that screen readers hear when it changes. -->
+    <p class="cdk-visually-hidden" role="status">
+      @if (changed().size > 0) {
+        {{ t('settings.unsaved', { count: changed().size }) }}
+      }
+    </p>
+    @if (changed().size > 0) {
+      <div class="bar">
+        @if (submission.error(); as error) {
+          <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
+        }
+        <p aria-hidden="true">{{ t('settings.unsaved', { count: changed().size }) }}</p>
         <button
           pButton
-          type="submit"
-          loadingIcon="pi pi-spin pi-spinner"
-          [loading]="submission.busy()"
+          type="button"
+          class="discard"
+          [text]="true"
+          [disabled]="submission.busy()"
+          (click)="discard()"
         >
-          {{ t('form.save') }}
+          <span pButtonLabel>{{ t('settings.discard') }}</span>
+        </button>
+        <button pButton type="submit" [attr.aria-busy]="submission.busy()">
+          <i
+            pButtonIcon
+            class="pi {{ submission.busy() ? 'pi-spin pi-spinner' : 'pi-check' }}"
+            aria-hidden="true"
+          ></i>
+          <span pButtonLabel>{{ t('settings.shipping.save') }}</span>
         </button>
       </div>
-    </form>
-  </section>
+    }
+  </form>
 }
 
 <app-confirm-dialog

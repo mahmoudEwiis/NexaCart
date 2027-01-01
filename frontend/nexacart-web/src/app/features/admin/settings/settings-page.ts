@@ -25,7 +25,7 @@ export abstract class SettingsPage implements CanLeave {
     this.saved = JSON.stringify(this.form.getRawValue());
   }
 
-  private hasChanges(): boolean {
+  protected hasChanges(): boolean {
     return this.saved !== null && this.saved !== JSON.stringify(this.form.getRawValue());
   }
 }

@@ -1,35 +1,145 @@
 @use '../../../../shared/styles/page';
 @use '../../admin-page';
 
-.fill {
+form {
+  /* Keeps the hidden text inside. */
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: none;
+}
+
+h2:focus {
+  outline: none;
+}
+
+.zone {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.head {
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
-  gap: 1rem;
-  max-inline-size: none;
-  padding: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-block-size: 2.75rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.level {
+  border-color: transparent;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 0.875rem;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.625rem;
+}
+
+.rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-block-size: 4rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--canvas);
+
+  app-switch-field {
+    flex: 1;
+  }
 
   app-text-field {
-    inline-size: min(100%, 16rem);
+    inline-size: 5rem;
+  }
+
+  .soft {
+    font-size: 0.875rem;
+  }
+
+  &.closed {
+    background: var(--canvas);
+  }
+
+  &.changed {
+    border-color: var(--brand);
+    background: #f4f6ff;
+  }
+
+  /* The text that explains the error needs the whole width. */
+  &:has([aria-invalid='true']) {
+    border-color: var(--danger);
+
+    app-text-field {
+      flex: 1 0 100%;
+      inline-size: auto;
+    }
+
+    .unit {
+      display: none;
+    }
   }
 }
 
-@media (min-width: 30rem) {
-  .fill button {
-    /* Beside the field, below its label. */
-    margin-block-start: 1.875rem;
+/* Keeps what gets the focus out from under the bar. */
+.rate,
+.level {
+  scroll-margin-block: 5rem 7rem;
+}
+
+/* Stays in sight, as the last governorate can be far down. */
+.bar {
+  position: sticky;
+  inset-block-end: 1rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 12px 32px rgb(16 19 26 / 0.28);
+  --focus-ring: #fff;
+
+  p-message {
+    flex: 1 0 100%;
   }
-}
 
-.prices {
-  max-inline-size: none;
-}
+  p {
+    flex: 1;
+    padding-inline-start: 0.5rem;
+    font-weight: 600;
+  }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
-  align-items: start;
-  gap: 1rem;
+  /* On phones the buttons share a line of their own. */
+  @media (width < 30rem) {
+    p {
+      flex-basis: 100%;
+    }
+
+    button {
+      flex: 1;
+    }
+  }
+
+  .discard {
+    color: #fff;
+
+    &:hover {
+      background: #232836;
+      color: #fff;
+    }
+  }
 }
