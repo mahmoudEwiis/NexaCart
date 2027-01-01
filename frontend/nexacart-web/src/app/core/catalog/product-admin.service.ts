@@ -40,6 +40,11 @@ export class ProductAdminService {
     return this.api.put(['admin', 'products', id], { ...details, version });
   }
 
+  /** Customers only see published products. Returns the product as it is now. */
+  setPublished(id: string, isPublished: boolean): Observable<Product> {
+    return this.api.patch(['admin', 'products', id, 'status'], { isPublished });
+  }
+
   delete(id: string): Observable<void> {
     return this.api.delete(['admin', 'products', id]);
   }

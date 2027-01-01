@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Users;
+using NexaCart.Domain.Catalog;
 using NexaCart.IntegrationTests.Infrastructure;
 
 namespace NexaCart.IntegrationTests;
@@ -285,6 +286,46 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         Assert.Empty(await ListAsync($"brandId={brandId}&isPublished=false"));
         Assert.Empty(await ListAsync($"brandId={brandId}&isActive=false"));
         Assert.Empty(await ListAsync($"brandId={brandId}&search=%25"));
+    }
+
+    [Fact]
+    public async Task List_says_how_much_can_be_sold()
+    {
+        var inventory = (await SignInAsAsync(Roles.InventoryManager)).AccessToken;
+        var size = await CreateIdAsync(Attributes);
+        var sku = NewName();
+        var variants = Variants(await CreateAsync(new
+        {
+            name = NewName(),
+            variants = new[] { Variant(sku, 50, (size, "S", null)), Variant($"{sku}-L", 80, (size, "L", null)) }
+        }));
+
+        await AssertStockAsync(0, "OutOfStock");
+        await ReceiveAsync(variants[0], 3);
+        await AssertStockAsync(3, "LowStock");
+        await ReceiveAsync(variants[1], 20);
+        await AssertStockAsync(23, "InStock");
+
+        // What isn't sold any more doesn't count.
+        await WithDatabaseAsync(db => db.Set<ProductVariant>()
+            .Where(variant => variant.Id == Id(variants[1]))
+            .ExecuteUpdateAsync(set => set.SetProperty(variant => variant.IsActive, false), Cancellation));
+        await AssertStockAsync(3, "LowStock");
+
+        async Task AssertStockAsync(int available, string status)
+        {
+            var found = Assert.Single(await ListAsync($"search={sku}"));
+            Assert.Equal(available, found.GetProperty("available").GetInt32());
+            Assert.Equal(status, found.GetProperty("stockStatus").GetString());
+        }
+
+        async Task ReceiveAsync(JsonElement variant, int quantity) => Assert.Equal(
+            HttpStatusCode.OK,
+            (await SendToAsync(
+                HttpMethod.Post,
+                "/api/v1/admin/inventory/adjustments",
+                inventory,
+                new { variantId = Id(variant), type = "StockReceived", quantity })).Status);
     }
 
     [Fact]

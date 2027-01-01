@@ -41,6 +41,12 @@ public static class StockLevel
         available <= 0 ? StockStatus.OutOfStock
         : available <= lowStockThreshold ? StockStatus.LowStock
         : StockStatus.InStock;
+
+    /// <summary>A product is only low when none of its variants has enough.</summary>
+    public static StockStatus OfProduct(int available, bool anyHasEnough) =>
+        available <= 0 ? StockStatus.OutOfStock
+        : anyHasEnough ? StockStatus.InStock
+        : StockStatus.LowStock;
 }
 
 public sealed record InventoryQuery : PageRequest

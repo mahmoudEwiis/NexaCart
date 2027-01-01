@@ -3,9 +3,16 @@ import { MessageService, ToastMessageOptions } from 'primeng/api';
 import { TranslationKey } from '../i18n/models/translation.models';
 import { I18nService, TranslationParams } from '../i18n/services/i18n.service';
 
+/** Opens a page. */
 export interface ToastLink {
   readonly label: TranslationKey;
   readonly url: string;
+}
+
+/** Does something, such as taking back what was done. The page needs another way to do it, as the message goes away. */
+export interface ToastAction {
+  readonly label: TranslationKey;
+  readonly run: () => void;
 }
 
 /** In milliseconds. The page itself also shows what changed, so nothing is lost with the message. */
@@ -20,12 +27,16 @@ export class ToastService {
   readonly messages = new MessageService();
   private waiting: ToastMessageOptions[] | null = [];
 
-  success(text: TranslationKey, params: TranslationParams = {}, link?: ToastLink): void {
+  success(
+    text: TranslationKey,
+    params: TranslationParams = {},
+    next?: ToastLink | ToastAction,
+  ): void {
     this.show({
       severity: 'success',
       summary: this.t(text, params),
       life: LIFE,
-      data: link && { label: this.t(link.label), url: link.url },
+      data: next && { ...next, label: this.t(next.label) },
     });
   }
 

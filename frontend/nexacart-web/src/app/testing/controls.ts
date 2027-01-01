@@ -1,7 +1,7 @@
 import { getDebugNode } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Select } from 'primeng/select';
-import { ToastService } from '../core/toast/toast.service';
+import { ToastAction, ToastService } from '../core/toast/toast.service';
 
 /**
  * The control with a name. Choices are not native ones, so a stand-in lets tests read and change them in the same way as
@@ -87,6 +87,13 @@ class SelectStandIn {
 /** What the toasts said, in a test without the component that shows them. */
 export function shownToasts(): string[] {
   return (TestBed.inject(ToastService)['waiting'] ?? []).map(({ summary }) => summary ?? '');
+}
+
+/** What the buttons in those toasts do. */
+export function shownActions(): (() => void)[] {
+  return (TestBed.inject(ToastService)['waiting'] ?? []).flatMap(
+    ({ data }) => (data as Partial<ToastAction> | undefined)?.run ?? [],
+  );
 }
 
 /** Waits for the question before something that can't be undone, and gives it back. */

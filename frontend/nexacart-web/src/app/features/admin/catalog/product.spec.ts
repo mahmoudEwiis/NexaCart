@@ -11,7 +11,13 @@ import { Product, ProductSummary } from '../../../core/catalog/product.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { brand, category } from '../../../testing/catalog';
 import { loginAs, productManager } from '../../../testing/users';
-import { answerQuestion, controlOf, question, shownToasts } from '../../../testing/controls';
+import {
+  answerQuestion,
+  controlOf,
+  question,
+  shownActions,
+  shownToasts,
+} from '../../../testing/controls';
 
 const all: readonly Permission[] = [
   'dashboard.read',
@@ -77,6 +83,8 @@ const summary: ProductSummary = {
   variantCount: 2,
   minPrice: 250,
   maxPrice: 260.5,
+  available: 3,
+  stockStatus: 'LowStock',
 };
 
 type Path = readonly (string | number)[];
@@ -90,6 +98,7 @@ describe('products', () => {
   const get = vi.fn<Call>();
   const post = vi.fn<Call>();
   const put = vi.fn<Call>();
+  const patch = vi.fn<Call>();
   const remove = vi.fn<Call>();
   const upload = vi.fn<(method: string, path: Path, file: File) => Observable<unknown>>();
 
@@ -110,13 +119,14 @@ describe('products', () => {
         of(path[0] === 'auth' ? loginAs({ ...productManager, permissions }) : shirt),
       );
     put.mockReset().mockReturnValue(of({ ...shirt, name: 'Saved shirt', version: 'v2' }));
+    patch.mockReset().mockImplementation((_, body) => of({ ...shirt, ...(body as object) }));
     remove.mockReset().mockReturnValue(of(undefined));
     upload.mockReset();
 
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
-        { provide: ApiService, useValue: { get, post, put, delete: remove, upload } },
+        { provide: ApiService, useValue: { get, post, put, patch, delete: remove, upload } },
       ],
     });
     await TestBed.inject(I18nService).select('en');
@@ -185,7 +195,8 @@ describe('products', () => {
     expect(field('brandId').value).toBe('6');
 
     const row = page.querySelector('.row')!.textContent;
-    expect(row).toContain('Draft');
+    expect(row).toContain('Hidden');
+    expect(row).toMatch(/3\s*Running out/);
     expect(row).toMatch(/EGP\s250\s–\sEGP\s260\.50/);
     expect(page.querySelector('app-pager [aria-current="page"]')?.textContent.trim()).toBe('2');
   });
@@ -217,6 +228,64 @@ describe('products', () => {
 
     await harness.navigateByUrl('/admin/products/5');
     expect(page.querySelector('app-forbidden')).not.toBeNull();
+  });
+
+  it('hides a product from the store at once, and takes it back', async () => {
+    answers['admin/products'] = {
+      items: [{ ...summary, isPublished: true }],
+      page: 1,
+      totalCount: 1,
+      totalPages: 1,
+    };
+    await open('/admin/products?status=published');
+    const button = page.querySelector<HTMLButtonElement>('[aria-label="Hide from the store"]')!;
+    button.focus();
+    await press('Hide from the store');
+
+    expect(patch).toHaveBeenLastCalledWith(['admin', 'products', '5', 'status'], {
+      isPublished: false,
+    });
+    expect(page.querySelector('.row p-tag')!.textContent).toContain('Hidden');
+    expect(shownToasts()).toEqual(['Shirt is now hidden from the store.']);
+    // The same button shows it again, so the keyboard stays where it was.
+    expect(button.getAttribute('aria-label')).toBe('Show in the store');
+    expect(document.activeElement).toBe(button);
+
+    shownActions().at(-1)!();
+    await settle();
+    expect(patch).toHaveBeenLastCalledWith(['admin', 'products', '5', 'status'], {
+      isPublished: true,
+    });
+    expect(page.querySelector('.row p-tag')!.textContent).toContain('Published');
+  });
+
+  it('keeps showing a product that could not be hidden', async () => {
+    answers['admin/products'] = {
+      items: [{ ...summary, isPublished: true }],
+      page: 1,
+      totalCount: 1,
+      totalPages: 1,
+    };
+    patch.mockReturnValue(throwError(() => new ApiError(404, 'product_not_found')));
+    await open('/admin/products');
+    await press('Hide from the store');
+
+    expect(page.querySelector('.row p-tag')!.textContent).toContain('Published');
+    expect(shownToasts()).toHaveLength(1);
+  });
+
+  it('has no quick button for an archived product', async () => {
+    answers['admin/products'] = {
+      items: [{ ...summary, isActive: false }],
+      page: 1,
+      totalCount: 1,
+      totalPages: 1,
+    };
+    await open('/admin/products');
+
+    expect(page.querySelector('.row')!.textContent).toContain('Archived');
+    expect(page.querySelector('[aria-label="Show in the store"]')).toBeNull();
+    expect(page.querySelector('.row [aria-label="Edit"]')).not.toBeNull();
   });
 
   it('adds a simple product as a draft, and continues with its images', async () => {

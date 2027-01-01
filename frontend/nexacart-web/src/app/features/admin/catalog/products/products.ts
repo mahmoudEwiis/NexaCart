@@ -160,10 +160,17 @@ export class Products {
   }
 
   protected severityOf(product: ProductSummary) {
-    return ({ draft: 'warn', published: 'success', archived: 'secondary' } as const)[
+    return ({ draft: 'secondary', published: 'success', archived: 'secondary' } as const)[
       statusOf(product)
     ];
   }
+
+  protected stockKey({ stockStatus }: ProductSummary): TranslationKey {
+    return `inventory.status.${stockStatus}`;
+  }
+
+  /** A row that changes keeps its elements, and the focus in them. */
+  protected readonly byId = (_: number, { id }: ProductSummary): string => id;
 
   /** PrimeNG wants an array that it could change. */
   protected rowsOf(products: readonly ProductSummary[]): ProductSummary[] {
@@ -173,6 +180,51 @@ export class Products {
   protected priceOf({ minPrice, maxPrice }: ProductSummary): string {
     const from = this.i18n.formatPrice(minPrice);
     return minPrice === maxPrice ? from : `${from} – ${this.i18n.formatPrice(maxPrice)}`;
+  }
+
+  /** Hides a product from the store, or shows it. Nothing is asked, because it can be taken back. */
+  protected async setPublished(
+    product: ProductSummary,
+    isPublished: boolean,
+    button: HTMLElement,
+  ): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+
+    this.busy.set(true);
+    try {
+      const { isActive, isPublished: now } = await firstValueFrom(
+        this.service.setPublished(product.id, isPublished),
+      );
+      // The row stays where it is, even when the list is only of the others, so a mistake is easy to see.
+      this.products.update(
+        (list) =>
+          list && {
+            ...list,
+            items: list.items.map((item) =>
+              item.id === product.id ? { ...item, isActive, isPublished: now } : item,
+            ),
+          },
+      );
+      this.toast.success(
+        now ? 'product.shown' : 'product.hidden',
+        { name: this.i18n.nameOf(product) },
+        {
+          label: 'form.undo',
+          run: () => {
+            // The message goes away together with its button.
+            button.focus();
+            void this.setPublished(product, !now, button);
+          },
+        },
+      );
+    } catch (error) {
+      this.toast.error(errorKey(error));
+      this.products.reload();
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async delete(product: ProductSummary): Promise<void> {

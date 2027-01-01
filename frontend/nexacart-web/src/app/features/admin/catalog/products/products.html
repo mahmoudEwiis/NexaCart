@@ -74,9 +74,10 @@
     <app-page-skeleton shape="table" />
   } @else if (products.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
-    <div class="table">
+    <div class="table" [class.many]="canEdit() && canDelete()">
       <p-table
         dataKey="id"
+        [rowTrackBy]="byId"
         [value]="rowsOf(products.value().items)"
         [pt]="{ table: { 'aria-labelledby': 'products-heading' } }"
       >
@@ -84,7 +85,7 @@
           <tr role="row" class="titles">
             <th role="columnheader" scope="col">{{ t('product.one') }}</th>
             <th role="columnheader" scope="col">{{ t('product.brand') }}</th>
-            <th role="columnheader" scope="col">{{ t('product.types') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.available') }}</th>
             <th role="columnheader" scope="col">{{ t('product.price') }}</th>
             <th role="columnheader" scope="col">{{ t('product.status') }}</th>
             @if (canEdit() || canDelete()) {
@@ -95,7 +96,7 @@
           </tr>
         </ng-template>
         <ng-template #body let-product>
-          <tr role="row" class="row">
+          <tr role="row" class="row" [class.hidden]="!product.isActive || !product.isPublished">
             <th role="rowheader" scope="row">
               <div class="item">
                 <div class="thumbnail">
@@ -111,8 +112,18 @@
             <td role="cell" [attr.data-label]="t('product.brand')">
               <bdi>{{ product.brand ? i18n.nameOf(product.brand) : t('product.noBrand') }}</bdi>
             </td>
-            <td role="cell" class="number" [attr.data-label]="t('product.types')">
-              {{ i18n.formatNumber(product.variantCount) }}
+            <td
+              role="cell"
+              class="stock"
+              [class]="product.stockStatus"
+              [attr.data-label]="t('inventory.available')"
+            >
+              @if (product.stockStatus !== 'OutOfStock') {
+                <span class="number">{{ i18n.formatNumber(product.available) }}</span>
+              }
+              @if (product.stockStatus !== 'InStock') {
+                <span>{{ t(stockKey(product)) }}</span>
+              }
             </td>
             <td role="cell" class="number" [attr.data-label]="t('product.price')">
               <bdi>{{ priceOf(product) }}</bdi>
@@ -122,6 +133,26 @@
             </td>
             @if (canEdit() || canDelete()) {
               <td role="cell" class="actions">
+                @if (canEdit() && product.isActive) {
+                  <!-- One button for both, so it keeps the focus. -->
+                  @let change = t(product.isPublished ? 'product.hide' : 'product.show');
+                  <button
+                    #quick
+                    pButton
+                    type="button"
+                    severity="secondary"
+                    [text]="true"
+                    [title]="change"
+                    [attr.aria-label]="change"
+                    [attr.aria-describedby]="'product-' + product.id"
+                    (click)="setPublished(product, !product.isPublished, quick)"
+                  >
+                    <i
+                      class="pi {{ product.isPublished ? 'pi-eye-slash' : 'pi-eye' }}"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                }
                 @if (canEdit()) {
                   <a
                     pButton

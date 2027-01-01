@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MessageService, ToastMessageOptions } from 'primeng/api';
+import { ButtonDirective } from 'primeng/button';
 import { Toast } from 'primeng/toast';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../core/toast/toast.service';
@@ -14,7 +15,7 @@ import { ToastService } from '../../../core/toast/toast.service';
 /** Shows what the ToastService is given. There is one for the whole application. */
 @Component({
   selector: 'app-toasts',
-  imports: [RouterLink, Toast],
+  imports: [ButtonDirective, RouterLink, Toast],
   templateUrl: './toasts.html',
   styleUrl: './toasts.scss',
   viewProviders: [{ provide: MessageService, useFactory: () => inject(ToastService).messages }],

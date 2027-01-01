@@ -26,25 +26,39 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
             .ThenByDescending(product => product.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(product => new AdminProductSummary(
-                product.Id,
-                product.Name,
-                product.NameAr,
-                product.Slug,
+            .Select(product => new
+            {
+                Product = product,
+                Available = product.Variants
+                    .Where(variant => variant.IsActive)
+                    .Sum(variant => variant.Stock!.OnHandQuantity - variant.Stock.ReservedQuantity),
+                AnyHasEnough = product.Variants.Any(variant => variant.IsActive
+                    && variant.Stock!.OnHandQuantity - variant.Stock.ReservedQuantity > variant.Stock.LowStockThreshold)
+            })
+            .Select(row => new AdminProductSummary(
+                row.Product.Id,
+                row.Product.Name,
+                row.Product.NameAr,
+                row.Product.Slug,
                 ImageResponse.From(
                     baseUrl,
-                    product.Images.Where(image => image.IsPrimary).Select(image => image.ImageKey).FirstOrDefault()),
+                    row.Product.Images
+                        .Where(image => image.IsPrimary)
+                        .Select(image => image.ImageKey)
+                        .FirstOrDefault()),
                 db.Brands
-                    .Where(brand => brand.Id == product.BrandId)
+                    .Where(brand => brand.Id == row.Product.BrandId)
                     .Select(brand => new CatalogReference(brand.Id, brand.Name, brand.NameAr))
                     .FirstOrDefault(),
-                product.IsActive,
-                product.IsPublished,
-                product.Variants.Count,
-                product.Variants.Min(variant => variant.Price),
-                product.Variants.Max(variant => variant.Price),
-                product.CreatedAt,
-                product.UpdatedAt))
+                row.Product.IsActive,
+                row.Product.IsPublished,
+                row.Product.Variants.Count,
+                row.Product.Variants.Min(variant => variant.Price),
+                row.Product.Variants.Max(variant => variant.Price),
+                row.Available,
+                StockLevel.OfProduct(row.Available, row.AnyHasEnough),
+                row.Product.CreatedAt,
+                row.Product.UpdatedAt))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<AdminProductSummary>(page, query.Page, query.PageSize, totalCount);

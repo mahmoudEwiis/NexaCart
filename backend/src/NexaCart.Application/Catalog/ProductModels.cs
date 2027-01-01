@@ -1,6 +1,7 @@
 using FluentValidation;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
+using NexaCart.Application.Inventory;
 
 namespace NexaCart.Application.Catalog;
 
@@ -158,6 +159,7 @@ public sealed class AdminProductQueryValidator : PageRequestValidator<AdminProdu
 /// <summary>A category or brand that a product belongs to.</summary>
 public sealed record CatalogReference(Guid Id, string Name, string? NameAr);
 
+/// <summary>Available is what can be sold of all the active variants together.</summary>
 public sealed record AdminProductSummary(
     Guid Id,
     string Name,
@@ -170,6 +172,8 @@ public sealed record AdminProductSummary(
     int VariantCount,
     decimal MinPrice,
     decimal MaxPrice,
+    int Available,
+    StockStatus StockStatus,
     DateTimeOffset CreatedAt,
     DateTimeOffset? UpdatedAt);
 

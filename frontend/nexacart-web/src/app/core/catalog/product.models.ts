@@ -1,3 +1,4 @@
+import { StockStatus } from '../inventory/inventory.models';
 import { CatalogDetails, StoredImage } from './catalog.models';
 
 /** A category or brand that a product belongs to. */
@@ -20,7 +21,7 @@ export const MAX_ATTRIBUTES = 3;
 export const MAX_VARIANTS = 100;
 export const MAX_IMAGES = 10;
 
-/** Archived products are kept for old orders. Customers only see the published ones. */
+/** Archived products are kept for old orders. Customers only see the published ones. Employees read draft as hidden. */
 export type ProductStatus = 'draft' | 'published' | 'archived';
 export const PRODUCT_STATUSES: readonly ProductStatus[] = ['draft', 'published', 'archived'];
 
@@ -42,6 +43,9 @@ export interface ProductSummary extends ProductFlags {
   readonly variantCount: number;
   readonly minPrice: number;
   readonly maxPrice: number;
+  /** What can be sold, of all its variants together. */
+  readonly available: number;
+  readonly stockStatus: StockStatus;
 }
 
 export interface AttributeValue {

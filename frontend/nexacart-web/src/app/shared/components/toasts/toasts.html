@@ -6,10 +6,15 @@
       </span>
       <p>
         {{ message.summary }}
-        @if (message.data; as link) {
-          <a [routerLink]="link.url" (click)="close($event)">{{ link.label }}</a>
+        @if (message.data?.url) {
+          <a [routerLink]="message.data.url" (click)="close($event)">{{ message.data.label }}</a>
         }
       </p>
+      @if (message.data?.run) {
+        <button pButton type="button" [text]="true" (click)="message.data.run(); close($event)">
+          {{ message.data.label }}
+        </button>
+      }
       <button
         type="button"
         class="icon-button"
