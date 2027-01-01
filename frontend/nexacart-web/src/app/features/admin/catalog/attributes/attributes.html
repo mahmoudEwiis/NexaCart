@@ -1,55 +1,83 @@
 <div class="header">
-  <h1 #heading tabindex="-1">{{ t('attribute.title') }}</h1>
-  <div class="buttons">
-    <a pButton severity="secondary" routerLink="/admin/products">{{ t('admin.products') }}</a>
-    <button pButton type="button" (click)="edit(null)">{{ t('attribute.add') }}</button>
+  <div>
+    <a class="back" routerLink="/admin/products">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('product.back') }}
+    </a>
+    <h1 #heading id="attributes-heading" tabindex="-1">{{ t('attribute.title') }}</h1>
+    <p class="soft">{{ t('attribute.intro') }}</p>
   </div>
+  <button pButton type="button" (click)="edit(null)">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+    {{ t('attribute.add') }}
+  </button>
 </div>
-<p class="soft">{{ t('attribute.intro') }}</p>
 
-@if (error(); as text) {
-  <p class="alert" role="alert">{{ t(text) }}</p>
-}
-@if (attributes.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="attributes.reload()" />
-} @else if (attributes.hasValue()) {
-  @if (attributes.value().length > 0) {
-    <ul class="list">
-      @for (attribute of attributes.value(); track attribute.id) {
-        <li class="row plain">
-          <p class="text name" id="attribute-{{ attribute.id }}">
-            <bdi>{{ i18n.nameOf(attribute) }}</bdi>
-          </p>
-          <div class="buttons">
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [text]="true"
-              [attr.aria-describedby]="'attribute-' + attribute.id"
-              (click)="edit(attribute)"
-            >
-              {{ t('form.edit') }}
-            </button>
-            <button
-              pButton
-              type="button"
-              severity="danger"
-              [text]="true"
-              [disabled]="busy()"
-              [attr.aria-describedby]="'attribute-' + attribute.id"
-              (click)="delete(attribute)"
-            >
-              {{ t('form.delete') }}
-            </button>
-          </div>
-        </li>
-      }
-    </ul>
+<div class="box">
+  @if (attributes.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="attributes.reload()" />
+  } @else if (!attributes.hasValue()) {
+    <app-list-skeleton />
+  } @else if (attributes.value().length > 0) {
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table">
+      <p-table
+        dataKey="id"
+        [value]="rowsOf(attributes.value())"
+        [pt]="{ table: { 'aria-labelledby': 'attributes-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('field.name') }}</th>
+            <th role="columnheader" scope="col">{{ t('attribute.nameAr') }}</th>
+            <th role="columnheader" scope="col">
+              <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-attribute>
+          <tr role="row" class="row">
+            <th role="rowheader" scope="row">
+              <bdi class="name" id="attribute-{{ attribute.id }}">{{ attribute.name }}</bdi>
+            </th>
+            <td role="cell" [attr.data-label]="t('attribute.nameAr')">
+              <bdi>{{ attribute.nameAr || t('attribute.noNameAr') }}</bdi>
+            </td>
+            <td role="cell" class="actions">
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [title]="t('form.edit')"
+                [attr.aria-label]="t('form.edit')"
+                [attr.aria-describedby]="'attribute-' + attribute.id"
+                (click)="edit(attribute)"
+              >
+                <i class="pi pi-pencil" aria-hidden="true"></i>
+              </button>
+              <button
+                pButton
+                type="button"
+                severity="danger"
+                [text]="true"
+                [disabled]="busy()"
+                [title]="t('form.delete')"
+                [attr.aria-label]="t('form.delete')"
+                [attr.aria-describedby]="'attribute-' + attribute.id"
+                (click)="delete(attribute)"
+              >
+                <i class="pi pi-trash" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
   } @else {
-    <p>{{ t('attribute.none') }}</p>
+    <app-empty-state icon="pi-sliders-h" text="attribute.none" />
   }
-}
+</div>
 
 <app-attribute-dialog />
 <app-confirm-dialog heading="attribute.delete" action="form.delete">

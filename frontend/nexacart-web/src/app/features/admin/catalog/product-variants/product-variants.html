@@ -1,7 +1,9 @@
 <div class="part" (focusout)="check()">
-  <section>
-    <h2>{{ t('product.choices') }}</h2>
-    <p class="soft">{{ t('product.choices.hint') }}</p>
+  <section class="box">
+    <div>
+      <h2>{{ t('product.choices') }}</h2>
+      <p class="soft">{{ t('product.choices.hint') }}</p>
+    </div>
 
     @for (choice of form().choices.controls; track choice; let place = $index) {
       <fieldset>
@@ -22,7 +24,7 @@
               [control]="group.controls.valueAr"
             />
             @if (choice.controls.values.length > 1) {
-              <div class="buttons">
+              <div class="icons">
                 <button
                   pButton
                   type="button"
@@ -45,9 +47,10 @@
                   [attr.aria-label]="
                     t('product.removeNamed', { value: group.controls.value.value || '…' })
                   "
+                  [title]="t('form.remove')"
                   (click)="form().removeValue(choice, index)"
                 >
-                  {{ t('form.remove') }}
+                  <i class="pi pi-trash" aria-hidden="true"></i>
                 </button>
               </div>
             }
@@ -55,6 +58,7 @@
         }
         <div class="buttons">
           <button pButton type="button" severity="secondary" (click)="addValue(choice)">
+            <i class="pi pi-plus" aria-hidden="true"></i>
             {{ t('product.addValue') }}
           </button>
           <button
@@ -70,52 +74,50 @@
       </fieldset>
     }
     @if (tooMany()) {
-      <p class="alert" role="alert">{{ t('product.tooManyVariants', { max: maxVariants }) }}</p>
+      <p-message severity="error" icon="pi pi-times-circle">{{
+        t('product.tooManyVariants', { max: maxVariants })
+      }}</p-message>
     }
 
     @if (form().canAddChoice()) {
       <div class="add">
-        @if (unusedAttributes().length > 0) {
-          <label for="newChoice">{{ t('product.addChoice') }}</label>
-        }
-        <div class="buttons">
-          @if (unusedAttributes().length > 0) {
-            <select id="newChoice" #select (change)="chosenAttribute.set(select.value)">
-              <option value="" [selected]="chosenAttribute() === ''">{{ t('form.choose') }}</option>
-              @for (attribute of unusedAttributes(); track attribute.id) {
-                <option [value]="attribute.id" [selected]="chosenAttribute() === '' + attribute.id">
-                  {{ i18n.nameOf(attribute) }}
-                </option>
-              }
-            </select>
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [disabled]="!chosenAttribute()"
-              (click)="addChoice()"
-            >
-              {{ t('form.add') }}
-            </button>
-          }
+        @if (unused().length > 0) {
+          <app-select-field
+            name="newChoice"
+            label="product.addChoice"
+            [required]="false"
+            [placeholder]="true"
+            [options]="unused()"
+            [control]="newChoice"
+          />
           <button
             pButton
             type="button"
             severity="secondary"
-            [text]="true"
-            (click)="attributeWanted.emit()"
+            [disabled]="!newChoice.value"
+            (click)="addChoice()"
           >
-            {{ t('attribute.addNew') }}
+            {{ t('form.add') }}
           </button>
-        </div>
+        }
+        <button
+          pButton
+          type="button"
+          severity="secondary"
+          [text]="true"
+          (click)="attributeWanted.emit()"
+        >
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          {{ t('attribute.addNew') }}
+        </button>
       </div>
     }
   </section>
 
-  <section>
+  <section class="box">
     <h2>{{ t(form().choices.length > 0 ? 'product.variants' : 'product.price') }}</h2>
     @for (variant of form().variants.controls; track variant; let index = $index) {
-      <fieldset>
+      <fieldset [class.plain]="form().choices.length === 0">
         @if (form().choices.length > 0) {
           <legend>
             <bdi>{{ labelOf(variant) }}</bdi>
@@ -144,7 +146,7 @@
         </div>
         @if (form().choices.length > 0) {
           <div class="buttons">
-            <app-checkbox-field
+            <app-switch-field
               label="field.variantActive"
               [name]="'variants.' + index + '.isActive'"
               [control]="variant.controls.isActive"
@@ -158,6 +160,7 @@
                 [attr.aria-label]="t('product.removeNamed', { value: labelOf(variant) })"
                 (click)="form().removeVariant(index)"
               >
+                <i class="pi pi-trash" aria-hidden="true"></i>
                 {{ t('form.remove') }}
               </button>
             }
@@ -165,17 +168,21 @@
         }
       </fieldset>
     }
-    <div class="buttons">
-      @if (form().variants.length > 1) {
-        <button pButton type="button" severity="secondary" (click)="form().copyFirstPrice()">
-          {{ t('product.copyPrice') }}
-        </button>
-      }
-      @if (form().missing().length; as count) {
-        <button pButton type="button" severity="secondary" (click)="form().addMissing()">
-          {{ t('product.addMissing', { count }) }}
-        </button>
-      }
-    </div>
+    @if (form().variants.length > 1 || form().missing().length > 0) {
+      <div class="buttons">
+        @if (form().variants.length > 1) {
+          <button pButton type="button" severity="secondary" (click)="form().copyFirstPrice()">
+            <i class="pi pi-copy" aria-hidden="true"></i>
+            {{ t('product.copyPrice') }}
+          </button>
+        }
+        @if (form().missing().length; as count) {
+          <button pButton type="button" severity="secondary" (click)="form().addMissing()">
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            {{ t('product.addMissing', { count }) }}
+          </button>
+        }
+      </div>
+    }
   </section>
 </div>

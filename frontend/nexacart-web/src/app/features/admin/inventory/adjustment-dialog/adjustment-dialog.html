@@ -1,0 +1,32 @@
+<app-form-dialog heading="inventory.adjust" [form]="form" [submission]="submission">
+  @if (item(); as item) {
+    <div>
+      <p>
+        <bdi>{{ i18n.nameOf(item.product) }}</bdi> · <bdi>{{ item.sku }}</bdi>
+      </p>
+      <p>
+        {{ t('inventory.onHand') }}: {{ item.onHand }} · {{ t('inventory.reserved') }}:
+        {{ item.reserved }}
+      </p>
+    </div>
+  }
+  <app-select-field
+    name="type"
+    label="inventory.change"
+    [options]="types()"
+    [control]="form.controls.type"
+  />
+  <app-text-field
+    name="quantity"
+    type="digits"
+    label="field.quantity"
+    [control]="form.controls.quantity"
+  />
+  <app-text-field
+    name="reason"
+    [label]="receiving() ? 'field.reason.optional' : 'field.reason'"
+    hint="field.reason.hint"
+    [required]="!receiving()"
+    [control]="form.controls.reason"
+  />
+</app-form-dialog>

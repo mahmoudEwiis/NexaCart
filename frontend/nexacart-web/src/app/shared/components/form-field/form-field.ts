@@ -25,6 +25,8 @@ export abstract class FormField<T = string> {
   readonly autocomplete = input('off');
   readonly hint = input<TranslationKey>();
   readonly required = input(true);
+  /** For filters in a row, whose choices explain themselves. Screen readers still need the label. */
+  readonly labelHidden = input(false);
 
   protected readonly error = signal<TranslationKey | null>(null);
   protected readonly describedBy = computed(() => {

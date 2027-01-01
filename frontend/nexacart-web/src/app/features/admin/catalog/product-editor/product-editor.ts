@@ -8,7 +8,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Message } from 'primeng/message';
 import { forkJoin, of } from 'rxjs';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { AttributeAdminService } from '../../../../core/catalog/attribute-admin.service';
@@ -18,6 +19,7 @@ import { ProductAdminService } from '../../../../core/catalog/product-admin.serv
 import { Product } from '../../../../core/catalog/product.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { CanLeave } from '../../../../shared/forms/unsaved-changes.guard';
 import { ProductForm } from '../product-form/product-form';
@@ -26,7 +28,15 @@ import { ProductImages } from '../product-images/product-images';
 /** Adds a product or changes one. Images come after adding it, because they belong to a saved product. */
 @Component({
   selector: 'app-product-editor',
-  imports: [ConfirmDialog, LoadError, ProductForm, ProductImages],
+  imports: [
+    RouterLink,
+    ConfirmDialog,
+    ListSkeleton,
+    LoadError,
+    Message,
+    ProductForm,
+    ProductImages,
+  ],
   templateUrl: './product-editor.html',
   styleUrl: './product-editor.scss',
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },

@@ -1,10 +1,18 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+
+/* The closed dialog is not a block of the page. */
+:host {
+  gap: 0;
+}
+
 h2:focus {
   outline: none;
 }
 
 ol {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
   gap: 1rem;
   margin: 0;
   padding: 0;
@@ -15,25 +23,26 @@ ol > li {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 1rem;
 
   img {
     display: block;
     inline-size: 100%;
     aspect-ratio: 1;
+    background: var(--canvas);
     object-fit: contain;
   }
 
-  .badge {
+  .primary {
     position: absolute;
     inset-block-start: 0.5rem;
     inset-inline-start: 0.5rem;
   }
 }
 
-.actions {
+ol .actions {
   display: flex;
+  padding: 0.125rem;
   border-block-start: 1px solid var(--line);
 
   [aria-disabled='true'] {
@@ -41,19 +50,56 @@ ol > li {
     cursor: default;
   }
 
+  .p-button {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+  }
+
   .delete {
     margin-inline-start: auto;
-    color: var(--danger);
   }
 }
 
 /* Earlier and later follow the reading direction. */
-.pi-arrow-left,
-.pi-arrow-right {
+ol .pi-arrow-left,
+ol .pi-arrow-right {
   scale: var(--inline-direction) 1;
+}
+
+.problems {
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: 0.625rem;
+  padding-block: 0.75rem;
+  text-align: center;
+
+  i {
+    color: var(--brand);
+    font-size: 2rem;
+  }
+
+  p {
+    /* Nobody drags files with a finger. */
+    @media (pointer: coarse) {
+      display: none;
+    }
+  }
+
+  button i {
+    color: inherit;
+    font-size: inherit;
+  }
 }
 
 .preview {
   max-inline-size: 8rem;
   max-block-size: 8rem;
+  border-radius: var(--radius);
 }

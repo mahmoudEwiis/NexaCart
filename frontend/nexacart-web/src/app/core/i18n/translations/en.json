@@ -384,7 +384,6 @@
   "inventory.status.OutOfStock": "Out of stock",
   "inventory.adjust": "Change the stock",
   "inventory.threshold": "Low-stock warning",
-  "inventory.thresholdOf": "Warn at {quantity}",
   "inventory.changes": "History",
   "inventory.saved": "Saved. {sku}: {quantity} can be sold now.",
   "inventory.change": "What happened",
@@ -974,5 +973,18 @@
   "reports.count": "Rows: {count}",
   "reports.export": "Download Excel",
   "reports.total": "Total",
-  "reports.none": "There is nothing in this report."
+  "reports.none": "There is nothing in this report.",
+  "image.drop": "Or drop it here",
+  "product.dropImages": "Drop images here, or choose them",
+  "product.primarySaved": "The main image was changed.",
+  "product.one": "Product",
+  "product.types": "Variants",
+  "product.organization": "Brand and categories",
+  "list.range": "{from} to {to} of {total}",
+  "catalog.shown": "Visible",
+  "attribute.nameAr": "Name in Arabic",
+  "attribute.noNameAr": "None",
+  "inventory.warnAt": "Warn at",
+  "inventory.by": "When and by whom",
+  "form.actions": "Actions"
 }

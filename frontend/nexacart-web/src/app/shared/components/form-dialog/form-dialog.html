@@ -1,0 +1,31 @@
+<p-dialog
+  [visible]="visible()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [header]="t(heading())"
+  [closeAriaLabel]="t('form.close')"
+  [style]="{ inlineSize: '28rem' }"
+  (visibleChange)="close()"
+>
+  <form [formGroup]="form()" (ngSubmit)="submission().submit()">
+    @if (submission().error(); as error) {
+      <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
+    }
+    <ng-content />
+    <div class="buttons">
+      <button pButton type="button" severity="secondary" (click)="close()">
+        {{ t('form.cancel') }}
+      </button>
+      <button
+        pButton
+        type="submit"
+        loadingIcon="pi pi-spin pi-spinner"
+        [severity]="severity()"
+        [loading]="submission().busy()"
+      >
+        {{ t(action()) }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

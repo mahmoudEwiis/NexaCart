@@ -1,1 +1,6 @@
 @use '../../../../shared/styles/page';
+@use '../../admin-page';
+
+:host {
+  gap: 1rem;
+}

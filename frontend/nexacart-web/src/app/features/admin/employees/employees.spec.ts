@@ -101,16 +101,6 @@ describe('employees and roles', () => {
     patch.mockReset();
     remove.mockReset().mockReturnValue(of(undefined));
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function (value?: string) {
-      this.open = false;
-      this.returnValue = value ?? this.returnValue;
-      this.dispatchEvent(new Event('close'));
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
@@ -266,7 +256,7 @@ describe('employees and roles', () => {
       await open('/admin/users/21');
       await press('Deactivate the account');
       fill('reason', 'Left');
-      await submit('dialog form');
+      await submit('app-deactivate-dialog form');
 
       expect(patch).toHaveBeenCalledWith(['admin', 'users', 21, 'status'], {
         isActive: false,

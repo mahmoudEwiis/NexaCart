@@ -1,7 +1,7 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <section>
-    <h2>{{ t('product.details') }}</h2>
-    <div class="narrow">
+  <div class="main">
+    <section class="box">
+      <h2>{{ t('product.details') }}</h2>
       <app-text-field name="name" label="field.name" [control]="form.controls.name" />
       <app-text-field
         name="nameAr"
@@ -22,33 +22,17 @@
         [required]="false"
         [control]="form.controls.descriptionAr"
       />
-      <app-select-field
-        name="brandId"
-        label="product.brand"
-        [required]="false"
-        [options]="brandOptions()"
-        [control]="form.controls.brandId"
-      />
-      <app-category-picker
-        name="categoryIds"
-        label="admin.categories"
-        [required]="false"
-        [categories]="categories()"
-        [control]="form.controls.categoryIds"
-      />
-    </div>
-  </section>
+    </section>
 
-  <app-product-variants
-    [form]="variants"
-    [attributes]="allAttributes()"
-    [productName]="form.controls.name.value"
-    (attributeWanted)="addAttribute()"
-  />
+    <app-product-variants
+      [form]="variants"
+      [attributes]="allAttributes()"
+      [productName]="form.controls.name.value"
+      (attributeWanted)="addAttribute()"
+    />
 
-  <section>
-    <h2>{{ t('product.searchEngines') }}</h2>
-    <div class="narrow">
+    <section class="box">
+      <h2>{{ t('product.searchEngines') }}</h2>
       <app-text-field
         name="slug"
         type="code"
@@ -70,12 +54,30 @@
         [required]="false"
         [control]="form.controls.metaDescription"
       />
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <section>
-    <h2>{{ t('product.visibility') }}</h2>
-    <div class="narrow">
+  <div class="side">
+    <section class="box">
+      <h2>{{ t('product.organization') }}</h2>
+      <app-select-field
+        name="brandId"
+        label="product.brand"
+        [required]="false"
+        [options]="brandOptions()"
+        [control]="form.controls.brandId"
+      />
+      <app-category-picker
+        name="categoryIds"
+        label="admin.categories"
+        [required]="false"
+        [categories]="categories()"
+        [control]="form.controls.categoryIds"
+      />
+    </section>
+
+    <section class="box">
+      <h2>{{ t('product.visibility') }}</h2>
       <app-select-field
         name="status"
         label="product.status"
@@ -84,7 +86,7 @@
         [control]="form.controls.status"
       />
       @if (submission.error(); as error) {
-        <p class="alert" role="alert">{{ t(error) }}</p>
+        <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
       }
       <div class="buttons">
         <button
@@ -95,10 +97,10 @@
         >
           {{ t('form.save') }}
         </button>
-        <a pButton severity="secondary" routerLink="/admin/products">{{ t('product.back') }}</a>
+        <a pButton severity="secondary" routerLink="/admin/products">{{ t('form.cancel') }}</a>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </form>
 
 <app-attribute-dialog />

@@ -9,21 +9,32 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { TableModule } from 'primeng/table';
 import { firstValueFrom } from 'rxjs';
 import { errorKey } from '../../../../core/api/models/api-error';
 import { AttributeAdminService } from '../../../../core/catalog/attribute-admin.service';
 import { ProductAttribute } from '../../../../core/catalog/product.models';
-import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { AttributeDialog } from '../attribute-dialog/attribute-dialog';
 
 /** What customers choose variants by, such as Color and Size. */
 @Component({
   selector: 'app-attributes',
-  imports: [RouterLink, ButtonDirective, AttributeDialog, ConfirmDialog, LoadError],
+  imports: [
+    RouterLink,
+    ButtonDirective,
+    AttributeDialog,
+    ConfirmDialog,
+    EmptyState,
+    ListSkeleton,
+    LoadError,
+    TableModule,
+  ],
   templateUrl: './attributes.html',
   styleUrl: './attributes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,8 +51,12 @@ export class Attributes {
 
   protected readonly attributes = rxResource({ stream: () => this.service.getAll() });
   protected readonly busy = signal(false);
-  protected readonly error = signal<TranslationKey | null>(null);
   protected readonly toDelete = signal<ProductAttribute | null>(null);
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(attributes: readonly ProductAttribute[]): ProductAttribute[] {
+    return attributes as ProductAttribute[];
+  }
 
   protected async edit(attribute: ProductAttribute | null): Promise<void> {
     if (await this.dialog().open(attribute)) {
@@ -56,14 +71,13 @@ export class Attributes {
     }
 
     this.busy.set(true);
-    this.error.set(null);
     try {
       await firstValueFrom(this.service.delete(attribute.id));
       this.toast.success('form.deleted');
       // The button that was pressed is about to disappear.
       this.heading().nativeElement.focus();
     } catch (error) {
-      this.error.set(errorKey(error));
+      this.toast.error(errorKey(error));
     } finally {
       this.busy.set(false);
       this.attributes.reload();

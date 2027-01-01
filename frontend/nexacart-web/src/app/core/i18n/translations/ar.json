@@ -384,7 +384,6 @@
   "inventory.status.OutOfStock": "نفدت الكمية",
   "inventory.adjust": "تعديل الكمية",
   "inventory.threshold": "تنبيه الكمية القليلة",
-  "inventory.thresholdOf": "التنبيه عند {quantity}",
   "inventory.changes": "السجل",
   "inventory.saved": "تم الحفظ. المتاح للبيع الآن {quantity} من {sku}.",
   "inventory.change": "نوع الحركة",
@@ -974,5 +973,18 @@
   "reports.count": "عدد الصفوف: {count}",
   "reports.export": "تنزيل Excel",
   "reports.total": "الإجمالي",
-  "reports.none": "لا يوجد شيء في هذا التقرير."
+  "reports.none": "لا يوجد شيء في هذا التقرير.",
+  "image.drop": "أو اسحبها إلى هنا",
+  "product.dropImages": "اسحب الصور إلى هنا، أو اخترها",
+  "product.primarySaved": "تم تغيير الصورة الرئيسية.",
+  "product.one": "المنتج",
+  "product.types": "الأنواع",
+  "product.organization": "العلامة التجارية والأقسام",
+  "list.range": "{from} إلى {to} من {total}",
+  "catalog.shown": "ظاهر",
+  "attribute.nameAr": "الاسم بالعربية",
+  "attribute.noNameAr": "لا يوجد",
+  "inventory.warnAt": "التنبيه عند",
+  "inventory.by": "الوقت والمسؤول",
+  "form.actions": "الإجراءات"
 }

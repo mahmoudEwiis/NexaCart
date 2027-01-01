@@ -1,3 +1,9 @@
 @use '../../../../shared/styles/page';
-@use '../../catalog/catalog-list';
-@use '../inventory';
+@use '../../admin-page';
+@use '../../admin-table';
+
+.tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}

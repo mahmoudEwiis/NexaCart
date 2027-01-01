@@ -85,15 +85,6 @@ describe('customers of the store', () => {
     post.mockReset().mockImplementation(() => of(loginAs({ ...productManager, permissions })));
     patch.mockReset().mockReturnValue(of(inactive));
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
@@ -121,7 +112,7 @@ describe('customers of the store', () => {
   const textOf = (element: Element | null | undefined) =>
     element?.textContent.replace(/\s+/g, ' ').trim() ?? null;
   const field = (name: string) => controlOf<HTMLInputElement>(page, name);
-  const isOpen = () => page.querySelector('dialog[open]') !== null;
+  const isOpen = () => page.querySelector('.p-dialog') !== null;
   const buttons = () =>
     [...page.querySelectorAll('app-customer-details > .buttons button')].map(textOf);
 
@@ -207,12 +198,12 @@ describe('customers of the store', () => {
       await press('Deactivate the account');
       expect(isOpen()).toBe(true);
 
-      await submit('dialog form');
+      await submit('app-deactivate-dialog form');
       expect(patch).not.toHaveBeenCalled();
       expect(textOf(page.querySelector('[id="reason-error"]'))).toBeTruthy();
 
       fill('reason', ' Refuses every order ');
-      await submit('dialog form');
+      await submit('app-deactivate-dialog form');
 
       expect(patch).toHaveBeenCalledWith(['admin', 'customers', 7, 'status'], {
         isActive: false,
@@ -230,10 +221,12 @@ describe('customers of the store', () => {
       await open('/admin/customers/7');
       await press('Deactivate the account');
       fill('reason', 'Test');
-      await submit('dialog form');
+      await submit('app-deactivate-dialog form');
 
       expect(isOpen()).toBe(true);
-      expect(textOf(page.querySelector('dialog [role="alert"]'))).toContain('an employee');
+      expect(textOf(page.querySelector('app-deactivate-dialog [role="alert"]'))).toContain(
+        'an employee',
+      );
     });
 
     it('activates an account again', async () => {

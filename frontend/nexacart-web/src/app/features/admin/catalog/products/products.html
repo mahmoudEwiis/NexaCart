@@ -1,129 +1,168 @@
 <div class="header">
-  <h1 #heading tabindex="-1">{{ t('admin.products') }}</h1>
+  <div>
+    <h1 #heading id="products-heading" tabindex="-1">{{ t('admin.products') }}</h1>
+    <p class="soft" role="status">
+      @if (products.hasValue()) {
+        {{ t('product.count', { count: i18n.formatNumber(products.value().totalCount) }) }}
+      }
+    </p>
+  </div>
   <div class="buttons">
     @if (canEdit()) {
       <a pButton severity="secondary" routerLink="attributes">{{ t('attribute.title') }}</a>
     }
     @if (canAdd()) {
-      <a pButton routerLink="new">{{ t('product.add') }}</a>
+      <a pButton routerLink="new">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ t('product.add') }}
+      </a>
     }
   </div>
 </div>
 
-<search>
-  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-    <app-text-field
-      name="search"
-      label="product.search"
-      [required]="false"
-      [control]="form.controls.search"
-    />
-    <app-select-field
-      name="categoryId"
-      label="product.category"
-      [required]="false"
-      [options]="categoryOptions()"
-      [control]="form.controls.categoryId"
-    />
-    <app-select-field
-      name="brandId"
-      label="product.brand"
-      [required]="false"
-      [options]="brandOptions()"
-      [control]="form.controls.brandId"
-    />
-    <app-select-field
-      name="status"
-      label="product.status"
-      [required]="false"
-      [options]="statusOptions()"
-      [control]="form.controls.status"
-    />
-    <div class="buttons">
-      <button pButton type="submit">{{ t('product.find') }}</button>
-      @if (filtered()) {
-        <a pButton severity="secondary" [text]="true" routerLink="/admin/products">{{
-          t('product.clear')
-        }}</a>
-      }
-    </div>
-  </form>
-</search>
+<div class="box">
+  <search>
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-text-field
+        class="search"
+        name="search"
+        label="product.search"
+        icon="pi-search"
+        [labelHidden]="true"
+        [required]="false"
+        [control]="form.controls.search"
+      />
+      <app-select-field
+        name="categoryId"
+        label="product.category"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="categoryOptions()"
+        [control]="form.controls.categoryId"
+      />
+      <app-select-field
+        name="brandId"
+        label="product.brand"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="brandOptions()"
+        [control]="form.controls.brandId"
+      />
+      <app-select-field
+        name="status"
+        label="product.status"
+        [labelHidden]="true"
+        [required]="false"
+        [options]="statusOptions()"
+        [control]="form.controls.status"
+      />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('product.find') }}</button>
+        @if (filtered()) {
+          <a pButton severity="secondary" routerLink="/admin/products">
+            <i class="pi pi-filter-slash" aria-hidden="true"></i>
+            {{ t('product.clear') }}
+          </a>
+        }
+      </div>
+    </form>
+  </search>
 
-@if (error(); as text) {
-  <p class="alert" role="alert">{{ t(text) }}</p>
-}
-@if (products.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="products.reload()" />
-} @else if (products.hasValue()) {
-  <p class="soft" role="status">{{ t('product.count', { count: products.value().totalCount }) }}</p>
-  @if (products.value().items.length > 0) {
-    <ul class="list">
-      @for (product of products.value().items; track product.id) {
-        <li class="row">
-          <div class="thumbnail">
-            @if (product.image) {
-              <img [src]="product.image.smallUrl" alt="" loading="lazy" />
-            } @else {
-              <i class="pi pi-box" aria-hidden="true"></i>
+  @if (products.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="products.reload()" />
+  } @else if (!products.hasValue()) {
+    <app-list-skeleton />
+  } @else if (products.value().items.length > 0) {
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table">
+      <p-table
+        dataKey="id"
+        [value]="rowsOf(products.value().items)"
+        [pt]="{ table: { 'aria-labelledby': 'products-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('product.one') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.brand') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.types') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.price') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+            @if (canEdit() || canDelete()) {
+              <th role="columnheader" scope="col">
+                <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+              </th>
             }
-          </div>
-          <div class="text">
-            <p class="name" id="product-{{ product.id }}">
-              <bdi>{{ i18n.nameOf(product) }}</bdi>
-            </p>
-            <p class="soft">
-              @if (product.brand) {
-                <bdi>{{ i18n.nameOf(product.brand) }}</bdi>
-                <span aria-hidden="true"> · </span>
-              }
+          </tr>
+        </ng-template>
+        <ng-template #body let-product>
+          <tr role="row" class="row">
+            <th role="rowheader" scope="row">
+              <div class="item">
+                <div class="thumbnail">
+                  @if (product.image) {
+                    <img [src]="product.image.smallUrl" alt="" loading="lazy" />
+                  } @else {
+                    <i class="pi pi-box" aria-hidden="true"></i>
+                  }
+                </div>
+                <bdi class="name" id="product-{{ product.id }}">{{ i18n.nameOf(product) }}</bdi>
+              </div>
+            </th>
+            <td role="cell" [attr.data-label]="t('product.brand')">
+              <bdi>{{ product.brand ? i18n.nameOf(product.brand) : t('product.noBrand') }}</bdi>
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('product.types')">
+              {{ i18n.formatNumber(product.variantCount) }}
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('product.price')">
               <bdi>{{ priceOf(product) }}</bdi>
-              @if (product.variantCount > 1) {
-                <span aria-hidden="true"> · </span>
-                {{ t('product.variantCount', { count: product.variantCount }) }}
-              }
-            </p>
-            <span class="badge {{ statusOf(product) }}">{{ t(statusKey(product)) }}</span>
-          </div>
-          <div class="buttons">
-            @if (canEdit()) {
-              <a
-                pButton
-                severity="secondary"
-                [text]="true"
-                [routerLink]="[product.id]"
-                [attr.aria-describedby]="'product-' + product.id"
-                >{{ t('form.edit') }}</a
-              >
+            </td>
+            <td role="cell" [attr.data-label]="t('product.status')">
+              <p-tag [severity]="severityOf(product)" [value]="t(statusKey(product))" />
+            </td>
+            @if (canEdit() || canDelete()) {
+              <td role="cell" class="actions">
+                @if (canEdit()) {
+                  <a
+                    pButton
+                    severity="secondary"
+                    [text]="true"
+                    [routerLink]="[product.id]"
+                    [title]="t('form.edit')"
+                    [attr.aria-label]="t('form.edit')"
+                    [attr.aria-describedby]="'product-' + product.id"
+                    ><i class="pi pi-pencil" aria-hidden="true"></i
+                  ></a>
+                }
+                @if (canDelete()) {
+                  <button
+                    pButton
+                    type="button"
+                    severity="danger"
+                    [text]="true"
+                    [disabled]="busy()"
+                    [title]="t('form.delete')"
+                    [attr.aria-label]="t('form.delete')"
+                    [attr.aria-describedby]="'product-' + product.id"
+                    (click)="delete(product)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                }
+              </td>
             }
-            @if (canDelete()) {
-              <button
-                pButton
-                type="button"
-                severity="danger"
-                [text]="true"
-                [disabled]="busy()"
-                [attr.aria-describedby]="'product-' + product.id"
-                (click)="delete(product)"
-              >
-                {{ t('form.delete') }}
-              </button>
-            }
-          </div>
-        </li>
-      }
-    </ul>
-    <app-pager
-      [page]="products.value().page"
-      [totalPages]="products.value().totalPages"
-      (moved)="heading.focus()"
-    />
-  } @else if (filtered()) {
-    <p>{{ t('product.noMatch') }}</p>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <app-table-footer [list]="products.value()" (moved)="heading.focus()" />
   } @else {
-    <p>{{ t('product.none') }}</p>
+    <app-empty-state
+      [icon]="filtered() ? 'pi-search' : 'pi-box'"
+      [text]="filtered() ? 'product.noMatch' : 'product.none'"
+    />
   }
-}
+</div>
 
 <app-confirm-dialog heading="product.delete" action="form.delete">
   @if (toDelete(); as product) {

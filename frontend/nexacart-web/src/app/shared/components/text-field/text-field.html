@@ -1,10 +1,15 @@
-<label [attr.for]="name()">{{ caption() }}</label>
+<label [attr.for]="name()" [class.cdk-visually-hidden]="labelHidden()">{{ caption() }}</label>
+@if (icon(); as icon) {
+  <i class="icon pi {{ icon }}" aria-hidden="true"></i>
+}
 <input
   pInputText
   [fluid]="true"
   [id]="name()"
   [attr.name]="name()"
   [type]="inputType()"
+  [class.with-icon]="icon()"
+  [attr.placeholder]="labelHidden() ? caption() : null"
   [formControl]="control()"
   [attr.autocomplete]="autocomplete()"
   [attr.required]="required() ? '' : null"

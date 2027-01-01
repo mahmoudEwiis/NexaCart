@@ -1,0 +1,32 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+@use '../../admin-table';
+
+.only {
+  overflow-wrap: anywhere;
+}
+
+/* What is left, beside the change. */
+.number .soft {
+  margin-inline-start: 0.25rem;
+}
+
+/* Below the text before it. */
+.line {
+  display: block;
+}
+
+strong {
+  color: var(--success);
+
+  &.less {
+    color: var(--danger);
+  }
+}
+
+@container (width < 52rem) {
+  /* Nothing stands beside the name here. */
+  .change > th {
+    flex-basis: 100%;
+  }
+}

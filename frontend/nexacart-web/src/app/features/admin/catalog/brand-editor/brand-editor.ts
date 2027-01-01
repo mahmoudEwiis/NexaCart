@@ -3,9 +3,11 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom, of } from 'rxjs';
 import { BrandAdminService } from '../../../../core/catalog/brand-admin.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { asFieldError, formSubmission } from '../../../../shared/forms/form-submission';
 import {
@@ -18,9 +20,17 @@ import {
 /** Adds a brand or changes one. */
 @Component({
   selector: 'app-brand-editor',
-  imports: [ReactiveFormsModule, RouterLink, ButtonDirective, CatalogFields, LoadError],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonDirective,
+    CatalogFields,
+    ListSkeleton,
+    LoadError,
+    Message,
+  ],
   templateUrl: './brand-editor.html',
-  styleUrl: '../../../../shared/styles/page.scss',
+  styleUrl: './brand-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BrandEditor {

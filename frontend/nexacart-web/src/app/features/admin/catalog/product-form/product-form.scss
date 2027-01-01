@@ -1,11 +1,32 @@
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+
+/* The smaller blocks stand beside the others, where there is room for them. */
 form {
-  gap: 2rem;
-  max-inline-size: 60rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+  max-inline-size: none;
 }
 
-/* Long lines are hard to read, but the variants need the room. */
-.narrow {
+.main,
+.side {
   display: grid;
-  gap: 1.125rem;
-  max-inline-size: 34rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.main {
+  flex: 999 1 34rem;
+  max-inline-size: 100%;
+}
+
+.side {
+  flex: 1 1 19rem;
+}
+
+.side .buttons > * {
+  flex: 1;
 }

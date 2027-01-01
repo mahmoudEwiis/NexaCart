@@ -1,17 +1,25 @@
-<h1>
-  @if (current(); as product) {
-    <bdi>{{ i18n.nameOf(product) }}</bdi>
-  } @else {
-    {{ t(id() ? 'product.edit' : 'product.add') }}
-  }
-</h1>
+<div>
+  <a class="back" routerLink="/admin/products">
+    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+    {{ t('product.back') }}
+  </a>
+  <h1>
+    @if (current(); as product) {
+      <bdi>{{ i18n.nameOf(product) }}</bdi>
+    } @else {
+      {{ t(id() ? 'product.edit' : 'product.add') }}
+    }
+  </h1>
+</div>
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
-} @else if (data.hasValue()) {
+} @else if (!data.hasValue()) {
+  <app-list-skeleton />
+} @else {
   @if (data.value().product; as product) {
     <app-product-images [productId]="product.id" [initial]="product.images" />
   } @else {
-    <p class="soft">{{ t('product.imagesLater') }}</p>
+    <p-message severity="info" icon="pi pi-image">{{ t('product.imagesLater') }}</p-message>
   }
   <app-product-form
     [product]="data.value().product"

@@ -9,11 +9,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
-import { firstValueFrom } from 'rxjs';
+import { TableModule } from 'primeng/table';
+import { Tag } from 'primeng/tag';
+import { firstValueFrom, merge } from 'rxjs';
 import { errorKey } from '../../../../core/api/models/api-error';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { BrandAdminService } from '../../../../core/catalog/brand-admin.service';
@@ -30,10 +32,12 @@ import { TranslationKey } from '../../../../core/i18n/models/translation.models'
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
+import { TableFooter } from '../../table-footer/table-footer';
 
 /** Finds products. The filters are in the address, so going back from a product returns to the same list. */
 @Component({
@@ -43,13 +47,17 @@ import { TextField } from '../../../../shared/components/text-field/text-field';
     RouterLink,
     ButtonDirective,
     ConfirmDialog,
+    EmptyState,
+    ListSkeleton,
     LoadError,
-    Pager,
     SelectField,
+    TableFooter,
+    TableModule,
+    Tag,
     TextField,
   ],
   templateUrl: './products.html',
-  styleUrls: ['../../../../shared/styles/page.scss', '../catalog-list.scss', './products.scss'],
+  styleUrl: './products.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Products {
@@ -61,7 +69,6 @@ export class Products {
   private readonly session = inject(SessionService);
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
-  protected readonly statusOf = statusOf;
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly confirmation = viewChild.required(ConfirmDialog);
@@ -124,14 +131,19 @@ export class Products {
   protected readonly canDelete = computed(() => this.session.can('products.delete'));
 
   protected readonly busy = signal(false);
-  protected readonly error = signal<TranslationKey | null>(null);
   protected readonly toDelete = signal<ProductSummary | null>(null);
 
   constructor() {
     effect(() => {
       const { search = '', categoryId = '', brandId = '', status = '' } = this.filter();
-      this.form.setValue({ search, categoryId, brandId, status });
+      // Without an event, which would look like a new choice.
+      this.form.setValue({ search, categoryId, brandId, status }, { emitEvent: false });
     });
+
+    const { categoryId, brandId, status } = this.form.controls;
+    merge(categoryId.valueChanges, brandId.valueChanges, status.valueChanges)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.apply());
   }
 
   protected apply(): void {
@@ -147,6 +159,17 @@ export class Products {
     return `product.status.${statusOf(product)}`;
   }
 
+  protected severityOf(product: ProductSummary) {
+    return ({ draft: 'warn', published: 'success', archived: 'secondary' } as const)[
+      statusOf(product)
+    ];
+  }
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(products: readonly ProductSummary[]): ProductSummary[] {
+    return products as ProductSummary[];
+  }
+
   protected priceOf({ minPrice, maxPrice }: ProductSummary): string {
     const from = this.i18n.formatPrice(minPrice);
     return minPrice === maxPrice ? from : `${from} – ${this.i18n.formatPrice(maxPrice)}`;
@@ -159,14 +182,13 @@ export class Products {
     }
 
     this.busy.set(true);
-    this.error.set(null);
     try {
       await firstValueFrom(this.service.delete(product.id));
       this.toast.success('form.deleted');
       // The button that was pressed is about to disappear.
       this.heading().nativeElement.focus();
     } catch (error) {
-      this.error.set(errorKey(error));
+      this.toast.error(errorKey(error));
     } finally {
       this.busy.set(false);
       this.products.reload();

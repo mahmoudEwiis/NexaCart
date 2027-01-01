@@ -10,7 +10,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { brand, category } from '../../../testing/catalog';
 import { loginAs, productManager } from '../../../testing/users';
-import { answerQuestion, controlOf } from '../../../testing/controls';
+import { answerQuestion, controlOf, shownToasts } from '../../../testing/controls';
 
 const manager: User = {
   ...productManager,
@@ -55,10 +55,7 @@ describe('categories and brands', () => {
     remove.mockReset().mockReturnValue(of(undefined));
     upload.mockReset().mockReturnValue(of({ id: 5 }));
 
-    // The test browser has neither modal dialogs nor addresses for files.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
+    // The test browser has no addresses for files.
     URL.createObjectURL = () => 'blob:chosen';
     URL.revokeObjectURL = () => undefined;
 
@@ -107,7 +104,7 @@ describe('categories and brands', () => {
 
   async function press(text: string, within: Element = page.querySelector('main')!): Promise<void> {
     [...within.querySelectorAll('button')]
-      .find((element) => element.textContent.trim() === text)!
+      .find((element) => [element.textContent.trim(), element.ariaLabel].includes(text))!
       .click();
     await settle();
   }
@@ -131,11 +128,11 @@ describe('categories and brands', () => {
       'Men',
       'Home',
     ]);
-    expect(page.querySelector('.list li ul .name')?.textContent).toContain('Men');
-    expect(rows().map((row) => row.querySelector('.badge')?.textContent)).toEqual([
+    expect(rows()[1].querySelector('.soft')?.textContent).toBe('Fashion');
+    expect(rows().map((row) => row.querySelector('.p-tag')?.textContent.trim())).toEqual([
       'Hidden',
       'Hidden with its parent',
-      undefined,
+      'Visible',
     ]);
   });
 
@@ -156,7 +153,7 @@ describe('categories and brands', () => {
     await confirm();
 
     expect(remove).toHaveBeenCalledWith(['admin', 'categories', 1]);
-    expect(page.querySelector('main [role="alert"]')?.textContent).toContain('subcategories first');
+    expect(shownToasts()[0]).toContain('subcategories first');
   });
 
   it('adds a subcategory below the one that was chosen', async () => {
@@ -217,7 +214,7 @@ describe('categories and brands', () => {
 
     fill('search', 'zzz');
     await settle();
-    expect(page.querySelector('.list')?.textContent).toContain('No brand has this name');
+    expect(page.querySelector('app-empty-state')?.textContent).toContain('No brand has this name');
   });
 
   it('deletes a brand after the user confirms', async () => {

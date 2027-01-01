@@ -1,0 +1,12 @@
+<div class="row">
+  <p-toggleswitch
+    [inputId]="name()"
+    [name]="name()"
+    [formControl]="control()"
+    [pt]="attributes()"
+  />
+  <label [attr.for]="name()">{{ t(label()) }}</label>
+</div>
+@if (hint(); as text) {
+  <p id="{{ name() }}-hint">{{ t(text) }}</p>
+}

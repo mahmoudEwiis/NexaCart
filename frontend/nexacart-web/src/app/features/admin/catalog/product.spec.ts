@@ -113,15 +113,6 @@ describe('products', () => {
     remove.mockReset().mockReturnValue(of(undefined));
     upload.mockReset();
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
@@ -206,6 +197,14 @@ describe('products', () => {
     await submit('search form');
 
     expect(url()).toBe('/admin/products?categoryId=2');
+  });
+
+  it('follows a choice at once, without the search button', async () => {
+    await open('/admin/products?search=shirt&page=2');
+    fill('status', 'draft');
+    await settle();
+
+    expect(url()).toBe('/admin/products?search=shirt&status=draft');
   });
 
   it('only offers what the employee may do', async () => {
@@ -373,8 +372,8 @@ describe('products', () => {
 
     expect(upload.mock.calls.map(([, , file]) => file.name)).toEqual(['a.png', 'c.png']);
     expect(page.querySelectorAll('app-product-images ol > li')).toHaveLength(3);
-    const problems = [...page.querySelectorAll('app-product-images .alert li')].map((item) =>
-      item.textContent.trim(),
+    const problems = [...page.querySelectorAll('app-product-images [role="alert"] li')].map(
+      (item) => item.textContent.trim(),
     );
     expect(problems[0]).toMatch(/b\.gif.*JPEG, PNG or WebP/s);
     expect(problems[1]).toMatch(/c\.png.*damaged/s);
@@ -411,6 +410,6 @@ describe('products', () => {
     await answer('confirmed');
 
     expect(remove).toHaveBeenCalledWith(['admin', 'product-attributes', 1]);
-    expect(page.querySelector('main [role="alert"]')?.textContent).toContain('Products use');
+    expect(shownToasts()[0]).toContain('Products use');
   });
 });

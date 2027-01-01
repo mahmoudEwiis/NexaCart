@@ -1,0 +1,18 @@
+<app-form-dialog
+  [heading]="edited() ? 'attribute.edit' : 'attribute.add'"
+  [form]="form"
+  [submission]="submission"
+>
+  <app-text-field
+    name="attributeName"
+    label="field.name"
+    hint="field.attributeName.hint"
+    [control]="form.controls.attributeName"
+  />
+  <app-text-field
+    name="attributeNameAr"
+    label="field.nameAr"
+    [required]="false"
+    [control]="form.controls.attributeNameAr"
+  />
+</app-form-dialog>

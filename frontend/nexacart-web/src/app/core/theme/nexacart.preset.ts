@@ -88,6 +88,15 @@ export const NexaCartPreset = definePreset(Aura, {
         },
       },
     },
+    fileupload: {
+      root: {
+        background: '#f6f7fb',
+        borderColor: '{form.field.border.color}',
+        borderRadius: '1rem',
+        color: '{text.color}',
+      },
+      content: { padding: '1rem' },
+    },
     galleria: {
       root: { borderWidth: '0', borderRadius: '1.5rem' },
       navButton: {
@@ -279,6 +288,15 @@ export const NexaCartPreset = definePreset(Aura, {
     },
     checkbox: {
       root: { width: '1.375rem', height: '1.375rem', borderRadius: '0.4375rem' },
+    },
+    toggleswitch: {
+      root: { width: '2.75rem' },
+      colorScheme: {
+        // Dark enough to see that it is off.
+        light: {
+          root: { background: '{form.field.border.color}', hoverBackground: '{text.muted.color}' },
+        },
+      },
     },
     toast: {
       root: { width: '24rem', borderRadius: '1rem', borderWidth: '0', transitionDuration: '0.2s' },

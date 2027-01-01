@@ -8,19 +8,23 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { Tag } from 'primeng/tag';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { InventoryItem, STOCK_STATUSES } from '../../../../core/inventory/inventory.models';
 import { InventoryService } from '../../../../core/inventory/inventory.service';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
+import { TableFooter } from '../../table-footer/table-footer';
 import { AdjustmentDialog } from '../adjustment-dialog/adjustment-dialog';
 import { ThresholdDialog } from '../threshold-dialog/threshold-dialog';
 
@@ -32,9 +36,13 @@ import { ThresholdDialog } from '../threshold-dialog/threshold-dialog';
     RouterLink,
     ButtonDirective,
     AdjustmentDialog,
+    EmptyState,
+    ListSkeleton,
     LoadError,
-    Pager,
     SelectField,
+    TableFooter,
+    TableModule,
+    Tag,
     TextField,
     ThresholdDialog,
   ],
@@ -91,8 +99,10 @@ export class Inventory {
   constructor() {
     effect(() => {
       const { search = '', status = '' } = this.filter();
-      this.form.setValue({ search, status });
+      // Without an event, which would look like a new choice.
+      this.form.setValue({ search, status }, { emitEvent: false });
     });
+    this.form.controls.status.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.apply());
   }
 
   protected apply(): void {
@@ -101,6 +111,19 @@ export class Inventory {
     void this.router.navigate([], {
       queryParams: { search: search.trim() || null, status: status || null },
     });
+  }
+
+  protected statusKey({ status }: InventoryItem) {
+    return `inventory.status.${status}` as const;
+  }
+
+  protected severityOf({ status }: InventoryItem) {
+    return ({ InStock: 'success', LowStock: 'warn', OutOfStock: 'danger' } as const)[status];
+  }
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(items: readonly InventoryItem[]): InventoryItem[] {
+    return items as InventoryItem[];
   }
 
   protected async adjust(item: InventoryItem): Promise<void> {

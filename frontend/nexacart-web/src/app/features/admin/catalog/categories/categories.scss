@@ -1,2 +1,8 @@
 @use '../../../../shared/styles/page';
-@use '../catalog-list';
+@use '../../admin-page';
+@use '../../admin-table';
+
+/* Each level starts a little further in. On phones less, to leave room for the name. */
+.item {
+  padding-inline-start: calc((var(--level, 1) - 1) * clamp(0.75rem, 3vw, 2rem));
+}

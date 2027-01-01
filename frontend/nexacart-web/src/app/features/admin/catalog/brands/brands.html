@@ -1,68 +1,100 @@
 <div class="header">
-  <h1 #heading tabindex="-1">{{ t('admin.brands') }}</h1>
-  <a pButton routerLink="new">{{ t('brand.add') }}</a>
+  <h1 #heading id="brands-heading" tabindex="-1">{{ t('admin.brands') }}</h1>
+  <a pButton routerLink="new">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+    {{ t('brand.add') }}
+  </a>
 </div>
 
-@if (error(); as text) {
-  <p class="alert" role="alert">{{ t(text) }}</p>
-}
-@if (brands.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="brands.reload()" />
-} @else if (brands.hasValue()) {
-  @if (brands.value().length > 0) {
+<div class="box">
+  @if (brands.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="brands.reload()" />
+  } @else if (!brands.hasValue()) {
+    <app-list-skeleton />
+  } @else if (brands.value().length > 0) {
     <search>
-      <app-text-field name="search" label="brand.search" [required]="false" [control]="search" />
+      <app-text-field
+        name="search"
+        label="brand.search"
+        icon="pi-search"
+        [labelHidden]="true"
+        [required]="false"
+        [control]="search"
+      />
     </search>
-    <ul class="list">
-      @for (brand of matches(); track brand.id) {
-        <li class="row">
-          <div class="thumbnail">
-            @if (brand.logo) {
-              <img [src]="brand.logo.smallUrl" alt="" loading="lazy" />
-            } @else {
-              <i class="pi pi-tag" aria-hidden="true"></i>
-            }
-          </div>
-          <div class="text">
-            <p class="name" id="brand-{{ brand.id }}">
-              <bdi>{{ i18n.nameOf(brand) }}</bdi>
-            </p>
-            @if (!brand.isActive) {
-              <span class="badge">{{ t('catalog.hidden') }}</span>
-            }
-          </div>
-          <div class="buttons">
-            <a
-              pButton
-              severity="secondary"
-              [text]="true"
-              [routerLink]="[brand.id]"
-              [attr.aria-describedby]="'brand-' + brand.id"
-              >{{ t('form.edit') }}</a
-            >
-            <button
-              pButton
-              type="button"
-              severity="danger"
-              [text]="true"
-              [disabled]="busy()"
-              [attr.aria-describedby]="'brand-' + brand.id"
-              (click)="delete(brand)"
-            >
-              {{ t('form.delete') }}
-            </button>
-          </div>
-        </li>
-      } @empty {
-        <li class="row">
-          <p class="text">{{ t('brand.noMatch') }}</p>
-        </li>
-      }
-    </ul>
+    @if (matches().length > 0) {
+      <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+      <div class="table">
+        <p-table
+          dataKey="id"
+          [value]="matches()"
+          [pt]="{ table: { 'aria-labelledby': 'brands-heading' } }"
+        >
+          <ng-template #header>
+            <tr role="row" class="titles">
+              <th role="columnheader" scope="col">{{ t('product.brand') }}</th>
+              <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+              <th role="columnheader" scope="col">
+                <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-brand>
+            <tr role="row" class="row">
+              <th role="rowheader" scope="row">
+                <div class="item">
+                  <div class="thumbnail">
+                    @if (brand.logo) {
+                      <img [src]="brand.logo.smallUrl" alt="" loading="lazy" />
+                    } @else {
+                      <i class="pi pi-tag" aria-hidden="true"></i>
+                    }
+                  </div>
+                  <bdi class="name" id="brand-{{ brand.id }}">{{ i18n.nameOf(brand) }}</bdi>
+                </div>
+              </th>
+              <td role="cell" [attr.data-label]="t('product.status')">
+                <p-tag
+                  [severity]="brand.isActive ? 'success' : 'secondary'"
+                  [value]="t(brand.isActive ? 'catalog.shown' : 'catalog.hidden')"
+                />
+              </td>
+              <td role="cell" class="actions">
+                <a
+                  pButton
+                  severity="secondary"
+                  [text]="true"
+                  [routerLink]="[brand.id]"
+                  [title]="t('form.edit')"
+                  [attr.aria-label]="t('form.edit')"
+                  [attr.aria-describedby]="'brand-' + brand.id"
+                  ><i class="pi pi-pencil" aria-hidden="true"></i
+                ></a>
+                <button
+                  pButton
+                  type="button"
+                  severity="danger"
+                  [text]="true"
+                  [disabled]="busy()"
+                  [title]="t('form.delete')"
+                  [attr.aria-label]="t('form.delete')"
+                  [attr.aria-describedby]="'brand-' + brand.id"
+                  (click)="delete(brand)"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    } @else {
+      <app-empty-state icon="pi-search" text="brand.noMatch" />
+    }
   } @else {
-    <p>{{ t('brand.none') }}</p>
+    <app-empty-state icon="pi-tags" text="brand.none" />
   }
-}
+</div>
 
 <app-confirm-dialog heading="brand.delete" action="form.delete">
   @if (toDelete(); as brand) {

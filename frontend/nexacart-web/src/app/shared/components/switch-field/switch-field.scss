@@ -1,0 +1,17 @@
+.row {
+  display: inline-flex;
+  align-items: center;
+}
+
+label {
+  padding-block: 0.625rem;
+  padding-inline-start: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+p {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

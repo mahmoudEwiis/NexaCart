@@ -12,6 +12,7 @@ import {
 import { FormGroup, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 import { Brand, Category } from '../../../../core/catalog/catalog.models';
 import { ProductAdminService } from '../../../../core/catalog/product-admin.service';
@@ -42,13 +43,14 @@ import { VariantsForm } from '../product-variants/variants-form';
     ButtonDirective,
     AttributeDialog,
     CategoryPicker,
+    Message,
     ProductVariants,
     SelectField,
     TextField,
     TextareaField,
   ],
   templateUrl: './product-form.html',
-  styleUrls: ['../../../../shared/styles/page.scss', './product-form.scss'],
+  styleUrl: './product-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductForm implements OnInit {

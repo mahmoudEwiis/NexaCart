@@ -1,10 +1,18 @@
-<h1>{{ t(id() ? 'category.edit' : 'category.add') }}</h1>
+<div>
+  <a class="back" routerLink="/admin/categories">
+    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+    {{ t('admin.categories') }}
+  </a>
+  <h1>{{ t(id() ? 'category.edit' : 'category.add') }}</h1>
+</div>
 @if (data.error(); as error) {
   <app-load-error [error]="error" (retry)="data.reload()" />
-} @else if (data.hasValue()) {
+} @else if (!data.hasValue()) {
+  <app-list-skeleton />
+} @else {
   <form [formGroup]="form" (ngSubmit)="submission.submit()">
     @if (submission.error(); as error) {
-      <p class="alert" role="alert">{{ t(error) }}</p>
+      <p-message severity="error" icon="pi pi-times-circle">{{ t(error) }}</p-message>
     }
     <app-catalog-fields
       imageLabel="field.image"

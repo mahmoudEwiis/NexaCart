@@ -14,6 +14,8 @@ import {
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
+import { Tag } from 'primeng/tag';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, errorKey } from '../../../../core/api/models/api-error';
 import { ProductAdminService } from '../../../../core/catalog/product-admin.service';
@@ -23,6 +25,7 @@ import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import en from '../../../../core/i18n/translations/en.json';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { DropZone } from '../../../../shared/components/drop-zone/drop-zone';
 import { IMAGE_TYPES, ImageChange, imageFile } from '../../../../shared/forms/image-change';
 
 interface Problem {
@@ -34,9 +37,9 @@ interface Problem {
 /** The images of a product. Every change is saved at once, apart from the form. */
 @Component({
   selector: 'app-product-images',
-  imports: [ButtonDirective, ConfirmDialog],
+  imports: [ButtonDirective, ConfirmDialog, DropZone, Message, Tag],
   templateUrl: './product-images.html',
-  styleUrls: ['../../../../shared/styles/page.scss', './product-images.scss'],
+  styleUrl: './product-images.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductImages {
@@ -63,11 +66,8 @@ export class ProductImages {
   protected readonly problems = signal<readonly Problem[]>([]);
   protected readonly toDelete = signal<ProductImage | null>(null);
 
-  protected async upload(picker: HTMLInputElement): Promise<void> {
-    const files = [...(picker.files ?? [])];
-    // Otherwise choosing the same files again would do nothing.
-    picker.value = '';
-    if (this.busy() || files.length === 0) {
+  protected async upload(files: readonly File[]): Promise<void> {
+    if (this.busy()) {
       return;
     }
 
@@ -96,7 +96,7 @@ export class ProductImages {
   protected async makePrimary(image: ProductImage): Promise<void> {
     // The button that was pressed is about to disappear.
     if (await this.change(this.service.setPrimaryImage(this.productId(), image.id))) {
-      this.toast.success('form.deleted');
+      this.toast.success('product.primarySaved');
       this.heading().nativeElement.focus();
     }
   }
@@ -129,6 +129,7 @@ export class ProductImages {
       (await this.confirmation().ask()) &&
       (await this.change(this.service.deleteImage(this.productId(), image.id)))
     ) {
+      this.toast.success('form.deleted');
       this.heading().nativeElement.focus();
     }
   }

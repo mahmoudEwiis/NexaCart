@@ -1,105 +1,140 @@
 <div class="header">
-  <h1 #heading tabindex="-1">{{ t('inventory.history') }}</h1>
-  <a pButton severity="secondary" routerLink="/admin/inventory">{{ t('inventory.back') }}</a>
+  <div>
+    <a class="back" routerLink="/admin/inventory">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('inventory.back') }}
+    </a>
+    <h1 #heading id="history-heading" tabindex="-1">{{ t('inventory.history') }}</h1>
+    <p class="soft" role="status">
+      @if (changes.hasValue()) {
+        {{ t('inventory.changeCount', { count: i18n.formatNumber(changes.value().totalCount) }) }}
+      }
+    </p>
+  </div>
 </div>
 
-<search>
-  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-    <app-select-field
-      name="type"
-      label="inventory.change"
-      [required]="false"
-      [options]="typeOptions()"
-      [control]="form.controls.type"
-    />
-    <app-text-field
-      name="from"
-      type="date"
-      label="inventory.from"
-      [required]="false"
-      [control]="form.controls.from"
-    />
-    <app-text-field
-      name="to"
-      type="date"
-      label="inventory.to"
-      [required]="false"
-      [control]="form.controls.to"
-    />
-    <div class="buttons">
-      <button pButton type="submit">{{ t('product.find') }}</button>
-      @if (filtered()) {
-        <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
-      }
-    </div>
-  </form>
-</search>
+<div class="box">
+  <search>
+    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+      <app-select-field
+        name="type"
+        label="inventory.change"
+        [required]="false"
+        [options]="typeOptions()"
+        [control]="form.controls.type"
+      />
+      <app-text-field
+        name="from"
+        type="date"
+        label="inventory.from"
+        [required]="false"
+        [control]="form.controls.from"
+      />
+      <app-text-field
+        name="to"
+        type="date"
+        label="inventory.to"
+        [required]="false"
+        [control]="form.controls.to"
+      />
+      <div class="buttons">
+        <button pButton type="submit">{{ t('product.find') }}</button>
+        @if (filtered()) {
+          <a pButton severity="secondary" routerLink=".">
+            <i class="pi pi-filter-slash" aria-hidden="true"></i>
+            {{ t('product.clear') }}
+          </a>
+        }
+      </div>
+    </form>
+  </search>
 
-@if (changes.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="changes.reload()" />
-} @else if (changes.hasValue()) {
-  @if (variantId() && changes.value().items[0]; as first) {
-    <p>
-      {{ t('inventory.onlyVariant') }} <bdi class="name">{{ i18n.nameOf(first.product) }}</bdi> ·
-      <bdi>{{ first.sku }}</bdi>
-    </p>
-  }
-  <p class="soft" role="status">
-    {{ t('inventory.changeCount', { count: changes.value().totalCount }) }}
-  </p>
-  @if (changes.value().items.length > 0) {
-    <ul class="list">
-      @for (change of changes.value().items; track change.id) {
-        <li class="row change">
-          <div class="text">
-            <p class="name">{{ t(`inventory.type.${change.type}`) }}</p>
-            <p>
+  @if (changes.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="changes.reload()" />
+  } @else if (!changes.hasValue()) {
+    <app-list-skeleton />
+  } @else if (changes.value().items.length > 0) {
+    @if (variantId() && changes.value().items[0]; as first) {
+      <p class="only">
+        {{ t('inventory.onlyVariant') }} <bdi class="name">{{ i18n.nameOf(first.product) }}</bdi> ·
+        <bdi>{{ first.sku }}</bdi>
+      </p>
+    }
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table">
+      <p-table
+        dataKey="id"
+        [value]="rowsOf(changes.value().items)"
+        [pt]="{ table: { 'aria-labelledby': 'history-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('inventory.change') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.one') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.onHand') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.reserved') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.by') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-change>
+          <tr role="row" class="row change">
+            <th role="rowheader" scope="row">
+              <p class="name">{{ t(typeKey(change)) }}</p>
+              @if (change.reason) {
+                <p class="soft">
+                  {{ t('field.reason') }}: <bdi>{{ change.reason }}</bdi>
+                </p>
+              }
+            </th>
+            <td role="cell" [attr.data-label]="t('product.one')">
               <bdi>{{ i18n.nameOf(change.product) }}</bdi>
-              <span aria-hidden="true"> · </span>
-              <bdi>{{ change.sku }}</bdi>
-            </p>
-            @if (change.reason; as reason) {
-              <p>
-                {{ t('field.reason') }}: <bdi>{{ reason }}</bdi>
-              </p>
-            }
-            <p class="soft">
+              <span class="soft line">
+                <bdi>{{ change.sku }}</bdi>
+              </span>
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('inventory.onHand')">
+              <span>
+                @if (change.onHandChange) {
+                  <strong dir="ltr" [class.less]="change.onHandChange < 0">{{
+                    signed(change.onHandChange)
+                  }}</strong>
+                }
+                <span class="soft">{{
+                  t('inventory.after', { quantity: change.onHandAfter })
+                }}</span>
+              </span>
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('inventory.reserved')">
+              <span>
+                @if (change.reservedChange) {
+                  <strong dir="ltr">{{ signed(change.reservedChange) }}</strong>
+                }
+                <span class="soft">{{
+                  t('inventory.after', { quantity: change.reservedAfter })
+                }}</span>
+              </span>
+            </td>
+            <td role="cell" [attr.data-label]="t('inventory.by')">
               <time [attr.datetime]="change.createdAt">{{
                 i18n.formatDateTime(change.createdAt)
               }}</time>
-              <span aria-hidden="true"> · </span>
-              <bdi>{{ change.userName ?? t('inventory.system') }}</bdi>
-              @if (change.orderId; as orderId) {
-                <span aria-hidden="true"> · </span>
-                {{ t('inventory.order', { id: orderId }) }}
-              }
-            </p>
-          </div>
-          <div class="quantities">
-            @if (change.onHandChange) {
-              <span
-                >{{ t('inventory.onHand') }}:
-                <strong dir="ltr">{{ signed(change.onHandChange) }}</strong>
-                {{ t('inventory.after', { quantity: change.onHandAfter }) }}</span
-              >
-            }
-            @if (change.reservedChange) {
-              <span
-                >{{ t('inventory.reserved') }}:
-                <strong dir="ltr">{{ signed(change.reservedChange) }}</strong>
-                {{ t('inventory.after', { quantity: change.reservedAfter }) }}</span
-              >
-            }
-          </div>
-        </li>
-      }
-    </ul>
-    <app-pager
-      [page]="changes.value().page"
-      [totalPages]="changes.value().totalPages"
-      (moved)="heading.focus()"
-    />
+              <span class="soft line">
+                <bdi>{{ change.userName ?? t('inventory.system') }}</bdi>
+                @if (change.orderId) {
+                  <span aria-hidden="true"> · </span>
+                  {{ t('inventory.order', { id: change.orderId }) }}
+                }
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <app-table-footer [list]="changes.value()" (moved)="heading.focus()" />
   } @else {
-    <p>{{ t(filtered() ? 'inventory.noChangeMatches' : 'inventory.noChanges') }}</p>
+    <app-empty-state
+      [icon]="filtered() ? 'pi-search' : 'pi-history'"
+      [text]="filtered() ? 'inventory.noChangeMatches' : 'inventory.noChanges'"
+    />
   }
-}
+</div>

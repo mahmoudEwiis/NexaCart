@@ -103,15 +103,6 @@ describe('inventory', () => {
       );
     put.mockReset().mockReturnValue(of({ ...shirt, lowStockThreshold: 1 }));
 
-    // The test browser has no modal dialogs.
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
@@ -143,7 +134,7 @@ describe('inventory', () => {
   const field = (name: string) => controlOf<HTMLInputElement>(page, name)!;
   const errorOf = (name: string) => textOf(page.querySelector(`#${name}-error`));
   const adjustments = () => post.mock.calls.filter(([path]) => path[0] === 'admin');
-  const isOpen = () => page.querySelector('dialog[open]') !== null;
+  const isOpen = () => page.querySelector('.p-dialog') !== null;
   /** Without the count in the menu, which asks for a single item. */
   const loads = (path: string) =>
     get.mock.calls.filter(
@@ -162,7 +153,7 @@ describe('inventory', () => {
 
   async function press(label: string): Promise<void> {
     [...page.querySelectorAll<HTMLElement>('main :is(a, button)')]
-      .find((element) => textOf(element) === label)!
+      .find((element) => [textOf(element), element.ariaLabel].includes(label))!
       .click();
     await settle();
   }
@@ -171,8 +162,8 @@ describe('inventory', () => {
     it('shows the quantities of every variant', async () => {
       await open('/admin/inventory');
 
-      expect(rows()[0]).toContain('Shirt · MSHIRT-MRunning outCan be sold: 2On hand: 6Reserved: 4');
-      expect(rows()[1]).toContain('Out of stockNot for sale');
+      expect(rows()[0]).toMatch(/^Shirt · M ?SHIRT-M ?2 ?6 ?4 ?5 ?Running out/);
+      expect(rows()[1]).toMatch(/Out of stock ?Not for sale/);
       expect(page.querySelector('.row a')?.getAttribute('href')).toBe(
         '/admin/inventory/history?variantId=11',
       );
@@ -226,7 +217,7 @@ describe('inventory', () => {
           { variantId: 11, type: 'StockReceived', quantity: 3, reason: null },
         ],
       ]);
-      expect(isOpen()).toBe(false);
+      await vi.waitFor(() => expect(isOpen()).toBe(false));
       expect(shownToasts()).toEqual(['Saved. SHIRT-M: 5 can be sold now.']);
       expect(loads('admin/inventory')).toBe(2);
     });
@@ -296,11 +287,11 @@ describe('inventory', () => {
     it('says what changed, why and by whom', async () => {
       await open('/admin/inventory/history');
 
-      expect(rows()[0]).toMatch(/^Shipped with an orderShirt · SHIRT-M.*The system · Order 31/);
-      expect(rows()[0]).toContain('On hand: −2 (now 8)Reserved: −2 (now 0)');
+      expect(rows()[0]).toMatch(/^Shipped with an order ?Shirt ?SHIRT-M.*The system · Order 31/);
+      expect(rows()[0]).toMatch(/−2 ?\(now 8\) ?−2 ?\(now 0\)/);
       expect(rows()[1]).toContain('Reason: Delivery 7');
       expect(rows()[1]).toContain('Sara Ali');
-      expect(rows()[1]).toMatch(/On hand: \+10 \(now 10\)$/);
+      expect(rows()[1]).toMatch(/\+10 ?\(now 10\)/);
     });
 
     it('is found by variant, kind and days', async () => {

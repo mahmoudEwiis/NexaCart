@@ -3,10 +3,12 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom, forkJoin, of } from 'rxjs';
 import { CategoryAdminService } from '../../../../core/catalog/category-admin.service';
 import { possibleParents, toCategoryTree } from '../../../../core/catalog/category-tree';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
@@ -27,12 +29,14 @@ import {
     RouterLink,
     ButtonDirective,
     CatalogFields,
+    ListSkeleton,
     LoadError,
+    Message,
     SelectField,
     TextField,
   ],
   templateUrl: './category-editor.html',
-  styleUrl: '../../../../shared/styles/page.scss',
+  styleUrl: './category-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryEditor {

@@ -1,0 +1,14 @@
+<app-form-dialog heading="inventory.threshold" [form]="form" [submission]="submission">
+  @if (item(); as item) {
+    <p>
+      <bdi>{{ i18n.nameOf(item.product) }}</bdi> · <bdi>{{ item.sku }}</bdi>
+    </p>
+  }
+  <app-text-field
+    name="threshold"
+    type="digits"
+    label="field.threshold"
+    hint="field.threshold.hint"
+    [control]="form.controls.threshold"
+  />
+</app-form-dialog>

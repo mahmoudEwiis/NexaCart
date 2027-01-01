@@ -1,0 +1,12 @@
+<!-- Only chooses the files. They are sent with our own requests, and our own texts say what is wrong with them. -->
+<p-fileupload
+  mode="advanced"
+  [accept]="accept()"
+  [multiple]="multiple()"
+  [disabled]="disabled()"
+  [customUpload]="true"
+  (onSelect)="choose($event.files)"
+>
+  <ng-template #header />
+  <ng-template #content><ng-content /></ng-template>
+</p-fileupload>

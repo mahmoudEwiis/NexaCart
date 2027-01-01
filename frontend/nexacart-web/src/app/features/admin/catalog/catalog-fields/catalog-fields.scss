@@ -1,0 +1,21 @@
+@use '../../admin-page';
+
+/* What belongs together stands in two columns, where there is room for them. */
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+:host > .box {
+  flex: 2 1 26rem;
+  min-inline-size: 0;
+}
+
+.side {
+  display: grid;
+  flex: 1 1 18rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}

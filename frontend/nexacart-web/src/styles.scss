@@ -220,14 +220,16 @@ main:focus {
   max-inline-size: calc(100dvw - 40px);
 }
 
-.p-confirmdialog {
+.p-dialog {
   max-inline-size: calc(100dvw - 2 * var(--gutter));
 
   .p-dialog-title {
     line-height: 1.35;
     text-wrap: balance;
   }
+}
 
+.p-confirmdialog {
   .p-confirmdialog-content,
   .p-dialog-content {
     align-items: center;
@@ -239,6 +241,36 @@ main:focus {
 
   .p-dialog-footer .p-button {
     inline-size: 100%;
+  }
+}
+
+/* Seven buttons beside each other, also on a small phone. */
+app-table-footer .p-paginator {
+  gap: 0;
+
+  @media (max-width: 26rem) {
+    :is(.p-paginator-page, .p-paginator-prev, .p-paginator-next) {
+      min-inline-size: 2.5rem;
+      inline-size: 2.5rem;
+    }
+  }
+}
+
+/* A place to drop files. Our own buttons stand in it, not in the bar of PrimeNG above. */
+.p-fileupload-advanced {
+  border-style: dashed;
+
+  .p-fileupload-header {
+    display: none;
+  }
+
+  .p-fileupload-content {
+    border: 0;
+  }
+
+  &:has(.p-fileupload-highlight) {
+    border-color: var(--brand);
+    background: var(--brand-soft);
   }
 }
 

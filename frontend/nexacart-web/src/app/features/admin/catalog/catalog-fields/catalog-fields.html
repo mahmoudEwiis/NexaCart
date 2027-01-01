@@ -1,43 +1,51 @@
-<app-text-field name="name" label="field.name" [control]="controls().name" />
-<app-text-field
-  name="nameAr"
-  label="field.nameAr"
-  hint="field.nameAr.hint"
-  [required]="false"
-  [control]="controls().nameAr"
-/>
-<ng-content />
-<app-image-field
-  name="file"
-  hint="field.image.hint"
-  [label]="imageLabel()"
-  [required]="false"
-  [current]="image()?.smallUrl ?? null"
-  [control]="controls().file"
-/>
-<app-textarea-field
-  name="description"
-  label="field.description"
-  [required]="false"
-  [control]="controls().description"
-/>
-<app-textarea-field
-  name="descriptionAr"
-  label="field.descriptionAr"
-  [required]="false"
-  [control]="controls().descriptionAr"
-/>
-<app-text-field
-  name="slug"
-  type="code"
-  label="field.slug"
-  [hint]="exists() ? 'field.slug.keepHint' : 'field.slug.hint'"
-  [required]="false"
-  [control]="controls().slug"
-/>
-<app-checkbox-field
-  name="isActive"
-  label="field.isActive"
-  [hint]="activeHint()"
-  [control]="controls().isActive"
-/>
+<div class="box">
+  <app-text-field name="name" label="field.name" [control]="controls().name" />
+  <app-text-field
+    name="nameAr"
+    label="field.nameAr"
+    hint="field.nameAr.hint"
+    [required]="false"
+    [control]="controls().nameAr"
+  />
+  <ng-content />
+  <app-textarea-field
+    name="description"
+    label="field.description"
+    [required]="false"
+    [control]="controls().description"
+  />
+  <app-textarea-field
+    name="descriptionAr"
+    label="field.descriptionAr"
+    [required]="false"
+    [control]="controls().descriptionAr"
+  />
+  <app-text-field
+    name="slug"
+    type="code"
+    label="field.slug"
+    [hint]="exists() ? 'field.slug.keepHint' : 'field.slug.hint'"
+    [required]="false"
+    [control]="controls().slug"
+  />
+</div>
+<div class="side">
+  <div class="box">
+    <app-switch-field
+      name="isActive"
+      label="field.isActive"
+      [hint]="activeHint()"
+      [control]="controls().isActive"
+    />
+  </div>
+  <div class="box">
+    <app-image-field
+      name="file"
+      hint="field.image.hint"
+      [label]="imageLabel()"
+      [required]="false"
+      [current]="image()?.smallUrl ?? null"
+      [control]="controls().file"
+    />
+  </div>
+</div>

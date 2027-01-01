@@ -1,0 +1,2 @@
+<p>{{ t('list.range', range()) }}</p>
+<app-pager [page]="list().page" [totalPages]="list().totalPages" (moved)="moved.emit()" />

@@ -3,8 +3,8 @@ import { FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { Observable, firstValueFrom } from 'rxjs';
 import { CatalogDetails, StoredImage } from '../../../../core/catalog/catalog.models';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
-import { CheckboxField } from '../../../../shared/components/checkbox-field/checkbox-field';
 import { ImageField } from '../../../../shared/components/image-field/image-field';
+import { SwitchField } from '../../../../shared/components/switch-field/switch-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TextareaField } from '../../../../shared/components/textarea-field/textarea-field';
 import { ImageChange, imageFile } from '../../../../shared/forms/image-change';
@@ -63,14 +63,9 @@ interface CatalogFieldControls {
 /** The fields that categories and brands have in common. Other fields go inside, after the names. */
 @Component({
   selector: 'app-catalog-fields',
-  imports: [CheckboxField, ImageField, TextField, TextareaField],
+  imports: [ImageField, SwitchField, TextField, TextareaField],
   templateUrl: './catalog-fields.html',
-  styles: `
-    :host {
-      display: grid;
-      gap: inherit;
-    }
-  `,
+  styleUrl: './catalog-fields.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogFields {

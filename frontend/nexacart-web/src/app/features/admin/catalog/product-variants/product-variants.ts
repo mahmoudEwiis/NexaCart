@@ -4,23 +4,27 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   output,
   signal,
 } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
+import { map, startWith, switchMap } from 'rxjs';
 import { MAX_VARIANTS, ProductAttribute } from '../../../../core/catalog/product.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { CheckboxField } from '../../../../shared/components/checkbox-field/checkbox-field';
+import { SelectField } from '../../../../shared/components/select-field/select-field';
+import { SwitchField } from '../../../../shared/components/switch-field/switch-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { ChoiceGroup, VariantGroup, VariantsForm } from './variants-form';
 
 /** The part of the product's form for prices and SKUs, and for what customers choose between. */
 @Component({
   selector: 'app-product-variants',
-  imports: [ButtonDirective, CheckboxField, TextField],
+  imports: [ButtonDirective, Message, SelectField, SwitchField, TextField],
   templateUrl: './product-variants.html',
-  styleUrls: ['../../../../shared/styles/page.scss', './product-variants.scss'],
+  styleUrl: './product-variants.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductVariants {
@@ -39,23 +43,30 @@ export class ProductVariants {
   protected readonly attributeNames = computed(
     () => new Map(this.attributes().map((item) => [item.id, this.i18n.nameOf(item)])),
   );
-  protected readonly chosenAttribute = linkedSignal<string>(() => {
-    this.attributes();
-    return '';
+  protected readonly newChoice = inject(NonNullableFormBuilder).control('');
+  private readonly choices = toSignal(
+    toObservable(this.form).pipe(
+      switchMap(({ choices }) =>
+        choices.valueChanges.pipe(
+          startWith(null),
+          map(() => choices.getRawValue()),
+        ),
+      ),
+    ),
+    { initialValue: [] },
+  );
+  /** The attributes that customers don't choose by yet. */
+  protected readonly unused = computed(() => {
+    const used = this.choices().map((choice) => choice.attributeId);
+    return this.attributes()
+      .filter((attribute) => !used.includes(attribute.id))
+      .map((attribute) => ({ value: String(attribute.id), label: this.i18n.nameOf(attribute) }));
   });
 
-  // Reads the form, which isn't a signal, so it is a method.
-  protected unusedAttributes(): readonly ProductAttribute[] {
-    const used = this.form()
-      .choices.getRawValue()
-      .map((choice) => choice.attributeId);
-    return this.attributes().filter((attribute) => !used.includes(attribute.id));
-  }
-
   protected addChoice(): void {
-    if (this.chosenAttribute()) {
-      this.form().addChoice(Number(this.chosenAttribute()));
-      this.chosenAttribute.set('');
+    if (this.newChoice.value) {
+      this.form().addChoice(Number(this.newChoice.value));
+      this.newChoice.reset();
     }
   }
 

@@ -1,137 +1,182 @@
 <div class="header">
-  <h1 #heading tabindex="-1">{{ t('admin.inventory') }}</h1>
-  <a pButton severity="secondary" routerLink="history">{{ t('inventory.history') }}</a>
+  <div>
+    <h1 #heading id="inventory-heading" tabindex="-1">{{ t('admin.inventory') }}</h1>
+    <p class="soft" role="status">
+      @if (stock.hasValue()) {
+        {{ t('inventory.count', { count: i18n.formatNumber(stock.value().totalCount) }) }}
+      }
+    </p>
+  </div>
+  <a pButton severity="secondary" routerLink="history">
+    <i class="pi pi-history" aria-hidden="true"></i>
+    {{ t('inventory.history') }}
+  </a>
 </div>
 
 <nav class="views" [attr.aria-label]="t('inventory.views')">
-  <a pButton [text]="true" routerLink="." [attr.aria-current]="low() ? null : 'page'">{{
-    t('inventory.all')
+  <a routerLink="." [attr.aria-current]="low() ? null : 'page'">{{ t('inventory.all') }}</a>
+  <a routerLink="." [queryParams]="{ view: 'low' }" [attr.aria-current]="low() ? 'page' : null">{{
+    t('inventory.low')
   }}</a>
-  <a
-    pButton
-    [text]="true"
-    routerLink="."
-    [queryParams]="{ view: 'low' }"
-    [attr.aria-current]="low() ? 'page' : null"
-    >{{ t('inventory.low') }}</a
-  >
 </nav>
 
-@if (low()) {
-  <p class="soft">{{ t('inventory.low.hint') }}</p>
-} @else {
-  <search>
-    <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-      <app-text-field
-        name="search"
-        label="product.search"
-        [required]="false"
-        [control]="form.controls.search"
-      />
-      <app-select-field
-        name="status"
-        label="product.status"
-        [required]="false"
-        [options]="statusOptions()"
-        [control]="form.controls.status"
-      />
-      <div class="buttons">
-        <button pButton type="submit">{{ t('product.find') }}</button>
-        @if (filtered()) {
-          <a pButton severity="secondary" [text]="true" routerLink=".">{{ t('product.clear') }}</a>
-        }
-      </div>
-    </form>
-  </search>
-}
-
-@if (stock.error(); as loadError) {
-  <app-load-error [error]="loadError" (retry)="stock.reload()" />
-} @else if (stock.hasValue()) {
-  <p class="soft" role="status">{{ t('inventory.count', { count: stock.value().totalCount }) }}</p>
-  @if (stock.value().items.length > 0) {
-    <ul class="list">
-      @for (item of stock.value().items; track item.variantId) {
-        <li class="row">
-          <div class="thumbnail">
-            @if (item.image) {
-              <img [src]="item.image.smallUrl" alt="" loading="lazy" />
-            } @else {
-              <i class="pi pi-box" aria-hidden="true"></i>
-            }
-          </div>
-          <div class="text">
-            <p id="stock-{{ item.variantId }}">
-              <bdi class="name">{{ i18n.nameOf(item.product) }}</bdi>
-              @for (value of item.attributes; track value.attributeId) {
-                <span aria-hidden="true"> · </span>
-                <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi>
-              }
-            </p>
-            <p class="soft">
-              <bdi>{{ item.sku }}</bdi>
-            </p>
-            <p class="quantities">
-              <span class="badge {{ item.status }}">{{
-                t(`inventory.status.${item.status}`)
-              }}</span>
-              @if (!item.isActive) {
-                <span class="badge inactive">{{ t('inventory.notForSale') }}</span>
-              }
-              <span
-                >{{ t('inventory.available') }}: <strong>{{ item.available }}</strong></span
-              >
-              <span>{{ t('inventory.onHand') }}: {{ item.onHand }}</span>
-              <span>{{ t('inventory.reserved') }}: {{ item.reserved }}</span>
-            </p>
-          </div>
-          <div class="buttons">
-            @if (canAdjust()) {
-              <button
-                pButton
-                type="button"
-                severity="secondary"
-                [text]="true"
-                [attr.aria-describedby]="'stock-' + item.variantId"
-                (click)="adjust(item)"
-              >
-                {{ t('inventory.adjust') }}
-              </button>
-              <button
-                pButton
-                type="button"
-                severity="secondary"
-                [text]="true"
-                [attr.aria-describedby]="'stock-' + item.variantId"
-                (click)="setThreshold(item)"
-              >
-                {{ t('inventory.thresholdOf', { quantity: item.lowStockThreshold }) }}
-              </button>
-            }
-            <a
-              pButton
-              severity="secondary"
-              [text]="true"
-              routerLink="history"
-              [queryParams]="{ variantId: item.variantId }"
-              [attr.aria-describedby]="'stock-' + item.variantId"
-              >{{ t('inventory.changes') }}</a
-            >
-          </div>
-        </li>
-      }
-    </ul>
-    <app-pager
-      [page]="stock.value().page"
-      [totalPages]="stock.value().totalPages"
-      (moved)="heading.focus()"
-    />
+<div class="box">
+  @if (low()) {
+    <p class="soft">{{ t('inventory.low.hint') }}</p>
   } @else {
-    <p>
-      {{ t(low() ? 'inventory.low.none' : filtered() ? 'product.noMatch' : 'product.none') }}
-    </p>
+    <search>
+      <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+        <app-text-field
+          class="search"
+          name="search"
+          label="product.search"
+          icon="pi-search"
+          [labelHidden]="true"
+          [required]="false"
+          [control]="form.controls.search"
+        />
+        <app-select-field
+          name="status"
+          label="product.status"
+          [labelHidden]="true"
+          [required]="false"
+          [options]="statusOptions()"
+          [control]="form.controls.status"
+        />
+        <div class="buttons">
+          <button pButton type="submit">{{ t('product.find') }}</button>
+          @if (filtered()) {
+            <a pButton severity="secondary" routerLink=".">
+              <i class="pi pi-filter-slash" aria-hidden="true"></i>
+              {{ t('product.clear') }}
+            </a>
+          }
+        </div>
+      </form>
+    </search>
   }
-}
+
+  @if (stock.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="stock.reload()" />
+  } @else if (!stock.hasValue()) {
+    <app-list-skeleton />
+  } @else if (stock.value().items.length > 0) {
+    <!-- The roles are written out, because browsers forget them when the rows become cards. -->
+    <div class="table many">
+      <p-table
+        dataKey="variantId"
+        [value]="rowsOf(stock.value().items)"
+        [pt]="{ table: { 'aria-labelledby': 'inventory-heading' } }"
+      >
+        <ng-template #header>
+          <tr role="row" class="titles">
+            <th role="columnheader" scope="col">{{ t('product.one') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.available') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.onHand') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.reserved') }}</th>
+            <th role="columnheader" scope="col">{{ t('inventory.warnAt') }}</th>
+            <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+            <th role="columnheader" scope="col">
+              <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-item>
+          <tr role="row" class="row">
+            <th role="rowheader" scope="row">
+              <div class="item">
+                <div class="thumbnail">
+                  @if (item.image) {
+                    <img [src]="item.image.smallUrl" alt="" loading="lazy" />
+                  } @else {
+                    <i class="pi pi-box" aria-hidden="true"></i>
+                  }
+                </div>
+                <div id="stock-{{ item.variantId }}">
+                  <p>
+                    <bdi class="name">{{ i18n.nameOf(item.product) }}</bdi>
+                    @for (value of item.attributes; track value.attributeId) {
+                      <span aria-hidden="true"> · </span>
+                      <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi>
+                    }
+                  </p>
+                  <p class="soft">
+                    <bdi>{{ item.sku }}</bdi>
+                  </p>
+                </div>
+              </div>
+            </th>
+            <td role="cell" class="number" [attr.data-label]="t('inventory.available')">
+              <strong>{{ i18n.formatNumber(item.available) }}</strong>
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('inventory.onHand')">
+              {{ i18n.formatNumber(item.onHand) }}
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('inventory.reserved')">
+              {{ i18n.formatNumber(item.reserved) }}
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('inventory.warnAt')">
+              {{ i18n.formatNumber(item.lowStockThreshold) }}
+            </td>
+            <td role="cell" [attr.data-label]="t('product.status')">
+              <div class="tags">
+                <p-tag [severity]="severityOf(item)" [value]="t(statusKey(item))" />
+                @if (!item.isActive) {
+                  <p-tag severity="secondary" [value]="t('inventory.notForSale')" />
+                }
+              </div>
+            </td>
+            <td role="cell" class="actions">
+              @if (canAdjust()) {
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [title]="t('inventory.adjust')"
+                  [attr.aria-label]="t('inventory.adjust')"
+                  [attr.aria-describedby]="'stock-' + item.variantId"
+                  (click)="adjust(item)"
+                >
+                  <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+                </button>
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [title]="t('inventory.threshold')"
+                  [attr.aria-label]="t('inventory.threshold')"
+                  [attr.aria-describedby]="'stock-' + item.variantId"
+                  (click)="setThreshold(item)"
+                >
+                  <i class="pi pi-bell" aria-hidden="true"></i>
+                </button>
+              }
+              <a
+                pButton
+                severity="secondary"
+                [text]="true"
+                routerLink="history"
+                [queryParams]="{ variantId: item.variantId }"
+                [title]="t('inventory.changes')"
+                [attr.aria-label]="t('inventory.changes')"
+                [attr.aria-describedby]="'stock-' + item.variantId"
+                ><i class="pi pi-history" aria-hidden="true"></i
+              ></a>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <app-table-footer [list]="stock.value()" (moved)="heading.focus()" />
+  } @else {
+    <app-empty-state
+      [icon]="low() ? 'pi-check' : filtered() ? 'pi-search' : 'pi-box'"
+      [text]="low() ? 'inventory.low.none' : filtered() ? 'product.noMatch' : 'product.none'"
+    />
+  }
+</div>
 
 <app-adjustment-dialog />
 <app-threshold-dialog />

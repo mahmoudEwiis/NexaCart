@@ -1,8 +1,12 @@
 <!-- Only a click needs this: the keyboard reaches the choice itself. -->
 <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-<label [id]="name() + '-label'" [attr.for]="name()" (click)="select.focus()">{{
-  t(label())
-}}</label>
+<label
+  [id]="name() + '-label'"
+  [class.cdk-visually-hidden]="labelHidden()"
+  [attr.for]="name()"
+  (click)="select.focus()"
+  >{{ t(label()) }}</label
+>
 <p-select
   #select
   optionLabel="label"

@@ -1,0 +1,27 @@
+<fieldset [attr.aria-describedby]="describedBy()">
+  <legend>{{ t(label()) }}</legend>
+  <ul>
+    @for (node of nodes(); track node.category.id) {
+      <li [style.--level]="node.path.length">
+        <p-checkbox
+          [inputId]="name() + '-' + node.category.id"
+          [name]="name()"
+          [value]="node.category.id"
+          [ariaLabel]="pathOf(node.path)"
+          [formControl]="$any(control())"
+        />
+        <label [attr.for]="name() + '-' + node.category.id">
+          <bdi>{{ i18n.nameOf(node.category) }}</bdi>
+          @if (!node.category.isActive) {
+            <span class="hidden">({{ t('catalog.hidden') }})</span>
+          }
+        </label>
+      </li>
+    } @empty {
+      <li>{{ t('category.none') }}</li>
+    }
+  </ul>
+</fieldset>
+@if (error(); as text) {
+  <p class="error" id="{{ name() }}-error">{{ t(text) }}</p>
+}

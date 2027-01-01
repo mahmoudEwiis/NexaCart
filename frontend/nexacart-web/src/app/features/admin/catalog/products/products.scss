@@ -1,17 +1,3 @@
-.filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  align-items: end;
-  gap: 1rem;
-  max-inline-size: none;
-}
-
-.badge.draft {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-
-.badge.archived {
-  background: var(--canvas);
-  color: var(--ink-soft);
-}
+@use '../../../../shared/styles/page';
+@use '../../admin-page';
+@use '../../admin-table';

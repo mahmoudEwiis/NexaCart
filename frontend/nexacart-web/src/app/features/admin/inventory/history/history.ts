@@ -1,16 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { TableModule } from 'primeng/table';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { STOCK_CHANGE_TYPES } from '../../../../core/inventory/inventory.models';
+import { STOCK_CHANGE_TYPES, StockChange } from '../../../../core/inventory/inventory.models';
 import { InventoryService } from '../../../../core/inventory/inventory.service';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { ListSkeleton } from '../../../../shared/components/list-skeleton/list-skeleton';
 import { LoadError } from '../../../../shared/components/load-error/load-error';
-import { Pager } from '../../../../shared/components/pager/pager';
 import { SelectField } from '../../../../shared/components/select-field/select-field';
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { startOf, toPeriod } from '../../../../shared/forms/days';
+import { TableFooter } from '../../table-footer/table-footer';
 
 /** Every change of the stock: what, when, why and by whom. The filters are in the address. */
 @Component({
@@ -19,17 +22,16 @@ import { startOf, toPeriod } from '../../../../shared/forms/days';
     ReactiveFormsModule,
     RouterLink,
     ButtonDirective,
+    EmptyState,
+    ListSkeleton,
     LoadError,
-    Pager,
     SelectField,
+    TableFooter,
+    TableModule,
     TextField,
   ],
   templateUrl: './history.html',
-  styleUrls: [
-    '../../../../shared/styles/page.scss',
-    '../../catalog/catalog-list.scss',
-    '../inventory.scss',
-  ],
+  styleUrl: './history.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StockHistory {
@@ -78,8 +80,10 @@ export class StockHistory {
   constructor() {
     effect(() => {
       const { type = '', from = '', to = '' } = this.filter();
-      this.form.setValue({ type, from, to });
+      // Without an event, which would look like a new choice.
+      this.form.setValue({ type, from, to }, { emitEvent: false });
     });
+    this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.apply());
   }
 
   protected apply(): void {
@@ -92,6 +96,15 @@ export class StockHistory {
         to: to || null,
       },
     });
+  }
+
+  protected typeKey({ type }: StockChange) {
+    return `inventory.type.${type}` as const;
+  }
+
+  /** PrimeNG wants an array that it could change. */
+  protected rowsOf(changes: readonly StockChange[]): StockChange[] {
+    return changes as StockChange[];
   }
 
   protected signed(value: number): string {

@@ -16,6 +16,7 @@ const LOOKS = [
     account: 'My account',
     delete: 'Delete',
     status: 'Status',
+    adjust: 'Change the stock',
   },
   {
     name: 'Arabic on a phone',
@@ -27,6 +28,7 @@ const LOOKS = [
     account: 'حسابي',
     delete: 'حذف',
     status: 'الحالة',
+    adjust: 'تعديل الكمية',
   },
 ];
 
@@ -119,7 +121,7 @@ class Inspector {
   async delete(path: string, name: string, button: string): Promise<void> {
     this.path = `${path} (message)`;
     await this.page.goto(path);
-    const item = this.page.getByRole('listitem').filter({ hasText: name });
+    const item = this.page.getByRole('row').filter({ hasText: name });
     await item.getByRole('button', { name: button }).click();
     await this.page.getByRole('alertdialog').getByRole('button', { name: button }).click();
     await expect(this.page.getByRole('alert')).toBeVisible();
@@ -255,6 +257,7 @@ for (const look of LOOKS) {
     expect(heading!.y).toBeLessThan(200);
 
     await inspector.open('/admin/brands', look.delete, 'alertdialog');
+    await inspector.open('/admin/inventory', look.adjust, 'dialog');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {
