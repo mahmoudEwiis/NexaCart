@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { Page } from '@playwright/test';
-import { Customer, Employee, expect, test, uniqueName } from './store';
+import { deliverOrder, expect, test, uniqueName } from './store';
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -154,24 +154,6 @@ class Inspector {
   }
 }
 
-/** The id at the end of the address. */
-function idOf(page: Page): string {
-  return /([\da-f-]{36})$/.exec(new URL(page.url()).pathname)![1];
-}
-
-async function deliverOrder(customer: Customer, employee: Employee) {
-  const product = await employee.addProduct();
-  await customer.addToCart(product, 2);
-  await customer.page.getByRole('link', { name: 'Checkout' }).click();
-  const number = await customer.placeOrder();
-  await employee.openOrder(number);
-  await employee.do('Confirm the order');
-  await employee.do('Start preparing');
-  await employee.do('Ship the order', { 'Who delivers it': 'Fast Delivery' });
-  await employee.do('Mark as delivered');
-  return { product, orderId: idOf(employee.page) };
-}
-
 for (const look of LOOKS) {
   test(`everybody can use the store: ${look.name}`, async ({ customer, employee }) => {
     test.setTimeout(120_000);
@@ -225,6 +207,7 @@ for (const look of LOOKS) {
     test.setTimeout(120_000);
     const { page, api } = employee;
     const { product, orderId } = await deliverOrder(customer, employee);
+    await customer.askForReturn(orderId);
     const category = await api.send<{ id: string }>('POST', 'admin/categories', {
       name: `Category ${uniqueName()}`,
     });
@@ -303,6 +286,7 @@ for (const look of LOOKS) {
     await inspector.open('/admin/coupons/new', look.calendar, 'dialog');
     await inspector.open('/admin/coupons', look.more, 'menu');
     await inspector.open('/admin/orders', look.more, 'menu');
+    await inspector.open('/admin/returns', look.more, 'menu');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {

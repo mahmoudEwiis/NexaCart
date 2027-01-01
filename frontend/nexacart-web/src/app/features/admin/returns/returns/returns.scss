@@ -2,4 +2,22 @@
 @use '../../admin-page';
 @use '../../admin-table';
 @use '../../admin-filters';
+@use '../../admin-pictures';
 @use '../../admin-rows';
+@use '../../admin-next';
+
+/* Above the link of the whole row. */
+.row > .actions {
+  position: relative;
+  z-index: 1;
+}
+
+@container (width < 52rem) {
+  .many .row > .actions {
+    margin: 0;
+  }
+}
+
+app-return-status {
+  white-space: nowrap;
+}

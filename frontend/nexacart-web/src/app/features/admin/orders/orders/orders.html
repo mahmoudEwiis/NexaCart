@@ -68,7 +68,7 @@
   } @else if (orders.value().items.length > 0) {
     <app-order-table labelledBy="orders-heading" [orders]="orders.value().items">
       <ng-template #actions let-order>
-        <div class="actions">
+        <div class="steps">
           @if (nextOf(order); as next) {
             <button
               pButton

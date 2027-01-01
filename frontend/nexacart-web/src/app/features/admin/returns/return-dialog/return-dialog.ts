@@ -10,7 +10,12 @@ import { FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminReturnService } from '../../../../core/orders/admin-return.service';
-import { ANSWER_MAX_LENGTH, AdminReturn, ReturnItem } from '../../../../core/orders/return.models';
+import {
+  ANSWER_MAX_LENGTH,
+  AdminReturn,
+  ReturnItem,
+  ReturnStatus,
+} from '../../../../core/orders/return.models';
 import { FormDialog } from '../../../../shared/components/form-dialog/form-dialog';
 import { QuantityField } from '../../../../shared/components/quantity-field/quantity-field';
 import { TextareaField } from '../../../../shared/components/textarea-field/textarea-field';
@@ -18,6 +23,21 @@ import { formSubmission } from '../../../../shared/forms/form-submission';
 import { maximumLength, notEmpty } from '../../../../shared/forms/validators';
 
 export type ReturnAction = 'approve' | 'reject' | 'receive';
+
+/** What can be done with a return. The usual next step comes first. */
+export const RETURN_ACTIONS: Readonly<Record<ReturnStatus, readonly ReturnAction[]>> = {
+  Requested: ['approve', 'reject'],
+  Approved: ['receive', 'reject'],
+  Received: [],
+  Rejected: [],
+  Cancelled: [],
+};
+
+export const RETURN_ACTION_ICONS: Readonly<Record<ReturnAction, string>> = {
+  approve: 'pi-check',
+  reject: 'pi-times',
+  receive: 'pi-box',
+};
 
 /** Asks what an action needs to know, and does it. */
 @Component({

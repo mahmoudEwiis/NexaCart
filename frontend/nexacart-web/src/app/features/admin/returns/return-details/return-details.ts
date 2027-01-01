@@ -13,7 +13,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
-import { AdminPayment } from '../../../../core/orders/admin-order.models';
+import { AdminPayment, refundablePayment } from '../../../../core/orders/admin-order.models';
 import { AdminOrderService } from '../../../../core/orders/admin-order.service';
 import { AdminReturnService } from '../../../../core/orders/admin-return.service';
 import { AdminReturn, ReturnRequest } from '../../../../core/orders/return.models';
@@ -23,19 +23,13 @@ import { ReturnLines } from '../../../../shared/components/return-lines/return-l
 import { ReturnStatusBadge } from '../../../../shared/components/return-status/return-status';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { RefundDialog } from '../../orders/refund-dialog/refund-dialog';
-import { ReturnAction, ReturnDialog } from '../return-dialog/return-dialog';
+import {
+  RETURN_ACTIONS,
+  RETURN_ACTION_ICONS,
+  ReturnAction,
+  ReturnDialog,
+} from '../return-dialog/return-dialog';
 import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
-
-const ACTIONS: Partial<Readonly<Record<ReturnRequest['status'], readonly ReturnAction[]>>> = {
-  Requested: ['approve', 'reject'],
-  Approved: ['receive', 'reject'],
-};
-
-const ICONS: Readonly<Record<ReturnAction, string>> = {
-  approve: 'pi-check',
-  reject: 'pi-times',
-  receive: 'pi-box',
-};
 
 /** One return, with everything an employee can do to it. */
 @Component({
@@ -76,21 +70,13 @@ export class ReturnDetails {
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly actions = computed(() =>
-    this.details.hasValue() ? (ACTIONS[this.details.value().return.status] ?? []) : [],
+    this.details.hasValue() ? RETURN_ACTIONS[this.details.value().return.status] : [],
   );
   protected readonly canSeeOrder = computed(() => this.session.can('orders.read'));
 
-  /** What the customer paid for the items and didn't get back. */
-  protected readonly owed = computed(() => {
-    if (!this.details.hasValue()) {
-      return 0;
-    }
-    const { status, itemsValue, refundedAmount } = this.details.value().return;
-    // In whole piasters, because fractions of numbers aren't exact.
-    return status === 'Received'
-      ? Math.max(0, Math.round((itemsValue - refundedAmount) * 100) / 100)
-      : 0;
-  });
+  protected readonly owed = computed(() =>
+    this.details.hasValue() ? this.details.value().owed : 0,
+  );
   /** The order knows the payment that the money comes from. */
   protected readonly order = rxResource({
     params: () =>
@@ -103,15 +89,11 @@ export class ReturnDetails {
     stream: ({ params }) => this.orders.get(params),
   });
   protected readonly payment = computed(() =>
-    this.order.hasValue()
-      ? this.order
-          .value()
-          .payments.find(({ status, refundable }) => status === 'Paid' && refundable > 0)
-      : undefined,
+    this.order.hasValue() ? refundablePayment(this.order.value()) : undefined,
   );
 
   protected iconOf(action: ReturnAction): string {
-    return ICONS[action];
+    return RETURN_ACTION_ICONS[action];
   }
 
   protected async run(action: ReturnAction, details: AdminReturn): Promise<void> {

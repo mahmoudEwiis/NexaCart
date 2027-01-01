@@ -33,18 +33,26 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
         Assert.Equal(0, Returnable(await OrderAsync(order)));
         AssertError(await RequestAsync(order, 1), HttpStatusCode.Conflict, "return_already_open");
         var id = Id(requested.Data);
+        await AssertStepAsync(id, "requested", owed: 0);
 
         AssertError(await ReceiveReturnAsync(id, 1), HttpStatusCode.Conflict, "return_status_not_allowed");
         Assert.Equal(HttpStatusCode.OK, (await DecideAsync(id, "approve", " Send it to the shop ")).Status);
         Assert.Equal("Send it to the shop", (await ReadAsync(order, id)).GetProperty("answer").GetString());
+        await AssertStepAsync(id, "approved", owed: 0);
         AssertError(await ReceiveReturnAsync(id, 3), HttpStatusCode.UnprocessableEntity, "restock_too_high");
         // One of the two is broken.
         Assert.Equal(HttpStatusCode.OK, (await ReceiveReturnAsync(id, 1)).Status);
         await AssertStockAsync(order.VariantId, onHand: 8, reserved: 0);
         AssertError(await ReceiveReturnAsync(id, 1), HttpStatusCode.Conflict, "return_status_not_allowed");
 
+        // Nobody has to give back what the store didn't get.
+        await AssertStepAsync(id, null, owed: 200);
         var paymentId = await CollectAsync(order.OrderId);
-        Assert.Equal(HttpStatusCode.OK, (await RefundAsync(paymentId, 200, returnRequestId: id)).Status);
+        await AssertStepAsync(id, "refundDue", owed: 200);
+        Assert.Equal(HttpStatusCode.OK, (await RefundAsync(paymentId, 150, returnRequestId: id)).Status);
+        await AssertStepAsync(id, null, owed: 50);
+        Assert.Equal(HttpStatusCode.OK, (await RefundAsync(paymentId, 50, returnRequestId: id)).Status);
+        await AssertStepAsync(id, null, owed: 0);
         var done = await ReadAsync(order, id);
         Assert.Equal(("Received", 200m, false), (
             done.GetProperty("status").GetString(),
@@ -127,6 +135,8 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
             await GetAsync($"{Returns}/{id}", other.Customer.Token), HttpStatusCode.NotFound, "return_not_found");
         AssertError(await CancelAsync(other, id), HttpStatusCode.NotFound, "return_not_found");
         Assert.Equal(HttpStatusCode.Forbidden, (await GetAsync(AdminReturns, order.Customer.Token)).Status);
+        Assert.Equal(
+            HttpStatusCode.Forbidden, (await GetAsync($"{AdminReturns}/counts", order.Customer.Token)).Status);
     }
 
     [Fact]
@@ -140,6 +150,9 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
         var found = (await GetAsync($"{AdminReturns}?search={number}&status=Requested", employee)).Data.GetProperty("items");
         Assert.Equal([id], found.EnumerateArray().Select(item => Id(item.GetProperty("return"))));
         Assert.Equal("Sara Ali", found[0].GetProperty("customer").GetProperty("fullName").GetString());
+        Assert.Equal(
+            (await OrderAsync(order)).GetProperty("items")[0].GetProperty("image").GetRawText(),
+            found[0].GetProperty("return").GetProperty("items")[0].GetProperty("image").GetRawText());
         Assert.Equal(
             0, (await GetAsync($"{AdminReturns}?search={number}&status=Approved", employee)).Data
                 .GetProperty("totalCount").GetInt32());
@@ -176,6 +189,26 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
             await RefundAsync(paymentId, 100, returnRequestId: id),
             HttpStatusCode.UnprocessableEntity,
             "return_not_received");
+    }
+
+    /// <summary>The return is found and counted where it waits, and only there.</summary>
+    private async Task AssertStepAsync(Guid id, string? waitsFor, decimal owed)
+    {
+        var read = (await GetAsync($"{AdminReturns}/{id}", Token)).Data;
+        Assert.Equal(owed, read.GetProperty("owed").GetDecimal());
+        Assert.Equal(waitsFor == "refundDue", read.GetProperty("refundDue").GetBoolean());
+
+        var search = $"search={read.GetProperty("return").GetProperty("orderNumber").GetString()}";
+        foreach (var due in new[] { true, false })
+        {
+            var found = (await GetAsync($"{AdminReturns}?{search}&refundDue={due}", Token)).Data;
+            Assert.Equal(due == (waitsFor == "refundDue") ? 1 : 0, found.GetProperty("totalCount").GetInt32());
+        }
+
+        var counts = (await GetAsync($"{AdminReturns}/counts?{search}", Token)).Data;
+        Assert.All(
+            counts.EnumerateObject(),
+            count => Assert.Equal(count.Name == waitsFor ? 1 : 0, count.Value.GetInt32()));
     }
 
     private async Task<Delivered> DeliverAsync(int quantity)

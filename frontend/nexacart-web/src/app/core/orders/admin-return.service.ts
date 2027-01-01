@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedResult } from '../api/models/api.models';
 import { ApiService } from '../api/services/api.service';
-import { AdminReturn, AdminReturnFilter } from './return.models';
+import { AdminReturn, AdminReturnCounts, AdminReturnFilter } from './return.models';
 
 /** The returns of all customers, for employees. */
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,10 @@ export class AdminReturnService {
   /** The newest first. */
   find(filter: AdminReturnFilter): Observable<PagedResult<AdminReturn>> {
     return this.api.get(['admin', 'returns'], { ...filter });
+  }
+
+  count(search?: string): Observable<AdminReturnCounts> {
+    return this.api.get(['admin', 'returns', 'counts'], { search });
   }
 
   get(id: string): Observable<AdminReturn> {

@@ -7,6 +7,9 @@ public interface IReturnAdminService
 {
     Task<PagedResult<AdminReturnResponse>> GetAllAsync(AdminReturnsQuery query, CancellationToken cancellationToken);
 
+    /// <summary>Returns how many of the matching returns wait for each step.</summary>
+    Task<AdminReturnCounts> CountAsync(AdminReturnCountsQuery query, CancellationToken cancellationToken);
+
     Task<AdminReturnResponse> GetAsync(Guid id, CancellationToken cancellationToken);
 
     Task<AdminReturnResponse> ApproveAsync(Guid id, ApproveReturnRequest request, CancellationToken cancellationToken);

@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using FluentValidation;
 using NexaCart.Application.Common.Models;
+using NexaCart.Application.Images;
 using NexaCart.Application.Orders;
 using NexaCart.Domain.Returns;
 
@@ -60,6 +61,9 @@ public sealed record AdminReturnsQuery : PageRequest
 
     public ReturnStatus? Status { get; init; }
 
+    /// <summary>Whether the store has the items but gave nothing back yet, of an order that was paid.</summary>
+    public bool? RefundDue { get; init; }
+
     public Guid? OrderId { get; init; }
 }
 
@@ -71,6 +75,20 @@ public sealed class AdminReturnsQueryValidator : PageRequestValidator<AdminRetur
         RuleFor(query => query.Status).IsInEnum();
     }
 }
+
+public sealed record AdminReturnCountsQuery(string? Search = null);
+
+public sealed class AdminReturnCountsQueryValidator : AbstractValidator<AdminReturnCountsQuery>
+{
+    public AdminReturnCountsQueryValidator() =>
+        RuleFor(query => query.Search).MaximumLength(OrderRules.SearchMaxLength);
+}
+
+/// <summary>How many returns wait for each step.</summary>
+/// <param name="Requested">The customer waits for an answer.</param>
+/// <param name="Approved">The items are on their way to the store.</param>
+/// <param name="RefundDue">The store has the items but gave nothing back yet.</param>
+public sealed record AdminReturnCounts(int Requested, int Approved, int RefundDue);
 
 /// <param name="Version">The version that the employee saw.</param>
 /// <param name="Answer">What the customer reads, such as where to send it.</param>
@@ -128,6 +146,7 @@ public sealed class ReceiveReturnRequestValidator : AbstractValidator<ReceiveRet
 /// <param name="ProductNameAr">As it was ordered.</param>
 /// <param name="VariantDescription">As it was ordered.</param>
 /// <param name="VariantDescriptionAr">As it was ordered.</param>
+/// <param name="Image">Of the product as it is now. Null without one.</param>
 /// <param name="Quantity">How many pieces the customer gives back.</param>
 /// <param name="Value">What the customer paid for them, without the part that a coupon took off.</param>
 /// <param name="RestockedQuantity">How many can be sold again. Null until the store has them.</param>
@@ -139,6 +158,7 @@ public sealed record ReturnItemResponse(
     string? ProductNameAr,
     string? VariantDescription,
     string? VariantDescriptionAr,
+    ImageResponse? Image,
     int Quantity,
     decimal Value,
     int? RestockedQuantity);
@@ -171,5 +191,8 @@ public sealed record ReturnResponse(
 
 /// <param name="Return">What the customer sees.</param>
 /// <param name="Customer">Who ordered it.</param>
+/// <param name="Owed">What the customer paid for items that the store has, and didn't get back.</param>
+/// <param name="RefundDue">Whether nothing was given back yet, of an order that was paid.</param>
 /// <param name="Version">Send it back with every change.</param>
-public sealed record AdminReturnResponse(ReturnResponse Return, OrderCustomerResponse Customer, byte[] Version);
+public sealed record AdminReturnResponse(
+    ReturnResponse Return, OrderCustomerResponse Customer, decimal Owed, bool RefundDue, byte[] Version);

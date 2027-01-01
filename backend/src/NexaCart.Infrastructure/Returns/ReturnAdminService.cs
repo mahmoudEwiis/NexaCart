@@ -14,24 +14,18 @@ internal sealed class ReturnAdminService(
     public async Task<PagedResult<AdminReturnResponse>> GetAllAsync(
         AdminReturnsQuery query, CancellationToken cancellationToken)
     {
-        var requests = db.ReturnRequests.AsQueryable();
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var search = query.Search.Trim();
-            requests =
-                from request in requests
-                join order in db.Orders on request.OrderId equals order.Id
-                join customer in db.Users on order.UserId equals customer.Id
-                where order.Number.Contains(search)
-                    || customer.FullName.Contains(search)
-                    || customer.Email!.Contains(search)
-                    || customer.PhoneNumber!.Contains(search)
-                select request;
-        }
-
+        var requests = Find(query.Search);
         if (query.Status is not null)
         {
             requests = requests.Where(request => request.Status == query.Status);
+        }
+
+        if (query.RefundDue is not null)
+        {
+            var due = reader.WhereRefundDue(db.ReturnRequests).Select(request => request.Id);
+            requests = query.RefundDue.Value
+                ? requests.Where(request => due.Contains(request.Id))
+                : requests.Where(request => !due.Contains(request.Id));
         }
 
         if (query.OrderId is not null)
@@ -48,6 +42,16 @@ internal sealed class ReturnAdminService(
                 .Take(query.PageSize),
             cancellationToken);
         return new PagedResult<AdminReturnResponse>(page, query.Page, query.PageSize, totalCount);
+    }
+
+    public async Task<AdminReturnCounts> CountAsync(
+        AdminReturnCountsQuery query, CancellationToken cancellationToken)
+    {
+        var requests = Find(query.Search);
+        return new AdminReturnCounts(
+            await requests.CountAsync(request => request.Status == ReturnStatus.Requested, cancellationToken),
+            await requests.CountAsync(request => request.Status == ReturnStatus.Approved, cancellationToken),
+            await reader.WhereRefundDue(requests).CountAsync(cancellationToken));
     }
 
     public async Task<AdminReturnResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
@@ -92,6 +96,26 @@ internal sealed class ReturnAdminService(
                 ],
                 ct);
         }, cancellationToken);
+
+    private IQueryable<ReturnRequest> Find(string? text)
+    {
+        var requests = db.ReturnRequests.AsQueryable();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return requests;
+        }
+
+        var search = text.Trim();
+        return
+            from request in requests
+            join order in db.Orders on request.OrderId equals order.Id
+            join customer in db.Users on order.UserId equals customer.Id
+            where order.Number.Contains(search)
+                || customer.FullName.Contains(search)
+                || customer.Email!.Contains(search)
+                || customer.PhoneNumber!.Contains(search)
+            select request;
+    }
 
     /// <summary>Changes the return that the employee saw, or nothing.</summary>
     private async Task<AdminReturnResponse> ChangeAsync(

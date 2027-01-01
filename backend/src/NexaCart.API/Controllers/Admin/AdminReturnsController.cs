@@ -20,6 +20,14 @@ public sealed class AdminReturnsController(IReturnAdminService returns) : AdminC
         [FromQuery] AdminReturnsQuery query, CancellationToken cancellationToken) =>
         Success(await returns.GetAllAsync(query, cancellationToken), "The returns");
 
+    /// <summary>Returns how many of the returns that match the search wait for each step.</summary>
+    [HttpGet("counts")]
+    [ProducesResponseType<ApiResponse<AdminReturnCounts>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCounts(
+        [FromQuery] AdminReturnCountsQuery query, CancellationToken cancellationToken) =>
+        Success(await returns.CountAsync(query, cancellationToken), "The number of returns");
+
     /// <summary>Returns one return.</summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<AdminReturnResponse>>(StatusCodes.Status200OK)]

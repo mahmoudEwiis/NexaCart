@@ -147,6 +147,16 @@ export class Customer {
     await this.page.getByRole('link', { name: 'View the cart' }).click();
   }
 
+  /** Wants to give one piece of the first product back. */
+  async askForReturn(orderId: string): Promise<void> {
+    const { items } = await this.api!.send<{ items: { id: string }[] }>('GET', `orders/${orderId}`);
+    await this.api!.send('POST', 'returns', {
+      orderId,
+      reason: 'ChangedMind',
+      items: [{ orderItemId: items[0].id, quantity: 1 }],
+    });
+  }
+
   /** Orders what is in the cart, and returns the number of the order. */
   async placeOrder(): Promise<string> {
     await this.page.getByRole('radio', { name: /Cash on delivery/ }).check();
@@ -157,6 +167,25 @@ export class Customer {
     const text = await this.page.getByRole('main').innerText();
     return /\d{6}-\d{6}/.exec(text)![0];
   }
+}
+
+/** The id at the end of the address. */
+function idOf(page: Page): string {
+  return /([\da-f-]{36})$/.exec(new URL(page.url()).pathname)![1];
+}
+
+/** Two pieces, paid with cash that the store doesn't have yet. */
+export async function deliverOrder(customer: Customer, employee: Employee) {
+  const product = await employee.addProduct();
+  await customer.addToCart(product, 2);
+  await customer.page.getByRole('link', { name: 'Checkout' }).click();
+  const number = await customer.placeOrder();
+  await employee.openOrder(number);
+  await employee.do('Confirm the order');
+  await employee.do('Start preparing');
+  await employee.do('Ship the order', { 'Who delivers it': 'Fast Delivery' });
+  await employee.do('Mark as delivered');
+  return { product, orderId: idOf(employee.page) };
 }
 
 /** A name that no other test uses, also when a test runs again. */

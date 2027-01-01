@@ -10,6 +10,7 @@
 </div>
 
 <div class="box">
+  <app-status-tabs param="status" [tabs]="tabs()" [selected]="shownTab()" />
   <search>
     <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
       <app-text-field
@@ -21,18 +22,10 @@
         [required]="false"
         [control]="form.controls.search"
       />
-      <app-select-field
-        name="status"
-        label="product.status"
-        [labelHidden]="true"
-        [required]="false"
-        [options]="statusOptions()"
-        [control]="form.controls.status"
-      />
       <div class="buttons">
         <button pButton type="submit">{{ t('product.find') }}</button>
-        @if (filtered()) {
-          <a pButton severity="secondary" routerLink=".">
+        @if (search()) {
+          <a pButton severity="secondary" routerLink="." [queryParams]="{ status: shownTab() }">
             <i class="pi pi-filter-slash" aria-hidden="true"></i>
             {{ t('product.clear') }}
           </a>
@@ -47,30 +40,55 @@
     <app-page-skeleton shape="table" />
   } @else if (returns.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
-    <div class="table">
+    <div class="table many">
       <p-table
         dataKey="return.id"
+        [rowTrackBy]="byId"
         [value]="rowsOf(returns.value().items)"
         [pt]="{ table: { 'aria-labelledby': 'returns-heading' } }"
       >
         <ng-template #header>
           <tr role="row" class="titles">
-            <th role="columnheader" scope="col">{{ t('order.number') }}</th>
+            <th role="columnheader" scope="col">{{ t('returns.items') }}</th>
             <th role="columnheader" scope="col">{{ t('orders.customer') }}</th>
             <th role="columnheader" scope="col">{{ t('field.returnReason') }}</th>
-            <th role="columnheader" scope="col">{{ t('returns.value') }}</th>
+            <th role="columnheader" scope="col">{{ t('returns.worth') }}</th>
             <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+            <th role="columnheader" scope="col">
+              <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+            </th>
           </tr>
         </ng-template>
         <ng-template #body let-row>
+          @let request = row.return;
+          @let first = request.items[0];
           <tr role="row" class="row whole">
             <th role="rowheader" scope="row">
-              <a [routerLink]="[row.return.id]">
-                <bdi>{{ row.return.orderNumber }}</bdi>
-              </a>
-              <time class="soft line" [attr.datetime]="row.return.createdAt">{{
-                i18n.formatDateTime(row.return.createdAt)
-              }}</time>
+              <div class="item">
+                <div class="thumbnail">
+                  @if (first.image; as image) {
+                    <img [src]="image.smallUrl" alt="" loading="lazy" />
+                  } @else {
+                    <i class="pi pi-box" aria-hidden="true"></i>
+                  }
+                </div>
+                <div>
+                  <a id="return-{{ request.id }}" [routerLink]="[request.id]"
+                    ><bdi>{{ i18n.textOf(first.productName, first.productNameAr) }}</bdi></a
+                  >
+                  @if (request.items.length > 1) {
+                    <span class="soft line">{{
+                      t('returns.others', { count: i18n.formatNumber(request.items.length - 1) })
+                    }}</span>
+                  }
+                  <span class="soft line">
+                    {{ t('order.number') }}&ngsp; <bdi>{{ request.orderNumber }}</bdi> ·
+                    <time [attr.datetime]="request.createdAt">{{
+                      i18n.formatDay(request.createdAt)
+                    }}</time>
+                  </span>
+                </div>
+              </div>
             </th>
             <td role="cell" [attr.data-label]="t('orders.customer')">
               <bdi>{{ row.customer.fullName }}</bdi>
@@ -78,11 +96,38 @@
             <td role="cell" [attr.data-label]="t('field.returnReason')">
               {{ t(reasonKey(row)) }}
             </td>
-            <td role="cell" class="number" [attr.data-label]="t('returns.value')">
-              <bdi>{{ i18n.formatPrice(row.return.itemsValue) }}</bdi>
+            <td role="cell" [attr.data-label]="t('returns.worth')">
+              <bdi class="number">{{ i18n.formatPrice(request.itemsValue) }}</bdi>
+              @if (request.refundedAmount > 0 && row.owed > 0) {
+                <span class="soft line"
+                  >{{ t('return.refunded') }}&ngsp;
+                  <bdi class="number">{{ i18n.formatPrice(request.refundedAmount) }}</bdi></span
+                >
+              }
             </td>
             <td role="cell" [attr.data-label]="t('product.status')">
-              <app-return-status [status]="row.return.status" />
+              @if (request.refundedAmount > 0) {
+                <p-tag severity="secondary" icon="pi pi-replay" [value]="t('returns.refunded')" />
+              } @else {
+                <app-return-status [status]="request.status" />
+              }
+            </td>
+            <td role="cell" class="actions">
+              <div class="steps">
+                @if (nextOf(row); as next) {
+                  <button
+                    pButton
+                    type="button"
+                    class="next"
+                    [attr.aria-describedby]="'return-' + request.id"
+                    (click)="run(next, row)"
+                  >
+                    <i class="pi {{ iconOf(next) }}" aria-hidden="true"></i>
+                    {{ t(nextKey(next)) }}
+                  </button>
+                }
+                <app-row-menu [actions]="actionsOf(row)" [describedBy]="'return-' + request.id" />
+              </div>
             </td>
           </tr>
         </ng-template>
@@ -91,8 +136,11 @@
     <app-table-footer [list]="returns.value()" (moved)="heading.focus()" />
   } @else {
     <app-empty-state
-      [icon]="filtered() ? 'pi-search' : 'pi-undo'"
-      [text]="filtered() ? 'returns.none' : 'returns.empty'"
+      [icon]="search() ? 'pi-search' : 'pi-undo'"
+      [text]="search() ? 'returns.none' : shownTab() ? 'returns.noneHere' : 'returns.empty'"
     />
   }
 </div>
+
+<app-return-dialog />
+<app-refund-dialog />

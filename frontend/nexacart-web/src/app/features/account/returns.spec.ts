@@ -80,6 +80,7 @@ const requested: ReturnRequest = {
       productNameAr: null,
       variantDescription: 'Size: S',
       variantDescriptionAr: null,
+      image: null,
       quantity: 2,
       value: 190,
       restockedQuantity: null,
@@ -288,11 +289,15 @@ describe('returns', () => {
     const shown: AdminReturn = {
       return: requested,
       customer: { id: '7', fullName: 'Sara Ali', email: 'sara@example.com', phoneNumber: null },
+      owed: 0,
+      refundDue: false,
       version: 'v1',
     };
     const received: AdminReturn = {
       ...shown,
       return: { ...requested, status: 'Received', canCancel: false },
+      owed: 190,
+      refundDue: true,
       version: 'v3',
     };
     const payment = {
@@ -313,21 +318,130 @@ describe('returns', () => {
           return loginAs({ ...productManager, permissions });
         },
         'GET admin/returns?page=1': list(shown),
+        'GET admin/returns/counts': { requested: 2, approved: 4, refundDue: 0 },
         'GET admin/returns/6': shown,
         'GET admin/orders/40': { order: delivered, payments: [payment] },
       };
     });
 
-    it('are found by their status', async () => {
+    it('are found by what they wait for', async () => {
       answers['GET admin/returns?status=Approved&page=1'] = list();
+      answers['GET admin/returns?status=Received&refundDue=false&page=1'] = list();
       await open('/admin/returns');
+      expect(textOf('.row')).toContain('Shirt Order 270101-048213');
       expect(textOf('.row')).toContain('Sara Ali Not what I ordered EGP 190');
       expect(page.querySelector('.row a')?.getAttribute('href')).toBe('/admin/returns/6');
+      expect(textOf('app-status-tabs')).toBe(
+        'All Waiting for an answer 2 On their way to us 4 Refund due 0 Finished Not accepted',
+      );
+      expect([...page.querySelectorAll('.hot')].map((count) => count.textContent)).toEqual(['2']);
 
-      choose('status', 2);
-      await submit('search form');
+      await press('On their way to us 4');
       expect(url()).toBe('/admin/returns?status=Approved');
-      expect(textOf('app-admin-returns')).toContain('No returns match these filters.');
+      expect(textOf('app-admin-returns')).toContain('No returns here now.');
+      await press('Finished');
+      expect(calls).toContain('GET admin/returns?status=Received&refundDue=false&page=1');
+    });
+
+    describe('in the list', () => {
+      const menu = () =>
+        [...document.querySelectorAll('.p-menu-item-link')].map((item) => item.textContent.trim());
+
+      async function openMenu(): Promise<void> {
+        page.querySelector<HTMLElement>('app-row-menu button')!.click();
+        await settle();
+      }
+
+      it('are approved', async () => {
+        answers['POST admin/returns/6/approve'] = { ...shown, version: 'v2' };
+        await open('/admin/returns');
+        calls = [];
+        await press('Approve');
+        await submit('app-return-dialog form');
+
+        expect(calls).toEqual([
+          'POST admin/returns/6/approve {"answer":null,"version":"v1"}',
+          'GET admin/returns?page=1',
+          'GET admin/returns/counts',
+        ]);
+        expect(shownToasts()).toEqual(['The return of order 270101-048213 was saved.']);
+        expect(document.activeElement?.id).toBe('return-6');
+      });
+
+      it('are rejected from the menu, also after the approval', async () => {
+        const approved = { ...requested, status: 'Approved' as const };
+        answers['GET admin/returns?page=1'] = list({
+          ...shown,
+          return: approved,
+          customer: { ...shown.customer, phoneNumber: '+201012345678' },
+        });
+        await open('/admin/returns');
+        expect(textOf('.next')).toBe('Receive');
+        await openMenu();
+        expect(menu()).toEqual([
+          'View the return',
+          'Open the order',
+          "Copy the customer's number",
+          'Reject the return',
+        ]);
+        document.querySelector<HTMLElement>('.p-menu .danger')!.click();
+        await settle();
+        fill('answer', 'It was worn');
+        await submit('app-return-dialog form');
+        expect(posts()).toEqual([
+          'POST admin/returns/6/reject {"answer":"It was worn","version":"v1"}',
+        ]);
+      });
+
+      it('give the money back', async () => {
+        answers['GET admin/returns?refundDue=true&page=1'] = list(received);
+        answers['POST admin/payments/9/refunds'] = { id: 1, status: 'Completed' };
+        await open('/admin/returns?status=RefundDue');
+        await press('Give money back');
+        // No more than what is left of the payment.
+        expect((field('amount') as unknown as HTMLInputElement).value).toBe('150');
+        fill('reason', 'Return');
+        await submit('app-refund-dialog form');
+
+        expect(posts()).toEqual([
+          'POST admin/payments/9/refunds {"amount":150,"reason":"Return","returnRequestId":"6"}',
+        ]);
+        expect(shownToasts()).toEqual(['The refund is done.']);
+        expect(document.activeElement?.tagName).toBe('H1');
+      });
+
+      it('say when there is nothing to give back', async () => {
+        answers['GET admin/returns?page=1'] = list(received);
+        answers['GET admin/orders/40'] = { order: delivered, payments: [] };
+        await open('/admin/returns');
+        await press('Give money back');
+        expect(shownToasts()[0]).toContain('There is no payment left to refund.');
+        expect(page.querySelector('.p-dialog')).toBeNull();
+      });
+
+      it('have the rest of the money in the menu', async () => {
+        answers['GET admin/returns?page=1'] = list({
+          ...received,
+          owed: 40,
+          refundDue: false,
+          return: { ...received.return, refundedAmount: 150 },
+        });
+        await open('/admin/returns');
+        expect(textOf('td:nth-of-type(3)')).toContain('Refunded: EGP 150');
+        expect(textOf('.row p-tag')).toBe('Refunded');
+        expect(page.querySelector('.next')).toBeNull();
+        await openMenu();
+        expect(menu()).toEqual(['View the return', 'Open the order', 'Give money back']);
+      });
+
+      it('leave the money to others without the permission', async () => {
+        permissions = ['dashboard.read', 'orders.read', 'returns.manage'];
+        answers['GET admin/returns?page=1'] = list(received);
+        await open('/admin/returns');
+        expect(page.querySelector('.next')).toBeNull();
+        await openMenu();
+        expect(menu()).toEqual(['View the return', 'Open the order']);
+      });
     });
 
     it('are approved or rejected', async () => {
@@ -377,6 +491,8 @@ describe('returns', () => {
       fill('reason', 'Return');
       answers['GET admin/returns/6'] = {
         ...received,
+        owed: 0,
+        refundDue: false,
         return: { ...received.return, refundedAmount: 190 },
       };
       await submit('app-refund-dialog form');

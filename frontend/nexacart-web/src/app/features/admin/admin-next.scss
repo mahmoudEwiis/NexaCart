@@ -1,0 +1,26 @@
+/* Shared by the lists of the admin area: the button of the next step, and the menu at the end of the row. */
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+
+  app-row-menu {
+    margin-inline-start: auto;
+  }
+}
+
+/* More exact than the square buttons of the tables. */
+.steps .next.p-button {
+  inline-size: auto;
+  block-size: 2.75rem;
+  padding-inline: 1rem;
+  border-color: transparent;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+
+  &:hover {
+    background: color-mix(in srgb, var(--brand) 16%, white);
+    color: var(--brand-strong);
+  }
+}

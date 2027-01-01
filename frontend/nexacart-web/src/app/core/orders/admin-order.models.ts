@@ -102,6 +102,10 @@ export interface AdminPayment {
   readonly refunds: readonly Refund[];
 }
 
+/** The payment that the money comes from, if there is anything left. */
+export const refundablePayment = ({ payments }: AdminOrder): AdminPayment | undefined =>
+  payments.find(({ status, refundable }) => status === 'Paid' && refundable > 0);
+
 export interface RefundRequest {
   readonly amount: number;
   readonly reason: string;
