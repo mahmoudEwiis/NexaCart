@@ -10,6 +10,7 @@
 </div>
 
 <div class="box">
+  <app-status-tabs param="status" [tabs]="tabs()" [selected]="shownTab()" />
   <search>
     <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
       <app-text-field
@@ -22,14 +23,6 @@
         [control]="form.controls.search"
       />
       <app-select-field
-        name="status"
-        label="product.status"
-        [labelHidden]="true"
-        [required]="false"
-        [options]="statusOptions()"
-        [control]="form.controls.status"
-      />
-      <app-select-field
         name="rating"
         label="rating.label"
         [labelHidden]="true"
@@ -40,7 +33,13 @@
       <div class="buttons">
         <button pButton type="submit">{{ t('product.find') }}</button>
         @if (filtered()) {
-          <a pButton severity="secondary" routerLink=".">
+          <a
+            pButton
+            severity="secondary"
+            routerLink="."
+            queryParamsHandling="merge"
+            [queryParams]="{ search: null, rating: null, page: null }"
+          >
             <i class="pi pi-filter-slash" aria-hidden="true"></i>
             {{ t('product.clear') }}
           </a>
@@ -53,71 +52,123 @@
     <app-load-error [error]="loadError" (retry)="reviews.reload()" />
   } @else if (shown(); as list) {
     @if (list.items.length > 0) {
+      <div
+        class="chosen"
+        role="group"
+        [class.some]="chosen().length > 0"
+        [attr.aria-label]="t('adminReviews.choose')"
+      >
+        <label class="pick all" for="choose-all">
+          <p-checkbox
+            inputId="choose-all"
+            [binary]="true"
+            [ngModel]="chosen().length === list.items.length"
+            [indeterminate]="chosen().length > 0 && chosen().length < list.items.length"
+            (ngModelChange)="chooseAll($event)"
+          />
+          <span>{{
+            chosen().length > 0
+              ? t('adminReviews.chosen', { count: i18n.formatNumber(chosen().length) })
+              : t('adminReviews.chooseAll')
+          }}</span>
+        </label>
+        @if (toApprove().length > 0) {
+          <button
+            pButton
+            type="button"
+            loadingIcon="pi pi-spin pi-spinner"
+            [loading]="busy() === 'chosen'"
+            (click)="approveChosen()"
+          >
+            <i pButtonIcon class="pi pi-check" aria-hidden="true"></i>
+            <span pButtonLabel>{{ t('adminReviews.approveChosen') }}</span>
+          </button>
+        }
+        @if (toReject().length > 0) {
+          <button
+            pButton
+            type="button"
+            class="plain"
+            severity="secondary"
+            [outlined]="true"
+            (click)="rejectChosen()"
+          >
+            <i class="pi pi-times" aria-hidden="true"></i>
+            {{ t('adminReviews.rejectChosen') }}
+          </button>
+        }
+      </div>
       <ul class="list">
         @for (review of list.items; track review.id) {
           <li class="review">
-            <div class="top">
-              <a class="name" [routerLink]="['/products', review.product.slug]" fragment="reviews"
-                ><bdi>{{ i18n.nameOf(review.product) }}</bdi></a
-              >
-              <app-review-status [status]="review.status" />
+            <label class="pick" for="choose-{{ review.id }}">
+              <p-checkbox
+                inputId="choose-{{ review.id }}"
+                [binary]="true"
+                [ngModel]="chosen().includes(review)"
+                [ariaLabel]="t('adminReviews.chooseOf', { name: review.customerName })"
+                (ngModelChange)="choose(review)"
+              />
+            </label>
+            <div class="thumbnail">
+              @if (review.product.image; as image) {
+                <img [src]="image.smallUrl" alt="" loading="lazy" />
+              } @else {
+                <i class="pi pi-box" aria-hidden="true"></i>
+              }
             </div>
-            <div class="top">
-              <app-rating [value]="review.rating" />
-              <span class="soft">
+            <div class="text">
+              <div class="top">
+                <a
+                  class="name"
+                  id="review-{{ review.id }}"
+                  fragment="reviews"
+                  [routerLink]="['/products', review.product.slug]"
+                  ><bdi>{{ i18n.nameOf(review.product) }}</bdi></a
+                >
+                <app-rating [value]="review.rating" />
+                <app-review-status [status]="review.status" />
+              </div>
+              @if (review.comment) {
+                <p class="comment" dir="auto">{{ review.comment }}</p>
+              }
+              @if (review.answer) {
+                <p class="answer">
+                  <span class="soft">{{ t('return.answer') }}</span>&ngsp;
+                  <bdi>{{ review.answer }}</bdi>
+                </p>
+              }
+              <p class="soft">
                 <bdi>{{ review.customerName }}</bdi>
                 <span aria-hidden="true"> · </span>
                 <time [attr.datetime]="review.createdAt">{{
                   i18n.formatDateTime(review.createdAt)
                 }}</time>
-              </span>
-            </div>
-            @if (review.comment) {
-              <p class="comment" dir="auto">{{ review.comment }}</p>
-            }
-            @if (review.answer) {
-              <p class="answer">
-                <span class="soft">{{ t('return.answer') }}</span>&ngsp;
-                <bdi>{{ review.answer }}</bdi>
               </p>
-            }
-            <div class="buttons">
+            </div>
+            <div class="steps">
               @if (review.status !== 'Approved') {
                 <button
                   pButton
                   type="button"
+                  class="next"
                   loadingIcon="pi pi-spin pi-spinner"
                   [loading]="busy() === review.id"
+                  [attr.aria-describedby]="'review-' + review.id"
                   (click)="approve(review)"
                 >
                   <i pButtonIcon class="pi pi-check" aria-hidden="true"></i>
                   <span pButtonLabel>{{ t('adminReviews.approve') }}</span>
                 </button>
               }
-              @if (review.status !== 'Rejected') {
-                <button
-                  pButton
-                  type="button"
-                  severity="danger"
-                  [outlined]="true"
-                  (click)="reject(review)"
-                >
-                  <i class="pi pi-eye-slash" aria-hidden="true"></i>
-                  {{
-                    t(review.status === 'Approved' ? 'adminReviews.hide' : 'adminReviews.reject')
-                  }}
-                </button>
-              }
+              <app-row-menu [actions]="actionsOf(review)" [describedBy]="'review-' + review.id" />
             </div>
           </li>
         }
       </ul>
       <app-table-footer [list]="list" (moved)="heading.focus()" />
     } @else {
-      <app-empty-state
-        [icon]="filtered() ? 'pi-search' : 'pi-star'"
-        [text]="filtered() ? 'adminReviews.none' : 'adminReviews.empty'"
-      />
+      <app-empty-state [icon]="filtered() ? 'pi-search' : 'pi-star'" [text]="emptyText()" />
     }
   } @else {
     <app-page-skeleton shape="comments" />

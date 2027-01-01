@@ -157,6 +157,11 @@ export class Customer {
     });
   }
 
+  /** Says something about a product that was delivered. */
+  async review(product: Product, rating: number, comment: string): Promise<void> {
+    await this.api!.send('POST', `products/${product.id}/reviews`, { rating, comment });
+  }
+
   /** Orders what is in the cart, and returns the number of the order. */
   async placeOrder(): Promise<string> {
     await this.page.getByRole('radio', { name: /Cash on delivery/ }).check();

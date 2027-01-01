@@ -10,13 +10,17 @@ import { NonNullableFormBuilder } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { AdminReviewService } from '../../../../core/reviews/admin-review.service';
-import { AdminReview, REVIEW_ANSWER_MAX_LENGTH } from '../../../../core/reviews/review.models';
+import {
+  AdminReview,
+  REVIEW_ANSWER_MAX_LENGTH,
+  ReviewsDecided,
+} from '../../../../core/reviews/review.models';
 import { FormDialog } from '../../../../shared/components/form-dialog/form-dialog';
 import { TextareaField } from '../../../../shared/components/textarea-field/textarea-field';
 import { formSubmission } from '../../../../shared/forms/form-submission';
 import { maximumLength } from '../../../../shared/forms/validators';
 
-/** Keeps a review out of the store, or takes it out again, and can tell the customer why. */
+/** Keeps reviews out of the store, or takes them out again, and can tell the customers why. */
 @Component({
   selector: 'app-reject-review-dialog',
   imports: [FormDialog, TextareaField],
@@ -26,33 +30,43 @@ import { maximumLength } from '../../../../shared/forms/validators';
 })
 export class RejectReviewDialog {
   private readonly service = inject(AdminReviewService);
-  protected readonly t = inject(I18nService).t;
+  protected readonly i18n = inject(I18nService);
+  protected readonly t = this.i18n.t;
   private readonly dialog = viewChild.required(FormDialog);
 
-  private readonly review = signal<AdminReview | null>(null);
-  protected readonly action = computed(() =>
-    this.review()?.status === 'Approved' ? 'adminReviews.hide' : 'adminReviews.reject',
-  );
-  private saved = false;
+  protected readonly reviews = signal<readonly AdminReview[]>([]);
+  protected readonly action = computed(() => {
+    const [first, ...others] = this.reviews();
+    if (others.length > 0) {
+      return 'adminReviews.rejectChosen';
+    }
+    return first?.status === 'Approved' ? 'adminReviews.hide' : 'adminReviews.reject';
+  });
+  private decided: ReviewsDecided | null = null;
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     answer: ['', maximumLength(REVIEW_ANSWER_MAX_LENGTH)],
   });
   protected readonly submission = formSubmission(this.form, async () => {
     const answer = this.form.getRawValue().answer.trim() || null;
-    await firstValueFrom(this.service.reject(this.review()!, answer));
-    this.saved = true;
+    const reviews = this.reviews();
+    if (reviews.length === 1) {
+      await firstValueFrom(this.service.reject(reviews[0], answer));
+      this.decided = { changed: 1, skipped: 0 };
+    } else {
+      this.decided = await firstValueFrom(this.service.rejectAll(reviews, answer));
+    }
     this.dialog().close();
   });
 
-  /** Resolves to false when nothing was changed. */
-  async open(review: AdminReview): Promise<boolean> {
-    this.saved = false;
+  /** Resolves to null when nothing was decided. */
+  async open(reviews: readonly AdminReview[]): Promise<ReviewsDecided | null> {
+    this.decided = null;
     this.submission.clear();
     this.form.reset();
-    this.review.set(review);
+    this.reviews.set(reviews);
 
     await this.dialog().open();
-    return this.saved;
+    return this.decided;
   }
 }

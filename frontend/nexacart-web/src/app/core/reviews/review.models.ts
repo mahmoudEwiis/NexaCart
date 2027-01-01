@@ -1,3 +1,4 @@
+import { StoredImage } from '../catalog/catalog.models';
 import { CatalogLink } from '../catalog/store.models';
 
 export const MAX_RATING = 5;
@@ -40,11 +41,27 @@ export interface ReviewText {
 
 export interface AdminReview extends OwnReview {
   readonly id: string;
-  readonly product: CatalogLink;
+  readonly product: CatalogLink & { readonly image: StoredImage | null };
   readonly customerName: string;
+  /** The last order that brought the customer the product. */
+  readonly orderId: string | null;
   readonly createdAt: string;
   /** Goes back with every decision, so nobody approves words that they haven't read. */
   readonly version: string;
+}
+
+/** How many reviews have each status. */
+export interface AdminReviewCounts {
+  readonly pending: number;
+  readonly approved: number;
+  readonly rejected: number;
+}
+
+/** What came of a decision about many reviews. */
+export interface ReviewsDecided {
+  readonly changed: number;
+  /** Changed, decided or deleted since the employee read them, so they stayed as they were. */
+  readonly skipped: number;
 }
 
 export interface AdminReviewFilter {

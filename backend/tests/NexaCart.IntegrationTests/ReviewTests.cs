@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using NexaCart.Application.Reviews;
 using NexaCart.Application.Users;
 using NexaCart.IntegrationTests.Infrastructure;
 
@@ -143,6 +144,9 @@ public sealed class ReviewTests(ApiFactory factory) : PaymentTestBase(factory)
         var found = await FindAsync(product);
         Assert.Equal(("Sara Ali", product.Id), (
             found.GetProperty("customerName").GetString(), Id(found.GetProperty("product"))));
+        Assert.Equal(JsonValueKind.Null, found.GetProperty("product").GetProperty("image").ValueKind);
+        var order = (await GetAsync($"{AdminOrders}/{found.GetProperty("orderId").GetGuid()}", Token)).Data;
+        Assert.Equal("Delivered", order.GetProperty("order").GetProperty("status").GetString());
         foreach (var (filter, count) in new[]
         {
             ("status=Pending", 1), ("status=Approved", 0), ("rating=3", 1), ("rating=4", 0)
@@ -155,6 +159,83 @@ public sealed class ReviewTests(ApiFactory factory) : PaymentTestBase(factory)
         Assert.Equal(HttpStatusCode.Forbidden, (await GetAsync(AdminReviews, customer.Token)).Status);
         var orderManager = (await SignInAsAsync(Roles.OrderManager)).AccessToken;
         Assert.Equal(HttpStatusCode.Forbidden, (await GetAsync(AdminReviews, orderManager)).Status);
+    }
+
+    [Fact]
+    public async Task Many_reviews_are_decided_at_once()
+    {
+        var product = await AddInStockAsync();
+        var customers = new List<Customer>();
+        foreach (var rating in new[] { 5, 4, 3 })
+        {
+            var customer = await BuyAsync(product);
+            await WriteAsync(customer, product, rating, $"Stars: {rating}");
+            customers.Add(customer);
+        }
+
+        // The newest comes first.
+        var read = await ListAsync(product);
+        Assert.Equal([3, 4, 5], read.Select(review => review.GetProperty("rating").GetInt32()));
+        await AssertCountsAsync(product, 3, 0, 0);
+        // The employee read other words, and one review doesn't exist.
+        await EditAsync(customers[0], product, 1, "I was wrong");
+
+        var approved = await SendToAsync(HttpMethod.Post, $"{AdminReviews}/approve", Token, new
+        {
+            reviews = read.Select(Read).Append(Read(read[0]) with { Id = Guid.NewGuid() })
+        });
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        Assert.Equal((2, 2), (
+            approved.Data.GetProperty("changed").GetInt32(), approved.Data.GetProperty("skipped").GetInt32()));
+        await AssertCountsAsync(product, 1, 2, 0);
+        await AssertRatingAsync(product, 3.5, 2);
+
+        var rejected = await SendToAsync(HttpMethod.Post, $"{AdminReviews}/reject", Token, new
+        {
+            reviews = (await ListAsync(product)).Select(Read),
+            answer = " Not about the product "
+        });
+        Assert.Equal(3, rejected.Data.GetProperty("changed").GetInt32());
+        await AssertCountsAsync(product, 0, 0, 3);
+        Assert.Equal(
+            "Not about the product",
+            (await MineAsync(customers[1], product)).GetProperty("review").GetProperty("answer").GetString());
+
+        var counts = (await GetAsync($"{AdminReviews}/counts?search={product.Name}&rating=4", Token)).Data;
+        Assert.Equal(1, counts.GetProperty("rejected").GetInt32());
+    }
+
+    [Fact]
+    public async Task Deciding_many_needs_the_permission_and_a_sensible_list()
+    {
+        var one = new { id = Guid.NewGuid(), version = "AAAAAAAAB9E=" };
+        object[] bodies =
+        [
+            new { },
+            new { reviews = Array.Empty<object>() },
+            new { reviews = new object?[] { null } },
+            new { reviews = new[] { one, one } },
+            new { reviews = new[] { new { one.id } } },
+            new { reviews = Enumerable.Range(0, 101).Select(_ => new { id = Guid.NewGuid(), one.version }) }
+        ];
+        var orderManager = (await SignInAsAsync(Roles.OrderManager)).AccessToken;
+        foreach (var decision in new[] { "approve", "reject" })
+        {
+            foreach (var body in bodies)
+            {
+                Assert.Equal(
+                    HttpStatusCode.BadRequest,
+                    (await SendToAsync(HttpMethod.Post, $"{AdminReviews}/{decision}", Token, body)).Status);
+            }
+
+            Assert.Equal(
+                HttpStatusCode.Forbidden,
+                (await SendToAsync(
+                    HttpMethod.Post, $"{AdminReviews}/{decision}", orderManager, new { reviews = new[] { one } })).Status);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await GetAsync($"{AdminReviews}/counts?rating=6", Token)).Status);
+        Assert.Equal(HttpStatusCode.Forbidden, (await GetAsync($"{AdminReviews}/counts", orderManager)).Status);
     }
 
     [Fact]
@@ -208,6 +289,21 @@ public sealed class ReviewTests(ApiFactory factory) : PaymentTestBase(factory)
     /// <summary>The newest review of the product, as an employee sees it.</summary>
     private async Task<JsonElement> FindAsync(AddedProduct product) =>
         (await GetAsync($"{AdminReviews}?search={product.Name}", Token)).Data.GetProperty("items")[0];
+
+    private async Task<List<JsonElement>> ListAsync(AddedProduct product) =>
+        [.. (await GetAsync($"{AdminReviews}?search={product.Name}", Token)).Data.GetProperty("items").EnumerateArray()];
+
+    private static ReadReview Read(JsonElement review) =>
+        new(Id(review), review.GetProperty("version").GetBytesFromBase64());
+
+    private async Task AssertCountsAsync(AddedProduct product, int pending, int approved, int rejected)
+    {
+        var counts = (await GetAsync($"{AdminReviews}/counts?search={product.Name}", Token)).Data;
+        Assert.Equal((pending, approved, rejected), (
+            counts.GetProperty("pending").GetInt32(),
+            counts.GetProperty("approved").GetInt32(),
+            counts.GetProperty("rejected").GetInt32()));
+    }
 
     private async Task<AuthResult> DecideAsync(
         AddedProduct product, string decision, string? answer = null, string? version = null)

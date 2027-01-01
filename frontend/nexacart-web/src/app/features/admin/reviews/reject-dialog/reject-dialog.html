@@ -5,7 +5,13 @@
   [form]="form"
   [submission]="submission"
 >
-  <p>{{ t('adminReviews.reject.text') }}</p>
+  <p>
+    @if (reviews().length > 1) {
+      {{ t('adminReviews.rejectChosen.text', { count: i18n.formatNumber(reviews().length) }) }}
+    } @else {
+      {{ t('adminReviews.reject.text') }}
+    }
+  </p>
   <app-textarea-field
     name="answer"
     label="field.reviewAnswer"

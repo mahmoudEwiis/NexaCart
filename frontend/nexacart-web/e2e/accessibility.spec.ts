@@ -208,6 +208,7 @@ for (const look of LOOKS) {
     const { page, api } = employee;
     const { product, orderId } = await deliverOrder(customer, employee);
     await customer.askForReturn(orderId);
+    await customer.review(product, 4, 'Soft and light');
     const category = await api.send<{ id: string }>('POST', 'admin/categories', {
       name: `Category ${uniqueName()}`,
     });
@@ -288,6 +289,7 @@ for (const look of LOOKS) {
     await inspector.open('/admin/orders', look.more, 'menu');
     await inspector.open('/admin/returns', look.more, 'menu');
     await inspector.open('/admin/customers', look.more, 'menu');
+    await inspector.open('/admin/reviews', look.more, 'menu');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {

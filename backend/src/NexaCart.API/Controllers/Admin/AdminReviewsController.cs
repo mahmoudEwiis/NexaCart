@@ -20,6 +20,35 @@ public sealed class AdminReviewsController(IReviewAdminService reviews) : AdminC
         [FromQuery] AdminReviewsQuery query, CancellationToken cancellationToken) =>
         Success(await reviews.GetAllAsync(query, cancellationToken), "The reviews");
 
+    /// <summary>Returns how many of the reviews that match the filters have each status.</summary>
+    [HttpGet("counts")]
+    [ProducesResponseType<ApiResponse<AdminReviewCounts>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCounts(
+        [FromQuery] AdminReviewCountsQuery query, CancellationToken cancellationToken) =>
+        Success(await reviews.CountAsync(query, cancellationToken), "The number of reviews");
+
+    /// <summary>Shows many reviews in the store. Those that changed since the employee read them stay as they are.</summary>
+    [HttpPost("approve")]
+    [ProducesResponseType<ApiResponse<ReviewsDecidedResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ApproveAll(
+        ApproveReviewsRequest request, CancellationToken cancellationToken) =>
+        Success(await reviews.ApproveAllAsync(request, cancellationToken), "The reviews are in the store");
+
+    /// <summary>
+    /// Keeps many reviews out of the store, with one answer for all. Those that changed since the employee read them stay
+    /// as they are.
+    /// </summary>
+    [HttpPost("reject")]
+    [ProducesResponseType<ApiResponse<ReviewsDecidedResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RejectAll(
+        RejectReviewsRequest request, CancellationToken cancellationToken) =>
+        Success(await reviews.RejectAllAsync(request, cancellationToken), "The reviews are not in the store");
+
     /// <summary>Shows a review in the store.</summary>
     [HttpPost("{id:guid}/approve")]
     [ProducesResponseType<ApiResponse<AdminReviewResponse>>(StatusCodes.Status200OK)]
