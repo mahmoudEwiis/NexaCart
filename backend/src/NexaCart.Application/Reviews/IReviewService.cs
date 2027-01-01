@@ -7,16 +7,16 @@ public interface IReviewService
 {
     /// <summary>Returns only the approved ones.</summary>
     Task<PagedResult<ReviewResponse>> GetAllAsync(
-        int productId, ProductReviewsQuery query, CancellationToken cancellationToken);
+        Guid productId, ProductReviewsQuery query, CancellationToken cancellationToken);
 
-    Task<MyReviewResponse> GetMineAsync(int userId, int productId, CancellationToken cancellationToken);
+    Task<MyReviewResponse> GetMineAsync(int userId, Guid productId, CancellationToken cancellationToken);
 
     Task<MyReviewResponse> CreateAsync(
-        int userId, int productId, SaveReviewRequest request, CancellationToken cancellationToken);
+        int userId, Guid productId, SaveReviewRequest request, CancellationToken cancellationToken);
 
     /// <summary>A changed review leaves the store until an employee approves it again.</summary>
     Task<MyReviewResponse> UpdateAsync(
-        int userId, int productId, SaveReviewRequest request, CancellationToken cancellationToken);
+        int userId, Guid productId, SaveReviewRequest request, CancellationToken cancellationToken);
 
-    Task DeleteAsync(int userId, int productId, CancellationToken cancellationToken);
+    Task DeleteAsync(int userId, Guid productId, CancellationToken cancellationToken);
 }

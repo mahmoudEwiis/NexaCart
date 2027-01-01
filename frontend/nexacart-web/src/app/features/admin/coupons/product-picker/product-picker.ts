@@ -50,7 +50,7 @@ export class ProductPicker extends FormField<readonly CatalogReference[]> {
     }
   }
 
-  protected has(id: number): boolean {
+  protected has(id: string): boolean {
     return this.control().value.some((product) => product.id === id);
   }
 

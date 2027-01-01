@@ -67,7 +67,7 @@ export class OwnReviewBox {
   private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required(ConfirmDialog);
 
-  readonly productId = input.required<number>();
+  readonly productId = input.required<string>();
   /** An approved review may have left the store. */
   readonly changed = output();
 

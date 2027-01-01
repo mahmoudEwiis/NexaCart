@@ -38,13 +38,13 @@ internal sealed class StoreProductService(
         return new PagedResult<ProductSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public Task<ProductDetails> GetAsync(int id, CancellationToken cancellationToken) =>
+    public Task<ProductDetails> GetAsync(Guid id, CancellationToken cancellationToken) =>
         GetDetailsAsync(product => product.Id == id, cancellationToken);
 
     public Task<ProductDetails> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
         GetDetailsAsync(product => product.Slug == slug, cancellationToken);
 
-    public async Task<IReadOnlyList<ProductSummary>> GetRelatedAsync(int id, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ProductSummary>> GetRelatedAsync(Guid id, CancellationToken cancellationToken)
     {
         var visibleIds = (await GetVisibleCategoriesAsync(cancellationToken)).Visible();
         var categoryIds = await storeProducts.Visible()
@@ -60,6 +60,7 @@ internal sealed class StoreProductService(
             .Where(product => product.Id != id
                 && product.Categories.Any(category => categoryIds.Contains(category.Id)))
             .OrderByDescending(product => product.Categories.Count(category => categoryIds.Contains(category.Id)))
+            .ThenByDescending(product => product.CreatedAt)
             .ThenByDescending(product => product.Id)
             .Take(MaxRelated)
             .Select(storeProducts.ToSummary())
@@ -124,6 +125,7 @@ internal sealed class StoreProductService(
         {
             return products
                 .OrderBy(product => product.Variants.Where(variant => variant.IsActive).Min(variant => variant.Price))
+                .ThenByDescending(product => product.CreatedAt)
                 .ThenByDescending(product => product.Id);
         }
 
@@ -132,6 +134,7 @@ internal sealed class StoreProductService(
             return products
                 .OrderByDescending(product =>
                     product.Variants.Where(variant => variant.IsActive).Min(variant => variant.Price))
+                .ThenByDescending(product => product.CreatedAt)
                 .ThenByDescending(product => product.Id);
         }
 
@@ -153,13 +156,13 @@ internal sealed class StoreProductService(
                 from product in products
                 join sale in sales on product.Id equals sale.ProductId into matches
                 from sale in matches.DefaultIfEmpty()
-                orderby (int?)sale.Quantity ?? 0 descending, product.Id descending
+                orderby (int?)sale.Quantity ?? 0 descending, product.CreatedAt descending, product.Id descending
                 select product;
         }
 
         if (words.Count == 0)
         {
-            return products.OrderByDescending(product => product.Id);
+            return products.OrderByDescending(product => product.CreatedAt).ThenByDescending(product => product.Id);
         }
 
         var first = words[0];
@@ -167,6 +170,7 @@ internal sealed class StoreProductService(
             .OrderByDescending(product =>
                 EF.Functions.Like(EF.Functions.Collate(product.Name, SearchPattern.Collation), first)
                 || EF.Functions.Like(EF.Functions.Collate(product.NameAr!, SearchPattern.Collation), first))
+            .ThenByDescending(product => product.CreatedAt)
             .ThenByDescending(product => product.Id);
     }
 
@@ -211,7 +215,7 @@ internal sealed class StoreProductService(
                                 value => value.AttributeId,
                                 attribute => attribute.Id,
                                 (value, attribute) => new { value, attribute })
-                            .OrderBy(pair => pair.attribute.Id)
+                            .OrderBy(pair => pair.attribute.Name)
                             .Select(pair => new VariantAttributeResponse(
                                 pair.attribute.Id,
                                 pair.attribute.Name,
@@ -241,7 +245,7 @@ internal sealed class StoreProductService(
     }
 
     /// <summary>The category and its visible subcategories, or nothing when customers can't see it.</summary>
-    private async Task<IReadOnlyList<int>> GetVisibleBranchAsync(int id, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<Guid>> GetVisibleBranchAsync(Guid id, CancellationToken cancellationToken)
     {
         var categories = await GetVisibleCategoriesAsync(cancellationToken);
         return categories.Visible().Contains(id) ? categories.WithDescendants(id) : [];

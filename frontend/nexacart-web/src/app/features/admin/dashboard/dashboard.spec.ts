@@ -44,8 +44,8 @@ const full: DashboardFigures = {
   activeProducts: 40,
   stock: { low: 5, out: 6 },
   topProducts: [
-    { product: { id: 1, name: 'Shirt', nameAr: 'قميص' }, quantity: 8 },
-    { product: { id: 2, name: 'Shoes', nameAr: null }, quantity: 2 },
+    { product: { id: '1', name: 'Shirt', nameAr: 'قميص' }, quantity: 8 },
+    { product: { id: '2', name: 'Shoes', nameAr: null }, quantity: 2 },
   ],
 };
 

@@ -15,10 +15,10 @@ public sealed class BrandRequestValidator : CatalogItemRequestValidator<BrandReq
 
 /// <summary>What customers see. The Arabic texts are null until someone writes them.</summary>
 public sealed record BrandResponse(
-    int Id, string Name, string? NameAr, string Slug, string? Description, string? DescriptionAr, ImageResponse? Logo);
+    Guid Id, string Name, string? NameAr, string Slug, string? Description, string? DescriptionAr, ImageResponse? Logo);
 
 public sealed record AdminBrandResponse(
-    int Id,
+    Guid Id,
     string Name,
     string? NameAr,
     string Slug,

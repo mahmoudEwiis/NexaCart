@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.ValueGeneration;
 using NexaCart.Domain.Carts;
 using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Coupons;
@@ -81,6 +83,24 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     {
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        UseRandomIds(builder);
+    }
+
+    /// <summary>
+    /// Every id comes from Guid.NewGuid. By default, EF Core counts up inside them, and whoever knows one id could
+    /// guess the next one.
+    /// </summary>
+    private static void UseRandomIds(ModelBuilder builder)
+    {
+        var ids = builder.Model.GetEntityTypes()
+            .Select(entity => entity.FindPrimaryKey())
+            .Where(key => key is { Properties: [{ ValueGenerated: ValueGenerated.OnAdd }] })
+            .Select(key => key!.Properties[0])
+            .Where(id => id.ClrType == typeof(Guid));
+        foreach (var id in ids)
+        {
+            id.SetValueGeneratorFactory((_, _) => new GuidValueGenerator());
+        }
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>

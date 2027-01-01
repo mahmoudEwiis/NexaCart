@@ -50,9 +50,9 @@ export class CategoryEditor {
   readonly id = input<string>();
   /** From the query, to add a subcategory. */
   readonly parentId = input<string>();
-  private readonly categoryId = computed(() => (this.id() ? Number(this.id()) : null));
+  private readonly categoryId = computed(() => this.id() || null);
   /** The category that this page added, when saving its image failed after that. */
-  private addedId: number | null = null;
+  private addedId: string | null = null;
 
   protected readonly data = rxResource({
     params: () => ({ id: this.categoryId() }),
@@ -86,7 +86,7 @@ export class CategoryEditor {
       const { file, ...values } = this.form.getRawValue();
       const details = {
         ...values,
-        parentId: values.parentId ? Number(values.parentId) : null,
+        parentId: values.parentId || null,
         displayOrder: Number(values.displayOrder),
       };
       try {

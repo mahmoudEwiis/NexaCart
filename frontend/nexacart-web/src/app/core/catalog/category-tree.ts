@@ -12,7 +12,7 @@ export interface CategoryNode {
 
 /** Turns the flat list into a tree, and keeps its order. */
 export function toCategoryTree(categories: readonly Category[]): readonly CategoryNode[] {
-  const below = (parentId: number | null, path: readonly Category[]): readonly CategoryNode[] =>
+  const below = (parentId: string | null, path: readonly Category[]): readonly CategoryNode[] =>
     categories
       .filter((category) => category.parentId === parentId)
       .map((category) => {
@@ -28,7 +28,7 @@ export function toCategoryTree(categories: readonly Category[]): readonly Catego
  */
 export function possibleParents(
   tree: readonly CategoryNode[],
-  id: number | null,
+  id: string | null,
 ): readonly CategoryNode[] {
   const all = flattenTree(tree);
   const moved = all.find((node) => node.category.id === id);

@@ -202,10 +202,10 @@ public sealed class DashboardTests(ApiFactory factory) : PaymentTestBase(factory
         return read.Data;
     }
 
-    private async Task<List<(int Id, int Quantity)>> ReadTopAsync() =>
+    private async Task<List<(Guid Id, int Quantity)>> ReadTopAsync() =>
     [
         .. (await ReadAsync()).GetProperty("topProducts").EnumerateArray()
-            .Select(sold => (Id(sold.GetProperty("product")), sold.GetProperty("quantity").GetInt32()))
+            .Select(sold => (CatalogId(sold.GetProperty("product")), sold.GetProperty("quantity").GetInt32()))
     ];
 
     private async Task<int> OrderAsync(Customer customer)
@@ -217,7 +217,7 @@ public sealed class DashboardTests(ApiFactory factory) : PaymentTestBase(factory
     }
 
     /// <summary>Orders one piece, and then changes how many it was.</summary>
-    private async Task<int> BuyAsync(Customer customer, int variantId, int quantity, bool cancel = false)
+    private async Task<int> BuyAsync(Customer customer, Guid variantId, int quantity, bool cancel = false)
     {
         await AddToCartAsync(customer, variantId);
         var orderId = Id((await PlaceAsync(customer, 160)).Data);

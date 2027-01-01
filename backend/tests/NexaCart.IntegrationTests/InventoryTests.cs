@@ -22,7 +22,7 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
             AssertStock(item, onHand: 0, reserved: 0);
             Assert.Equal("OutOfStock", item.GetProperty("status").GetString());
             Assert.Equal(5, item.GetProperty("lowStockThreshold").GetInt32());
-            Assert.Equal(product.Id, item.GetProperty("product").GetProperty("id").GetInt32());
+            Assert.Equal(product.Id, item.GetProperty("product").GetProperty("id").GetGuid());
         });
         Assert.Equal("M", stock[1].GetProperty("attributes")[0].GetProperty("value").GetString());
         Assert.Empty(await TransactionsAsync($"productId={product.Id}"));
@@ -76,7 +76,7 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
         await AssertStockAsync(variantId, onHand: 5, reserved: 2);
         AssertStock((await AdjustAsync(variantId, "StockAdjustmentDecrease", 3, "Lost")).Data, 2, 2);
         AssertError(
-            await AdjustAsync(int.MaxValue, "StockReceived", 1), HttpStatusCode.UnprocessableEntity, "variant_not_found");
+            await AdjustAsync(Guid.NewGuid(), "StockReceived", 1), HttpStatusCode.UnprocessableEntity, "variant_not_found");
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
         await ReceiveAsync(reserved, 3);
         await ReserveAsync(NewOrderId(), (reserved, 3));
 
-        async Task<IEnumerable<int>> FindAsync(string query) => (await ListAsync(query)).Select(VariantId);
+        async Task<IEnumerable<Guid>> FindAsync(string query) => (await ListAsync(query)).Select(VariantId);
         Assert.Equal([few], await FindAsync($"productId={product.Id}&status=LowStock"));
         Assert.Equal([many], await FindAsync($"productId={product.Id}&status=InStock"));
         Assert.Equal([reserved], await FindAsync($"productId={product.Id}&status=OutOfStock"));
@@ -117,7 +117,7 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
         Assert.Equal([few, many], await FindAsync($"productId={product.Id}&status=LowStock"));
         AssertField(await SetThresholdAsync(many, -1), "threshold");
         AssertField(await SetThresholdAsync(many, null), "threshold");
-        AssertError(await SetThresholdAsync(int.MaxValue, 1), HttpStatusCode.NotFound, "variant_not_found");
+        AssertError(await SetThresholdAsync(Guid.NewGuid(), 1), HttpStatusCode.NotFound, "variant_not_found");
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
             "forbidden");
     }
 
-    private Task<AuthResult> SetThresholdAsync(int variantId, int? threshold) => SendToAsync(
+    private Task<AuthResult> SetThresholdAsync(Guid variantId, int? threshold) => SendToAsync(
         HttpMethod.Put, $"{Inventory}/{variantId}/low-stock-threshold", Token, new { threshold });
 
     private static int OnHand(JsonElement item) => item.GetProperty("onHand").GetInt32();

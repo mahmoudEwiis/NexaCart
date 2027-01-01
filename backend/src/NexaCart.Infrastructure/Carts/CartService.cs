@@ -239,7 +239,7 @@ internal sealed class CartService(
     private static CartItem Find(Cart? cart, int itemId) =>
         cart?.Items.Find(item => item.Id == itemId) ?? throw CartErrors.ItemNotFound();
 
-    private async Task EnsureCanBeOrderedAsync(int variantId, int quantity, CancellationToken cancellationToken)
+    private async Task EnsureCanBeOrderedAsync(Guid variantId, int quantity, CancellationToken cancellationToken)
     {
         var variant = await Variants([variantId]).SingleOrDefaultAsync(cancellationToken);
         if (variant is not { IsForSale: true })
@@ -376,12 +376,12 @@ internal sealed class CartService(
         : item.Quantity > variant.MaxQuantity ? CartItemProblem.NotEnoughStock
         : null);
 
-    private Task<Dictionary<int, CartVariant>> GetVariantsAsync(
+    private Task<Dictionary<Guid, CartVariant>> GetVariantsAsync(
         IEnumerable<CartItem> items, CancellationToken cancellationToken) =>
         Variants([.. items.Select(item => item.ProductVariantId)])
             .ToDictionaryAsync(variant => variant.Id, cancellationToken);
 
-    private IQueryable<CartVariant> Variants(List<int> ids)
+    private IQueryable<CartVariant> Variants(List<Guid> ids)
     {
         var baseUrl = images.BaseUrl;
         return
@@ -401,7 +401,7 @@ internal sealed class CartService(
                         value => value.AttributeId,
                         attribute => attribute.Id,
                         (value, attribute) => new { value, attribute })
-                    .OrderBy(pair => pair.attribute.Id)
+                    .OrderBy(pair => pair.attribute.Name)
                     .Select(pair => new VariantAttributeResponse(
                         pair.attribute.Id,
                         pair.attribute.Name,
@@ -423,7 +423,7 @@ internal sealed class CartService(
 
     /// <summary>What a cart has to know about a variant right now.</summary>
     private sealed record CartVariant(
-        int Id,
+        Guid Id,
         string Sku,
         CatalogLink Product,
         ImageResponse? Image,

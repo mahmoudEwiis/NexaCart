@@ -179,7 +179,7 @@ public class OrderTests
     {
         var item = new OrderItem
         {
-            ProductVariantId = 1,
+            ProductVariantId = Guid.NewGuid(),
             Sku = "SHIRT-S",
             ProductName = "Shirt",
             UnitPrice = 40,
@@ -235,6 +235,6 @@ public class OrderTests
             Street = "Makram Ebeid",
             BuildingNumber = "1"
         },
-        [new OrderItem { ProductVariantId = 1, Sku = "SHIRT-S", ProductName = "Shirt", UnitPrice = 250, Quantity = 2 }],
+        [new OrderItem { ProductVariantId = Guid.NewGuid(), Sku = "SHIRT-S", ProductName = "Shirt", UnitPrice = 250, Quantity = 2 }],
         ReservationExpiresAt: paymentMethod == PaymentMethod.Online ? Start.AddMinutes(30) : null);
 }

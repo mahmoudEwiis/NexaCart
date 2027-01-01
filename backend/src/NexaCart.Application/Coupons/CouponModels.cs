@@ -40,8 +40,8 @@ public sealed record CouponRequest(
     DateTimeOffset? EndsAt = null,
     int? TotalUsageLimit = null,
     int? PerCustomerUsageLimit = null,
-    IReadOnlyList<int>? ProductIds = null,
-    IReadOnlyList<int>? CategoryIds = null,
+    IReadOnlyList<Guid>? ProductIds = null,
+    IReadOnlyList<Guid>? CategoryIds = null,
     bool IsActive = true);
 
 public sealed class CouponRequestValidator : AbstractValidator<CouponRequest>

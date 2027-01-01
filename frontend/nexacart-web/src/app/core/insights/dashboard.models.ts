@@ -16,7 +16,7 @@ export interface DailySales {
 }
 
 export interface SoldProduct {
-  readonly product: { readonly id: number; readonly name: string; readonly nameAr: string | null };
+  readonly product: { readonly id: string; readonly name: string; readonly nameAr: string | null };
   readonly quantity: number;
 }
 

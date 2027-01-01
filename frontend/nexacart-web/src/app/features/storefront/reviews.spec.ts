@@ -13,7 +13,7 @@ import { customer, loginAs, productManager } from '../../testing/users';
 import { answerQuestion, controlOf, shownToasts } from '../../testing/controls';
 
 const shirt: StoreProduct = {
-  id: 5,
+  id: '5',
   name: 'Shirt',
   nameAr: null,
   slug: 'shirt',
@@ -25,7 +25,7 @@ const shirt: StoreProduct = {
   categories: [],
   variants: [
     {
-      id: 1,
+      id: '1',
       sku: 'SHIRT',
       price: 250,
       compareAtPrice: null,
@@ -52,7 +52,7 @@ const pending: MyReview = {
 };
 const written: AdminReview = {
   id: 9,
-  product: { id: 5, name: 'Shirt', nameAr: null, slug: 'shirt' },
+  product: { id: '5', name: 'Shirt', nameAr: null, slug: 'shirt' },
   customerName: 'Sara Ali',
   rating: 4,
   comment: 'Soft',

@@ -10,7 +10,7 @@ export type CartItemProblem = 'Unavailable' | 'OutOfStock' | 'NotEnoughStock';
 
 /** What a line in the cart and a change to it have in common. */
 export interface CartVariant {
-  readonly variantId: number;
+  readonly variantId: string;
   readonly sku: string;
   readonly product: CatalogLink;
   readonly attributes: readonly VariantAttribute[];

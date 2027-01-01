@@ -48,7 +48,7 @@ public sealed record InventoryQuery : PageRequest
     /// <summary>A part of the product's name, in either language, or of the SKU.</summary>
     public string? Search { get; init; }
 
-    public int? ProductId { get; init; }
+    public Guid? ProductId { get; init; }
 
     public StockStatus? Status { get; init; }
 }
@@ -69,9 +69,9 @@ public sealed class LowStockQueryValidator : PageRequestValidator<LowStockQuery>
 /// <summary>Includes transactions from FromDate up to, but not including, ToDate.</summary>
 public sealed record InventoryTransactionQuery : PageRequest
 {
-    public int? VariantId { get; init; }
+    public Guid? VariantId { get; init; }
 
-    public int? ProductId { get; init; }
+    public Guid? ProductId { get; init; }
 
     public InventoryTransactionType? Type { get; init; }
 
@@ -93,13 +93,13 @@ public sealed class InventoryTransactionQueryValidator : PageRequestValidator<In
 
 /// <summary>The quantity is always positive. The reason is optional for received stock only.</summary>
 public sealed record StockAdjustmentRequest(
-    int VariantId, InventoryTransactionType? Type, int Quantity, string? Reason = null);
+    Guid VariantId, InventoryTransactionType? Type, int Quantity, string? Reason = null);
 
 public sealed class StockAdjustmentRequestValidator : AbstractValidator<StockAdjustmentRequest>
 {
     public StockAdjustmentRequestValidator()
     {
-        RuleFor(request => request.VariantId).GreaterThan(0);
+        RuleFor(request => request.VariantId).NotEmpty();
         RuleFor(request => request.Type).Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(type => InventoryRules.AdjustmentTypes.Contains(type!.Value))
@@ -126,7 +126,7 @@ public sealed class LowStockThresholdRequestValidator : AbstractValidator<LowSto
 /// sold any more, and UpdatedAt is when a quantity last changed.
 /// </summary>
 public sealed record InventoryItemResponse(
-    int VariantId,
+    Guid VariantId,
     string Sku,
     CatalogReference Product,
     ImageResponse? Image,
@@ -144,7 +144,7 @@ public sealed record InventoryItemResponse(
 /// </summary>
 public sealed record InventoryTransactionResponse(
     long Id,
-    int VariantId,
+    Guid VariantId,
     string Sku,
     CatalogReference Product,
     InventoryTransactionType Type,

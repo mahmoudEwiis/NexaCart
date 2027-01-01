@@ -12,13 +12,15 @@ import { InventoryItem, StockChange } from '../../../core/inventory/inventory.mo
 import { loginAs, productManager } from '../../../testing/users';
 import { controlOf, shownToasts } from '../../../testing/controls';
 
-const product = { id: 5, name: 'Shirt', nameAr: 'قميص' };
+const SHIRT_M = '6f9619ff-8b86-4d01-b42d-00cf4fc964f6';
+
+const product = { id: '5', name: 'Shirt', nameAr: 'قميص' };
 const shirt: InventoryItem = {
-  variantId: 11,
+  variantId: SHIRT_M,
   sku: 'SHIRT-M',
   product,
   image: null,
-  attributes: [{ attributeId: 1, name: 'Size', nameAr: null, value: 'M', valueAr: 'وسط' }],
+  attributes: [{ attributeId: '1', name: 'Size', nameAr: null, value: 'M', valueAr: 'وسط' }],
   isActive: true,
   onHand: 6,
   reserved: 4,
@@ -28,7 +30,7 @@ const shirt: InventoryItem = {
 };
 const mug: InventoryItem = {
   ...shirt,
-  variantId: 12,
+  variantId: '12',
   sku: 'MUG',
   attributes: [],
   isActive: false,
@@ -40,7 +42,7 @@ const mug: InventoryItem = {
 
 const change = (id: number, changes: Partial<StockChange>): StockChange => ({
   id,
-  variantId: 11,
+  variantId: SHIRT_M,
   sku: 'SHIRT-M',
   product,
   type: 'StockReceived',
@@ -165,7 +167,7 @@ describe('inventory', () => {
       expect(rows()[0]).toMatch(/^Shirt · M ?SHIRT-M ?2 ?6 ?4 ?5 ?Running out/);
       expect(rows()[1]).toMatch(/Out of stock ?Not for sale/);
       expect(page.querySelector('.row a')?.getAttribute('href')).toBe(
-        '/admin/inventory/history?variantId=11',
+        `/admin/inventory/history?variantId=${SHIRT_M}`,
       );
     });
 
@@ -214,7 +216,7 @@ describe('inventory', () => {
       expect(adjustments()).toEqual([
         [
           ['admin', 'inventory', 'adjustments'],
-          { variantId: 11, type: 'StockReceived', quantity: 3, reason: null },
+          { variantId: SHIRT_M, type: 'StockReceived', quantity: 3, reason: null },
         ],
       ]);
       await vi.waitFor(() => expect(isOpen()).toBe(false));
@@ -274,7 +276,7 @@ describe('inventory', () => {
 
       fill('threshold', '1');
       await submit('app-threshold-dialog form');
-      expect(put).toHaveBeenCalledWith(['admin', 'inventory', 11, 'low-stock-threshold'], {
+      expect(put).toHaveBeenCalledWith(['admin', 'inventory', SHIRT_M, 'low-stock-threshold'], {
         threshold: 1,
       });
       expect(loads('admin/inventory/low-stock')).toBe(2);
@@ -296,11 +298,11 @@ describe('inventory', () => {
 
     it('is found by variant, kind and days', async () => {
       await open(
-        '/admin/inventory/history?variantId=11&type=StockReceived&from=2026-12-03&to=2026-12-31',
+        `/admin/inventory/history?variantId=${SHIRT_M}&type=StockReceived&from=2026-12-03&to=2026-12-31`,
       );
 
       expect(get).toHaveBeenLastCalledWith(['admin', 'inventory', 'transactions'], {
-        variantId: 11,
+        variantId: SHIRT_M,
         type: 'StockReceived',
         fromDate: new Date(2026, 11, 3).toISOString(),
         // The last day counts too.
@@ -314,7 +316,7 @@ describe('inventory', () => {
       fill('type', '');
       fill('from', '');
       await submit('search form');
-      expect(url()).toBe('/admin/inventory/history?variantId=11&to=2026-12-31');
+      expect(url()).toBe(`/admin/inventory/history?variantId=${SHIRT_M}&to=2026-12-31`);
 
       await press('Clear');
       expect(url()).toBe('/admin/inventory/history');

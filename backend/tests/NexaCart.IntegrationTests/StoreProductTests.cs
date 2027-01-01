@@ -92,7 +92,7 @@ public sealed class StoreProductTests(ApiFactory factory) : AuthTestBase(factory
         Assert.Equal([inBoth], await ListIdsAsync($"categoryId={child}"));
         Assert.Empty(await ListIdsAsync($"categoryId={hidden}"));
         Assert.Empty(await ListIdsAsync($"categoryId={belowHidden}"));
-        Assert.Empty(await ListIdsAsync($"categoryId={int.MaxValue}"));
+        Assert.Empty(await ListIdsAsync($"categoryId={Guid.NewGuid()}"));
     }
 
     [Fact]
@@ -120,14 +120,14 @@ public sealed class StoreProductTests(ApiFactory factory) : AuthTestBase(factory
     public async Task Pages_do_not_overlap()
     {
         var brandId = await AddBrandAsync();
-        var ids = new List<int>();
+        var ids = new List<Guid>();
         for (var number = 0; number < 5; number++)
         {
             ids.Add(await AddProductAsync(new { brandId, variants = Priced(10) }));
         }
 
         // The same price everywhere, so only the id decides.
-        var pages = new List<int>();
+        var pages = new List<Guid>();
         for (var page = 1; page <= 3; page++)
         {
             pages.AddRange(await ListIdsAsync($"brandIds={brandId}&sort=priceAsc&pageSize=2&page={page}"));
@@ -221,13 +221,13 @@ public sealed class StoreProductTests(ApiFactory factory) : AuthTestBase(factory
         return result.Data;
     }
 
-    private async Task<int> AddBrandAsync() => Id(await AddAsync("brands", new { name = NewWord() }));
+    private async Task<Guid> AddBrandAsync() => Id(await AddAsync("brands", new { name = NewWord() }));
 
-    private async Task<int> AddCategoryAsync(int? parentId = null, bool isActive = true) =>
+    private async Task<Guid> AddCategoryAsync(Guid? parentId = null, bool isActive = true) =>
         Id(await AddAsync("categories", new { name = NewWord(), parentId, isActive }));
 
     /// <summary>Adds a published product with one variant, unless the fields say otherwise.</summary>
-    private async Task<int> AddProductAsync(object fields)
+    private async Task<Guid> AddProductAsync(object fields)
     {
         var product = new Dictionary<string, object?>
         {
@@ -253,9 +253,9 @@ public sealed class StoreProductTests(ApiFactory factory) : AuthTestBase(factory
         return [.. result.Data.GetProperty("items").EnumerateArray()];
     }
 
-    private async Task<IEnumerable<int>> ListIdsAsync(string query) => (await ListAsync(query)).Select(Id);
+    private async Task<IEnumerable<Guid>> ListIdsAsync(string query) => (await ListAsync(query)).Select(Id);
 
-    private static int Id(JsonElement element) => element.GetProperty("id").GetInt32();
+    private static Guid Id(JsonElement element) => element.GetProperty("id").GetGuid();
 
-    private static IEnumerable<int> Ids(JsonElement items) => items.EnumerateArray().Select(Id);
+    private static IEnumerable<Guid> Ids(JsonElement items) => items.EnumerateArray().Select(Id);
 }

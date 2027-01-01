@@ -221,10 +221,10 @@ public sealed class ImageTests(ApiFactory factory) : AuthTestBase(factory), IAsy
     private static object NewProduct() =>
         new { name = NewName(), variants = new[] { new { sku = NewName(), price = 5 } } };
 
-    private async Task<int> CreateProductAsync() =>
+    private async Task<Guid> CreateProductAsync() =>
         Id((await SendToAsync(HttpMethod.Post, Products, _token, NewProduct())).Data);
 
-    private Task<AuthResult> UploadAsync(int productId, byte[]? file = null) =>
+    private Task<AuthResult> UploadAsync(Guid productId, byte[]? file = null) =>
         UploadToAsync(HttpMethod.Post, $"{Products}/{productId}/images", file ?? TestImages.Create(10, 10));
 
     private Task<AuthResult> UploadToAsync(HttpMethod method, string path, byte[] file)
@@ -243,10 +243,10 @@ public sealed class ImageTests(ApiFactory factory) : AuthTestBase(factory), IAsy
             },
             Factory);
 
-    private Task<AuthResult> OrderAsync(int productId, params int[] imageIds) =>
+    private Task<AuthResult> OrderAsync(Guid productId, params Guid[] imageIds) =>
         SendToAsync(HttpMethod.Put, $"{Products}/{productId}/images/order", _token, new { imageIds });
 
-    private async Task AssertRejectedAsync(int productId, byte[] file, string code) =>
+    private async Task AssertRejectedAsync(Guid productId, byte[] file, string code) =>
         AssertField(await UploadAsync(productId, file), code);
 
     private static void AssertField(AuthResult result, string code)
@@ -306,11 +306,11 @@ public sealed class ImageTests(ApiFactory factory) : AuthTestBase(factory), IAsy
         return ~crc;
     }
 
-    private static int Id(JsonElement element) => element.GetProperty("id").GetInt32();
+    private static Guid Id(JsonElement element) => element.GetProperty("id").GetGuid();
 
-    private static IEnumerable<int> Ids(JsonElement images) => images.EnumerateArray().Select(Id);
+    private static IEnumerable<Guid> Ids(JsonElement images) => images.EnumerateArray().Select(Id);
 
-    private static int Primary(JsonElement images) =>
+    private static Guid Primary(JsonElement images) =>
         Id(Assert.Single(images.EnumerateArray(), image => image.GetProperty("isPrimary").GetBoolean()));
 
     private static string Url(JsonElement image) => image.GetProperty("image").GetProperty("url").GetString()!;

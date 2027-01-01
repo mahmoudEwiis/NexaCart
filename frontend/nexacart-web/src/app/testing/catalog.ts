@@ -1,9 +1,9 @@
 import { Brand, Category } from '../core/catalog/catalog.models';
 
 export const category = (
-  id: number,
+  id: string,
   name: string,
-  parentId: number | null = null,
+  parentId: string | null = null,
   changes: Partial<Category> = {},
 ): Category => ({
   id,
@@ -19,7 +19,7 @@ export const category = (
   ...changes,
 });
 
-export const brand = (id: number, name: string, changes: Partial<Brand> = {}): Brand => ({
+export const brand = (id: string, name: string, changes: Partial<Brand> = {}): Brand => ({
   id,
   name,
   nameAr: null,

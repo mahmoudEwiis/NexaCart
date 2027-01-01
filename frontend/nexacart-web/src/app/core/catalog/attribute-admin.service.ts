@@ -14,13 +14,13 @@ export class AttributeAdminService {
   }
 
   /** Adds an attribute, or renames the one with this id in every product. */
-  save(details: AttributeDetails, id: number | null): Observable<ProductAttribute> {
+  save(details: AttributeDetails, id: string | null): Observable<ProductAttribute> {
     return id === null
       ? this.api.post(['admin', 'product-attributes'], details)
       : this.api.put(['admin', 'product-attributes', id], details);
   }
 
-  delete(id: number): Observable<void> {
+  delete(id: string): Observable<void> {
     return this.api.delete(['admin', 'product-attributes', id]);
   }
 }

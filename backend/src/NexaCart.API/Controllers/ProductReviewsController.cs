@@ -8,7 +8,7 @@ using NexaCart.Application.Reviews;
 namespace NexaCart.API.Controllers;
 
 [ApiVersion(1.0)]
-[Route("api/v{version:apiVersion}/products/{productId:int}/reviews")]
+[Route("api/v{version:apiVersion}/products/{productId:guid}/reviews")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
 public sealed class ProductReviewsController(IReviewService reviews, ICurrentUser currentUser) : ApiControllerBase
 {
@@ -18,14 +18,14 @@ public sealed class ProductReviewsController(IReviewService reviews, ICurrentUse
     [ProducesResponseType<ApiResponse<PagedResult<ReviewResponse>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetAll(
-        int productId, [FromQuery] ProductReviewsQuery query, CancellationToken cancellationToken) =>
+        Guid productId, [FromQuery] ProductReviewsQuery query, CancellationToken cancellationToken) =>
         Success(await reviews.GetAllAsync(productId, query, cancellationToken), "The reviews");
 
     /// <summary>Returns the signed-in customer's review, and whether they can write one.</summary>
     [HttpGet("mine")]
     [ProducesResponseType<ApiResponse<MyReviewResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> GetMine(int productId, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> GetMine(Guid productId, CancellationToken cancellationToken) =>
         Success(await reviews.GetMineAsync(currentUser.Id, productId, cancellationToken), "The customer's review");
 
     /// <summary>Reviews a product that the customer received. An employee has to approve it.</summary>
@@ -36,7 +36,7 @@ public sealed class ProductReviewsController(IReviewService reviews, ICurrentUse
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Create(
-        int productId, SaveReviewRequest request, CancellationToken cancellationToken) =>
+        Guid productId, SaveReviewRequest request, CancellationToken cancellationToken) =>
         CreatedResponse(
             nameof(GetMine),
             new { productId },
@@ -50,7 +50,7 @@ public sealed class ProductReviewsController(IReviewService reviews, ICurrentUse
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
-        int productId, SaveReviewRequest request, CancellationToken cancellationToken) =>
+        Guid productId, SaveReviewRequest request, CancellationToken cancellationToken) =>
         Success(
             await reviews.UpdateAsync(currentUser.Id, productId, request, cancellationToken), "The review was saved");
 
@@ -58,7 +58,7 @@ public sealed class ProductReviewsController(IReviewService reviews, ICurrentUse
     [HttpDelete("mine")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> Delete(int productId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid productId, CancellationToken cancellationToken)
     {
         await reviews.DeleteAsync(currentUser.Id, productId, cancellationToken);
         return NoContent();

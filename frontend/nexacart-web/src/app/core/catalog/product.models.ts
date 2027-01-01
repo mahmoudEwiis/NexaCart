@@ -2,7 +2,7 @@ import { CatalogDetails, StoredImage } from './catalog.models';
 
 /** A category or brand that a product belongs to. */
 export interface CatalogReference {
-  readonly id: number;
+  readonly id: string;
   readonly name: string;
   readonly nameAr: string | null;
 }
@@ -34,7 +34,7 @@ export const statusOf = ({ isActive, isPublished }: ProductFlags): ProductStatus
   !isActive ? 'archived' : isPublished ? 'published' : 'draft';
 
 export interface ProductSummary extends ProductFlags {
-  readonly id: number;
+  readonly id: string;
   readonly name: string;
   readonly nameAr: string | null;
   readonly image: StoredImage | null;
@@ -45,7 +45,7 @@ export interface ProductSummary extends ProductFlags {
 }
 
 export interface AttributeValue {
-  readonly attributeId: number;
+  readonly attributeId: string;
   readonly value: string;
   readonly valueAr: string | null;
 }
@@ -53,7 +53,7 @@ export interface AttributeValue {
 /** What customers buy, such as the black T-shirt in size M. */
 export interface ProductVariant {
   /** Null for a new one. */
-  readonly id: number | null;
+  readonly id: string | null;
   readonly sku: string;
   readonly price: number;
   /** The price before the reduction, if there is one. */
@@ -64,7 +64,7 @@ export interface ProductVariant {
 }
 
 export interface ProductImage {
-  readonly id: number;
+  readonly id: string;
   readonly image: StoredImage;
   /** The one in lists. */
   readonly isPrimary: boolean;
@@ -73,14 +73,14 @@ export interface ProductImage {
 export interface ProductDetails extends CatalogDetails, ProductFlags {
   readonly metaTitle: string | null;
   readonly metaDescription: string | null;
-  readonly brandId: number | null;
-  readonly categoryIds: readonly number[];
+  readonly brandId: string | null;
+  readonly categoryIds: readonly string[];
   /** In the order to show them. Saving deletes the ones that are left out. */
   readonly variants: readonly ProductVariant[];
 }
 
 export interface Product extends Omit<ProductDetails, 'brandId' | 'categoryIds'> {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly brand: CatalogReference | null;
   readonly categories: readonly CatalogReference[];

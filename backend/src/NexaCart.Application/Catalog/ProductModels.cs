@@ -21,9 +21,9 @@ public record ProductRequest : ICatalogItemRequest
 
     public string? MetaDescription { get; init; }
 
-    public int? BrandId { get; init; }
+    public Guid? BrandId { get; init; }
 
-    public IReadOnlyList<int> CategoryIds { get; init; } = [];
+    public IReadOnlyList<Guid> CategoryIds { get; init; } = [];
 
     public bool IsActive { get; init; } = true;
 
@@ -46,7 +46,7 @@ public sealed record UpdateProductRequest : ProductRequest
 public sealed record ProductVariantRequest
 {
     /// <summary>Null for a new variant.</summary>
-    public int? Id { get; init; }
+    public Guid? Id { get; init; }
 
     public string Sku { get; init; } = "";
 
@@ -60,7 +60,7 @@ public sealed record ProductVariantRequest
     public IReadOnlyList<VariantAttributeRequest> Attributes { get; init; } = [];
 }
 
-public sealed record VariantAttributeRequest(int AttributeId, string Value, string? ValueAr = null);
+public sealed record VariantAttributeRequest(Guid AttributeId, string Value, string? ValueAr = null);
 
 /// <summary>Changes only what is sent.</summary>
 public sealed record ProductStatusRequest(bool? IsActive = null, bool? IsPublished = null);
@@ -140,9 +140,9 @@ public sealed record AdminProductQuery : PageRequest
     public string? Search { get; init; }
 
     /// <summary>Includes the products of its subcategories.</summary>
-    public int? CategoryId { get; init; }
+    public Guid? CategoryId { get; init; }
 
-    public int? BrandId { get; init; }
+    public Guid? BrandId { get; init; }
 
     public bool? IsActive { get; init; }
 
@@ -156,10 +156,10 @@ public sealed class AdminProductQueryValidator : PageRequestValidator<AdminProdu
 }
 
 /// <summary>A category or brand that a product belongs to.</summary>
-public sealed record CatalogReference(int Id, string Name, string? NameAr);
+public sealed record CatalogReference(Guid Id, string Name, string? NameAr);
 
 public sealed record AdminProductSummary(
-    int Id,
+    Guid Id,
     string Name,
     string? NameAr,
     string Slug,
@@ -175,7 +175,7 @@ public sealed record AdminProductSummary(
 
 /// <summary>Send the version back with the changes.</summary>
 public sealed record AdminProductResponse(
-    int Id,
+    Guid Id,
     string Name,
     string? NameAr,
     string Slug,
@@ -194,7 +194,7 @@ public sealed record AdminProductResponse(
     byte[] Version);
 
 public sealed record AdminVariantResponse(
-    int Id,
+    Guid Id,
     string Sku,
     decimal Price,
     decimal? CompareAtPrice,
@@ -202,4 +202,4 @@ public sealed record AdminVariantResponse(
     IReadOnlyList<VariantAttributeResponse> Attributes);
 
 public sealed record VariantAttributeResponse(
-    int AttributeId, string Name, string? NameAr, string Value, string? ValueAr);
+    Guid AttributeId, string Name, string? NameAr, string Value, string? ValueAr);

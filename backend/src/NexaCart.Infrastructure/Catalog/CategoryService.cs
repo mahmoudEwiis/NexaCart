@@ -19,7 +19,7 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
         return Below(null);
 
         // Never reaches the categories below an inactive one.
-        List<CategoryResponse> Below(int? parentId) =>
+        List<CategoryResponse> Below(Guid? parentId) =>
         [
             .. byParent[parentId].Select(category => new CategoryResponse(
                 category.Id,
@@ -36,7 +36,7 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
     public async Task<IReadOnlyList<AdminCategoryResponse>> GetAllAsync(CancellationToken cancellationToken) =>
         await InDisplayOrder().Select(ToResponse(images.BaseUrl)).ToListAsync(cancellationToken);
 
-    public async Task<AdminCategoryResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<AdminCategoryResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Categories.Where(category => category.Id == id).Select(ToResponse(images.BaseUrl))
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.CategoryNotFound();
@@ -62,7 +62,7 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
     }
 
     public async Task<AdminCategoryResponse> UpdateAsync(
-        int id, CategoryRequest request, CancellationToken cancellationToken)
+        Guid id, CategoryRequest request, CancellationToken cancellationToken)
     {
         await ChangeAsync(async ct =>
         {
@@ -82,7 +82,7 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
     }
 
     public async Task<AdminCategoryResponse> SetImageAsync(
-        int id, ImageUpload upload, CancellationToken cancellationToken)
+        Guid id, ImageUpload upload, CancellationToken cancellationToken)
     {
         var category = await FindAsync(id, cancellationToken);
         var oldKey = category.ImageKey;
@@ -95,7 +95,7 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
         return await GetAsync(id, cancellationToken);
     }
 
-    public async Task<AdminCategoryResponse> RemoveImageAsync(int id, CancellationToken cancellationToken)
+    public async Task<AdminCategoryResponse> RemoveImageAsync(Guid id, CancellationToken cancellationToken)
     {
         var category = await FindAsync(id, cancellationToken);
         var oldKey = category.ImageKey;
@@ -105,7 +105,7 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
         return await GetAsync(id, cancellationToken);
     }
 
-    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         string? imageKey = null;
         await ChangeAsync(async ct =>
@@ -165,11 +165,11 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
         .ThenBy(category => category.Name)
         .ThenBy(category => category.Id);
 
-    private async Task<Category> FindAsync(int id, CancellationToken cancellationToken) =>
+    private async Task<Category> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Categories.SingleOrDefaultAsync(category => category.Id == id, cancellationToken)
             ?? throw CatalogErrors.CategoryNotFound();
 
-    private async Task EnsureCanPlaceAsync(int? id, int? parentId, CancellationToken cancellationToken)
+    private async Task EnsureCanPlaceAsync(Guid? id, Guid? parentId, CancellationToken cancellationToken)
     {
         var links = await db.Categories
             .Select(category => new CategoryLink(category.Id, category.ParentId))
@@ -181,8 +181,8 @@ internal sealed class CategoryService(ApplicationDbContext db, IAuditLog audit, 
     /// Runs the changes to the tree one after the other. Otherwise moving A below B and B below A at the same moment
     /// would both be allowed, and leave a circle.
     /// </summary>
-    private async Task<int> ChangeAsync(
-        Func<CancellationToken, Task<int>> change, CancellationToken cancellationToken)
+    private async Task<T> ChangeAsync<T>(
+        Func<CancellationToken, Task<T>> change, CancellationToken cancellationToken)
     {
         try
         {

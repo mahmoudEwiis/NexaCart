@@ -14,7 +14,7 @@ import { FormField } from '../../../../shared/components/form-field/form-field';
   styleUrl: './category-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CategoryPicker extends FormField<readonly number[]> {
+export class CategoryPicker extends FormField<readonly string[]> {
   protected readonly i18n = inject(I18nService);
 
   readonly categories = input.required<readonly Category[]>();

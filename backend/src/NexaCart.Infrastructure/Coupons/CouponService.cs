@@ -204,14 +204,14 @@ internal sealed class CouponService(ApplicationDbContext db, IAuditLog audit, Ti
         coupon.PerCustomerUsageLimit = request.PerCustomerUsageLimit;
         coupon.IsActive = request.IsActive;
 
-        List<int> productIds = [.. (request.ProductIds ?? []).Distinct()];
+        List<Guid> productIds = [.. (request.ProductIds ?? []).Distinct()];
         if (await db.Products.CountAsync(product => productIds.Contains(product.Id), cancellationToken)
             != productIds.Count)
         {
             throw CouponErrors.UnknownProduct();
         }
 
-        List<int> categoryIds = [.. (request.CategoryIds ?? []).Distinct()];
+        List<Guid> categoryIds = [.. (request.CategoryIds ?? []).Distinct()];
         if (await db.Categories.CountAsync(category => categoryIds.Contains(category.Id), cancellationToken)
             != categoryIds.Count)
         {

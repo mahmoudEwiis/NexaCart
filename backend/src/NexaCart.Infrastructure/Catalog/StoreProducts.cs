@@ -44,7 +44,7 @@ internal sealed class StoreProducts(ApplicationDbContext db, ImageStore images)
             product.Variants.Any(variant =>
                 variant.IsActive && variant.Stock!.OnHandQuantity > variant.Stock.ReservedQuantity),
             product.Variants.Count(variant => variant.IsActive) == 1
-                ? product.Variants.Where(variant => variant.IsActive).Select(variant => (int?)variant.Id).FirstOrDefault()
+                ? product.Variants.Where(variant => variant.IsActive).Select(variant => (Guid?)variant.Id).FirstOrDefault()
                 : null,
             (double?)Math.Round(
                 db.ProductReviews

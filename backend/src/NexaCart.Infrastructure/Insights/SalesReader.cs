@@ -31,7 +31,7 @@ internal sealed record Period(DateOnly From, DateOnly To)
 /// <summary>What customers bought of a product.</summary>
 internal sealed class ProductSales
 {
-    public int ProductId { get; init; }
+    public Guid ProductId { get; init; }
 
     /// <summary>The pieces that they kept.</summary>
     public int Quantity { get; init; }

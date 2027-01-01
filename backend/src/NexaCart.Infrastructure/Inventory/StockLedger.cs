@@ -14,7 +14,7 @@ internal sealed class StockLedger(ApplicationDbContext db, ICurrentUser currentU
     /// two requests that lock them in a different order would wait for each other forever.
     /// </summary>
     public async Task<bool> TryMoveAsync(
-        int variantId,
+        Guid variantId,
         InventoryTransactionType type,
         int quantity,
         CancellationToken cancellationToken,

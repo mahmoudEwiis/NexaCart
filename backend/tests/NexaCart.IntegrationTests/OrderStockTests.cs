@@ -67,7 +67,7 @@ public sealed class OrderStockTests(ApiFactory factory) : InventoryTestBase(fact
             ReserveAsync(NewOrderId(), (none, 1), (few, 1), (enough, 2), (few, 1)));
 
         Assert.Equal("insufficient_stock", error.Code);
-        Assert.Equal($"Not enough in stock: {product.Name}-M, {product.Name}-L", error.Message);
+        Assert.Equal($"Not enough in stock: {product.Name}-L, {product.Name}-M", error.Message);
         await AssertStockAsync(enough, onHand: 10, reserved: 0);
         await AssertStockAsync(few, onHand: 1, reserved: 0);
     }
@@ -156,7 +156,7 @@ public sealed class OrderStockTests(ApiFactory factory) : InventoryTestBase(fact
         await AssertStockAsync(variantId, onHand: 1, reserved: 1);
     }
 
-    private async Task<string?> TryReserveAsync(params (int VariantId, int Quantity)[] items)
+    private async Task<string?> TryReserveAsync(params (Guid VariantId, int Quantity)[] items)
     {
         try
         {

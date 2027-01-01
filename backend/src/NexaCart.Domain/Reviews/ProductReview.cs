@@ -13,7 +13,7 @@ public sealed class ProductReview : IAuditable
     }
 
     public int Id { get; private set; }
-    public int ProductId { get; private init; }
+    public Guid ProductId { get; private init; }
     public int UserId { get; private init; }
 
     /// <summary>In stars, from 1 to 5.</summary>
@@ -31,7 +31,7 @@ public sealed class ProductReview : IAuditable
     /// <summary>Changes with every save, so an employee can't approve words they haven't read.</summary>
     public byte[] RowVersion { get; private set; } = [];
 
-    public static ProductReview Write(int productId, int userId, int rating, string? comment)
+    public static ProductReview Write(Guid productId, int userId, int rating, string? comment)
     {
         var review = new ProductReview { ProductId = productId, UserId = userId };
         review.Set(rating, comment);

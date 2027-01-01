@@ -23,11 +23,11 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
         Success(await categories.GetAllAsync(cancellationToken), "Categories");
 
     /// <summary>Returns one category.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await categories.GetAsync(id, cancellationToken), "The category");
 
     /// <summary>Adds a category.</summary>
@@ -44,42 +44,42 @@ public sealed class AdminCategoriesController(ICategoryService categories) : Adm
     }
 
     /// <summary>Replaces every field of a category, except the slug when it is left out.</summary>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Update(int id, CategoryRequest request, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Update(Guid id, CategoryRequest request, CancellationToken cancellationToken) =>
         Success(await categories.UpdateAsync(id, request, cancellationToken), "The category was saved");
 
     /// <summary>Replaces the image. It can be a JPEG, PNG or WebP image of up to 10 MB.</summary>
-    [HttpPut("{id:int}/image")]
+    [HttpPut("{id:guid}/image")]
     [HasPermission(Permissions.CategoriesManage)]
     [ImageUpload]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> SetImage(int id, IFormFile? file, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> SetImage(Guid id, IFormFile? file, CancellationToken cancellationToken) =>
         Success(await categories.SetImageAsync(id, file.ToImageUpload(), cancellationToken), "The image was saved");
 
     /// <summary>Removes the image.</summary>
-    [HttpDelete("{id:int}/image")]
+    [HttpDelete("{id:guid}/image")]
     [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType<ApiResponse<AdminCategoryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> RemoveImage(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> RemoveImage(Guid id, CancellationToken cancellationToken) =>
         Success(await categories.RemoveImageAsync(id, cancellationToken), "The image was removed");
 
     /// <summary>Deletes a category that has no subcategories or products.</summary>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [HasPermission(Permissions.CategoriesManage)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await categories.DeleteAsync(id, cancellationToken);
         return NoContent();

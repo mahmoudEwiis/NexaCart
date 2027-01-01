@@ -15,11 +15,13 @@ import { answerQuestion, shownToasts } from '../../testing/controls';
 
 const item = (id: number, changes: Partial<CartItem> = {}): CartItem => ({
   id,
-  variantId: id + 10,
+  variantId: `1${id}`,
   sku: `SKU-${id}`,
-  product: { id, name: `Product ${id}`, nameAr: null, slug: `product-${id}` },
+  product: { id: `${id}`, name: `Product ${id}`, nameAr: null, slug: `product-${id}` },
   image: null,
-  attributes: [{ attributeId: 1, name: 'Color', nameAr: 'اللون', value: 'Black', valueAr: 'أسود' }],
+  attributes: [
+    { attributeId: '1', name: 'Color', nameAr: 'اللون', value: 'Black', valueAr: 'أسود' },
+  ],
   price: 100,
   compareAtPrice: null,
   quantity: 2,
@@ -40,7 +42,7 @@ const cartOf = (...items: CartItem[]): Cart => ({
 const mug: StoreProduct = {
   rating: null,
   reviewCount: 0,
-  id: 5,
+  id: '5',
   name: 'Mug',
   nameAr: null,
   slug: 'mug',
@@ -53,7 +55,7 @@ const mug: StoreProduct = {
   images: [],
   variants: [
     {
-      id: 21,
+      id: '21',
       sku: 'MUG',
       price: 80,
       compareAtPrice: null,
@@ -154,7 +156,7 @@ describe('cart', () => {
   }
 
   describe('button on a card', () => {
-    const cards = (...variantIds: (number | null)[]) => ({
+    const cards = (...variantIds: (string | null)[]) => ({
       page: 1,
       totalPages: 1,
       totalCount: variantIds.length,
@@ -179,7 +181,7 @@ describe('cart', () => {
     beforeEach(async () => {
       answers['GET categories'] = [];
       answers['GET brands'] = [];
-      answers['GET products'] = cards(11, null, 13);
+      answers['GET products'] = cards('11', null, '13');
       await open('/products');
     });
 
@@ -189,7 +191,7 @@ describe('cart', () => {
       button().click();
       await settle();
 
-      expect(cartCalls().at(-1)).toBe('POST cart/items {"variantId":11,"quantity":1}');
+      expect(cartCalls().at(-1)).toBe('POST cart/items {"variantId":"11","quantity":1}');
       expect(shownToasts()).toEqual(['Added to your cart.']);
       expect(badge()).toBe('1');
     });
@@ -409,7 +411,7 @@ describe('cart', () => {
       expect(quantity.value).toBe('3');
       await press('Add to cart');
 
-      expect(cartCalls().at(-1)).toBe('POST cart/items {"variantId":21,"quantity":3}');
+      expect(cartCalls().at(-1)).toBe('POST cart/items {"variantId":"21","quantity":3}');
       expect(shownToasts()).toEqual(['Added to your cart.']);
       expect(badge()).toBe('3');
     });
@@ -490,7 +492,7 @@ describe('cart', () => {
       await open('/products/mug');
       const slow = new Subject<Cart>();
       answers['POST cart/items'] = slow;
-      const adding = TestBed.inject(CartService).add(21, 1);
+      const adding = TestBed.inject(CartService).add('21', 1);
       await settle();
       await signIn();
       await settle();

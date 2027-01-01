@@ -4,6 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
 import { TableModule } from 'primeng/table';
+import { isUuid } from '../../../../core/api/is-uuid';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
 import { STOCK_CHANGE_TYPES, StockChange } from '../../../../core/inventory/inventory.models';
 import { InventoryService } from '../../../../core/inventory/inventory.service';
@@ -41,7 +42,9 @@ export class StockHistory {
   protected readonly t = this.i18n.t;
 
   // From the query of the address, where people can write anything.
-  readonly variantId = input(undefined, { transform: toId });
+  readonly variantId = input(undefined, {
+    transform: (value: string | undefined) => (value && isUuid(value) ? value : undefined),
+  });
   readonly type = input<string>();
   readonly from = input<string>();
   readonly to = input<string>();
@@ -110,9 +113,4 @@ export class StockHistory {
   protected signed(value: number): string {
     return value > 0 ? `+${value}` : `−${-value}`;
   }
-}
-
-function toId(value: string | undefined): number | undefined {
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 && id < 2 ** 31 ? id : undefined;
 }

@@ -191,7 +191,7 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
         AssertError(
             await TryAddAsync(new Visitor(), unpublished), HttpStatusCode.UnprocessableEntity, "variant_unavailable");
         AssertError(
-            await TryAddAsync(new Visitor(), int.MaxValue), HttpStatusCode.UnprocessableEntity, "variant_unavailable");
+            await TryAddAsync(new Visitor(), Guid.NewGuid()), HttpStatusCode.UnprocessableEntity, "variant_unavailable");
     }
 
     [Fact]
@@ -393,7 +393,7 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
         Assert.Equal([(variantId, 2)], Quantities(merged.Data.GetProperty("cart")));
     }
 
-    private async Task<int> AddForSaleAsync(int stock)
+    private async Task<Guid> AddForSaleAsync(int stock)
     {
         var variantId = (await AddPublishedAsync("S")).VariantIds[0];
         await ReceiveAsync(variantId, stock);
@@ -445,10 +445,10 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
         return SendAsync(request, Factory);
     }
 
-    private Task<AuthResult> TryAddAsync(Visitor visitor, int variantId, int quantity = 1) =>
+    private Task<AuthResult> TryAddAsync(Visitor visitor, Guid variantId, int quantity = 1) =>
         SendAsync(visitor, HttpMethod.Post, "/items", new { variantId, quantity });
 
-    private async Task<AuthResult> AddAsync(Visitor visitor, int variantId, int quantity = 1)
+    private async Task<AuthResult> AddAsync(Visitor visitor, Guid variantId, int quantity = 1)
     {
         var added = await TryAddAsync(visitor, variantId, quantity);
         Assert.Equal(HttpStatusCode.OK, added.Status);
@@ -464,17 +464,17 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
 
     private static List<JsonElement> Items(JsonElement cart) => [.. cart.GetProperty("items").EnumerateArray()];
 
-    private static List<(int VariantId, int Quantity)> Quantities(JsonElement cart) =>
+    private static List<(Guid VariantId, int Quantity)> Quantities(JsonElement cart) =>
         [.. Items(cart).Select(item => (VariantId(item), item.GetProperty("quantity").GetInt32()))];
 
-    private async Task<List<(int VariantId, int Quantity)>> GetQuantitiesAsync(Visitor visitor)
+    private async Task<List<(Guid VariantId, int Quantity)>> GetQuantitiesAsync(Visitor visitor)
     {
         var cart = await SendAsync(visitor, HttpMethod.Get);
         Assert.Equal(HttpStatusCode.OK, cart.Status);
         return Quantities(cart.Data);
     }
 
-    private static void AssertChange(AuthResult merged, int variantId, int requested, int quantity, string reason)
+    private static void AssertChange(AuthResult merged, Guid variantId, int requested, int quantity, string reason)
     {
         Assert.Equal(HttpStatusCode.OK, merged.Status);
         var change = Assert.Single(

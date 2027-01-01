@@ -29,7 +29,7 @@ public abstract class PaymentTestBase : OrderTestBase
 
     protected override ValueTask CleanUpAsync() => App.DisposeAsync();
 
-    protected sealed record Waiting(Customer Customer, int VariantId, int OrderId, int PaymentId, Guid Reference);
+    protected sealed record Waiting(Customer Customer, Guid VariantId, int OrderId, int PaymentId, Guid Reference);
 
     protected async Task<Waiting> StartAsync(string? coupon = null)
     {

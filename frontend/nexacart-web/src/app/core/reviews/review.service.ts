@@ -10,23 +10,23 @@ export class ReviewService {
   private readonly api = inject(ApiService);
 
   /** The approved ones, the newest first. */
-  find(productId: number, page: number): Observable<PagedResult<Review>> {
+  find(productId: string, page: number): Observable<PagedResult<Review>> {
     return this.api.get(['products', productId, 'reviews'], { page, pageSize: 10 });
   }
 
-  mine(productId: number): Observable<MyReview> {
+  mine(productId: string): Observable<MyReview> {
     return this.api.get(['products', productId, 'reviews', 'mine']);
   }
 
-  create(productId: number, review: ReviewText): Observable<MyReview> {
+  create(productId: string, review: ReviewText): Observable<MyReview> {
     return this.api.post(['products', productId, 'reviews'], review);
   }
 
-  update(productId: number, review: ReviewText): Observable<MyReview> {
+  update(productId: string, review: ReviewText): Observable<MyReview> {
     return this.api.put(['products', productId, 'reviews', 'mine'], review);
   }
 
-  delete(productId: number): Observable<void> {
+  delete(productId: string): Observable<void> {
     return this.api.delete(['products', productId, 'reviews', 'mine']);
   }
 }

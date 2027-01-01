@@ -22,7 +22,7 @@ public enum CouponProblem
 /// <param name="ProductId">The product, not the variant.</param>
 /// <param name="CategoryIds">Those of the product, and all the categories above them.</param>
 /// <param name="Total">What they cost without the coupon.</param>
-public sealed record CouponItem(int ProductId, IReadOnlyCollection<int> CategoryIds, decimal Total);
+public sealed record CouponItem(Guid ProductId, IReadOnlyCollection<Guid> CategoryIds, decimal Total);
 
 /// <summary>What a coupon does for an order.</summary>
 /// <param name="Problem">Null when it can be used. Otherwise there is no discount.</param>

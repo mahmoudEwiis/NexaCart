@@ -60,7 +60,7 @@ export class ProductFiltersForm {
   protected readonly form = inject(NonNullableFormBuilder).group({
     minPrice: ['', amount],
     maxPrice: ['', amount],
-    brandIds: [[] as readonly number[]],
+    brandIds: [[] as readonly string[]],
     /** Zero for any. */
     minRating: 0,
     onSale: false,

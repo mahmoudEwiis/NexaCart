@@ -27,7 +27,7 @@ export class ProductAdminService {
     return this.api.get(['admin', 'products'], { ...filter, ...(status && FLAGS[status]) });
   }
 
-  get(id: number): Observable<Product> {
+  get(id: string): Observable<Product> {
     return this.api.get(['admin', 'products', id]);
   }
 
@@ -36,28 +36,28 @@ export class ProductAdminService {
   }
 
   /** Refused when someone else saved the product since this version. */
-  update(id: number, version: string, details: ProductDetails): Observable<Product> {
+  update(id: string, version: string, details: ProductDetails): Observable<Product> {
     return this.api.put(['admin', 'products', id], { ...details, version });
   }
 
-  delete(id: number): Observable<void> {
+  delete(id: string): Observable<void> {
     return this.api.delete(['admin', 'products', id]);
   }
 
-  addImage(id: number, file: File): Observable<readonly ProductImage[]> {
+  addImage(id: string, file: File): Observable<readonly ProductImage[]> {
     return this.api.upload('POST', ['admin', 'products', id, 'images'], file);
   }
 
-  setPrimaryImage(id: number, imageId: number): Observable<readonly ProductImage[]> {
+  setPrimaryImage(id: string, imageId: string): Observable<readonly ProductImage[]> {
     return this.api.put(['admin', 'products', id, 'images', imageId, 'primary']);
   }
 
   /** Takes the ids of all the images. */
-  arrangeImages(id: number, imageIds: readonly number[]): Observable<readonly ProductImage[]> {
+  arrangeImages(id: string, imageIds: readonly string[]): Observable<readonly ProductImage[]> {
     return this.api.put(['admin', 'products', id, 'images', 'order'], { imageIds });
   }
 
-  deleteImage(id: number, imageId: number): Observable<readonly ProductImage[]> {
+  deleteImage(id: string, imageId: string): Observable<readonly ProductImage[]> {
     return this.api.delete(['admin', 'products', id, 'images', imageId]);
   }
 }

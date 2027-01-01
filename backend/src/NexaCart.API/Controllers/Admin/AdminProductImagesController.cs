@@ -10,7 +10,7 @@ namespace NexaCart.API.Controllers.Admin;
 
 /// <summary>Every action returns all the images of the product, in display order.</summary>
 [ApiVersion(1.0)]
-[Route("api/v{version:apiVersion}/admin/products/{productId:int}/images")]
+[Route("api/v{version:apiVersion}/admin/products/{productId:guid}/images")]
 [HasPermission(Permissions.ProductsUpdate)]
 [ProducesResponseType<ApiResponse<IReadOnlyList<ProductImageResponse>>>(StatusCodes.Status200OK)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -22,12 +22,12 @@ public sealed class AdminProductImagesController(IProductImageService images) : 
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Add(int productId, IFormFile? file, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Add(Guid productId, IFormFile? file, CancellationToken cancellationToken) =>
         Success(await images.AddAsync(productId, file.ToImageUpload(), cancellationToken), "The image was added");
 
     /// <summary>Makes this the image shown in lists.</summary>
-    [HttpPut("{imageId:int}/primary")]
-    public async Task<IActionResult> SetPrimary(int productId, int imageId, CancellationToken cancellationToken) =>
+    [HttpPut("{imageId:guid}/primary")]
+    public async Task<IActionResult> SetPrimary(Guid productId, Guid imageId, CancellationToken cancellationToken) =>
         Success(await images.SetPrimaryAsync(productId, imageId, cancellationToken), "The primary image was changed");
 
     /// <summary>Arranges the images. Send the ids of all of them.</summary>
@@ -35,11 +35,11 @@ public sealed class AdminProductImagesController(IProductImageService images) : 
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> SetOrder(
-        int productId, ProductImageOrderRequest request, CancellationToken cancellationToken) =>
+        Guid productId, ProductImageOrderRequest request, CancellationToken cancellationToken) =>
         Success(await images.SetOrderAsync(productId, request, cancellationToken), "The images were arranged");
 
     /// <summary>Deletes an image. After the primary one, the first image left takes its place.</summary>
-    [HttpDelete("{imageId:int}")]
-    public async Task<IActionResult> Delete(int productId, int imageId, CancellationToken cancellationToken) =>
+    [HttpDelete("{imageId:guid}")]
+    public async Task<IActionResult> Delete(Guid productId, Guid imageId, CancellationToken cancellationToken) =>
         Success(await images.DeleteAsync(productId, imageId, cancellationToken), "The image was deleted");
 }

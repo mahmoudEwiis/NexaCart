@@ -5,8 +5,8 @@ namespace NexaCart.Domain.Catalog;
 /// <summary>What customers buy, such as the black T-shirt in size M.</summary>
 public sealed class ProductVariant
 {
-    public int Id { get; private set; }
-    public int ProductId { get; private set; }
+    public Guid Id { get; private set; }
+    public Guid ProductId { get; private set; }
 
     /// <summary>The store's own code for the item, in capital letters. No two variants share one.</summary>
     public required string Sku { get; set; }

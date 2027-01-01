@@ -42,7 +42,7 @@ export class StoreCatalogService {
   }
 
   /** A few products from the same categories. */
-  related(id: number): Observable<readonly StoreProductSummary[]> {
+  related(id: string): Observable<readonly StoreProductSummary[]> {
     return this.api.get(['products', id, 'related']);
   }
 }

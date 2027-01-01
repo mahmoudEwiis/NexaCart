@@ -18,11 +18,11 @@ const manager: User = {
 };
 
 const logo = { url: '/uploads/a.webp', smallUrl: '/uploads/a-small.webp' };
-const fashion = category(1, 'Fashion', null, { nameAr: 'أزياء', isActive: false });
-const men = category(2, 'Men', 1, { displayOrder: 3 });
-const home = category(4, 'Home');
-const adidas = brand(5, 'Adidas', { logo });
-const nike = brand(6, 'Nike', { nameAr: 'نايكي', isActive: false });
+const fashion = category('1', 'Fashion', null, { nameAr: 'أزياء', isActive: false });
+const men = category('2', 'Men', '1', { displayOrder: 3 });
+const home = category('4', 'Home');
+const adidas = brand('5', 'Adidas', { logo });
+const nike = brand('6', 'Nike', { nameAr: 'نايكي', isActive: false });
 
 type Call = (path: readonly (string | number)[], body?: unknown) => Observable<unknown>;
 
@@ -50,10 +50,10 @@ describe('categories and brands', () => {
     get.mockReset().mockImplementation((path) => of(answers[path.join('/')]));
     post
       .mockReset()
-      .mockImplementation((path) => of(path[0] === 'auth' ? loginAs(manager) : { id: 9 }));
-    put.mockReset().mockReturnValue(of({ id: 5 }));
+      .mockImplementation((path) => of(path[0] === 'auth' ? loginAs(manager) : { id: '9' }));
+    put.mockReset().mockReturnValue(of({ id: '5' }));
     remove.mockReset().mockReturnValue(of(undefined));
-    upload.mockReset().mockReturnValue(of({ id: 5 }));
+    upload.mockReset().mockReturnValue(of({ id: '5' }));
 
     // The test browser has no addresses for files.
     URL.createObjectURL = () => 'blob:chosen';
@@ -152,7 +152,7 @@ describe('categories and brands', () => {
     expect(remove).not.toHaveBeenCalled();
     await confirm();
 
-    expect(remove).toHaveBeenCalledWith(['admin', 'categories', 1]);
+    expect(remove).toHaveBeenCalledWith(['admin', 'categories', '1']);
     expect(shownToasts()[0]).toContain('subcategories first');
   });
 
@@ -165,7 +165,7 @@ describe('categories and brands', () => {
 
     expect(post).toHaveBeenCalledWith(
       ['admin', 'categories'],
-      expect.objectContaining({ name: 'Women', parentId: 1, displayOrder: 0, isActive: true }),
+      expect.objectContaining({ name: 'Women', parentId: '1', displayOrder: 0, isActive: true }),
     );
     expect(added()[0][1]).not.toHaveProperty('file');
     expect(upload).not.toHaveBeenCalled();
@@ -186,7 +186,7 @@ describe('categories and brands', () => {
     await submit();
 
     expect(put).toHaveBeenCalledWith(
-      ['admin', 'categories', 2],
+      ['admin', 'categories', '2'],
       expect.objectContaining({ name: 'Men', parentId: null, displayOrder: 3 }),
     );
   });
@@ -224,7 +224,7 @@ describe('categories and brands', () => {
     await press('Delete', rows()[1]);
     await confirm();
 
-    expect(remove).toHaveBeenCalledWith(['admin', 'brands', 6]);
+    expect(remove).toHaveBeenCalledWith(['admin', 'brands', '6']);
     expect(get).toHaveBeenCalledWith(['admin', 'brands']);
   });
 
@@ -235,7 +235,7 @@ describe('categories and brands', () => {
     expect(page.querySelector('app-image-field img')?.getAttribute('src')).toBe('blob:chosen');
     await submit();
 
-    expect(upload).toHaveBeenCalledWith('PUT', ['admin', 'brands', 9, 'logo'], png);
+    expect(upload).toHaveBeenCalledWith('PUT', ['admin', 'brands', '9', 'logo'], png);
     expect(url()).toBe('/admin/brands');
   });
 
@@ -259,7 +259,7 @@ describe('categories and brands', () => {
     await submit();
 
     expect(added()).toHaveLength(1);
-    expect(put).toHaveBeenCalledWith(['admin', 'brands', 9], expect.anything());
+    expect(put).toHaveBeenCalledWith(['admin', 'brands', '9'], expect.anything());
     expect(url()).toBe('/admin/brands');
   });
 
@@ -279,7 +279,7 @@ describe('categories and brands', () => {
     expect(remove).not.toHaveBeenCalled();
 
     await submit();
-    expect(remove).toHaveBeenCalledWith(['admin', 'brands', 5, 'logo']);
+    expect(remove).toHaveBeenCalledWith(['admin', 'brands', '5', 'logo']);
   });
 
   it('says on the field that the name is taken', async () => {

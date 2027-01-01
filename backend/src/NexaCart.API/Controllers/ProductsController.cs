@@ -18,10 +18,10 @@ public sealed class ProductsController(IStoreProductService products) : ApiContr
         Success(await products.GetAllAsync(query, cancellationToken), "Products");
 
     /// <summary>Returns a product by its id.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<ProductDetails>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await products.GetAsync(id, cancellationToken), "The product");
 
     /// <summary>Returns a product by the readable part of its page's address.</summary>
@@ -32,9 +32,9 @@ public sealed class ProductsController(IStoreProductService products) : ApiContr
         Success(await products.GetBySlugAsync(slug, cancellationToken), "The product");
 
     /// <summary>Returns up to 8 products from the same categories.</summary>
-    [HttpGet("{id:int}/related")]
+    [HttpGet("{id:guid}/related")]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ProductSummary>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetRelated(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> GetRelated(Guid id, CancellationToken cancellationToken) =>
         Success(await products.GetRelatedAsync(id, cancellationToken), "Related products");
 }

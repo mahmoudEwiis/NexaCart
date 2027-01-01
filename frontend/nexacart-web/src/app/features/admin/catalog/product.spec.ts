@@ -21,18 +21,18 @@ const all: readonly Permission[] = [
   'products.delete',
 ];
 
-const image = (id: number, isPrimary = false) => ({
+const image = (id: string, isPrimary = false) => ({
   id,
   image: { url: `/uploads/${id}.webp`, smallUrl: `/uploads/${id}-small.webp` },
   isPrimary,
 });
-const color = { id: 1, name: 'Color', nameAr: 'اللون' };
-const size = { id: 2, name: 'Size', nameAr: null };
-const nike = brand(6, 'Nike');
-const men = category(2, 'Men');
+const color = { id: '1', name: 'Color', nameAr: 'اللون' };
+const size = { id: '2', name: 'Size', nameAr: null };
+const nike = brand('6', 'Nike');
+const men = category('2', 'Men');
 
 const shirt: Product = {
-  id: 5,
+  id: '5',
   name: 'Shirt',
   nameAr: 'قميص',
   slug: 'shirt',
@@ -46,28 +46,28 @@ const shirt: Product = {
   isPublished: true,
   variants: [
     {
-      id: 11,
+      id: '11',
       sku: 'SHIRT-BLACK',
       price: 250,
       compareAtPrice: 300,
       isActive: true,
-      attributes: [{ attributeId: 1, value: 'Black', valueAr: 'أسود' }],
+      attributes: [{ attributeId: '1', value: 'Black', valueAr: 'أسود' }],
     },
     {
-      id: 12,
+      id: '12',
       sku: 'SHIRT-WHITE',
       price: 260.5,
       compareAtPrice: null,
       isActive: false,
-      attributes: [{ attributeId: 1, value: 'White', valueAr: null }],
+      attributes: [{ attributeId: '1', value: 'White', valueAr: null }],
     },
   ],
-  images: [image(1, true), image(2)],
+  images: [image('1', true), image('2')],
   version: 'v1',
 };
 
 const summary: ProductSummary = {
-  id: 5,
+  id: '5',
   name: 'Shirt',
   nameAr: null,
   image: null,
@@ -236,7 +236,7 @@ describe('products', () => {
       expect.objectContaining({
         name: 'Coffee mug',
         brandId: null,
-        categoryIds: [2],
+        categoryIds: ['2'],
         isActive: true,
         isPublished: false,
         variants: [
@@ -262,7 +262,7 @@ describe('products', () => {
     await submit();
 
     expect(put).toHaveBeenCalledWith(
-      ['admin', 'products', 5],
+      ['admin', 'products', '5'],
       expect.objectContaining({
         version: 'v1',
         isPublished: true,
@@ -291,7 +291,7 @@ describe('products', () => {
 
   it('adds a new attribute without leaving the product', async () => {
     post.mockImplementation((path) =>
-      of(path[0] === 'auth' ? loginAs({ ...productManager, permissions }) : { ...size, id: 3 }),
+      of(path[0] === 'auth' ? loginAs({ ...productManager, permissions }) : { ...size, id: '3' }),
     );
     await open('/admin/products/5');
     await press('New attribute');
@@ -353,7 +353,7 @@ describe('products', () => {
   it('uploads the images one by one, and says which ones failed', async () => {
     const png = (name: string) => new File(['x'], name, { type: 'image/png' });
     upload
-      .mockReturnValueOnce(of([...shirt.images, image(3)]))
+      .mockReturnValueOnce(of([...shirt.images, image('3')]))
       .mockReturnValueOnce(
         throwError(
           () =>
@@ -380,26 +380,26 @@ describe('products', () => {
   });
 
   it('arranges images, and does nothing at the ends', async () => {
-    put.mockReturnValue(of([image(2), image(1, true)]));
+    put.mockReturnValue(of([image('2'), image('1', true)]));
     await open('/admin/products/5');
     await press('Move image 1 earlier');
     expect(put).not.toHaveBeenCalled();
 
     await press('Move image 1 later');
-    expect(put).toHaveBeenCalledWith(['admin', 'products', 5, 'images', 'order'], {
-      imageIds: [2, 1],
+    expect(put).toHaveBeenCalledWith(['admin', 'products', '5', 'images', 'order'], {
+      imageIds: ['2', '1'],
     });
     expect(page.querySelector('app-product-images img')?.getAttribute('src')).toContain('2-small');
   });
 
   it('deletes an image after the user confirms', async () => {
-    remove.mockReturnValue(of([image(2, true)]));
+    remove.mockReturnValue(of([image('2', true)]));
     await open('/admin/products/5');
     await press('Delete image 1');
     expect(remove).not.toHaveBeenCalled();
     await answer('confirmed');
 
-    expect(remove).toHaveBeenCalledWith(['admin', 'products', 5, 'images', 1]);
+    expect(remove).toHaveBeenCalledWith(['admin', 'products', '5', 'images', '1']);
     expect(page.querySelectorAll('app-product-images ol > li')).toHaveLength(1);
   });
 
@@ -409,7 +409,7 @@ describe('products', () => {
     await press('Delete');
     await answer('confirmed');
 
-    expect(remove).toHaveBeenCalledWith(['admin', 'product-attributes', 1]);
+    expect(remove).toHaveBeenCalledWith(['admin', 'product-attributes', '1']);
     expect(shownToasts()[0]).toContain('Products use');
   });
 });

@@ -52,7 +52,7 @@ export class ProductImages {
   protected readonly accept = IMAGE_TYPES.join(',');
   protected readonly maxImages = MAX_IMAGES;
 
-  readonly productId = input.required<number>();
+  readonly productId = input.required<string>();
   /** The saved ones. */
   readonly initial = input.required<readonly ProductImage[]>();
 

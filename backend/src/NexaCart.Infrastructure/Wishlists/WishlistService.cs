@@ -33,14 +33,14 @@ internal sealed class WishlistService(ApplicationDbContext db, StoreProducts pro
         return new PagedResult<ProductSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<IReadOnlyList<int>> GetProductIdsAsync(int userId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<Guid>> GetProductIdsAsync(int userId, CancellationToken cancellationToken) =>
         await Of(userId)
             .Where(item => products.Visible().Any(product => product.Id == item.ProductId))
             .Select(item => item.ProductId)
             .Order()
             .ToListAsync(cancellationToken);
 
-    public async Task AddAsync(int userId, int productId, CancellationToken cancellationToken)
+    public async Task AddAsync(int userId, Guid productId, CancellationToken cancellationToken)
     {
         try
         {
@@ -79,7 +79,7 @@ internal sealed class WishlistService(ApplicationDbContext db, StoreProducts pro
         }
     }
 
-    public Task RemoveAsync(int userId, int productId, CancellationToken cancellationToken) =>
+    public Task RemoveAsync(int userId, Guid productId, CancellationToken cancellationToken) =>
         Of(userId).Where(item => item.ProductId == productId).ExecuteDeleteAsync(cancellationToken);
 
     private IQueryable<WishlistItem> Of(int userId) => db.WishlistItems.Where(item => item.UserId == userId);

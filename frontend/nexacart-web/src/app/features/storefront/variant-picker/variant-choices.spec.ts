@@ -1,22 +1,22 @@
 import { StoreVariant } from '../../../core/catalog/store.models';
 import { choicesOf, choose } from './variant-choices';
 
-const variant = (id: number, color: string, size: string): StoreVariant => ({
+const variant = (id: string, color: string, size: string): StoreVariant => ({
   id,
   sku: `S-${id}`,
   price: 100,
   compareAtPrice: null,
   attributes: [
-    { attributeId: 1, name: 'Color', nameAr: null, value: color, valueAr: null },
-    { attributeId: 2, name: 'Size', nameAr: null, value: size, valueAr: null },
+    { attributeId: '1', name: 'Color', nameAr: null, value: color, valueAr: null },
+    { attributeId: '2', name: 'Size', nameAr: null, value: size, valueAr: null },
   ],
   stock: 'InStock',
   quantityLeft: null,
 });
 
-const blackM = variant(1, 'Black', 'M');
-const blackL = variant(2, 'Black', 'L');
-const whiteM = variant(3, 'White', 'M');
+const blackM = variant('1', 'Black', 'M');
+const blackL = variant('2', 'Black', 'L');
+const whiteM = variant('3', 'White', 'M');
 const variants = [blackM, blackL, whiteM];
 
 describe('variant choices', () => {

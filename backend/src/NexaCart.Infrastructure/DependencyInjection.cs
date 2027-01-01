@@ -215,6 +215,9 @@ public static class DependencyInjection
     public static async Task MigrateDatabaseAsync(this IServiceProvider services)
     {
         await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+        var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database;
+        // One that changes many rows can take longer than the usual half a minute.
+        database.SetCommandTimeout(TimeSpan.FromMinutes(10));
+        await database.MigrateAsync();
     }
 }

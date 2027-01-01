@@ -83,7 +83,7 @@ public sealed class CategoryTests(ApiFactory factory) : AuthTestBase(factory), I
 
         var store = await GetAsync("/api/v1/categories", accessToken: null);
 
-        var tree = store.Data.EnumerateArray().Single(category => category.GetProperty("id").GetInt32() == root);
+        var tree = store.Data.EnumerateArray().Single(category => category.GetProperty("id").GetGuid() == root);
         Assert.Equal([first, second], Ids(tree.GetProperty("children")));
         Assert.DoesNotContain(belowHidden, Ids(store.Data));
 
@@ -106,7 +106,7 @@ public sealed class CategoryTests(ApiFactory factory) : AuthTestBase(factory), I
         }
 
         AssertError(
-            await CreateAsync(new { name = NewName(), parentId = int.MaxValue }),
+            await CreateAsync(new { name = NewName(), parentId = Guid.NewGuid() }),
             HttpStatusCode.UnprocessableEntity,
             "parent_not_found");
     }
@@ -178,17 +178,17 @@ public sealed class CategoryTests(ApiFactory factory) : AuthTestBase(factory), I
 
     private Task<AuthResult> CreateAsync(object category) => SendToAsync(HttpMethod.Post, Path, _token, category);
 
-    private Task<AuthResult> UpdateAsync(int id, object category) =>
+    private Task<AuthResult> UpdateAsync(Guid id, object category) =>
         SendToAsync(HttpMethod.Put, $"{Path}/{id}", _token, category);
 
-    private Task<AuthResult> DeleteAsync(int id) => SendToAsync(HttpMethod.Delete, $"{Path}/{id}", _token);
+    private Task<AuthResult> DeleteAsync(Guid id) => SendToAsync(HttpMethod.Delete, $"{Path}/{id}", _token);
 
-    private static int Id(AuthResult result) => result.Data.GetProperty("id").GetInt32();
+    private static Guid Id(AuthResult result) => result.Data.GetProperty("id").GetGuid();
 
     private static string Slug(AuthResult result) => result.Data.GetProperty("slug").GetString()!;
 
-    private static IEnumerable<int> Ids(JsonElement categories) =>
-        categories.EnumerateArray().Select(category => category.GetProperty("id").GetInt32());
+    private static IEnumerable<Guid> Ids(JsonElement categories) =>
+        categories.EnumerateArray().Select(category => category.GetProperty("id").GetGuid());
 
     private static void AssertFields(AuthResult result, params string[] fields)
     {

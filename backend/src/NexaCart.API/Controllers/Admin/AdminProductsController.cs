@@ -21,11 +21,11 @@ public sealed class AdminProductsController(IProductService products) : AdminCon
         Success(await products.GetAllAsync(query, cancellationToken), "Products");
 
     /// <summary>Returns one product with its variants.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [HasPermission(Permissions.ProductsRead)]
     [ProducesResponseType<ApiResponse<AdminProductResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await products.GetAsync(id, cancellationToken), "The product");
 
     /// <summary>Adds a product with its variants. It is hidden from customers until it is published.</summary>
@@ -44,7 +44,7 @@ public sealed class AdminProductsController(IProductService products) : AdminCon
     /// <summary>
     /// Replaces every field of a product, except the slug when it is left out. Variants that are left out are deleted.
     /// </summary>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [HasPermission(Permissions.ProductsUpdate)]
     [ProducesResponseType<ApiResponse<AdminProductResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -52,27 +52,27 @@ public sealed class AdminProductsController(IProductService products) : AdminCon
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Update(
-        int id, UpdateProductRequest request, CancellationToken cancellationToken) =>
+        Guid id, UpdateProductRequest request, CancellationToken cancellationToken) =>
         Success(await products.UpdateAsync(id, request, cancellationToken), "The product was saved");
 
     /// <summary>Publishes, hides, archives or restores a product.</summary>
-    [HttpPatch("{id:int}/status")]
+    [HttpPatch("{id:guid}/status")]
     [HasPermission(Permissions.ProductsUpdate)]
     [ProducesResponseType<ApiResponse<AdminProductResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> SetStatus(
-        int id, ProductStatusRequest request, CancellationToken cancellationToken) =>
+        Guid id, ProductStatusRequest request, CancellationToken cancellationToken) =>
         Success(await products.SetStatusAsync(id, request, cancellationToken), "The product was saved");
 
     /// <summary>Deletes a product and its variants. Archive it instead to keep it.</summary>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [HasPermission(Permissions.ProductsDelete)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await products.DeleteAsync(id, cancellationToken);
         return NoContent();

@@ -14,7 +14,7 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
     private const string Returns = "/api/v1/returns";
     private const string AdminReturns = "/api/v1/admin/returns";
 
-    private sealed record Delivered(Customer Customer, int VariantId, int OrderId, int ItemId);
+    private sealed record Delivered(Customer Customer, Guid VariantId, int OrderId, int ItemId);
 
     [Fact]
     public async Task Return_goes_from_the_request_to_the_refund()
@@ -95,7 +95,7 @@ public sealed class ReturnTests(ApiFactory factory) : PaymentTestBase(factory)
         var customer = await NewCustomerAsync();
         await AddToCartAsync(customer, await AddForSaleAsync(stock: 5));
         var placed = (await PlaceAsync(customer, 160)).Data;
-        var waiting = new Delivered(customer, 0, Id(placed), Id(placed.GetProperty("items")[0]));
+        var waiting = new Delivered(customer, Guid.Empty, Id(placed), Id(placed.GetProperty("items")[0]));
         AssertError(await RequestAsync(waiting, 1), HttpStatusCode.Conflict, "order_not_returnable");
 
         var order = await DeliverAsync(quantity: 1);

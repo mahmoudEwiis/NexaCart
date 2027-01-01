@@ -23,10 +23,10 @@ public sealed record ProductQuery : PageRequest
     public string? Search { get; init; }
 
     /// <summary>Includes the products of its subcategories.</summary>
-    public int? CategoryId { get; init; }
+    public Guid? CategoryId { get; init; }
 
     /// <summary>Finds the products of any of these brands.</summary>
-    public IReadOnlyList<int>? BrandIds { get; init; }
+    public IReadOnlyList<Guid>? BrandIds { get; init; }
 
     public decimal? MinPrice { get; init; }
 
@@ -67,7 +67,7 @@ public sealed class ProductQueryValidator : PageRequestValidator<ProductQuery>
 }
 
 /// <summary>A category or brand with a page of its own.</summary>
-public sealed record CatalogLink(int Id, string Name, string? NameAr, string Slug);
+public sealed record CatalogLink(Guid Id, string Name, string? NameAr, string Slug);
 
 /// <summary>
 /// A product in a list. The price is the lowest one, with the price it was reduced from, if any. The two prices are the
@@ -76,7 +76,7 @@ public sealed record CatalogLink(int Id, string Name, string? NameAr, string Slu
 /// without any.
 /// </summary>
 public sealed record ProductSummary(
-    int Id,
+    Guid Id,
     string Name,
     string? NameAr,
     string Slug,
@@ -86,13 +86,13 @@ public sealed record ProductSummary(
     decimal MaxPrice,
     decimal? CompareAtPrice,
     bool InStock,
-    int? VariantId,
+    Guid? VariantId,
     double? Rating,
     int ReviewCount);
 
 /// <summary>Everything the page of a product shows. The variants are the ones on sale, in the order to show them.</summary>
 public sealed record ProductDetails(
-    int Id,
+    Guid Id,
     string Name,
     string? NameAr,
     string Slug,
@@ -109,7 +109,7 @@ public sealed record ProductDetails(
 
 /// <summary>How many are left is only told when there are few, so nobody can follow the sales of the store.</summary>
 public sealed record VariantResponse(
-    int Id,
+    Guid Id,
     string Sku,
     decimal Price,
     decimal? CompareAtPrice,
@@ -118,7 +118,7 @@ public sealed record VariantResponse(
     int? QuantityLeft)
 {
     public static VariantResponse From(
-        int id,
+        Guid id,
         string sku,
         decimal price,
         decimal? compareAtPrice,

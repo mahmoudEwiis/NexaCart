@@ -52,7 +52,7 @@ export interface OrderSummary {
 /** The names and prices are those of the moment of the order. */
 export interface OrderItem {
   readonly id: number;
-  readonly variantId: number;
+  readonly variantId: string;
   readonly sku: string;
   readonly productName: string;
   readonly productNameAr: string | null;

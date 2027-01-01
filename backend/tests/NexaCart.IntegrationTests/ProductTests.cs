@@ -52,7 +52,7 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         var first = Variants(created)[0];
         Assert.Equal(250.5m, first.GetProperty("price").GetDecimal());
         var black = first.GetProperty("attributes").EnumerateArray()
-            .Single(value => value.GetProperty("attributeId").GetInt32() == color);
+            .Single(value => value.GetProperty("attributeId").GetGuid() == color);
         Assert.Equal("Black", black.GetProperty("value").GetString());
         Assert.Equal("أسود", black.GetProperty("valueAr").GetString());
 
@@ -168,18 +168,18 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         await AssertRuleAsync("duplicate_variant", Variant(NewName(), 1), Variant(NewName(), 1));
         await AssertRuleAsync(
             "variant_attributes_mismatch", Variant(NewName(), 1), Variant(NewName(), 1, (size, "S", null)));
-        await AssertRuleAsync("attribute_not_found", Variant(NewName(), 1, (int.MaxValue, "S", null)));
+        await AssertRuleAsync("attribute_not_found", Variant(NewName(), 1, (Guid.NewGuid(), "S", null)));
         await AssertRuleAsync("variant_not_found", Variant(NewName(), 1, Id(Variants(other)[0])));
 
         AssertError(
-            await CreateAsync(new { name = NewName(), brandId = int.MaxValue, variants = new[] { Variant(NewName(), 1) } }),
+            await CreateAsync(new { name = NewName(), brandId = Guid.NewGuid(), variants = new[] { Variant(NewName(), 1) } }),
             HttpStatusCode.UnprocessableEntity,
             "brand_not_found");
         AssertError(
             await CreateAsync(new
             {
                 name = NewName(),
-                categoryIds = new[] { int.MaxValue },
+                categoryIds = new[] { Guid.NewGuid() },
                 variants = new[] { Variant(NewName(), 1) }
             }),
             HttpStatusCode.UnprocessableEntity,
@@ -206,7 +206,7 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
                         sku = "NOT A SKU",
                         price = 10.555m,
                         compareAtPrice = 5,
-                        attributes = new[] { new { attributeId = 1, value = "" } }
+                        attributes = new[] { new { attributeId = Guid.NewGuid(), value = "" } }
                     }
                 }
             }),
@@ -243,7 +243,7 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
             HttpStatusCode.UnprocessableEntity,
             "no_active_variant");
         AssertError(
-            await SetStatusAsync(int.MaxValue, new { isPublished = true }),
+            await SetStatusAsync(Guid.NewGuid(), new { isPublished = true }),
             HttpStatusCode.NotFound,
             "product_not_found");
     }
@@ -293,7 +293,7 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         var brand = $"/api/v1/admin/brands/{await CreateIdAsync("/api/v1/admin/brands")}";
         var category = $"/api/v1/admin/categories/{await CreateIdAsync("/api/v1/admin/categories")}";
         var attribute = $"{Attributes}/{await CreateIdAsync(Attributes)}";
-        static int IdOf(string path) => int.Parse(path.Split('/')[^1], System.Globalization.CultureInfo.InvariantCulture);
+        static Guid IdOf(string path) => Guid.Parse(path.Split('/')[^1]);
         var id = Id(await CreateAsync(new
         {
             name = NewName(),
@@ -368,11 +368,11 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
     private static object Simple(string sku) => new { name = NewName(), variants = new[] { Variant(sku, 100) } };
 
     private static object Variant(
-        string sku, decimal price, params (int Id, string Value, string? ValueAr)[] attributes) =>
+        string sku, decimal price, params (Guid Id, string Value, string? ValueAr)[] attributes) =>
         Variant(sku, price, null, attributes);
 
     private static object Variant(
-        string sku, decimal price, int? id, params (int Id, string Value, string? ValueAr)[] attributes) => new
+        string sku, decimal price, Guid? id, params (Guid Id, string Value, string? ValueAr)[] attributes) => new
         {
             id,
             sku,
@@ -380,7 +380,7 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
             attributes = attributes.Select(value => new { attributeId = value.Id, value = value.Value, valueAr = value.ValueAr })
         };
 
-    private async Task<int> CreateIdAsync(string path) =>
+    private async Task<Guid> CreateIdAsync(string path) =>
         Id(await SendToAsync(HttpMethod.Post, path, _token, new { name = NewName() }));
 
     private Task<AuthResult> CreateAsync(object product) => SendToAsync(HttpMethod.Post, Path, _token, product);
@@ -391,7 +391,7 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         _token,
         new { name = "Updated", version = read.Data.GetProperty("version").GetString(), variants });
 
-    private Task<AuthResult> SetStatusAsync(int id, object status) =>
+    private Task<AuthResult> SetStatusAsync(Guid id, object status) =>
         SendToAsync(HttpMethod.Patch, $"{Path}/{id}/status", _token, status);
 
     private Task<AuthResult> DeleteAsync(string path) => SendToAsync(HttpMethod.Delete, path, _token);
@@ -409,9 +409,9 @@ public sealed class ProductTests(ApiFactory factory) : AuthTestBase(factory), IA
         AssertError(await UpdateAsync(product, variants), HttpStatusCode.UnprocessableEntity, code);
     }
 
-    private static int Id(JsonElement element) => element.GetProperty("id").GetInt32();
+    private static Guid Id(JsonElement element) => element.GetProperty("id").GetGuid();
 
-    private static int Id(AuthResult result) => Id(result.Data);
+    private static Guid Id(AuthResult result) => Id(result.Data);
 
     private static List<JsonElement> Variants(AuthResult result) =>
         [.. result.Data.GetProperty("variants").EnumerateArray()];

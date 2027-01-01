@@ -14,7 +14,7 @@ internal sealed class ProductAttributeService(ApplicationDbContext db) : IProduc
             .Select(attribute => new ProductAttributeResponse(attribute.Id, attribute.Name, attribute.NameAr))
             .ToListAsync(cancellationToken);
 
-    public async Task<ProductAttributeResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<ProductAttributeResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         ToResponse(await FindAsync(id, cancellationToken));
 
     public async Task<ProductAttributeResponse> CreateAsync(
@@ -27,7 +27,7 @@ internal sealed class ProductAttributeService(ApplicationDbContext db) : IProduc
     }
 
     public async Task<ProductAttributeResponse> UpdateAsync(
-        int id, ProductAttributeRequest request, CancellationToken cancellationToken)
+        Guid id, ProductAttributeRequest request, CancellationToken cancellationToken)
     {
         var attribute = await FindAsync(id, cancellationToken);
         attribute.Name = request.Name.Trim();
@@ -36,7 +36,7 @@ internal sealed class ProductAttributeService(ApplicationDbContext db) : IProduc
         return ToResponse(attribute);
     }
 
-    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         db.ProductAttributes.Remove(await FindAsync(id, cancellationToken));
         try
@@ -52,7 +52,7 @@ internal sealed class ProductAttributeService(ApplicationDbContext db) : IProduc
     private static ProductAttributeResponse ToResponse(AttributeDefinition attribute) =>
         new(attribute.Id, attribute.Name, attribute.NameAr);
 
-    private async Task<AttributeDefinition> FindAsync(int id, CancellationToken cancellationToken) =>
+    private async Task<AttributeDefinition> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await db.ProductAttributes.SingleOrDefaultAsync(attribute => attribute.Id == id, cancellationToken)
             ?? throw CatalogErrors.AttributeNotFound();
 

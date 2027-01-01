@@ -117,7 +117,7 @@ internal sealed class CouponLedger(ApplicationDbContext db, TimeProvider clock)
     private async Task<List<CouponItem>> DescribeAsync(
         Coupon coupon, IReadOnlyList<CartItemResponse> items, CancellationToken cancellationToken)
     {
-        Dictionary<int, List<int>> categoryIds = [];
+        Dictionary<Guid, List<Guid>> categoryIds = [];
         if (coupon.Categories.Count > 0)
         {
             var productIds = items.Select(item => item.Product.Id).Distinct().ToList();

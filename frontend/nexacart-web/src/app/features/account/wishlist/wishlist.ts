@@ -77,7 +77,7 @@ export class Wishlist {
     return this.takeOut(() => this.wishlist.set(product.id, false));
   }
 
-  protected async moveToCart(product: StoreProductSummary, variantId: number): Promise<void> {
+  protected async moveToCart(product: StoreProductSummary, variantId: string): Promise<void> {
     await this.takeOut(async () => {
       await this.cart.add(variantId, 1);
       this.toast.success('cart.added', {}, { label: 'cart.view', url: '/cart' });

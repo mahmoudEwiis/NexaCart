@@ -13,7 +13,7 @@ public sealed record CategoryRequest(
     string? Slug = null,
     string? Description = null,
     string? DescriptionAr = null,
-    int? ParentId = null,
+    Guid? ParentId = null,
     int DisplayOrder = 0,
     bool IsActive = true) : ICatalogItemRequest;
 
@@ -25,7 +25,7 @@ public sealed class CategoryRequestValidator : CatalogItemRequestValidator<Categ
 
 /// <summary>What customers see. The Arabic texts are null until someone writes them.</summary>
 public sealed record CategoryResponse(
-    int Id,
+    Guid Id,
     string Name,
     string? NameAr,
     string Slug,
@@ -35,14 +35,14 @@ public sealed record CategoryResponse(
     IReadOnlyList<CategoryResponse> Children);
 
 public sealed record AdminCategoryResponse(
-    int Id,
+    Guid Id,
     string Name,
     string? NameAr,
     string Slug,
     string? Description,
     string? DescriptionAr,
     ImageResponse? Image,
-    int? ParentId,
+    Guid? ParentId,
     int DisplayOrder,
     bool IsActive,
     DateTimeOffset CreatedAt,

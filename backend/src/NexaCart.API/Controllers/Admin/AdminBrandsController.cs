@@ -20,11 +20,11 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
         Success(await brands.GetAllAsync(cancellationToken), "Brands");
 
     /// <summary>Returns one brand.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await brands.GetAsync(id, cancellationToken), "The brand");
 
     /// <summary>Adds a brand.</summary>
@@ -40,41 +40,41 @@ public sealed class AdminBrandsController(IBrandService brands) : AdminControlle
     }
 
     /// <summary>Replaces every field of a brand, except the slug when it is left out.</summary>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Update(int id, BrandRequest request, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Update(Guid id, BrandRequest request, CancellationToken cancellationToken) =>
         Success(await brands.UpdateAsync(id, request, cancellationToken), "The brand was saved");
 
     /// <summary>Replaces the logo. It can be a JPEG, PNG or WebP image of up to 10 MB.</summary>
-    [HttpPut("{id:int}/logo")]
+    [HttpPut("{id:guid}/logo")]
     [HasPermission(Permissions.BrandsManage)]
     [ImageUpload]
     [Consumes("multipart/form-data")]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> SetLogo(int id, IFormFile? file, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> SetLogo(Guid id, IFormFile? file, CancellationToken cancellationToken) =>
         Success(await brands.SetLogoAsync(id, file.ToImageUpload(), cancellationToken), "The logo was saved");
 
     /// <summary>Removes the logo.</summary>
-    [HttpDelete("{id:int}/logo")]
+    [HttpDelete("{id:guid}/logo")]
     [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType<ApiResponse<AdminBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> RemoveLogo(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> RemoveLogo(Guid id, CancellationToken cancellationToken) =>
         Success(await brands.RemoveLogoAsync(id, cancellationToken), "The logo was removed");
 
     /// <summary>Deletes a brand that has no products.</summary>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [HasPermission(Permissions.BrandsManage)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await brands.DeleteAsync(id, cancellationToken);
         return NoContent();

@@ -13,26 +13,26 @@ export class CategoryAdminService {
     return this.api.get(['admin', 'categories']);
   }
 
-  get(id: number): Observable<Category> {
+  get(id: string): Observable<Category> {
     return this.api.get(['admin', 'categories', id]);
   }
 
   /** Adds a category, or replaces the details of the one with this id. */
-  save(details: CategoryDetails, id: number | null): Observable<Category> {
+  save(details: CategoryDetails, id: string | null): Observable<Category> {
     return id === null
       ? this.api.post(['admin', 'categories'], details)
       : this.api.put(['admin', 'categories', id], details);
   }
 
-  setImage(id: number, file: File): Observable<Category> {
+  setImage(id: string, file: File): Observable<Category> {
     return this.api.upload('PUT', ['admin', 'categories', id, 'image'], file);
   }
 
-  removeImage(id: number): Observable<Category> {
+  removeImage(id: string): Observable<Category> {
     return this.api.delete(['admin', 'categories', id, 'image']);
   }
 
-  delete(id: number): Observable<void> {
+  delete(id: string): Observable<void> {
     return this.api.delete(['admin', 'categories', id]);
   }
 }

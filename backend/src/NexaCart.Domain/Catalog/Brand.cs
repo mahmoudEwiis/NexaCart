@@ -4,7 +4,7 @@ namespace NexaCart.Domain.Catalog;
 
 public sealed class Brand : IAuditable
 {
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
     public required string Name { get; set; }
     public string? NameAr { get; set; }
     public required string Slug { get; set; }

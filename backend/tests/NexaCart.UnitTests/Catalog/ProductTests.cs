@@ -77,7 +77,7 @@ public class ProductTests
     {
         var variant = new ProductVariant { Sku = sku, Price = 100 };
         variant.AttributeValues.AddRange(values.Select(value =>
-            new VariantAttributeValue { AttributeId = value.Id, Value = value.Value, ValueAr = value.ValueAr }));
+            new VariantAttributeValue { AttributeId = new Guid(value.Id, 0, 0, new byte[8]), Value = value.Value, ValueAr = value.ValueAr }));
         return variant;
     }
 }

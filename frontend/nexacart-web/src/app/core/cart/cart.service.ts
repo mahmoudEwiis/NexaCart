@@ -72,7 +72,7 @@ export class CartService {
     });
   }
 
-  add(variantId: number, quantity: number): Promise<void> {
+  add(variantId: string, quantity: number): Promise<void> {
     return this.change(this.api.post<Cart>(['cart', 'items'], { variantId, quantity }));
   }
 

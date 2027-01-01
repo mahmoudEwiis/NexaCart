@@ -51,12 +51,12 @@ public sealed class AdminInventoryController(IInventoryService inventory) : Admi
         Success(await inventory.AdjustAsync(request, cancellationToken), "The stock was changed");
 
     /// <summary>Sets the quantity at which a variant counts as running out.</summary>
-    [HttpPut("{variantId:int}/low-stock-threshold")]
+    [HttpPut("{variantId:guid}/low-stock-threshold")]
     [HasPermission(Permissions.InventoryAdjust)]
     [ProducesResponseType<ApiResponse<InventoryItemResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetLowStockThreshold(
-        int variantId, LowStockThresholdRequest request, CancellationToken cancellationToken) =>
+        Guid variantId, LowStockThresholdRequest request, CancellationToken cancellationToken) =>
         Success(await inventory.SetLowStockThresholdAsync(variantId, request, cancellationToken), "The threshold was saved");
 }

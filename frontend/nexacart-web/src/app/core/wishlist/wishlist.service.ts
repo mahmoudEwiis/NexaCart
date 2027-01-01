@@ -12,7 +12,7 @@ export class WishlistService {
   private readonly session = inject(SessionService);
 
   private readonly userId = computed(() => this.session.user()?.id ?? null);
-  private readonly ids = signal<ReadonlySet<number>>(new Set());
+  private readonly ids = signal<ReadonlySet<string>>(new Set());
   private loading: Promise<void> = Promise.resolve();
 
   readonly count = computed(() => this.ids().size);
@@ -27,7 +27,7 @@ export class WishlistService {
     });
   }
 
-  has(productId: number): boolean {
+  has(productId: string): boolean {
     return this.ids().has(productId);
   }
 
@@ -37,7 +37,7 @@ export class WishlistService {
   }
 
   /** Saves or removes a product. The change shows at once, and is taken back when it fails. */
-  async set(productId: number, saved: boolean): Promise<void> {
+  async set(productId: string, saved: boolean): Promise<void> {
     // The list that is on its way doesn't know about this change.
     await this.loading;
     const userId = this.userId();
@@ -59,7 +59,7 @@ export class WishlistService {
   /** Never fails. Without the list nothing is marked, and saving a product again does no harm. */
   private async load(userId: number): Promise<void> {
     try {
-      const ids = await firstValueFrom(this.api.get<readonly number[]>(['wishlist', 'ids']));
+      const ids = await firstValueFrom(this.api.get<readonly string[]>(['wishlist', 'ids']));
       if (this.userId() === userId) {
         this.ids.set(new Set(ids));
       }
@@ -68,7 +68,7 @@ export class WishlistService {
     }
   }
 
-  private mark(productId: number, saved: boolean): void {
+  private mark(productId: string, saved: boolean): void {
     this.ids.update((ids) => {
       const changed = new Set(ids);
       if (saved) {

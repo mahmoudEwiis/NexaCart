@@ -20,5 +20,5 @@ public interface IInventoryService
     Task<InventoryItemResponse> AdjustAsync(StockAdjustmentRequest request, CancellationToken cancellationToken);
 
     Task<InventoryItemResponse> SetLowStockThresholdAsync(
-        int variantId, LowStockThresholdRequest request, CancellationToken cancellationToken);
+        Guid variantId, LowStockThresholdRequest request, CancellationToken cancellationToken);
 }

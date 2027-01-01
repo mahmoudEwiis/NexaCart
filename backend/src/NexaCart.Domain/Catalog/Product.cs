@@ -5,7 +5,7 @@ namespace NexaCart.Domain.Catalog;
 /// <summary>Something the store sells. Customers buy one of its variants, which have the price and the SKU.</summary>
 public sealed class Product : IAuditable
 {
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
     public required string Name { get; set; }
     public string? NameAr { get; set; }
     public required string Slug { get; set; }
@@ -18,7 +18,7 @@ public sealed class Product : IAuditable
     /// <summary>For search engines.</summary>
     public string? MetaDescription { get; set; }
 
-    public int? BrandId { get; set; }
+    public Guid? BrandId { get; set; }
 
     /// <summary>False when the product is archived: it is kept for old orders, but no longer sold.</summary>
     public bool IsActive { get; set; } = true;

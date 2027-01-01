@@ -34,7 +34,7 @@ export class InventoryService {
     return this.api.post(['admin', 'inventory', 'adjustments'], adjustment);
   }
 
-  setThreshold(variantId: number, threshold: number): Observable<InventoryItem> {
+  setThreshold(variantId: string, threshold: number): Observable<InventoryItem> {
     return this.api.put(['admin', 'inventory', variantId, 'low-stock-threshold'], { threshold });
   }
 }

@@ -33,14 +33,14 @@ export const catalogValues = (item: CatalogDetails) => ({
 });
 
 interface ImageOwner {
-  setImage(id: number, file: File): Observable<unknown>;
-  removeImage(id: number): Observable<unknown>;
+  setImage(id: string, file: File): Observable<unknown>;
+  removeImage(id: string): Observable<unknown>;
 }
 
 /** Sends the change to the image, if there is one. The category or brand must be saved first. */
 export async function saveImage(
   service: ImageOwner,
-  id: number,
+  id: string,
   change: ImageChange,
 ): Promise<void> {
   if (change === 'removed') {

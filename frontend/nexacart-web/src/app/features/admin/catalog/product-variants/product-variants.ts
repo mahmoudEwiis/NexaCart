@@ -65,7 +65,7 @@ export class ProductVariants {
 
   protected addChoice(): void {
     if (this.newChoice.value) {
-      this.form().addChoice(Number(this.newChoice.value));
+      this.form().addChoice(this.newChoice.value);
       this.newChoice.reset();
     }
   }

@@ -15,7 +15,7 @@ import { answerQuestion, controlOf, shownToasts } from '../../testing/controls';
 
 const shirt: OrderItem = {
   id: 1,
-  variantId: 11,
+  variantId: '11',
   sku: 'SHIRT-S',
   productName: 'Shirt',
   productNameAr: null,

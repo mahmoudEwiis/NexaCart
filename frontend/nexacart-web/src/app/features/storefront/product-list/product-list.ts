@@ -16,6 +16,7 @@ import { Params, Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
 import { Chip } from 'primeng/chip';
 import { Skeleton } from 'primeng/skeleton';
+import { isUuid } from '../../../core/api/is-uuid';
 import { PagedResult } from '../../../core/api/models/api.models';
 import { StoreCatalogService, pathTo } from '../../../core/catalog/store-catalog.service';
 import {
@@ -96,10 +97,7 @@ export class ProductList {
     const [min, max] = [toAmount(this.minPrice()), toAmount(this.maxPrice())];
     const reversed = min !== null && max !== null && min > max;
     return {
-      brandIds: [this.brandIds() ?? []]
-        .flat()
-        .map(Number)
-        .filter((id) => Number.isInteger(id) && id > 0),
+      brandIds: [this.brandIds() ?? []].flat().filter(isUuid),
       minPrice: reversed ? max : min,
       maxPrice: reversed ? min : max,
       onSale: this.onSale() === 'true',

@@ -47,8 +47,8 @@ interface CouponTerms {
 
 export interface CouponDetails extends CouponTerms {
   /** For every product when this and the categories are empty. */
-  readonly productIds: readonly number[];
-  readonly categoryIds: readonly number[];
+  readonly productIds: readonly string[];
+  readonly categoryIds: readonly string[];
   readonly isActive: boolean;
 }
 

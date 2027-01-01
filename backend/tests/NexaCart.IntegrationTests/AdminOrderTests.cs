@@ -213,7 +213,7 @@ public sealed class AdminOrderTests(ApiFactory factory) : OrderTestBase(factory)
         Assert.Equal(HttpStatusCode.OK, (await ChangeAsync(id, order, "Confirmed", token: manager)).Status);
     }
 
-    private async Task<(Customer Customer, int OrderId)> PlaceNewAsync(int variantId, int quantity = 1)
+    private async Task<(Customer Customer, int OrderId)> PlaceNewAsync(Guid variantId, int quantity = 1)
     {
         var customer = await NewCustomerAsync();
         await AddToCartAsync(customer, variantId, quantity);

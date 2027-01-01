@@ -368,8 +368,8 @@ public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
     {
         var brand = await SendToAsync(
             HttpMethod.Post, "/api/v1/admin/brands", Token, new { name = $"Brand {Guid.NewGuid():N}" });
-        var brandId = Id(brand.Data);
-        List<int> products = [];
+        var brandId = CatalogId(brand.Data);
+        List<Guid> products = [];
         foreach (var quantity in new[] { 2, 5, 9, 0 })
         {
             var product = await AddPublishedAsync("S");
@@ -396,7 +396,7 @@ public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
         // Those that nobody bought come last, the newest first.
         Assert.Equal(
             [products[1], products[0], products[3], products[2]],
-            list.Data.GetProperty("items").EnumerateArray().Select(Id));
+            list.Data.GetProperty("items").EnumerateArray().Select(CatalogId));
     }
 
     private Task<AuthResult> CancelAsync(Customer customer, int id, string? reason = null) =>
@@ -409,7 +409,7 @@ public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
         WithDatabaseAsync(db => db.Orders.Where(order => order.Id == id).ExecuteUpdateAsync(
             set => set.SetProperty(order => order.Status, status), Cancellation));
 
-    private async Task AssertNothingHappenedAsync(Customer customer, int variantId, int stock, int inCart = 1)
+    private async Task AssertNothingHappenedAsync(Customer customer, Guid variantId, int stock, int inCart = 1)
     {
         await AssertStockAsync(variantId, stock, 0);
         Assert.Equal(inCart, await CountInCartAsync(customer));

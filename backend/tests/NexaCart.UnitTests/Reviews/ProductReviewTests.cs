@@ -8,7 +8,7 @@ public sealed class ProductReviewTests
     [Fact]
     public void Changed_review_waits_again()
     {
-        var review = ProductReview.Write(1, 2, 4, "Good");
+        var review = ProductReview.Write(Guid.NewGuid(), 2, 4, "Good");
         review.Reject("Too short");
         Assert.Equal((ReviewStatus.Rejected, "Too short"), (review.Status, review.Answer));
 
@@ -23,7 +23,7 @@ public sealed class ProductReviewTests
     [Fact]
     public void Saving_the_same_words_changes_nothing()
     {
-        var review = ProductReview.Write(1, 2, 4, null);
+        var review = ProductReview.Write(Guid.NewGuid(), 2, 4, null);
         review.Approve();
 
         review.Edit(4, null);
@@ -34,7 +34,7 @@ public sealed class ProductReviewTests
     [Fact]
     public void Decision_can_be_changed_but_not_repeated()
     {
-        var review = ProductReview.Write(1, 2, 4, null);
+        var review = ProductReview.Write(Guid.NewGuid(), 2, 4, null);
         review.Approve();
         Assert.Throws<InvalidStateException>(review.Approve);
 
@@ -48,5 +48,5 @@ public sealed class ProductReviewTests
     [InlineData(0)]
     [InlineData(6)]
     public void Rating_is_from_1_to_5(int rating) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => ProductReview.Write(1, 2, rating, null));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ProductReview.Write(Guid.NewGuid(), 2, rating, null));
 }

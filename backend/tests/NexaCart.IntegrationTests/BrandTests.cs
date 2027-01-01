@@ -68,7 +68,7 @@ public sealed class BrandTests(ApiFactory factory) : AuthTestBase(factory), IAsy
         var hidden = Id(await CreateAsync(new { name = NewName(), isActive = false }));
 
         var store = (await GetAsync("/api/v1/brands", accessToken: null)).Data.EnumerateArray()
-            .Select(brand => brand.GetProperty("id").GetInt32()).ToList();
+            .Select(brand => brand.GetProperty("id").GetGuid()).ToList();
 
         Assert.Contains(shown, store);
         Assert.DoesNotContain(hidden, store);
@@ -89,5 +89,5 @@ public sealed class BrandTests(ApiFactory factory) : AuthTestBase(factory), IAsy
 
     private Task<AuthResult> CreateAsync(object brand) => SendToAsync(HttpMethod.Post, Path, _token, brand);
 
-    private static int Id(AuthResult result) => result.Data.GetProperty("id").GetInt32();
+    private static Guid Id(AuthResult result) => result.Data.GetProperty("id").GetGuid();
 }

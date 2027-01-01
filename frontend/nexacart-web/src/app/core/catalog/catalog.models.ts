@@ -17,18 +17,18 @@ export interface CatalogDetails {
 
 export interface CategoryDetails extends CatalogDetails {
   /** Null at the top level. */
-  readonly parentId: number | null;
+  readonly parentId: string | null;
   readonly displayOrder: number;
 }
 
 export interface Brand extends CatalogDetails {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly logo: StoredImage | null;
 }
 
 export interface Category extends CategoryDetails {
-  readonly id: number;
+  readonly id: string;
   readonly slug: string;
   readonly image: StoredImage | null;
 }

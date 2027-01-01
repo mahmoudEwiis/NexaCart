@@ -7,7 +7,7 @@ public sealed class CartItem : IAuditable
 {
     public int Id { get; private set; }
     public int CartId { get; private set; }
-    public int ProductVariantId { get; init; }
+    public Guid ProductVariantId { get; init; }
     public int Quantity { get; set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }

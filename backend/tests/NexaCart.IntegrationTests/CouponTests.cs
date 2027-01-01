@@ -115,11 +115,11 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     public async Task Restrictions_have_to_exist_and_stay()
     {
         AssertError(
-            await CreateAsync(Fixed(NewCode(), productIds: [int.MaxValue])),
+            await CreateAsync(Fixed(NewCode(), productIds: [Guid.NewGuid()])),
             HttpStatusCode.UnprocessableEntity,
             "product_not_found");
         AssertError(
-            await CreateAsync(Fixed(NewCode(), categoryIds: [int.MaxValue])),
+            await CreateAsync(Fixed(NewCode(), categoryIds: [Guid.NewGuid()])),
             HttpStatusCode.UnprocessableEntity,
             "category_not_found");
 
@@ -212,13 +212,13 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     // The tests share one database, so every code is new.
     private static string NewCode() => $"C{Guid.NewGuid():N}"[..20].ToUpperInvariant();
 
-    private static object Fixed(string code, int[]? productIds = null, int[]? categoryIds = null) =>
+    private static object Fixed(string code, Guid[]? productIds = null, Guid[]? categoryIds = null) =>
         new { code, discountType = "FixedAmount", discountValue = 50, productIds, categoryIds };
 
     private static int Id(JsonElement item) => item.GetProperty("id").GetInt32();
 
-    private static IEnumerable<int> Ids(JsonElement coupon, string list) =>
-        coupon.GetProperty(list).EnumerateArray().Select(Id);
+    private static IEnumerable<Guid> Ids(JsonElement coupon, string list) =>
+        coupon.GetProperty(list).EnumerateArray().Select(CatalogId);
 
     private Task<AuthResult> CreateAsync(object coupon) => SendToAsync(HttpMethod.Post, Coupons, Token, coupon);
 
@@ -230,11 +230,11 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     private async Task<List<int>> ListIdsAsync(string query) =>
         [.. (await GetAsync($"{Coupons}?{query}", Token)).Data.GetProperty("items").EnumerateArray().Select(Id)];
 
-    private async Task<int> AddCategoryAsync()
+    private async Task<Guid> AddCategoryAsync()
     {
         var added = await SendToAsync(HttpMethod.Post, "/api/v1/admin/categories", Token, new { name = NewCode() });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return Id(added.Data);
+        return CatalogId(added.Data);
     }
 
     private Task SetUsedCountAsync(int id, int count) => WithDatabaseAsync(db => db.Coupons

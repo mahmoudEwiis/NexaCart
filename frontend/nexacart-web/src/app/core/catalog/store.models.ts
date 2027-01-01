@@ -29,7 +29,7 @@ export interface StoreProductSummary extends CatalogLink {
   /** Whether at least one variant can be bought right now. */
   readonly inStock: boolean;
   /** The only variant, or null when the customer has to choose one. */
-  readonly variantId: number | null;
+  readonly variantId: string | null;
   /** The average of the reviews, or null without any. */
   readonly rating: number | null;
   readonly reviewCount: number;
@@ -37,7 +37,7 @@ export interface StoreProductSummary extends CatalogLink {
 
 /** What a customer chooses, such as the color black. */
 export interface VariantAttribute {
-  readonly attributeId: number;
+  readonly attributeId: string;
   readonly name: string;
   readonly nameAr: string | null;
   readonly value: string;
@@ -45,7 +45,7 @@ export interface VariantAttribute {
 }
 
 export interface StoreVariant {
-  readonly id: number;
+  readonly id: string;
   readonly sku: string;
   readonly price: number;
   readonly compareAtPrice: number | null;
@@ -80,7 +80,7 @@ export const PRODUCT_SORTS: readonly ProductSort[] = [
 
 /** What customers narrow a list with. */
 export interface ProductFilters {
-  readonly brandIds: readonly number[];
+  readonly brandIds: readonly string[];
   readonly minPrice: number | null;
   readonly maxPrice: number | null;
   /** Only the products with a reduced price. */
@@ -96,7 +96,7 @@ export const RATING_CHOICES: readonly number[] = [4, 3, 2];
 
 export interface StoreQuery extends Partial<ProductFilters> {
   readonly search?: string;
-  readonly categoryId?: number;
+  readonly categoryId?: string;
   readonly sort?: ProductSort;
   readonly page?: number;
   readonly pageSize?: number;

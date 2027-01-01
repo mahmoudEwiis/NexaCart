@@ -128,10 +128,10 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
     private async Task MoveAsync(
         int orderId,
         InventoryTransactionType type,
-        IEnumerable<(int VariantId, int Quantity)> items,
+        IEnumerable<(Guid VariantId, int Quantity)> items,
         CancellationToken cancellationToken)
     {
-        List<int> missing = [];
+        List<Guid> missing = [];
         foreach (var (variantId, quantity) in items.Where(item => item.Quantity != 0).OrderBy(item => item.VariantId))
         {
             if (!await ledger.TryMoveAsync(variantId, type, quantity, cancellationToken, orderId))
@@ -145,7 +145,7 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
             // Names all of them, so the customer can fix the cart in one go. The caller's transaction rolls back.
             throw InventoryErrors.InsufficientStock(await db.ProductVariants
                 .Where(variant => missing.Contains(variant.Id))
-                .OrderBy(variant => variant.Id)
+                .OrderBy(variant => variant.Sku)
                 .Select(variant => variant.Sku)
                 .ToListAsync(cancellationToken));
         }
@@ -154,5 +154,5 @@ internal sealed class OrderStock(ApplicationDbContext db, StockLedger ledger) : 
     }
 
     /// <summary>What an order did to the stock of one variant.</summary>
-    private sealed record HeldStock(int VariantId, int Reserved, int Deducted, int Returned);
+    private sealed record HeldStock(Guid VariantId, int Reserved, int Deducted, int Returned);
 }

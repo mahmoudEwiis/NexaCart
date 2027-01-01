@@ -14,12 +14,12 @@ export type ValueGroup = FormGroup<{
 
 /** An attribute that customers choose by, with its values in the order to show them. */
 export type ChoiceGroup = FormGroup<{
-  attributeId: FormControl<number>;
+  attributeId: FormControl<string>;
   values: FormArray<ValueGroup>;
 }>;
 
 export type VariantGroup = FormGroup<{
-  id: FormControl<number | null>;
+  id: FormControl<string | null>;
   /** One value of each choice, in the order of the choices. */
   values: FormControl<readonly ValueGroup[]>;
   sku: FormControl<string>;
@@ -112,7 +112,7 @@ export class VariantsForm {
   }
 
   /** The variants that exist all get the first value of the new choice. */
-  addChoice(attributeId: number): void {
+  addChoice(attributeId: string): void {
     const value = this.newValue();
     const choice = this.newChoice(attributeId);
     choice.controls.values.push(value);
@@ -275,7 +275,7 @@ export class VariantsForm {
     this.checkDuplicates();
   }
 
-  private newChoice(attributeId: number): ChoiceGroup {
+  private newChoice(attributeId: string): ChoiceGroup {
     return new FormGroup({
       attributeId: new FormControl(attributeId, { nonNullable: true }),
       values: new FormArray<ValueGroup>([]),
@@ -307,7 +307,7 @@ export class VariantsForm {
     amount.valueChanges.subscribe(() => compareAtPrice.updateValueAndValidity());
 
     return new FormGroup({
-      id: new FormControl<number | null>(null),
+      id: new FormControl<string | null>(null),
       values: new FormControl(values, { nonNullable: true }),
       sku: new FormControl('', {
         nonNullable: true,

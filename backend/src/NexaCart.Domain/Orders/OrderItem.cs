@@ -9,7 +9,7 @@ public sealed class OrderItem
     public int OrderId { get; private set; }
 
     /// <summary>Only leads to the product of today. A variant that was ordered can't be deleted.</summary>
-    public required int ProductVariantId { get; init; }
+    public required Guid ProductVariantId { get; init; }
 
     public required string Sku { get; init; }
     public required string ProductName { get; init; }

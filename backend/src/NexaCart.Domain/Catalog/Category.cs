@@ -5,10 +5,10 @@ namespace NexaCart.Domain.Catalog;
 /// <summary>A group of products. Customers only see it while it and everything above it is active.</summary>
 public sealed class Category : IAuditable
 {
-    public int Id { get; private set; }
+    public Guid Id { get; private set; }
 
     /// <summary>Null at the top level.</summary>
-    public int? ParentId { get; set; }
+    public Guid? ParentId { get; set; }
 
     public required string Name { get; set; }
     public string? NameAr { get; set; }

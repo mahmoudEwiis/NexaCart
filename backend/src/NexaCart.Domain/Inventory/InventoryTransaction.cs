@@ -4,7 +4,7 @@ namespace NexaCart.Domain.Inventory;
 public sealed class InventoryTransaction
 {
     public long Id { get; private set; }
-    public required int ProductVariantId { get; init; }
+    public required Guid ProductVariantId { get; init; }
     public required InventoryTransactionType Type { get; init; }
 
     /// <summary>Always positive: the type says what happened to it.</summary>

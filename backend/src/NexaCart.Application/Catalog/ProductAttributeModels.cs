@@ -13,4 +13,4 @@ public sealed class ProductAttributeRequestValidator : AbstractValidator<Product
     }
 }
 
-public sealed record ProductAttributeResponse(int Id, string Name, string? NameAr);
+public sealed record ProductAttributeResponse(Guid Id, string Name, string? NameAr);

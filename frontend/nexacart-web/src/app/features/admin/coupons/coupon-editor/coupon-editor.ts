@@ -112,7 +112,7 @@ export class CouponEditor implements CanLeave {
     totalUsageLimit: ['', usageLimit],
     perCustomerUsageLimit: ['', [usageLimit, atMost('totalUsageLimit')]],
     productIds: [[] as readonly CatalogReference[]],
-    categoryIds: [[] as readonly number[]],
+    categoryIds: [[] as readonly string[]],
     isActive: [true],
   });
   private readonly fields = this.form.controls;

@@ -32,7 +32,7 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit, Ima
     public async Task<IReadOnlyList<AdminBrandResponse>> GetAllAsync(CancellationToken cancellationToken) =>
         await db.Brands.OrderBy(brand => brand.Name).Select(ToResponse(images.BaseUrl)).ToListAsync(cancellationToken);
 
-    public async Task<AdminBrandResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<AdminBrandResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Brands.Where(brand => brand.Id == id).Select(ToResponse(images.BaseUrl)).SingleOrDefaultAsync(cancellationToken)
             ?? throw CatalogErrors.BrandNotFound();
 
@@ -51,7 +51,7 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit, Ima
     }
 
     public async Task<AdminBrandResponse> UpdateAsync(
-        int id, BrandRequest request, CancellationToken cancellationToken)
+        Guid id, BrandRequest request, CancellationToken cancellationToken)
     {
         var brand = await FindAsync(id, cancellationToken);
         await EnsureNameIsFreeAsync(id, request, cancellationToken);
@@ -67,7 +67,7 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit, Ima
     }
 
     public async Task<AdminBrandResponse> SetLogoAsync(
-        int id, ImageUpload upload, CancellationToken cancellationToken)
+        Guid id, ImageUpload upload, CancellationToken cancellationToken)
     {
         var brand = await FindAsync(id, cancellationToken);
         var oldKey = brand.LogoKey;
@@ -80,7 +80,7 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit, Ima
         return await GetAsync(id, cancellationToken);
     }
 
-    public async Task<AdminBrandResponse> RemoveLogoAsync(int id, CancellationToken cancellationToken)
+    public async Task<AdminBrandResponse> RemoveLogoAsync(Guid id, CancellationToken cancellationToken)
     {
         var brand = await FindAsync(id, cancellationToken);
         var oldKey = brand.LogoKey;
@@ -90,7 +90,7 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit, Ima
         return await GetAsync(id, cancellationToken);
     }
 
-    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         var brand = await FindAsync(id, cancellationToken);
         db.Brands.Remove(brand);
@@ -129,11 +129,11 @@ internal sealed class BrandService(ApplicationDbContext db, IAuditLog audit, Ima
         brand.IsActive = request.IsActive;
     }
 
-    private async Task<Brand> FindAsync(int id, CancellationToken cancellationToken) =>
+    private async Task<Brand> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Brands.SingleOrDefaultAsync(brand => brand.Id == id, cancellationToken)
             ?? throw CatalogErrors.BrandNotFound();
 
-    private async Task EnsureNameIsFreeAsync(int? id, BrandRequest request, CancellationToken cancellationToken)
+    private async Task EnsureNameIsFreeAsync(Guid? id, BrandRequest request, CancellationToken cancellationToken)
     {
         var name = request.Name.Trim();
         if (await db.Brands.AnyAsync(other => other.Name == name && other.Id != id, cancellationToken))

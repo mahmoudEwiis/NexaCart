@@ -8,7 +8,7 @@ public sealed class InventoryItem
 {
     public const int DefaultLowStockThreshold = 5;
 
-    public int ProductVariantId { get; private set; }
+    public Guid ProductVariantId { get; private set; }
 
     /// <summary>What is in the store, including what is reserved.</summary>
     public int OnHandQuantity { get; private set; }

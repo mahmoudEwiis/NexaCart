@@ -1,13 +1,13 @@
 import { ProductVariant } from '../../../../core/catalog/product.models';
 import { VariantsForm } from './variants-form';
 
-const COLOR = 1;
-const SIZE = 2;
+const COLOR = 'color';
+const SIZE = 'size';
 
-const saved = (id: number, color: string, size: string): ProductVariant => ({
+const saved = (id: string, color: string, size: string): ProductVariant => ({
   id,
   sku: `S-${id}`,
-  price: 100 + id,
+  price: 100 + Number(id),
   compareAtPrice: null,
   isActive: true,
   attributes: [
@@ -35,7 +35,7 @@ describe('VariantsForm', () => {
   });
 
   it('gives back the variants that it was filled with', () => {
-    const variants = [saved(1, 'Black', 'M'), saved(2, 'Black', 'L'), saved(3, 'White', 'M')];
+    const variants = [saved('1', 'Black', 'M'), saved('2', 'Black', 'L'), saved('3', 'White', 'M')];
     form.fill(variants);
 
     expect(form.read()).toEqual(variants);
@@ -58,14 +58,14 @@ describe('VariantsForm', () => {
   });
 
   it('spells a value the same in all its variants', () => {
-    form.fill([saved(1, 'Black', 'M'), saved(2, 'Black', 'L')]);
+    form.fill([saved('1', 'Black', 'M'), saved('2', 'Black', 'L')]);
     name(0, 0, ' Dark black ');
 
     expect(combinations()).toEqual(['Dark black/M', 'Dark black/L']);
   });
 
   it('adds only the variants of a new value, and not those that were removed', () => {
-    form.fill([saved(1, 'Black', 'M'), saved(2, 'Black', 'L'), saved(3, 'White', 'M')]);
+    form.fill([saved('1', 'Black', 'M'), saved('2', 'Black', 'L'), saved('3', 'White', 'M')]);
     form.addValue(form.choices.at(0));
     name(0, 2, 'Red');
 
@@ -75,22 +75,22 @@ describe('VariantsForm', () => {
   });
 
   it('keeps the variants in the order of the values', () => {
-    form.fill([saved(1, 'Black', 'M'), saved(2, 'Black', 'S')]);
+    form.fill([saved('1', 'Black', 'M'), saved('2', 'Black', 'S')]);
     form.moveValueUp(form.choices.at(1), 1);
 
-    expect(form.read().map((variant) => variant.id)).toEqual([2, 1]);
+    expect(form.read().map((variant) => variant.id)).toEqual(['2', '1']);
   });
 
   it('joins the variants that only differed in a removed choice', () => {
-    form.fill([saved(1, 'Black', 'M'), saved(2, 'Black', 'L'), saved(3, 'White', 'M')]);
+    form.fill([saved('1', 'Black', 'M'), saved('2', 'Black', 'L'), saved('3', 'White', 'M')]);
     form.removeChoice(1);
 
-    expect(form.read().map((variant) => variant.id)).toEqual([1, 3]);
+    expect(form.read().map((variant) => variant.id)).toEqual(['1', '3']);
     expect(combinations()).toEqual(['Black', 'White']);
   });
 
   it('never ends up without variants', () => {
-    form.fill([saved(1, 'Black', 'M'), saved(2, 'White', 'M')]);
+    form.fill([saved('1', 'Black', 'M'), saved('2', 'White', 'M')]);
     form.addValue(form.choices.at(1));
     form.removeVariant(1);
     form.removeValue(form.choices.at(1), 0);
@@ -142,7 +142,7 @@ describe('VariantsForm', () => {
   });
 
   it('finds values and SKUs that are used twice, until one of them changes', () => {
-    form.fill([saved(1, 'Black', 'M'), saved(2, 'White', 'M')]);
+    form.fill([saved('1', 'Black', 'M'), saved('2', 'White', 'M')]);
     name(0, 1, 'black');
     form.variants.at(1).controls.sku.setValue('s-1');
     form.checkDuplicates();

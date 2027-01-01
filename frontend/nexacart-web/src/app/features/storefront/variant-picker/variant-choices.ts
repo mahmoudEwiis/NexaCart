@@ -15,11 +15,11 @@ export interface VariantChoice {
   readonly options: readonly VariantOption[];
 }
 
-const valueOf = (variant: StoreVariant, attributeId: number): string | undefined =>
+const valueOf = (variant: StoreVariant, attributeId: string): string | undefined =>
   variant.attributes.find((attribute) => attribute.attributeId === attributeId)?.value;
 
 /** How many values, besides this attribute's, are the same in both variants. */
-const likeness = (one: StoreVariant, other: StoreVariant, exceptId: number): number =>
+const likeness = (one: StoreVariant, other: StoreVariant, exceptId: string): number =>
   one.attributes.filter(
     ({ attributeId, value }) => attributeId !== exceptId && valueOf(other, attributeId) === value,
   ).length;

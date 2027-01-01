@@ -32,6 +32,9 @@ public abstract class AuthTestBase(ApiFactory factory)
 
     protected static string? Message(AuthResult result) => result.Body.GetProperty("message").GetString();
 
+    /// <summary>The id of a product, a variant, a category, a brand or an attribute.</summary>
+    protected static Guid CatalogId(JsonElement item) => item.GetProperty("id").GetGuid();
+
     protected static int UserId(AuthResult login) => login.Data.GetProperty("user").GetProperty("id").GetInt32();
 
     protected static void AssertError(AuthResult result, HttpStatusCode status, string code)

@@ -17,7 +17,7 @@ import { I18nService } from '../../core/i18n/services/i18n.service';
 import { TranslatedTitleStrategy } from '../../core/i18n/services/translated-title-strategy';
 
 const category = (
-  id: number,
+  id: string,
   name: string,
   children: readonly StoreCategory[] = [],
 ): StoreCategory => ({
@@ -30,12 +30,16 @@ const category = (
   image: null,
   children,
 });
-const nike = { id: 6, name: 'Nike', nameAr: 'نايكي', slug: 'nike', logo: null };
-const adidas = { id: 7, name: 'Adidas', nameAr: null, slug: 'adidas', logo: null };
-const men = category(2, 'Men');
-const fashion = category(1, 'Fashion', [men]);
+// Ids in an address have to look like one.
+const NIKE = '6f9619ff-8b86-4d01-b42d-00cf4fc964f6';
+const ADIDAS = '7f9619ff-8b86-4d01-b42d-00cf4fc964f7';
 
-const summary = (id: number, changes: Partial<StoreProductSummary> = {}): StoreProductSummary => ({
+const nike = { id: NIKE, name: 'Nike', nameAr: 'نايكي', slug: 'nike', logo: null };
+const adidas = { id: ADIDAS, name: 'Adidas', nameAr: null, slug: 'adidas', logo: null };
+const men = category('2', 'Men');
+const fashion = category('1', 'Fashion', [men]);
+
+const summary = (id: string, changes: Partial<StoreProductSummary> = {}): StoreProductSummary => ({
   id,
   name: `Product ${id}`,
   nameAr: null,
@@ -52,17 +56,19 @@ const summary = (id: number, changes: Partial<StoreProductSummary> = {}): StoreP
   ...changes,
 });
 
-const variant = (id: number, color: string, colorAr: string, price: number): StoreVariant => ({
+const variant = (id: string, color: string, colorAr: string, price: number): StoreVariant => ({
   id,
   sku: `SHIRT-${color.toUpperCase()}`,
   price,
-  compareAtPrice: id === 1 ? 300 : null,
-  attributes: [{ attributeId: 1, name: 'Color', nameAr: 'اللون', value: color, valueAr: colorAr }],
+  compareAtPrice: id === '1' ? 300 : null,
+  attributes: [
+    { attributeId: '1', name: 'Color', nameAr: 'اللون', value: color, valueAr: colorAr },
+  ],
   stock: 'InStock',
   quantityLeft: null,
 });
 const shirt: StoreProduct = {
-  id: 5,
+  id: '5',
   name: 'Shirt',
   nameAr: 'قميص',
   slug: 'shirt',
@@ -72,15 +78,15 @@ const shirt: StoreProduct = {
   metaDescription: 'The best shirt',
   brand: nike,
   categories: [men],
-  variants: [variant(1, 'Black', 'أسود', 250), variant(2, 'White', 'أبيض', 260.5)],
+  variants: [variant('1', 'Black', 'أسود', 250), variant('2', 'White', 'أبيض', 260.5)],
   images: [
     {
-      id: 1,
+      id: '1',
       image: { url: '/uploads/1.webp', smallUrl: '/uploads/1-small.webp' },
       isPrimary: false,
     },
     {
-      id: 2,
+      id: '2',
       image: { url: '/uploads/2.webp', smallUrl: '/uploads/2-small.webp' },
       isPrimary: true,
     },
@@ -107,11 +113,11 @@ describe('storefront', () => {
   beforeEach(async () => {
     localStorage.clear();
     answers = {
-      categories: [fashion, category(3, 'Phones')],
+      categories: [fashion, category('3', 'Phones')],
       brands: [adidas, nike],
-      products: listOf([summary(1), summary(2)]),
+      products: listOf([summary('1'), summary('2')]),
       'products/slug/shirt': shirt,
-      'products/5/related': [summary(9)],
+      'products/5/related': [summary('9')],
       'products/5/reviews': listOf([]),
     };
     get.mockReset().mockImplementation((path) => {
@@ -216,9 +222,9 @@ describe('storefront', () => {
   describe('product cards', () => {
     it('show the lowest price, and what it was reduced from', async () => {
       answers['products'] = listOf([
-        summary(1, { price: 199, maxPrice: 300 }),
-        summary(2, { price: 200, maxPrice: 200, compareAtPrice: 300, image: null, brand: null }),
-        summary(3, { inStock: false }),
+        summary('1', { price: 199, maxPrice: 300 }),
+        summary('2', { price: 200, maxPrice: 200, compareAtPrice: 300, image: null, brand: null }),
+        summary('3', { inStock: false }),
       ]);
       await open('/products');
 
@@ -240,13 +246,13 @@ describe('storefront', () => {
   describe('product list', () => {
     it('asks for what the address says', async () => {
       await open(
-        '/products?search=shoe&brandIds=6&brandIds=7&minPrice=100&maxPrice=500&onSale=true&sort=price-asc&page=2',
+        `/products?search=shoe&brandIds=${NIKE}&brandIds=${ADIDAS}&minPrice=100&maxPrice=500&onSale=true&sort=price-asc&page=2`,
       );
 
       expect(lastQuery()).toEqual({
         search: 'shoe',
         categoryId: undefined,
-        brandIds: [6, 7],
+        brandIds: [NIKE, ADIDAS],
         minPrice: 100,
         maxPrice: 500,
         onSale: true,
@@ -281,11 +287,11 @@ describe('storefront', () => {
     it('applies the filters together, from the first page', async () => {
       await open('/products?search=shoe&sort=price-asc&page=2');
       fill('minPrice', '100');
-      page.querySelector<HTMLInputElement>('main input[name="brandIds"][value="6"]')!.click();
+      page.querySelector<HTMLInputElement>(`main input[name="brandIds"][value="${NIKE}"]`)!.click();
       expect(url()).toContain('page=2');
       await submit('main search form');
 
-      expect(url()).toBe('/products?search=shoe&sort=price-asc&brandIds=6&minPrice=100');
+      expect(url()).toBe(`/products?search=shoe&sort=price-asc&brandIds=${NIKE}&minPrice=100`);
 
       await follow('Clear filters');
       expect(url()).toBe('/products?search=shoe&sort=price-asc');
@@ -303,7 +309,7 @@ describe('storefront', () => {
     });
 
     it('can ask for a rating', async () => {
-      answers['products'] = listOf([summary(1, { rating: 4.5, reviewCount: 2 }), summary(2)]);
+      answers['products'] = listOf([summary('1', { rating: 4.5, reviewCount: 2 }), summary('2')]);
       await open('/products?minRating=9');
       expect(lastQuery()).toMatchObject({ minRating: null });
       expect(page.querySelectorAll('article app-rating')).toHaveLength(1);
@@ -337,7 +343,7 @@ describe('storefront', () => {
     });
 
     it('shows what was chosen, and removes one of them', async () => {
-      await open('/products?brandIds=6&minPrice=100&maxPrice=900&minRating=4&page=2');
+      await open(`/products?brandIds=${NIKE}&minPrice=100&maxPrice=900&minRating=4&page=2`);
       const plain = (value?: string | null) => value?.replace(/\s+/g, ' ').trim();
       const chips = () =>
         [...page.querySelectorAll('.chosen p-chip')].map((chip) => plain(chip.textContent));
@@ -347,7 +353,7 @@ describe('storefront', () => {
       expect(plain(cross.getAttribute('aria-label'))).toBe('Remove filter: EGP 100 to EGP 900');
       cross.click();
       await settle();
-      expect(url()).toBe('/products?brandIds=6&minRating=4');
+      expect(url()).toBe(`/products?brandIds=${NIKE}&minRating=4`);
       expect(chips()).toHaveLength(2);
       expect(document.activeElement?.tagName).toBe('H1');
     });
@@ -383,7 +389,7 @@ describe('storefront', () => {
     });
 
     it('leads to the other pages', async () => {
-      answers['products'] = listOf([summary(1)], 2, 3);
+      answers['products'] = listOf([summary('1')], 2, 3);
       await open('/products?page=2&onSale=true');
       expect(text('app-pager [aria-current="page"]')).toBe('2');
 
@@ -401,7 +407,7 @@ describe('storefront', () => {
       expect(page.querySelectorAll('main article')).toHaveLength(2);
       expect(page.querySelector('.results')?.getAttribute('aria-busy')).toBe('true');
 
-      next.next(listOf([summary(3)]));
+      next.next(listOf([summary('3')]));
       next.complete();
       await settle();
       expect(page.querySelectorAll('main article')).toHaveLength(1);
@@ -425,7 +431,7 @@ describe('storefront', () => {
     });
 
     it('starts a new search from every page', async () => {
-      await open('/products?brandIds=6&page=2');
+      await open(`/products?brandIds=${NIKE}&page=2`);
       page.querySelector<HTMLInputElement>('header input[name="search"]')!.value = ' red shoe ';
       await submit('header search form');
 
@@ -437,13 +443,13 @@ describe('storefront', () => {
     it('shows its products, where it is, and what is below it', async () => {
       await open('/categories/fashion?onSale=true');
 
-      expect(lastQuery()).toMatchObject({ categoryId: 1, onSale: true });
+      expect(lastQuery()).toMatchObject({ categoryId: '1', onSale: true });
       expect(title()).toBe('Fashion · NexaCart');
       expect(text('.chips')).toBe('Men');
 
       await follow('Men');
       expect(url()).toBe('/categories/men?onSale=true');
-      expect(lastQuery()).toMatchObject({ categoryId: 2, onSale: true });
+      expect(lastQuery()).toMatchObject({ categoryId: '2', onSale: true });
       const trail = [...page.querySelectorAll('app-breadcrumbs a')].map((a) =>
         a.textContent.trim(),
       );
@@ -482,7 +488,7 @@ describe('storefront', () => {
       expect(text('.info app-price')).toBe('Price EGP 250 Old price EGP 300 16% off');
       expect(text('.sku')).toBe('Product code: SHIRT-BLACK');
       expect(text('.description')).toBe('Soft cotton');
-      expect(page.querySelector('.brand')?.getAttribute('href')).toBe('/products?brandIds=6');
+      expect(page.querySelector('.brand')?.getAttribute('href')).toBe(`/products?brandIds=${NIKE}`);
       expect(text('app-breadcrumbs')).toContain('Men');
       expect(page.querySelector('app-product-grid a')?.getAttribute('href')).toBe(
         '/products/product-9',

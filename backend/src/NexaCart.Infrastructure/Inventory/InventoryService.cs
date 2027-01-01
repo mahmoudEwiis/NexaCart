@@ -43,7 +43,8 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
 
         return ReadPageAsync(
             rows,
-            rows.OrderByDescending(row => row.Product.Id)
+            rows.OrderByDescending(row => row.Product.CreatedAt)
+                .ThenBy(row => row.Product.Id)
                 .ThenBy(row => row.Variant.DisplayOrder)
                 .ThenBy(row => row.Variant.Id),
             query,
@@ -58,7 +59,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
             && row.Available <= row.Stock.LowStockThreshold);
 
         return ReadPageAsync(
-            rows, rows.OrderBy(row => row.Available).ThenBy(row => row.Variant.Id), query, cancellationToken);
+            rows, rows.OrderBy(row => row.Available).ThenBy(row => row.Variant.Sku), query, cancellationToken);
     }
 
     public async Task<PagedResult<InventoryTransactionResponse>> GetTransactionsAsync(
@@ -156,7 +157,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
     }
 
     public async Task<InventoryItemResponse> SetLowStockThresholdAsync(
-        int variantId, LowStockThresholdRequest request, CancellationToken cancellationToken)
+        Guid variantId, LowStockThresholdRequest request, CancellationToken cancellationToken)
     {
         // Leaves the quantities alone, so it can't undo a sale at the same moment.
         await db.Inventories
@@ -178,7 +179,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
             Available = stock.OnHandQuantity - stock.ReservedQuantity
         };
 
-    private async Task<InventoryItemResponse> GetAsync(int variantId, CancellationToken cancellationToken) =>
+    private async Task<InventoryItemResponse> GetAsync(Guid variantId, CancellationToken cancellationToken) =>
         await ToResponses(Rows().Where(row => row.Variant.Id == variantId)).SingleOrDefaultAsync(cancellationToken)
             ?? throw InventoryErrors.VariantNotFound();
 
@@ -210,7 +211,7 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
                     value => value.AttributeId,
                     attribute => attribute.Id,
                     (value, attribute) => new { value, attribute })
-                .OrderBy(pair => pair.attribute.Id)
+                .OrderBy(pair => pair.attribute.Name)
                 .Select(pair => new VariantAttributeResponse(
                     pair.attribute.Id,
                     pair.attribute.Name,

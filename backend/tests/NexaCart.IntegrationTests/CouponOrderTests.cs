@@ -299,12 +299,12 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
         return (Id(added.Data), code);
     }
 
-    private async Task<int> AddCategoryAsync(int? parentId)
+    private async Task<Guid> AddCategoryAsync(Guid? parentId)
     {
         var added = await SendToAsync(
             HttpMethod.Post, "/api/v1/admin/categories", Token, new { name = NewCode(), parentId });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return Id(added.Data);
+        return CatalogId(added.Data);
     }
 
     private Task<AuthResult> ApplyAsync(Customer customer, string code) =>
@@ -316,7 +316,7 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
         (await PreviewAsync(customer)).Data.GetProperty("price").GetProperty("grandTotal").GetDecimal();
 
     /// <summary>One piece with 40 pounds off.</summary>
-    private async Task<int> OrderWithAsync(Customer customer, int variantId, string code)
+    private async Task<int> OrderWithAsync(Customer customer, Guid variantId, string code)
     {
         await AddToCartAsync(customer, variantId);
         await ApplyAsync(customer, code);

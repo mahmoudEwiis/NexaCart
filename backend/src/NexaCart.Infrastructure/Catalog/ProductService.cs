@@ -22,7 +22,8 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         var baseUrl = images.BaseUrl;
         var totalCount = await products.CountAsync(cancellationToken);
         var page = await products
-            .OrderByDescending(product => product.Id)
+            .OrderByDescending(product => product.CreatedAt)
+            .ThenByDescending(product => product.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(product => new AdminProductSummary(
@@ -49,7 +50,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         return new PagedResult<AdminProductSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<AdminProductResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<AdminProductResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Products
             .Where(product => product.Id == id)
             .Select(ToResponse(images.BaseUrl))
@@ -76,7 +77,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
     }
 
     public async Task<AdminProductResponse> UpdateAsync(
-        int id, UpdateProductRequest request, CancellationToken cancellationToken)
+        Guid id, UpdateProductRequest request, CancellationToken cancellationToken)
     {
         await SaveAsync(async ct =>
         {
@@ -103,7 +104,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
     }
 
     public async Task<AdminProductResponse> SetStatusAsync(
-        int id, ProductStatusRequest request, CancellationToken cancellationToken)
+        Guid id, ProductStatusRequest request, CancellationToken cancellationToken)
     {
         await SaveAsync(async ct =>
         {
@@ -117,7 +118,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         return await GetAsync(id, cancellationToken);
     }
 
-    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         List<string> imageKeys = [];
         await SaveAsync(async ct =>
@@ -179,7 +180,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
                         value => value.AttributeId,
                         attribute => attribute.Id,
                         (value, attribute) => new { value, attribute })
-                    .OrderBy(pair => pair.attribute.Id)
+                    .OrderBy(pair => pair.attribute.Name)
                     .Select(pair => new VariantAttributeResponse(
                         pair.attribute.Id,
                         pair.attribute.Name,
@@ -240,7 +241,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         return products;
     }
 
-    private async Task<Product> FindAsync(int id, CancellationToken cancellationToken) =>
+    private async Task<Product> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Products
             .Include(product => product.Categories)
             .Include(product => product.Variants).ThenInclude(variant => variant.AttributeValues)
@@ -273,7 +274,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
         await EnsureSkusAreFreeAsync(product, cancellationToken);
     }
 
-    private async Task SetCategoriesAsync(Product product, List<int> ids, CancellationToken cancellationToken)
+    private async Task SetCategoriesAsync(Product product, List<Guid> ids, CancellationToken cancellationToken)
     {
         var categories = await db.Categories
             .Where(category => ids.Contains(category.Id))
@@ -409,7 +410,7 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
     }
 
     /// <summary>Explains the changes other requests made after the checks.</summary>
-    private async Task<int> SaveAsync(Func<CancellationToken, Task<int>> change, CancellationToken cancellationToken)
+    private async Task<T> SaveAsync<T>(Func<CancellationToken, Task<T>> change, CancellationToken cancellationToken)
     {
         try
         {

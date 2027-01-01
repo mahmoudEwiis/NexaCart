@@ -48,7 +48,7 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
             }
         });
 
-    protected async Task<int> AddForSaleAsync(int stock)
+    protected async Task<Guid> AddForSaleAsync(int stock)
     {
         var variantId = (await AddPublishedAsync("S")).VariantIds[0];
         await ReceiveAsync(variantId, stock);
@@ -76,7 +76,7 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
         return Id(added.Data);
     }
 
-    protected async Task AddToCartAsync(Customer customer, int variantId, int quantity = 1) => Assert.Equal(
+    protected async Task AddToCartAsync(Customer customer, Guid variantId, int quantity = 1) => Assert.Equal(
         HttpStatusCode.OK,
         (await SendToAsync(HttpMethod.Post, $"{Cart}/items", customer.Token, new { variantId, quantity })).Status);
 

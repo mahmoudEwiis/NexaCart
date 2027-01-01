@@ -12,7 +12,7 @@ namespace NexaCart.Infrastructure.Reviews;
 internal sealed class ReviewService(ApplicationDbContext db, StoreProducts products) : IReviewService
 {
     public async Task<PagedResult<ReviewResponse>> GetAllAsync(
-        int productId, ProductReviewsQuery query, CancellationToken cancellationToken)
+        Guid productId, ProductReviewsQuery query, CancellationToken cancellationToken)
     {
         await EnsureVisibleAsync(productId, cancellationToken);
         var reviews = db.ProductReviews.Where(
@@ -40,7 +40,7 @@ internal sealed class ReviewService(ApplicationDbContext db, StoreProducts produ
             totalCount);
     }
 
-    public async Task<MyReviewResponse> GetMineAsync(int userId, int productId, CancellationToken cancellationToken)
+    public async Task<MyReviewResponse> GetMineAsync(int userId, Guid productId, CancellationToken cancellationToken)
     {
         await EnsureVisibleAsync(productId, cancellationToken);
         var review = await Of(userId, productId)
@@ -50,7 +50,7 @@ internal sealed class ReviewService(ApplicationDbContext db, StoreProducts produ
     }
 
     public async Task<MyReviewResponse> CreateAsync(
-        int userId, int productId, SaveReviewRequest request, CancellationToken cancellationToken)
+        int userId, Guid productId, SaveReviewRequest request, CancellationToken cancellationToken)
     {
         await EnsureVisibleAsync(productId, cancellationToken);
         if (!await HasReceivedAsync(userId, productId, cancellationToken))
@@ -77,7 +77,7 @@ internal sealed class ReviewService(ApplicationDbContext db, StoreProducts produ
     }
 
     public async Task<MyReviewResponse> UpdateAsync(
-        int userId, int productId, SaveReviewRequest request, CancellationToken cancellationToken)
+        int userId, Guid productId, SaveReviewRequest request, CancellationToken cancellationToken)
     {
         await EnsureVisibleAsync(productId, cancellationToken);
         var review = await Of(userId, productId).SingleOrDefaultAsync(cancellationToken)
@@ -95,13 +95,13 @@ internal sealed class ReviewService(ApplicationDbContext db, StoreProducts produ
         return await GetMineAsync(userId, productId, cancellationToken);
     }
 
-    public Task DeleteAsync(int userId, int productId, CancellationToken cancellationToken) =>
+    public Task DeleteAsync(int userId, Guid productId, CancellationToken cancellationToken) =>
         Of(userId, productId).ExecuteDeleteAsync(cancellationToken);
 
-    private IQueryable<ProductReview> Of(int userId, int productId) =>
+    private IQueryable<ProductReview> Of(int userId, Guid productId) =>
         db.ProductReviews.Where(review => review.UserId == userId && review.ProductId == productId);
 
-    private async Task EnsureVisibleAsync(int productId, CancellationToken cancellationToken)
+    private async Task EnsureVisibleAsync(Guid productId, CancellationToken cancellationToken)
     {
         if (!await products.Visible().AnyAsync(product => product.Id == productId, cancellationToken))
         {
@@ -110,7 +110,7 @@ internal sealed class ReviewService(ApplicationDbContext db, StoreProducts produ
     }
 
     /// <summary>Any variant counts, also when the customer gave it back later.</summary>
-    private Task<bool> HasReceivedAsync(int userId, int productId, CancellationToken cancellationToken) =>
+    private Task<bool> HasReceivedAsync(int userId, Guid productId, CancellationToken cancellationToken) =>
         db.Orders
             .Where(order => order.UserId == userId && order.Status == OrderStatus.Delivered)
             .SelectMany(order => order.Items)

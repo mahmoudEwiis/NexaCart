@@ -249,7 +249,10 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
                     product.Name,
                     product.NameAr,
                     Values = variant.AttributeValues
-                        .OrderBy(value => value.AttributeId)
+                        .OrderBy(value => db.ProductAttributes
+                            .Where(attribute => attribute.Id == value.AttributeId)
+                            .Select(attribute => attribute.Name)
+                            .First())
                         .Select(value => new { value.Value, value.ValueAr })
                         .ToList(),
                     variant.Sku,

@@ -91,7 +91,7 @@ public sealed class RejectReviewRequestValidator : AbstractValidator<RejectRevie
     }
 }
 
-public sealed record ReviewedProductResponse(int Id, string Name, string? NameAr, string Slug);
+public sealed record ReviewedProductResponse(Guid Id, string Name, string? NameAr, string Slug);
 
 /// <param name="Id">Of the review.</param>
 /// <param name="Product">What it is about.</param>

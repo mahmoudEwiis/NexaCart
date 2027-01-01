@@ -5,11 +5,11 @@ namespace NexaCart.UnitTests.Coupons;
 
 public class CouponTests
 {
-    private const int Shirt = 1;
-    private const int Lamp = 2;
-    private const int Clothes = 10;
-    private const int Shirts = 11;
-    private const int Home = 20;
+    private static readonly Guid Shirt = Guid.NewGuid();
+    private static readonly Guid Lamp = Guid.NewGuid();
+    private static readonly Guid Clothes = Guid.NewGuid();
+    private static readonly Guid Shirts = Guid.NewGuid();
+    private static readonly Guid Home = Guid.NewGuid();
 
     private static readonly DateTimeOffset _now = new(2027, 1, 10, 12, 0, 0, TimeSpan.FromHours(2));
 

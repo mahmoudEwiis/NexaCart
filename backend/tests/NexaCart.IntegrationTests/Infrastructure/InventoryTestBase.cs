@@ -17,9 +17,9 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
     // Far from the ids of the orders that customers place in other tests.
     private static int _lastOrderId = 1_000_000_000;
 
-    private int _sizeId;
+    private Guid _sizeId;
 
-    protected sealed record AddedProduct(int Id, string Name, string Version, IReadOnlyList<int> VariantIds);
+    protected sealed record AddedProduct(Guid Id, string Name, string Version, IReadOnlyList<Guid> VariantIds);
 
     protected AuthResult Login { get; private set; } = null!;
 
@@ -30,7 +30,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
         Login = await SignInAsAsync(Roles.StoreManager);
         var size = await SendToAsync(
             HttpMethod.Post, "/api/v1/admin/product-attributes", Token, new { name = NewName() });
-        _sizeId = size.Data.GetProperty("id").GetInt32();
+        _sizeId = size.Data.GetProperty("id").GetGuid();
     }
 
     public ValueTask DisposeAsync()
@@ -53,10 +53,10 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
         });
         Assert.Equal(HttpStatusCode.Created, added.Status);
         return new AddedProduct(
-            added.Data.GetProperty("id").GetInt32(),
+            added.Data.GetProperty("id").GetGuid(),
             name,
             added.Data.GetProperty("version").GetString()!,
-            [.. added.Data.GetProperty("variants").EnumerateArray().Select(variant => variant.GetProperty("id").GetInt32())]);
+            [.. added.Data.GetProperty("variants").EnumerateArray().Select(variant => variant.GetProperty("id").GetGuid())]);
     }
 
     /// <summary>Adds a product that customers can see.</summary>
@@ -70,7 +70,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
     }
 
     /// <summary>Keeps these variants, and adds a new one for every null.</summary>
-    protected Task<AuthResult> UpdateProductAsync(AddedProduct product, params int?[] variantIds) => SendToAsync(
+    protected Task<AuthResult> UpdateProductAsync(AddedProduct product, params Guid?[] variantIds) => SendToAsync(
         HttpMethod.Put,
         $"{Products}/{product.Id}",
         Token,
@@ -81,7 +81,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
             variants = variantIds.Select((id, index) => Variant(id, $"{product.Name}-NEW{index}", $"New {index}"))
         });
 
-    protected async Task<int> AddVariantAsync(int stock = 0)
+    protected async Task<Guid> AddVariantAsync(int stock = 0)
     {
         var variantId = (await AddProductAsync("S")).VariantIds[0];
         if (stock > 0)
@@ -92,13 +92,13 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
         return variantId;
     }
 
-    protected Task<AuthResult> AdjustAsync(int variantId, string? type, int quantity, string? reason = null) =>
+    protected Task<AuthResult> AdjustAsync(Guid variantId, string? type, int quantity, string? reason = null) =>
         SendToAsync(HttpMethod.Post, $"{Inventory}/adjustments", Token, new { variantId, type, quantity, reason });
 
-    protected async Task ReceiveAsync(int variantId, int quantity) =>
+    protected async Task ReceiveAsync(Guid variantId, int quantity) =>
         Assert.Equal(HttpStatusCode.OK, (await AdjustAsync(variantId, "StockReceived", quantity)).Status);
 
-    protected Task ReserveAsync(int orderId, params (int VariantId, int Quantity)[] items) => MoveOrderAsync(stock =>
+    protected Task ReserveAsync(int orderId, params (Guid VariantId, int Quantity)[] items) => MoveOrderAsync(stock =>
         stock.ReserveAsync(
             orderId, [.. items.Select(item => new OrderStockItem(item.VariantId, item.Quantity))], Cancellation));
 
@@ -122,7 +122,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
     protected Task<List<JsonElement>> TransactionsAsync(string query) =>
         ReadItemsAsync($"{Inventory}/transactions?pageSize=100&{query}");
 
-    protected async Task AssertStockAsync(int variantId, int onHand, int reserved)
+    protected async Task AssertStockAsync(Guid variantId, int onHand, int reserved)
     {
         await WithDatabaseAsync(async db =>
         {
@@ -143,7 +143,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
         Assert.Equal(onHand - reserved, item.GetProperty("available").GetInt32());
     }
 
-    protected static int VariantId(JsonElement item) => item.GetProperty("variantId").GetInt32();
+    protected static Guid VariantId(JsonElement item) => item.GetProperty("variantId").GetGuid();
 
     private async Task<List<JsonElement>> ReadItemsAsync(string path)
     {
@@ -152,7 +152,7 @@ public abstract class InventoryTestBase(ApiFactory factory) : AuthTestBase(facto
         return [.. result.Data.GetProperty("items").EnumerateArray()];
     }
 
-    protected object Variant(int? id, string sku, string size, decimal price = 100) =>
+    protected object Variant(Guid? id, string sku, string size, decimal price = 100) =>
         new { id, sku, price, attributes = new[] { new { attributeId = _sizeId, value = size } } };
 
     private static string NewName() => $"I{Guid.NewGuid():N}".ToUpperInvariant();

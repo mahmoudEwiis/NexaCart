@@ -74,7 +74,7 @@ public sealed record OrderSummary(
 /// </summary>
 public sealed record OrderItemResponse(
     int Id,
-    int VariantId,
+    Guid VariantId,
     string Sku,
     string ProductName,
     string? ProductNameAr,

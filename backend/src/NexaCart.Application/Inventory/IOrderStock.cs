@@ -29,4 +29,4 @@ public interface IOrderStock
         int orderId, IReadOnlyCollection<OrderStockItem> items, CancellationToken cancellationToken);
 }
 
-public sealed record OrderStockItem(int ProductVariantId, int Quantity);
+public sealed record OrderStockItem(Guid ProductVariantId, int Quantity);

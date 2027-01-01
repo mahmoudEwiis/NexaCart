@@ -19,13 +19,13 @@ public static class CartRules
 public sealed record CartOwner(int? UserId, string? GuestToken);
 
 /// <summary>Adds to what the cart already has of the variant.</summary>
-public sealed record AddCartItemRequest(int VariantId, int Quantity = 1);
+public sealed record AddCartItemRequest(Guid VariantId, int Quantity = 1);
 
 public sealed class AddCartItemRequestValidator : AbstractValidator<AddCartItemRequest>
 {
     public AddCartItemRequestValidator()
     {
-        RuleFor(request => request.VariantId).GreaterThan(0);
+        RuleFor(request => request.VariantId).NotEmpty();
         RuleFor(request => request.Quantity).InclusiveBetween(1, CartRules.MaxQuantity);
     }
 }
@@ -56,7 +56,7 @@ public enum CartItemProblem
 /// </summary>
 public sealed record CartItemResponse(
     int Id,
-    int VariantId,
+    Guid VariantId,
     string Sku,
     CatalogLink Product,
     ImageResponse? Image,
@@ -135,7 +135,7 @@ public enum CartMergeReason
 /// already had, and Quantity is what it has now, which is zero when the item was left out.
 /// </summary>
 public sealed record CartMergeChange(
-    int VariantId,
+    Guid VariantId,
     string Sku,
     CatalogLink Product,
     IReadOnlyList<VariantAttributeResponse> Attributes,

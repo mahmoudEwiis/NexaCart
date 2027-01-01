@@ -18,7 +18,7 @@ public sealed class StoreAvailabilityTests(ApiFactory factory) : InventoryTestBa
         await ReserveAsync(NewOrderId(), (few, 4));
 
         var variants = (await GetAsync($"/api/v1/products/{product.Id}", accessToken: null)).Data.GetProperty("variants")
-            .EnumerateArray().ToDictionary(variant => variant.GetProperty("id").GetInt32());
+            .EnumerateArray().ToDictionary(variant => variant.GetProperty("id").GetGuid());
 
         AssertStock(variants[none], "OutOfStock", left: null);
         AssertStock(variants[few], "LowStock", left: 3);

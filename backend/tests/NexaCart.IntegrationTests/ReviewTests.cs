@@ -142,7 +142,7 @@ public sealed class ReviewTests(ApiFactory factory) : PaymentTestBase(factory)
 
         var found = await FindAsync(product);
         Assert.Equal(("Sara Ali", product.Id), (
-            found.GetProperty("customerName").GetString(), Id(found.GetProperty("product"))));
+            found.GetProperty("customerName").GetString(), CatalogId(found.GetProperty("product"))));
         foreach (var (filter, count) in new[]
         {
             ("status=Pending", 1), ("status=Approved", 0), ("rating=3", 1), ("rating=4", 0)
@@ -172,7 +172,7 @@ public sealed class ReviewTests(ApiFactory factory) : PaymentTestBase(factory)
         }
 
         AssertError(
-            await GetAsync($"{StoreProducts}/999999999/reviews", null), HttpStatusCode.NotFound, "product_not_found");
+            await GetAsync($"{StoreProducts}/{Guid.NewGuid()}/reviews", null), HttpStatusCode.NotFound, "product_not_found");
     }
 
     private static string Reviews(AddedProduct product) => $"{StoreProducts}/{product.Id}/reviews";

@@ -8,23 +8,23 @@ public interface IProductImageService
 {
     /// <summary>Adds an image at the end. The first one becomes the primary image.</summary>
     Task<IReadOnlyList<ProductImageResponse>> AddAsync(
-        int productId, ImageUpload upload, CancellationToken cancellationToken);
+        Guid productId, ImageUpload upload, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProductImageResponse>> SetPrimaryAsync(
-        int productId, int imageId, CancellationToken cancellationToken);
+        Guid productId, Guid imageId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProductImageResponse>> SetOrderAsync(
-        int productId, ProductImageOrderRequest request, CancellationToken cancellationToken);
+        Guid productId, ProductImageOrderRequest request, CancellationToken cancellationToken);
 
     /// <summary>When it is the primary image, the first one left takes its place.</summary>
     Task<IReadOnlyList<ProductImageResponse>> DeleteAsync(
-        int productId, int imageId, CancellationToken cancellationToken);
+        Guid productId, Guid imageId, CancellationToken cancellationToken);
 }
 
-public sealed record ProductImageResponse(int Id, ImageResponse Image, bool IsPrimary);
+public sealed record ProductImageResponse(Guid Id, ImageResponse Image, bool IsPrimary);
 
 /// <summary>The ids of all the product's images, in the new order.</summary>
-public sealed record ProductImageOrderRequest(IReadOnlyList<int> ImageIds);
+public sealed record ProductImageOrderRequest(IReadOnlyList<Guid> ImageIds);
 
 public sealed class ProductImageOrderRequestValidator : AbstractValidator<ProductImageOrderRequest>
 {

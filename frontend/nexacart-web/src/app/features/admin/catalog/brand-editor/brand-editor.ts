@@ -41,9 +41,9 @@ export class BrandEditor {
 
   /** From the route. Missing for a new brand. */
   readonly id = input<string>();
-  private readonly brandId = computed(() => (this.id() ? Number(this.id()) : null));
+  private readonly brandId = computed(() => this.id() || null);
   /** The brand that this page added, when saving its logo failed after that. */
-  private addedId: number | null = null;
+  private addedId: string | null = null;
 
   protected readonly data = rxResource({
     params: () => ({ id: this.brandId() }),

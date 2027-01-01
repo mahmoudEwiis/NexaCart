@@ -26,20 +26,20 @@ public sealed class WishlistController(IWishlistService wishlist, ICurrentUser c
         Success(await wishlist.GetProductIdsAsync(currentUser.Id, cancellationToken), "The ids of the saved products");
 
     /// <summary>Saves a product. Repeating it changes nothing.</summary>
-    [HttpPut("{productId:int}")]
+    [HttpPut("{productId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Add(int productId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Add(Guid productId, CancellationToken cancellationToken)
     {
         await wishlist.AddAsync(currentUser.Id, productId, cancellationToken);
         return NoContent();
     }
 
     /// <summary>Removes a product, if it is there.</summary>
-    [HttpDelete("{productId:int}")]
+    [HttpDelete("{productId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> Remove(int productId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Remove(Guid productId, CancellationToken cancellationToken)
     {
         await wishlist.RemoveAsync(currentUser.Id, productId, cancellationToken);
         return NoContent();

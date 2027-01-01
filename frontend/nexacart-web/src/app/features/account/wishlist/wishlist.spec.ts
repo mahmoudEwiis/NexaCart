@@ -11,7 +11,7 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { customer, loginAs } from '../../../testing/users';
 import { shownToasts } from '../../../testing/controls';
 
-const product = (id: number, changes: Partial<StoreProductSummary> = {}): StoreProductSummary => ({
+const product = (id: string, changes: Partial<StoreProductSummary> = {}): StoreProductSummary => ({
   id,
   name: `Product ${id}`,
   nameAr: null,
@@ -22,7 +22,7 @@ const product = (id: number, changes: Partial<StoreProductSummary> = {}): StoreP
   maxPrice: 100,
   compareAtPrice: null,
   inStock: true,
-  variantId: id + 10,
+  variantId: `1${id}`,
   rating: null,
   reviewCount: 0,
   ...changes,
@@ -52,12 +52,12 @@ describe('wishlist', () => {
       'GET cart': cart,
       'GET categories': [],
       'GET brands': [],
-      'GET products': pageOf([product(1), product(2)]),
-      'GET wishlist/ids': [2],
+      'GET products': pageOf([product('1'), product('2')]),
+      'GET wishlist/ids': ['2'],
       'GET wishlist': pageOf([
-        product(2),
-        product(3, { variantId: null }),
-        product(4, { inStock: false }),
+        product('2'),
+        product('3', { variantId: null }),
+        product('4', { inStock: false }),
       ]),
       'POST auth/login': loginAs(customer),
       'POST cart/merge': { cart, changes: [] },
@@ -216,7 +216,7 @@ describe('wishlist', () => {
     });
 
     it('goes back a page after the last product of this one is removed', async () => {
-      answers['GET wishlist'] = pageOf([product(2)], 2, 2);
+      answers['GET wishlist'] = pageOf([product('2')], 2, 2);
       await open('/account/wishlist?page=2');
       await press('Remove', cards()[0]);
 

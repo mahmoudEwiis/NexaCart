@@ -151,6 +151,13 @@ On a hosting, paste the file into the query window of its database page, or run 
 
 It can't be undone, so make a backup first, and don't use it in a store with real customers. It changes when the demo products were added. Governorates without a shipping price get one. The customers are made up, have no password and get no emails.
 
+### More demo customers and reviews
+
+Two more scripts for a store with demo products. Run them in the same way as the one above, before or after it:
+
+- [`scripts/demo-customers.sql`](scripts/demo-customers.sql) adds 1000 customers with an address, who registered during the last year. It only runs once.
+- [`scripts/demo-reviews.sql`](scripts/demo-reviews.sql) gives every demo product at least 3 reviews, in Arabic and English. It needs the customers of one of the other scripts. Run it again after adding products, and it only adds what is missing. These customers didn't buy what they write about, so don't use it in a real store.
+
 ## Getting started for development
 
 You need:

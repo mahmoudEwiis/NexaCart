@@ -57,7 +57,7 @@ export class ProductEditor implements CanLeave {
 
   /** From the route. Missing for a new product. */
   readonly id = input<string>();
-  private readonly productId = computed(() => (this.id() ? Number(this.id()) : null));
+  private readonly productId = computed(() => this.id() || null);
 
   protected readonly data = rxResource({
     params: () => ({ id: this.productId() }),

@@ -29,7 +29,7 @@ export class QuickAdd {
     }),
   );
 
-  protected async add(variantId: number): Promise<void> {
+  protected async add(variantId: string): Promise<void> {
     if (this.busy()) {
       return;
     }

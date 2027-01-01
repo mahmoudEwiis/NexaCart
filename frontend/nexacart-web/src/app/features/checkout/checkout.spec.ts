@@ -30,11 +30,11 @@ const work: Address = { ...home, id: 6, street: 'Tahrir', isDefault: false };
 
 const shirt: CartItem = {
   id: 1,
-  variantId: 11,
+  variantId: '11',
   sku: 'SHIRT-S',
-  product: { id: 1, name: 'Shirt', nameAr: null, slug: 'shirt' },
+  product: { id: '1', name: 'Shirt', nameAr: null, slug: 'shirt' },
   image: null,
-  attributes: [{ attributeId: 1, name: 'Size', nameAr: null, value: 'S', valueAr: null }],
+  attributes: [{ attributeId: '1', name: 'Size', nameAr: null, value: 'S', valueAr: null }],
   price: 100,
   compareAtPrice: null,
   quantity: 2,
@@ -72,7 +72,7 @@ const order: Order = {
   items: [
     {
       id: 1,
-      variantId: 11,
+      variantId: '11',
       sku: 'SHIRT-S',
       productName: 'Shirt',
       productNameAr: 'قميص',

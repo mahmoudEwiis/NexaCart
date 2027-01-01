@@ -4,6 +4,6 @@ namespace NexaCart.Domain.Wishlists;
 public sealed class WishlistItem
 {
     public required int UserId { get; init; }
-    public required int ProductId { get; init; }
+    public required Guid ProductId { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
 }

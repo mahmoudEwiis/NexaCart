@@ -11,7 +11,7 @@ export const REASON_MAX_LENGTH = 300;
 
 /** The stock of one variant. */
 export interface InventoryItem {
-  readonly variantId: number;
+  readonly variantId: string;
   readonly sku: string;
   readonly product: CatalogReference;
   readonly image: StoredImage | null;
@@ -44,7 +44,7 @@ export const ADJUSTMENT_TYPES: readonly AdjustmentType[] = [
 ];
 
 export interface StockAdjustment {
-  readonly variantId: number;
+  readonly variantId: string;
   readonly type: AdjustmentType;
   /** Always positive. */
   readonly quantity: number;
@@ -65,7 +65,7 @@ export const STOCK_CHANGE_TYPES: readonly StockChangeType[] = [
 
 export interface StockChange {
   readonly id: number;
-  readonly variantId: number;
+  readonly variantId: string;
   readonly sku: string;
   readonly product: CatalogReference;
   readonly type: StockChangeType;
@@ -82,7 +82,7 @@ export interface StockChange {
 }
 
 export interface StockChangeFilter {
-  readonly variantId?: number;
+  readonly variantId?: string;
   readonly type?: StockChangeType;
   /** From this moment on. */
   readonly fromDate?: string;

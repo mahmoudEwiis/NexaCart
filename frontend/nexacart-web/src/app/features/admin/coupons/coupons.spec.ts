@@ -46,8 +46,8 @@ const free: CouponSummary = {
   perCustomerUsageLimit: null,
   isRestricted: false,
 };
-const shirt = { id: 1, name: 'Shirt', nameAr: 'قميص', slug: 'shirt' };
-const men = { id: 9, name: 'Men', nameAr: null, slug: 'men' };
+const shirt = { id: '1', name: 'Shirt', nameAr: 'قميص', slug: 'shirt' };
+const men = { id: '9', name: 'Men', nameAr: null, slug: 'men' };
 const summer: Coupon = { ...terms, isActive: true, products: [shirt], categories: [men] };
 const pageOf = (...items: unknown[]) => ({
   items,
@@ -73,7 +73,7 @@ describe('coupons of the store', () => {
       'GET admin/coupons?page=1': pageOf(row, free),
       'GET admin/coupons/4': summer,
       'GET admin/categories': [{ ...men, parentId: null, isActive: true }],
-      'GET admin/products?search=mug&page=1': pageOf({ id: 2, name: 'Mug', nameAr: null }),
+      'GET admin/products?search=mug&page=1': pageOf({ id: '2', name: 'Mug', nameAr: null }),
       'POST admin/coupons': summer,
       'PUT admin/coupons/4': summer,
     };
@@ -205,8 +205,8 @@ describe('coupons of the store', () => {
           endsAt: midnight(4, 1),
           totalUsageLimit: 10,
           perCustomerUsageLimit: null,
-          productIds: [2],
-          categoryIds: [9],
+          productIds: ['2'],
+          categoryIds: ['9'],
           isActive: true,
         },
       },
@@ -264,7 +264,7 @@ describe('coupons of the store', () => {
       startsAt: noon,
       endsAt: midnight(2, 1),
       productIds: [],
-      categoryIds: [9],
+      categoryIds: ['9'],
       isActive: false,
     });
   });
@@ -291,7 +291,7 @@ describe('coupons of the store', () => {
     expect(text('form ul')).toBe('ShirtMen');
     await press('Save');
 
-    expect(sent[0].body).toMatchObject({ productIds: [1], categoryIds: [9] });
+    expect(sent[0].body).toMatchObject({ productIds: ['1'], categoryIds: ['9'] });
   });
 
   it('shows the orders with a coupon', async () => {

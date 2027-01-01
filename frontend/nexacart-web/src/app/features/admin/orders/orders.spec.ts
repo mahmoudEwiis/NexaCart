@@ -39,7 +39,7 @@ const processing: AdminOrder = {
     items: [
       {
         id: 1,
-        variantId: 11,
+        variantId: '11',
         sku: 'SHIRT-M',
         productName: 'Shirt',
         productNameAr: 'قميص',

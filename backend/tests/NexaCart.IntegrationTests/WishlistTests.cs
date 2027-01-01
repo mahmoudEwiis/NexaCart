@@ -26,10 +26,10 @@ public sealed class WishlistTests(ApiFactory factory) : InventoryTestBase(factor
 
         var items = await ListAsync(customer, "");
         Assert.Equal([second.Id, first.Id], items.Select(Id));
-        Assert.Equal([first.Id, second.Id], await IdsAsync(customer));
+        Assert.Equal(new HashSet<Guid> { first.Id, second.Id }, (await IdsAsync(customer)).ToHashSet());
         Assert.True(items[1].GetProperty("inStock").GetBoolean());
         // Can go straight to the cart. The other one needs a choice.
-        Assert.Equal(first.VariantIds[0], items[1].GetProperty("variantId").GetInt32());
+        Assert.Equal(first.VariantIds[0], items[1].GetProperty("variantId").GetGuid());
         Assert.Equal(JsonValueKind.Null, items[0].GetProperty("variantId").ValueKind);
         Assert.Equal([first.Id], (await ListAsync(customer, "?page=2&pageSize=1")).Select(Id));
     }
@@ -64,7 +64,7 @@ public sealed class WishlistTests(ApiFactory factory) : InventoryTestBase(factor
         Assert.Empty(await IdsAsync(customer));
         AssertError(
             await TrySaveAsync(await NewCustomerAsync(), product.Id), HttpStatusCode.NotFound, "product_not_found");
-        AssertError(await TrySaveAsync(customer, int.MaxValue), HttpStatusCode.NotFound, "product_not_found");
+        AssertError(await TrySaveAsync(customer, Guid.NewGuid()), HttpStatusCode.NotFound, "product_not_found");
 
         await PublishAsync(product, true);
         Assert.Single(await ListAsync(customer, ""));
@@ -130,10 +130,10 @@ public sealed class WishlistTests(ApiFactory factory) : InventoryTestBase(factor
 
     private async Task<string> NewCustomerAsync() => (await SignInNewUserAsync()).AccessToken;
 
-    private Task<AuthResult> TrySaveAsync(string customer, int productId) =>
+    private Task<AuthResult> TrySaveAsync(string customer, Guid productId) =>
         SendToAsync(HttpMethod.Put, $"{Wishlist}/{productId}", customer);
 
-    private async Task SaveAsync(string customer, int productId) =>
+    private async Task SaveAsync(string customer, Guid productId) =>
         Assert.Equal(HttpStatusCode.NoContent, (await TrySaveAsync(customer, productId)).Status);
 
     private async Task PublishAsync(AddedProduct product, bool isPublished) => Assert.Equal(
@@ -147,8 +147,8 @@ public sealed class WishlistTests(ApiFactory factory) : InventoryTestBase(factor
         return [.. result.Data.GetProperty("items").EnumerateArray()];
     }
 
-    private async Task<List<int>> IdsAsync(string customer) =>
-        [.. (await GetAsync($"{Wishlist}/ids", customer)).Data.EnumerateArray().Select(id => id.GetInt32())];
+    private async Task<List<Guid>> IdsAsync(string customer) =>
+        [.. (await GetAsync($"{Wishlist}/ids", customer)).Data.EnumerateArray().Select(id => id.GetGuid())];
 
-    private static int Id(JsonElement product) => product.GetProperty("id").GetInt32();
+    private static Guid Id(JsonElement product) => product.GetProperty("id").GetGuid();
 }

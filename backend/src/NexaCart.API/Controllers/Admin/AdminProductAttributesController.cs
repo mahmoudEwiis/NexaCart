@@ -20,11 +20,11 @@ public sealed class AdminProductAttributesController(IProductAttributeService at
         Success(await attributes.GetAllAsync(cancellationToken), "Attributes");
 
     /// <summary>Returns one attribute.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [HasPermission(Permissions.ProductsRead)]
     [ProducesResponseType<ApiResponse<ProductAttributeResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await attributes.GetAsync(id, cancellationToken), "The attribute");
 
     /// <summary>Adds an attribute.</summary>
@@ -40,23 +40,23 @@ public sealed class AdminProductAttributesController(IProductAttributeService at
     }
 
     /// <summary>Renames an attribute in every product that uses it.</summary>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [HasPermission(Permissions.ProductsUpdate)]
     [ProducesResponseType<ApiResponse<ProductAttributeResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
-        int id, ProductAttributeRequest request, CancellationToken cancellationToken) =>
+        Guid id, ProductAttributeRequest request, CancellationToken cancellationToken) =>
         Success(await attributes.UpdateAsync(id, request, cancellationToken), "The attribute was saved");
 
     /// <summary>Deletes an attribute that no variant uses.</summary>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [HasPermission(Permissions.ProductsUpdate)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await attributes.DeleteAsync(id, cancellationToken);
         return NoContent();
