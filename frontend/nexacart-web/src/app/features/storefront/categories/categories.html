@@ -5,7 +5,7 @@
   @if (categories.value().length > 0) {
     <app-category-grid [categories]="categories.value()" [detailed]="true" />
   } @else {
-    <p>{{ t('list.noCategories') }}</p>
+    <app-empty-state icon="pi-th-large" text="list.noCategories" />
   }
 } @else {
   <app-category-grid-skeleton />

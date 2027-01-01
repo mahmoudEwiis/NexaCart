@@ -36,6 +36,7 @@ Get-ChildItem (Join-Path $site 'runtimes') -Recurse -Filter '*.pdb' | Remove-Ite
 Remove-Item (Join-Path $site 'appsettings.Development.json')
 Copy-Item (Join-Path $root 'hosting/appsettings.Production.json') $site
 Copy-Item (Join-Path $web 'dist/nexacart-web/browser') (Join-Path $site 'wwwroot') -Recurse
+Invoke-Step { node (Join-Path $PSScriptRoot 'compress-web.mjs') (Join-Path $site 'wwwroot') }
 
 if (Get-ChildItem $site -Recurse -Filter 'appsettings.Local*') { throw 'Keys of a developer got into the package.' }
 

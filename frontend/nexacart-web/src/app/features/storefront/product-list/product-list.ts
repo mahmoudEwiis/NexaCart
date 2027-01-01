@@ -15,6 +15,7 @@ import { FormControl } from '@angular/forms';
 import { Params, Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
 import { Chip } from 'primeng/chip';
+import { Skeleton } from 'primeng/skeleton';
 import { PagedResult } from '../../../core/api/models/api.models';
 import { StoreCatalogService, pathTo } from '../../../core/catalog/store-catalog.service';
 import {
@@ -26,6 +27,7 @@ import {
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { TranslatedTitleStrategy } from '../../../core/i18n/services/translated-title-strategy';
 import { Breadcrumbs } from '../../../shared/components/breadcrumbs/breadcrumbs';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { Pager } from '../../../shared/components/pager/pager';
 import { ProductGrid } from '../../../shared/components/product-grid/product-grid';
@@ -55,6 +57,7 @@ interface ChosenFilter {
     ButtonDirective,
     Breadcrumbs,
     Chip,
+    EmptyState,
     LoadError,
     NotFound,
     Pager,
@@ -62,6 +65,7 @@ interface ChosenFilter {
     ProductGrid,
     ProductGridSkeleton,
     SelectField,
+    Skeleton,
   ],
   templateUrl: './product-list.html',
   styleUrls: ['../../../shared/styles/page.scss', './product-list.scss'],

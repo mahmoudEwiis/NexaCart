@@ -26,6 +26,7 @@ import { AddressService } from '../../../core/shipping/address.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
 import { CheckoutSteps } from '../../../shared/components/checkout-steps/checkout-steps';
 import { CouponBox } from '../../../shared/components/coupon-box/coupon-box';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { OrderSkeleton } from '../../../shared/components/order-skeleton/order-skeleton';
 import { PriceBreakdown } from '../../../shared/components/price-breakdown/price-breakdown';
@@ -42,6 +43,7 @@ import { AddressForm } from '../../account/address-form/address-form';
     AddressLines,
     CheckoutSteps,
     CouponBox,
+    EmptyState,
     LoadError,
     Message,
     OrderSkeleton,

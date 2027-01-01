@@ -68,7 +68,7 @@
       </div>
     </form>
   } @else {
-    <p>{{ t('return.none') }}</p>
+    <app-empty-state icon="pi-undo" text="return.none" />
   }
 } @else {
   <app-list-skeleton />

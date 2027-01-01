@@ -1,5 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Net.Http.Headers;
 
 namespace NexaCart.API.Common;
 
@@ -10,6 +13,8 @@ namespace NexaCart.API.Common;
 public static partial class WebFiles
 {
     private const string StartPage = "index.html";
+    private const string Brotli = "br";
+    private const string CompressedExtension = "." + Brotli;
     private static readonly string[] OtherPaths = ["/api", "/uploads", "/swagger", "/health"];
 
     /// <summary>Only for files that everybody can see. Compressing answers with secrets in them could reveal those.</summary>
@@ -31,12 +36,36 @@ public static partial class WebFiles
         }
 
         app.UseResponseCompression();
+        app.Use((context, next) =>
+        {
+            // Packing the store already compressed these files, and better than there is time for here.
+            var compressed = context.Request.Path + CompressedExtension;
+            if (AcceptsBrotli(context.Request) && app.Environment.WebRootFileProvider.GetFileInfo(compressed).Exists)
+            {
+                context.Request.Path = compressed;
+            }
+
+            return next(context);
+        });
         app.UseStaticFiles(new StaticFileOptions
         {
-            // Files with a hash in their name never change. Browsers ask again for the others.
-            OnPrepareResponse = context => SetHeaders(
-                context.Context.Response,
-                HashedName().IsMatch(context.File.Name) ? "public, max-age=31536000, immutable" : "no-cache")
+            ContentTypeProvider = new ContentTypes(),
+            OnPrepareResponse = context =>
+            {
+                var response = context.Context.Response;
+                if (context.File.Name.EndsWith(CompressedExtension, StringComparison.Ordinal))
+                {
+                    response.Headers.ContentEncoding = Brotli;
+                    response.Headers.Append(HeaderNames.Vary, HeaderNames.AcceptEncoding);
+                }
+
+                // Files with a hash in their name never change. Browsers ask again for the others.
+                SetHeaders(
+                    response,
+                    HashedName().IsMatch(WithoutCompression(context.File.Name))
+                        ? "public, max-age=31536000, immutable"
+                        : "no-cache");
+            }
         });
         app.Use(async (context, next) =>
         {
@@ -59,6 +88,14 @@ public static partial class WebFiles
         });
     }
 
+    private static bool AcceptsBrotli(HttpRequest request) =>
+        (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+        && request.GetTypedHeaders().AcceptEncoding.Any(encoding =>
+            encoding.Value.Equals(Brotli, StringComparison.OrdinalIgnoreCase) && encoding.Quality is not 0);
+
+    private static string WithoutCompression(string path) =>
+        path.EndsWith(CompressedExtension, StringComparison.Ordinal) ? path[..^CompressedExtension.Length] : path;
+
     private static bool IsPage(HttpContext context)
     {
         var path = context.Request.Path;
@@ -78,4 +115,13 @@ public static partial class WebFiles
 
     [GeneratedRegex(@"-[A-Z0-9]{8}\.[a-z0-9]+$")]
     private static partial Regex HashedName();
+
+    /// <summary>A compressed script is still a script.</summary>
+    private sealed class ContentTypes : IContentTypeProvider
+    {
+        private readonly FileExtensionContentTypeProvider _known = new();
+
+        public bool TryGetContentType(string subpath, [MaybeNullWhen(false)] out string contentType) =>
+            _known.TryGetContentType(WithoutCompression(subpath), out contentType);
+    }
 }

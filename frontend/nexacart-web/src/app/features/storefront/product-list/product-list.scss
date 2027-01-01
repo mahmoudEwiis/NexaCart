@@ -9,10 +9,22 @@
   white-space: pre-line;
 }
 
+/* One row that scrolls sideways on narrow screens, and of a known height, so nothing moves when it arrives. */
 .chips {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
+  min-block-size: 3.25rem;
+  /* Room for the outline of a focused link, which scrolling would cut off. */
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  li,
+  p-skeleton {
+    flex: none;
+    max-inline-size: 100%;
+  }
 
   a {
     display: block;
@@ -64,6 +76,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  /* That of the list with the order. */
+  min-block-size: 3rem;
   gap: 0.75rem 1.25rem;
 }
 
@@ -101,6 +115,11 @@
 }
 
 @media (min-width: 60rem) {
+  .chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
   .columns {
     grid-template-columns: 16rem minmax(0, 1fr);
     gap: 2.5rem;

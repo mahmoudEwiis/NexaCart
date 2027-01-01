@@ -7,11 +7,11 @@
 
 An online store for a single business in Egypt: a storefront for customers and a dashboard for the store's staff, in English and Arabic.
 
-![The start page of the store, with its categories](docs/images/store.png)
+![The start page of the store, with its categories](docs/images/store.webp)
 
 | Store management | The store in Arabic, on a phone |
 |---|---|
-| <img src="docs/images/dashboard.png" alt="The dashboard, with the revenue of every day" width="560"> | <img src="docs/images/product-arabic.png" alt="The page of a product in Arabic" width="230"> |
+| <img src="docs/images/dashboard.webp" alt="The dashboard, with the revenue of every day" width="560"> | <img src="docs/images/product-arabic.webp" alt="The page of a product in Arabic" width="230"> |
 
 ## What it does
 

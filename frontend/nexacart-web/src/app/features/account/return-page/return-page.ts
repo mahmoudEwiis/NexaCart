@@ -27,6 +27,7 @@ import {
   ReturnReason,
 } from '../../../core/orders/return.models';
 import { ReturnService } from '../../../core/orders/return.service';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { SelectField } from '../../../shared/components/select-field/select-field';
 import { TextareaField } from '../../../shared/components/textarea-field/textarea-field';
@@ -43,6 +44,7 @@ import { QuantityField } from '../../../shared/components/quantity-field/quantit
     ReactiveFormsModule,
     RouterLink,
     ButtonDirective,
+    EmptyState,
     LoadError,
     SelectField,
     TextareaField,

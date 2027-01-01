@@ -8,12 +8,13 @@
 } @else if (addresses.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="addresses.reload()" />
 } @else if (cart.cart()?.items?.length === 0) {
-  <p>{{ t('cart.empty') }}</p>
-  <div class="buttons">
-    <a pButton routerLink="/products">{{ t('home.browse') }}</a>
-    <!-- The order may have been placed, without its answer getting here. -->
-    <a pButton severity="secondary" routerLink="/account/orders">{{ t('account.orders') }}</a>
-  </div>
+  <app-empty-state icon="pi-shopping-cart" text="cart.empty">
+    <div class="buttons">
+      <a pButton routerLink="/products">{{ t('home.browse') }}</a>
+      <!-- The order may have been placed, without its answer getting here. -->
+      <a pButton severity="secondary" routerLink="/account/orders">{{ t('account.orders') }}</a>
+    </div>
+  </app-empty-state>
 } @else if (adding()) {
   <section aria-labelledby="new-address-heading">
     <h2 id="new-address-heading">{{ t('checkout.newAddress') }}</h2>

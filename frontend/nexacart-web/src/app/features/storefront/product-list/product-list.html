@@ -32,6 +32,13 @@
         }
       </ul>
     </nav>
+  } @else if (!slug() && categories.isLoading()) {
+    <!-- Whether a category has others below it is not known yet. -->
+    <div class="chips" aria-hidden="true">
+      @for (width of ['5rem', '7rem', '6rem']; track width) {
+        <p-skeleton [width]="width" height="100%" borderRadius="1.5rem" />
+      }
+    </div>
   }
 
   <div class="columns">
@@ -115,9 +122,16 @@
             >{{ t('list.firstPage') }}</a
           >
         } @else {
-          <p>{{ t(filtered() || search() ? 'list.noMatch' : 'list.none') }}</p>
+          <app-empty-state
+            icon="pi-search"
+            [text]="filtered() || search() ? 'list.noMatch' : 'list.none'"
+          />
         }
       } @else {
+        <div class="bar" aria-hidden="true">
+          <p-skeleton width="6rem" height="1.25rem" />
+          <p-skeleton width="9rem" height="100%" />
+        </div>
         <app-product-grid-skeleton />
       }
     </div>

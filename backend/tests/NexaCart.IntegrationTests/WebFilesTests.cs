@@ -19,6 +19,8 @@ public sealed class WebFilesTests : IAsyncLifetime
         File.WriteAllText(Path.Combine(_files.FullName, "index.html"), "<base href=\"/\">start page");
         File.WriteAllText(Path.Combine(_files.FullName, "main-ABCD1234.js"), new string('a', 5000));
         File.WriteAllText(Path.Combine(_files.FullName, "favicon.svg"), "<svg/>");
+        File.WriteAllText(Path.Combine(_files.FullName, "packed-ABCD1234.js"), "as written");
+        File.WriteAllText(Path.Combine(_files.FullName, "packed-ABCD1234.js.br"), "compressed before");
         _app = factory.WithWebHostBuilder(builder => builder.UseWebRoot(_files.FullName));
     }
 
@@ -67,6 +69,21 @@ public sealed class WebFilesTests : IAsyncLifetime
 
         using var icon = await GetAsync("/favicon.svg");
         Assert.Equal("no-cache", icon.Headers.CacheControl?.ToString());
+    }
+
+    [Theory]
+    [InlineData("gzip, br", "compressed before")]
+    [InlineData("br;q=0", "as written")]
+    [InlineData(null, "as written")]
+    public async Task Files_compressed_before_are_sent_as_they_are(string? encoding, string content)
+    {
+        using var script = await GetAsync("/packed-ABCD1234.js", encoding);
+
+        Assert.Equal(HttpStatusCode.OK, script.StatusCode);
+        Assert.Equal("text/javascript", script.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(TimeSpan.FromDays(365), script.Headers.CacheControl?.MaxAge);
+        Assert.Equal(content == "as written" ? [] : ["br"], script.Content.Headers.ContentEncoding);
+        Assert.Equal(content, await script.Content.ReadAsStringAsync(Cancellation));
     }
 
     [Fact]
