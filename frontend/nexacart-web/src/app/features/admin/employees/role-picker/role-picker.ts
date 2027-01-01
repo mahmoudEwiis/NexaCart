@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Checkbox } from 'primeng/checkbox';
 import { SessionService } from '../../../../core/auth/services/session.service';
@@ -20,6 +28,19 @@ export class RolePicker extends FormField<readonly string[]> {
   protected readonly roleNameOf = roleNameOf;
 
   readonly roles = input.required<readonly Role[]>();
+
+  /** What the control says. In a dialog it changes while the page stays as it is. */
+  protected readonly chosen = signal<readonly string[]>([]);
+
+  constructor() {
+    super();
+    effect((onCleanup) => {
+      const control = this.control();
+      untracked(() => this.chosen.set(control.value));
+      const subscription = control.valueChanges.subscribe((value) => this.chosen.set(value));
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
 
   protected toggle(id: string): void {
     const chosen = this.control().value;

@@ -45,6 +45,41 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
   },
 ];
 
+/** What has a short name when a role allows everything about it. */
+const AREAS: readonly PermissionGroup[] = [
+  ...PERMISSION_GROUPS,
+  {
+    heading: 'admin.products',
+    permissions: ['products.read', 'products.create', 'products.update', 'products.delete'],
+  },
+  { heading: 'admin.categories', permissions: ['categories.manage'] },
+  { heading: 'admin.brands', permissions: ['brands.manage'] },
+  { heading: 'admin.inventory', permissions: ['inventory.read', 'inventory.adjust'] },
+  { heading: 'admin.orders', permissions: ['orders.read', 'orders.update-status'] },
+  { heading: 'admin.returns', permissions: ['returns.manage'] },
+  { heading: 'admin.customers', permissions: ['customers.read', 'customers.manage'] },
+  { heading: 'admin.coupons', permissions: ['coupons.manage'] },
+  { heading: 'admin.reviews', permissions: ['reviews.manage'] },
+  { heading: 'admin.employees', permissions: ['users.read', 'users.manage'] },
+  { heading: 'admin.roles', permissions: ['roles.manage'] },
+  { heading: 'admin.settings', permissions: ['settings.manage'] },
+];
+
+/** What a role allows in few words. A part of an area is written out, so nobody thinks that it is all of it. */
+export function summaryOf(permissions: readonly Permission[]): readonly TranslationKey[] {
+  const names = PERMISSION_GROUPS.flatMap((group) => group.permissions)
+    .filter((permission) => permissions.includes(permission))
+    .map(
+      (permission): TranslationKey =>
+        AREAS.find(
+          (area) =>
+            area.permissions.includes(permission) &&
+            area.permissions.every((other) => permissions.includes(other)),
+        )?.heading ?? `permission.${permission}`,
+    );
+  return [...new Set(names)];
+}
+
 /** What a permission is useless without. The same as in Permissions.cs, which adds them again. */
 const REQUIRED: Partial<Record<Permission, Permission>> = {
   'products.create': 'products.read',
@@ -71,7 +106,7 @@ export function togglePermission(
 
 const SUPER_ADMIN = 'SuperAdmin';
 
-/** Nobody can give a role that allows more than their own. */
+/** Nobody can give a role that allows more than their own, or delete it. */
 export const canGive = (user: User | null, role: Role): boolean =>
   user !== null &&
   (user.roles.includes(SUPER_ADMIN) ||

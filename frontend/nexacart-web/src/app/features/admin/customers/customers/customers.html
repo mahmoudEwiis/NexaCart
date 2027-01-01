@@ -78,9 +78,12 @@
           <tr role="row" class="row whole">
             <th role="rowheader" scope="row">
               <div class="item">
-                <span class="thumbnail {{ tintOf(customer) }}" aria-hidden="true">{{
-                  letterOf(customer)
-                }}</span>
+                <span
+                  class="thumbnail tinted letter"
+                  [style.background]="tintOf(customer)"
+                  aria-hidden="true"
+                  >{{ letterOf(customer) }}</span
+                >
                 <div>
                   <a id="customer-{{ customer.id }}" [routerLink]="[customer.id]"
                     ><bdi>{{ customer.fullName }}</bdi></a

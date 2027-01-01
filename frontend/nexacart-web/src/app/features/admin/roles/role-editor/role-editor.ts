@@ -63,11 +63,16 @@ export class RoleEditor implements CanLeave {
   /** From the route. Missing for a new role. */
   readonly id = input<string>();
 
+  /** From the query of the address: what a new role starts as. */
+  readonly from = input<string>();
+
   protected readonly data = rxResource({
-    params: () => ({ id: this.id() }),
+    params: () => ({ id: this.id() ?? this.from() }),
     stream: ({ params: { id } }) => (id ? this.service.get(id) : of(null)),
   });
-  protected readonly role = computed(() => (this.data.hasValue() ? this.data.value() : null));
+  private readonly source = computed(() => (this.data.hasValue() ? this.data.value() : null));
+  /** Null for a new one. */
+  protected readonly role = computed(() => (this.id() ? this.source() : null));
   protected readonly title = computed(() => {
     const role = this.role();
     return role ? roleNameOf(role.name, this.t) : this.t(this.id() ? 'roles.edit' : 'roles.add');
@@ -99,7 +104,20 @@ export class RoleEditor implements CanLeave {
       const role = this.role();
       if (role) {
         this.form.setValue({ name: role.name, permissions: role.permissions });
+      } else if (this.source()) {
+        this.startCopy(this.source()!);
       }
+    });
+  }
+
+  /** Without what the user may not give. */
+  private startCopy({ name, permissions }: Role): void {
+    this.form.setValue({
+      name: this.t('roles.copyOf', { name: roleNameOf(name, this.t) }).slice(
+        0,
+        ROLE_NAME_MAX_LENGTH,
+      ),
+      permissions: permissions.filter((permission) => this.session.can(permission)),
     });
   }
 

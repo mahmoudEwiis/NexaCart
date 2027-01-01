@@ -18,10 +18,18 @@
       }
     </div>
   </div>
-  @if (details.hasValue() && details.value().canManage) {
+  @if (details.hasValue()) {
     @let employee = details.value().employee;
     <div class="buttons">
-      @if (!employee.isActive) {
+      @if (canSeeActivity()) {
+        <a pButton severity="secondary" routerLink="activity">
+          <i class="pi pi-history" aria-hidden="true"></i>
+          {{ t('employees.activity') }}
+        </a>
+      }
+      @if (!employee.canManage) {
+        <!-- Nothing to change. -->
+      } @else if (!employee.isActive) {
         <button
           pButton
           type="button"
@@ -99,7 +107,7 @@
     <div class="main">
       <section class="box" aria-labelledby="roles-heading">
         <h2 id="roles-heading">{{ t('employees.roles') }}</h2>
-        @if (shown.canManage && roles.hasValue()) {
+        @if (employee.canManage && roles.hasValue()) {
           <form [formGroup]="form" (ngSubmit)="submission.submit()">
             <app-role-picker
               name="roleIds"
@@ -179,7 +187,9 @@
           <dt>{{ t('employees.lastSeen') }}</dt>
           <dd>
             {{
-              shown.lastSeenAt ? i18n.formatDateTime(shown.lastSeenAt) : t('employees.neverSeen')
+              employee.lastSeenAt
+                ? i18n.formatDateTime(employee.lastSeenAt)
+                : t('employees.neverSeen')
             }}
           </dd>
         </div>

@@ -1,5 +1,8 @@
 <div class="header">
-  <h1 id="roles-heading">{{ t('admin.roles') }}</h1>
+  <div>
+    <h1 #heading id="roles-heading" tabindex="-1">{{ t('admin.roles') }}</h1>
+    <p class="soft">{{ t('roles.hint') }}</p>
+  </div>
   <a pButton routerLink="new">
     <i class="pi pi-plus" aria-hidden="true"></i>
     {{ t('roles.add') }}
@@ -13,9 +16,10 @@
     <app-page-skeleton shape="table" />
   } @else {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
-    <div class="table">
+    <div class="table many">
       <p-table
         dataKey="id"
+        [rowTrackBy]="byId"
         [value]="rowsOf(roles.value())"
         [pt]="{ table: { 'aria-labelledby': 'roles-heading' } }"
       >
@@ -24,18 +28,64 @@
             <th role="columnheader" scope="col">{{ t('employees.role') }}</th>
             <th role="columnheader" scope="col">{{ t('roles.permissions') }}</th>
             <th role="columnheader" scope="col">{{ t('admin.employees') }}</th>
+            <th role="columnheader" scope="col">
+              <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+            </th>
           </tr>
         </ng-template>
-        <ng-template #body let-role>
+        <ng-template #body let-role let-index="rowIndex">
           <tr role="row" class="row whole">
             <th role="rowheader" scope="row">
-              <a [routerLink]="[role.id]"
-                ><bdi>{{ roleNameOf(role.name, t) }}</bdi></a
-              >
+              <div class="item">
+                <span class="thumbnail tinted" [style.background]="tintAt(index)">
+                  <i class="pi {{ iconOf(role) }}" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <a id="role-{{ role.id }}" [routerLink]="[role.id]"
+                    ><bdi>{{ roleNameOf(role.name, t) }}</bdi></a
+                  >
+                  <span class="soft line">{{
+                    t(role.isBuiltIn ? 'roles.builtIn' : 'roles.added')
+                  }}</span>
+                </div>
+              </div>
             </th>
-            <td role="cell" [attr.data-label]="t('roles.permissions')">{{ allowed(role) }}</td>
+            <td role="cell" [attr.data-label]="t('roles.permissions')">
+              <app-word-tags [words]="allowed(role)" />
+            </td>
             <td role="cell" class="number" [attr.data-label]="t('admin.employees')">
-              {{ i18n.formatNumber(role.employeeCount) }}
+              @if (role.employeeCount === 0) {
+                <span class="soft">{{ t('customers.neverOrdered') }}</span>
+              } @else if (canSeeEmployees()) {
+                <a
+                  class="employees"
+                  routerLink="/admin/users"
+                  [queryParams]="{ role: role.id }"
+                  [attr.aria-describedby]="'role-' + role.id"
+                  ><span class="cdk-visually-hidden">{{ t('roles.showEmployees') }}&ngsp;</span
+                  >{{ i18n.formatNumber(role.employeeCount) }}</a
+                >
+              } @else {
+                {{ i18n.formatNumber(role.employeeCount) }}
+              }
+            </td>
+            <td role="cell" class="actions">
+              <div class="steps">
+                @if (role.canChange) {
+                  <a
+                    pButton
+                    class="next"
+                    [routerLink]="[role.id]"
+                    [attr.aria-describedby]="'role-' + role.id"
+                  >
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                    {{ t('form.edit') }}
+                  </a>
+                } @else {
+                  <span class="soft">{{ t('roles.fixed') }}</span>
+                }
+                <app-row-menu [actions]="actionsOf(role)" [describedBy]="'role-' + role.id" />
+              </div>
             </td>
           </tr>
         </ng-template>
@@ -43,3 +93,12 @@
     </div>
   }
 </div>
+
+<app-confirm-dialog heading="roles.delete" action="form.delete">
+  @if (toDelete(); as role) {
+    <p>
+      <bdi>{{ role.name }}</bdi>
+    </p>
+  }
+  <p>{{ t('roles.delete.text') }}</p>
+</app-confirm-dialog>

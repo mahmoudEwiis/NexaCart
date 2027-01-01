@@ -544,6 +544,7 @@
   "error.beyond_own_permissions": "You can't give, take or manage permissions that you don't have yourself.",
   "error.employee_already_joined": "This employee has already chosen a password.",
   "error.employee_inactive": "Activate the account of this employee first.",
+  "error.employee_roles_changed": "Someone else changed the roles of this employee. Load the page again before you change them.",
   "error.role_not_found": "This role doesn't exist any more.",
   "error.unknown_role": "One of the roles doesn't exist any more. Load the page again.",
   "error.role_changed": "Someone else changed this role. Load the page again before you change it.",

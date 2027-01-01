@@ -25,11 +25,21 @@ export interface RoleDetails {
   readonly permissions: readonly Permission[];
 }
 
+export type EmployeeStatus = 'Active' | 'Invited' | 'Inactive';
+
+/** How many employees have each status. */
+export interface EmployeeCounts {
+  readonly active: number;
+  /** They still have to choose a password. */
+  readonly invited: number;
+  readonly inactive: number;
+}
+
 export interface EmployeeFilter {
   /** A part of the name, the email or the phone number. */
   readonly search?: string;
   readonly roleId?: string;
-  readonly isActive?: boolean;
+  readonly status?: EmployeeStatus;
   readonly page: number;
 }
 
@@ -43,6 +53,10 @@ export interface EmployeeSummary {
   /** Whether the employee still has to choose a password. */
   readonly isInvited: boolean;
   readonly roles: readonly RoleReference[];
+  /** About a quarter of an hour exact. Null for who never signed in. */
+  readonly lastSeenAt: string | null;
+  /** Whether the signed-in user may change this employee. */
+  readonly canManage: boolean;
   readonly createdAt: string;
 }
 
@@ -50,9 +64,6 @@ export interface Employee {
   readonly employee: EmployeeSummary;
   /** What all roles together allow. */
   readonly permissions: readonly Permission[];
-  readonly lastSeenAt: string | null;
-  /** Whether the signed-in user may change this employee. */
-  readonly canManage: boolean;
   readonly deactivation: AccountDeactivation | null;
 }
 

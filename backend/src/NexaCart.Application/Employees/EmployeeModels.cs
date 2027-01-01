@@ -14,6 +14,18 @@ public static class EmployeeRules
         rule.Cascade(CascadeMode.Stop).NotEmpty().Must(ids => ids.Count <= MaxRoles);
 }
 
+public enum EmployeeStatus
+{
+    /// <summary>Can sign in.</summary>
+    Active,
+
+    /// <summary>Still has to choose a password.</summary>
+    Invited,
+
+    /// <summary>Can't sign in, whether there is a password or not.</summary>
+    Inactive
+}
+
 /// <summary>Newest first.</summary>
 public sealed record EmployeesQuery : PageRequest
 {
@@ -22,8 +34,7 @@ public sealed record EmployeesQuery : PageRequest
 
     public Guid? RoleId { get; init; }
 
-    /// <summary>Whether the employee can sign in. Both when it is left out.</summary>
-    public bool? IsActive { get; init; }
+    public EmployeeStatus? Status { get; init; }
 }
 
 public sealed class EmployeesQueryValidator : PageRequestValidator<EmployeesQuery>
@@ -31,6 +42,19 @@ public sealed class EmployeesQueryValidator : PageRequestValidator<EmployeesQuer
     public EmployeesQueryValidator() =>
         RuleFor(query => query.Search).MaximumLength(EmployeeRules.SearchMaxLength);
 }
+
+/// <param name="Search">A part of the name, the email or the phone number.</param>
+/// <param name="RoleId">Only employees with this role.</param>
+public sealed record EmployeeCountsQuery(string? Search = null, Guid? RoleId = null);
+
+public sealed class EmployeeCountsQueryValidator : AbstractValidator<EmployeeCountsQuery>
+{
+    public EmployeeCountsQueryValidator() =>
+        RuleFor(query => query.Search).MaximumLength(EmployeeRules.SearchMaxLength);
+}
+
+/// <summary>How many employees have each status.</summary>
+public sealed record EmployeeCounts(int Active, int Invited, int Inactive);
 
 /// <summary>The employee chooses the password, with a link that is sent to the email.</summary>
 /// <param name="FullName">What the employee is called.</param>
@@ -54,7 +78,11 @@ public sealed class EmployeeRequestValidator : AbstractValidator<EmployeeRequest
 }
 
 /// <param name="RoleIds">All roles of the employee, at least one.</param>
-public sealed record EmployeeRolesRequest(IReadOnlyList<Guid> RoleIds);
+/// <param name="SeenRoleIds">
+/// The roles that the manager saw before the change. When they are others by now, nothing is changed. Not checked when
+/// they are left out.
+/// </param>
+public sealed record EmployeeRolesRequest(IReadOnlyList<Guid> RoleIds, IReadOnlyList<Guid>? SeenRoleIds = null);
 
 public sealed class EmployeeRolesRequestValidator : AbstractValidator<EmployeeRolesRequest>
 {
@@ -70,6 +98,8 @@ public sealed record RoleReference(Guid Id, string Name);
 /// <param name="IsActive">Whether the employee can sign in.</param>
 /// <param name="IsInvited">Whether the employee still has to choose a password.</param>
 /// <param name="Roles">Without the role of customers.</param>
+/// <param name="LastSeenAt">When a device of the employee last asked for something. Null when there is none.</param>
+/// <param name="CanManage">Whether the reader may change this employee.</param>
 /// <param name="CreatedAt">When the account was made.</param>
 public sealed record EmployeeSummary(
     Guid Id,
@@ -79,16 +109,14 @@ public sealed record EmployeeSummary(
     bool IsActive,
     bool IsInvited,
     IReadOnlyList<RoleReference> Roles,
+    DateTimeOffset? LastSeenAt,
+    bool CanManage,
     DateTimeOffset CreatedAt);
 
 /// <param name="Employee">What the list shows too.</param>
 /// <param name="Permissions">What all roles together allow.</param>
-/// <param name="LastSeenAt">When a device of the employee last asked for something. Null when there is none.</param>
-/// <param name="CanManage">Whether the reader may change this employee.</param>
 /// <param name="Deactivation">Why the employee can't sign in. Null for an active account.</param>
 public sealed record EmployeeResponse(
     EmployeeSummary Employee,
     IReadOnlyList<string> Permissions,
-    DateTimeOffset? LastSeenAt,
-    bool CanManage,
     DeactivationResponse? Deactivation);

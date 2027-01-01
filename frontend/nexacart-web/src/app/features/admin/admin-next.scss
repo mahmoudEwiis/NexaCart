@@ -10,6 +10,13 @@
   }
 }
 
+/* On a card it starts where the words do, because it has a background. */
+@container (width < 52rem) {
+  .many .row > .actions:has(> .steps) {
+    margin-inline-start: 0;
+  }
+}
+
 /* More exact than the square buttons of the tables. */
 .steps .next.p-button {
   inline-size: auto;

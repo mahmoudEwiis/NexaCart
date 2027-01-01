@@ -3,3 +3,15 @@
 @use '../../admin-table';
 @use '../../admin-filters';
 @use '../../admin-rows';
+@use '../../admin-next';
+@use '../../admin-pictures';
+@use '../../admin-tints';
+
+.item .line {
+  overflow-wrap: anywhere;
+}
+
+/* Above the link that fills the row. */
+.steps > * {
+  position: relative;
+}

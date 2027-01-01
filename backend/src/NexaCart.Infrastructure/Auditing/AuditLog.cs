@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Common.Interfaces;
 using NexaCart.Application.Common.Models;
+using NexaCart.Infrastructure.Identity;
 using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Auditing;
@@ -70,15 +71,44 @@ internal sealed class AuditLog(ApplicationDbContext db, ICurrentUser currentUser
             })
             .ToListAsync(cancellationToken);
 
+        var accounts = await FindAccountsAsync(page.Select(item => item.Entry), cancellationToken);
         return new PagedResult<AuditLogResponse>(
-            [.. page.Select(item => ToResponse(item.Entry, item.UserName))], query.Page, query.PageSize, totalCount);
+            [
+                .. page.Select(item => ToResponse(
+                    item.Entry, item.UserName, accounts.GetValueOrDefault(item.Entry.EntityId)))
+            ],
+            query.Page,
+            query.PageSize,
+            totalCount);
     }
 
-    private static AuditLogResponse ToResponse(AuditLogEntry entry, string? userName) => new(
+    /// <summary>The names of the accounts that the records are about.</summary>
+    private async Task<Dictionary<string, string>> FindAccountsAsync(
+        IEnumerable<AuditLogEntry> entries, CancellationToken cancellationToken)
+    {
+        var ids = entries
+            .Where(entry => entry.EntityName == AccountStatus.EntityName)
+            .Select(entry => Guid.TryParse(entry.EntityId, out var id) ? id : Guid.Empty)
+            .Distinct()
+            .ToList();
+        return ids.Count == 0
+            ? []
+            : await db.Users
+                .Where(user => ids.Contains(user.Id))
+                .Select(user => new { user.Id, user.FullName })
+                .ToDictionaryAsync(
+                    user => user.Id.ToString(),
+                    user => user.FullName,
+                    StringComparer.OrdinalIgnoreCase,
+                    cancellationToken);
+    }
+
+    private static AuditLogResponse ToResponse(AuditLogEntry entry, string? userName, string? accountName) => new(
         entry.Id,
         entry.Action,
         entry.EntityName,
         entry.EntityId,
+        accountName,
         entry.Details is null ? null : JsonSerializer.Deserialize<JsonElement>(entry.Details),
         entry.UserId,
         userName,

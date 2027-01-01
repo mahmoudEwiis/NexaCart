@@ -37,13 +37,32 @@ internal sealed class Managers(ApplicationDbContext db, PermissionService permis
         await IsSuperAdminAsync(id, cancellationToken),
         await permissions.GetForUserAsync(id, cancellationToken));
 
-    /// <summary>Only for employees who may do nothing that the manager may not.</summary>
     public async Task<bool> CanManageAsync(Manager manager, Guid employeeId, CancellationToken cancellationToken) =>
-        manager.Permissions.Contains(Permissions.UsersManage)
-        && manager.Id != employeeId
-        && (manager.IsSuperAdmin
-            || (!await IsSuperAdminAsync(employeeId, cancellationToken)
-                && manager.Has(await permissions.GetForUserAsync(employeeId, cancellationToken))));
+        (await FindManageableAsync(manager, [employeeId], cancellationToken)).Contains(employeeId);
+
+    /// <summary>Returns the employees who may do nothing that the manager may not.</summary>
+    public async Task<IReadOnlySet<Guid>> FindManageableAsync(
+        Manager manager, IEnumerable<Guid> employeeIds, CancellationToken cancellationToken)
+    {
+        if (!manager.Permissions.Contains(Permissions.UsersManage))
+        {
+            return new HashSet<Guid>();
+        }
+
+        var others = employeeIds.Where(id => id != manager.Id).ToHashSet();
+        if (!manager.IsSuperAdmin)
+        {
+            others.ExceptWith(await db.UserRoles
+                .Where(userRole => others.Contains(userRole.UserId)
+                    && (userRole.RoleId == RoleIds.SuperAdmin
+                        || db.RolePermissions.Any(grant => grant.RoleId == userRole.RoleId
+                            && !manager.Permissions.Contains(grant.Permission))))
+                .Select(userRole => userRole.UserId)
+                .ToListAsync(cancellationToken));
+        }
+
+        return others;
+    }
 
     private Task<bool> IsSuperAdminAsync(Guid userId, CancellationToken cancellationToken) => db.UserRoles.AnyAsync(
         userRole => userRole.UserId == userId && userRole.RoleId == RoleIds.SuperAdmin, cancellationToken);

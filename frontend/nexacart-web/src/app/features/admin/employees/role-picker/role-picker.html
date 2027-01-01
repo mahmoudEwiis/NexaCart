@@ -9,7 +9,7 @@
             [binary]="true"
             [inputId]="id"
             [name]="name()"
-            [ngModel]="control().value.includes(role.id)"
+            [ngModel]="chosen().includes(role.id)"
             [ngModelOptions]="{ standalone: true }"
             [disabled]="!canGive(session.user(), role)"
             (onChange)="toggle(role.id)"

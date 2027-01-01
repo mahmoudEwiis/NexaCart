@@ -20,6 +20,7 @@ const LOOKS = [
     cash: 'Record the cash',
     calendar: 'open the calendar',
     more: 'More actions',
+    changeRoles: 'Change the roles',
   },
   {
     name: 'Arabic on a phone',
@@ -35,6 +36,7 @@ const LOOKS = [
     cash: 'تسجيل التحصيل',
     calendar: 'فتح التقويم',
     more: 'إجراءات أخرى',
+    changeRoles: 'تغيير الأدوار',
   },
 ];
 
@@ -109,6 +111,20 @@ class Inspector {
     await this.check(role === 'menu' ? ['region'] : []);
     await this.page.keyboard.press('Escape');
     await expect(opened).toBeHidden();
+  }
+
+  /** Checks the dialog of an action that is in the menu of a row. */
+  async openFromMenu(path: string, menu: string, action: string): Promise<void> {
+    this.path = `${path} (${action})`;
+    await this.page.goto(path);
+    await this.page.getByRole('button', { name: menu }).first().click();
+    await expect(this.page.getByRole('menu')).toBeFocused();
+    await this.page.getByRole('menuitem', { name: action }).click();
+    await expect(this.page.getByRole('dialog')).toBeVisible();
+    await this.settle();
+    await this.check();
+    await this.page.keyboard.press('Escape');
+    await expect(this.page.getByRole('dialog')).toBeHidden();
   }
 
   /** Checks the list of choices of a field. */
@@ -229,7 +245,8 @@ for (const look of LOOKS) {
       permissions: ['orders.read'],
     });
     const [builtIn] = await api.send<{ id: string }[]>('GET', 'admin/roles');
-    const { items: colleagues } = await api.send<{ items: { id: string }[] }>('GET', 'admin/users');
+    const invited = await employee.invite('OrderManager');
+    const me = await api.send<{ id: string }>('GET', 'auth/me');
     const brandName = `Brand ${uniqueName()}`;
     const brand = await api.send<{ id: string }>('POST', 'admin/brands', {
       name: brandName,
@@ -266,7 +283,8 @@ for (const look of LOOKS) {
       '/admin/reports?type=inventory',
       '/admin/users',
       '/admin/users/new',
-      `/admin/users/${colleagues[0].id}`,
+      `/admin/users/${invited.id}`,
+      `/admin/users/${me.id}/activity`,
       '/admin/roles',
       '/admin/roles/new',
       `/admin/roles/${role.id}`,
@@ -290,6 +308,9 @@ for (const look of LOOKS) {
     await inspector.open('/admin/returns', look.more, 'menu');
     await inspector.open('/admin/customers', look.more, 'menu');
     await inspector.open('/admin/reviews', look.more, 'menu');
+    await inspector.open('/admin/users', look.more, 'menu');
+    await inspector.openFromMenu('/admin/users?status=invited', look.more, look.changeRoles);
+    await inspector.open('/admin/roles', look.more, 'menu');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {

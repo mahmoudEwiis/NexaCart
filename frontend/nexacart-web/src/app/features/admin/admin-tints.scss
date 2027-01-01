@@ -1,0 +1,9 @@
+/* Shared by the lists of the admin area: the letter of a person or the icon of a role, on a color of people.ts. */
+.tinted {
+  color: var(--ink);
+}
+
+.letter {
+  border-radius: 50%;
+  font-weight: 600;
+}

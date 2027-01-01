@@ -90,6 +90,21 @@ export class Employee {
     return { id: product.id, name, variantId };
   }
 
+  /** Invites somebody who hasn't chosen a password yet. */
+  async invite(roleName: string): Promise<{ id: string; fullName: string; email: string }> {
+    const roles = await this.api.send<{ id: string; name: string }[]>('GET', 'admin/roles');
+    const email = `${uniqueName().toLowerCase()}@example.com`;
+    const fullName = `Omar ${uniqueName()}`;
+    const { employee } = await this.api.send<{ employee: { id: string } }>('POST', 'admin/users', {
+      fullName,
+      email,
+      phoneNumber: '01212345678',
+      language: 'en',
+      roleIds: [roles.find(({ name }) => name === roleName)!.id],
+    });
+    return { id: employee.id, fullName, email };
+  }
+
   async slugOf({ id }: Product): Promise<string> {
     return (await this.api.send<{ slug: string }>('GET', `products/${id}`)).slug;
   }

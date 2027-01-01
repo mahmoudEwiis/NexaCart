@@ -2,7 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedResult } from '../api/models/api.models';
 import { ApiService } from '../api/services/api.service';
-import { Employee, EmployeeFilter, EmployeeSummary, Invitation } from './employee.models';
+import {
+  Employee,
+  EmployeeCounts,
+  EmployeeFilter,
+  EmployeeSummary,
+  Invitation,
+} from './employee.models';
 
 /** The people who work in the store. */
 @Injectable({ providedIn: 'root' })
@@ -12,6 +18,10 @@ export class EmployeeService {
   /** The newest first. */
   find(filter: EmployeeFilter): Observable<PagedResult<EmployeeSummary>> {
     return this.api.get(['admin', 'users'], { ...filter });
+  }
+
+  count(filter: Pick<EmployeeFilter, 'search' | 'roleId'>): Observable<EmployeeCounts> {
+    return this.api.get(['admin', 'users', 'counts'], { ...filter });
   }
 
   get(id: string): Observable<Employee> {
@@ -27,9 +37,12 @@ export class EmployeeService {
     return this.api.post(['admin', 'users', id, 'invitation']);
   }
 
-  /** Replaces all roles. */
-  setRoles(id: string, roleIds: readonly string[]): Observable<Employee> {
-    return this.api.put(['admin', 'users', id, 'roles'], { roleIds });
+  /** Replaces all roles, unless somebody else changed the ones that the user saw. */
+  setRoles({ id, roles }: EmployeeSummary, roleIds: readonly string[]): Observable<Employee> {
+    return this.api.put(['admin', 'users', id, 'roles'], {
+      roleIds,
+      seenRoleIds: roles.map((role) => role.id),
+    });
   }
 
   activate(id: string): Observable<Employee> {

@@ -544,6 +544,7 @@
   "error.beyond_own_permissions": "لا يمكنك إعطاء أو سحب أو إدارة صلاحيات ليست لديك.",
   "error.employee_already_joined": "اختار هذا الموظف كلمة المرور بالفعل.",
   "error.employee_inactive": "فعّل حساب هذا الموظف أولًا.",
+  "error.employee_roles_changed": "عدّل شخص آخر أدوار هذا الموظف. حمّل الصفحة مرة أخرى قبل التعديل.",
   "error.role_not_found": "هذا الدور لم يعد موجودًا.",
   "error.unknown_role": "أحد الأدوار لم يعد موجودًا. حمّل الصفحة مرة أخرى.",
   "error.role_changed": "عدّل شخص آخر هذا الدور. حمّل الصفحة مرة أخرى قبل التعديل.",

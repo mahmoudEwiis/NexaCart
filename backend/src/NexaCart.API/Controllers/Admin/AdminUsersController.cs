@@ -20,7 +20,16 @@ public sealed class AdminUsersController(IEmployeeService employees, ICurrentUse
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetAll(
         [FromQuery] EmployeesQuery query, CancellationToken cancellationToken) =>
-        Success(await employees.GetAllAsync(query, cancellationToken), "The employees");
+        Success(await employees.GetAllAsync(query, currentUser.Id, cancellationToken), "The employees");
+
+    /// <summary>Returns how many of the employees that match the filters have each status.</summary>
+    [HttpGet("counts")]
+    [HasPermission(Permissions.UsersRead)]
+    [ProducesResponseType<ApiResponse<EmployeeCounts>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCounts(
+        [FromQuery] EmployeeCountsQuery query, CancellationToken cancellationToken) =>
+        Success(await employees.CountAsync(query, cancellationToken), "The number of employees");
 
     /// <summary>Returns an employee with everything that the roles allow.</summary>
     [HttpGet("{id:guid}")]
@@ -62,6 +71,7 @@ public sealed class AdminUsersController(IEmployeeService employees, ICurrentUse
     [ProducesResponseType<ApiResponse<EmployeeResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> SetRoles(
         Guid id, EmployeeRolesRequest request, CancellationToken cancellationToken) => Success(

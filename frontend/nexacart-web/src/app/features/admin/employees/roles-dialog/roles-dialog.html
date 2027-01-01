@@ -1,0 +1,17 @@
+<app-form-dialog
+  heading="employees.changeRoles"
+  action="employees.roles.save"
+  [form]="form"
+  [submission]="submission"
+>
+  <p>
+    <bdi>{{ employee()?.fullName }}</bdi>
+  </p>
+  <app-role-picker
+    name="roleIds"
+    label="employees.roles.choose"
+    hint="employees.roles.hint"
+    [roles]="roles()"
+    [control]="form.controls.roleIds"
+  />
+</app-form-dialog>

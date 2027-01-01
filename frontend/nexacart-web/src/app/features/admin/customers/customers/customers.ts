@@ -31,6 +31,7 @@ import { TextField } from '../../../../shared/components/text-field/text-field';
 import { localPhoneNumber } from '../../../../shared/forms/validators';
 import { CopyButton } from '../../copy-button/copy-button';
 import { DeactivateDialog } from '../../deactivate-dialog/deactivate-dialog';
+import { letterOf, tintOf } from '../../people';
 import { RowAction, RowMenu } from '../../row-menu/row-menu';
 import { StatusTab, StatusTabs } from '../../status-tabs/status-tabs';
 import { TableFooter } from '../../table-footer/table-footer';
@@ -46,9 +47,6 @@ const SORTS = {
 } as const satisfies Record<string, CustomerSort>;
 type Sort = keyof typeof SORTS;
 const SORT_NAMES = Object.keys(SORTS) as Sort[];
-
-/** How many colors there are behind the letters. */
-const TINTS = 5;
 
 /** Everybody who has an account in the store. The choices are in the address. */
 @Component({
@@ -82,6 +80,8 @@ export class Customers {
   protected readonly i18n = inject(I18nService);
   protected readonly t = this.i18n.t;
   protected readonly localPhoneNumber = localPhoneNumber;
+  protected readonly letterOf = letterOf;
+  protected readonly tintOf = tintOf;
 
   private readonly dialog = viewChild.required(DeactivateDialog);
 
@@ -155,16 +155,6 @@ export class Customers {
       },
       queryParamsHandling: 'merge',
     });
-  }
-
-  /** Stands for a picture, which customers don't have. */
-  protected letterOf({ fullName }: CustomerSummary): string {
-    return [...fullName.trim()][0]?.toUpperCase() ?? '';
-  }
-
-  /** The same customer always has the same color. */
-  protected tintOf({ id }: CustomerSummary): string {
-    return `tint-${id.charCodeAt(0) % TINTS}`;
   }
 
   protected lastOrderOf(moment: string): string {

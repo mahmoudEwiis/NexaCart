@@ -74,6 +74,7 @@ export class EmployeeDetails {
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly roles = rxResource({ stream: () => this.roleService.getAll() });
+  protected readonly canSeeActivity = computed(() => this.session.can('audit.read'));
   protected readonly isMe = computed(() => this.session.user()?.id === this.id());
   /** What the roles allow, in the order of the menu. */
   protected readonly allowed = computed(() => {
@@ -91,7 +92,7 @@ export class EmployeeDetails {
   });
   protected readonly submission = formSubmission(this.form, async () => {
     const { roleIds } = this.form.getRawValue();
-    this.show(await firstValueFrom(this.service.setRoles(this.id(), roleIds)));
+    this.show(await firstValueFrom(this.service.setRoles(this.details.value()!.employee, roleIds)));
   });
 
   protected readonly busy = signal(false);

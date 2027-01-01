@@ -14,6 +14,9 @@ public static class EmployeeErrors
     public static ForbiddenException NotAllowed() =>
         new("beyond_own_permissions", "You can't give, take or manage permissions that you don't have yourself");
 
+    public static ConflictException RolesChanged() =>
+        new("employee_roles_changed", "Somebody else changed the roles of this employee");
+
     public static BusinessRuleException AlreadyJoined() =>
         new("employee_already_joined", "This employee has already chosen a password");
 

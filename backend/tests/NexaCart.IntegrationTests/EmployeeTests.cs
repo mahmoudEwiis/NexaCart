@@ -54,7 +54,7 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
 
         var details = (await GetAsync($"{Users}/{id}", Admin)).Data;
         Assert.False(details.GetProperty("employee").GetProperty("isInvited").GetBoolean());
-        Assert.NotEqual(JsonValueKind.Null, details.GetProperty("lastSeenAt").ValueKind);
+        Assert.NotEqual(JsonValueKind.Null, details.GetProperty("employee").GetProperty("lastSeenAt").ValueKind);
         AssertError(
             await SendInvitationAsync(id), HttpStatusCode.UnprocessableEntity, "employee_already_joined");
     }
@@ -92,6 +92,20 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
     }
 
     [Fact]
+    public async Task Roles_that_somebody_else_changed_stay_as_they_are()
+    {
+        var id = UserId(await SignInAsAsync(Roles.ProductManager));
+        Task<AuthResult> ChangeAsync(Guid role, params Guid[] seen) => SendToAsync(
+            HttpMethod.Put, $"{Users}/{id}/roles", Admin, new { roleIds = new[] { role }, seenRoleIds = seen });
+
+        Assert.Equal(HttpStatusCode.OK, (await ChangeAsync(OrderManager, ProductManager)).Status);
+        AssertError(
+            await ChangeAsync(StoreManager, ProductManager), HttpStatusCode.Conflict, "employee_roles_changed");
+        Assert.Equal(
+            ["OrderManager"], RoleNames((await GetAsync($"{Users}/{id}", Admin)).Data.GetProperty("employee")));
+    }
+
+    [Fact]
     public async Task Deactivated_employee_is_out_at_once()
     {
         var employee = await SignInAsAsync(Roles.OrderManager);
@@ -118,7 +132,7 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
         AssertError(await SetRolesAsync(id, Admin, OrderManager), HttpStatusCode.Forbidden, "own_account");
         AssertError(
             await ChangeStatusAsync(id, Admin, isActive: false, "Test"), HttpStatusCode.Forbidden, "own_account");
-        Assert.False((await GetAsync($"{Users}/{id}", Admin)).Data.GetProperty("canManage").GetBoolean());
+        Assert.False(CanManage((await GetAsync($"{Users}/{id}", Admin)).Data.GetProperty("employee")));
     }
 
     [Fact]
@@ -152,8 +166,15 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
         var product = await SignInAsAsync(Roles.ProductManager);
         AssertBeyond(await SetRolesAsync(UserId(product), manager.AccessToken, ordersOnly));
         AssertBeyond(await ChangeStatusAsync(UserId(_admin), manager.AccessToken, isActive: false, "Test"));
-        Assert.False((await GetAsync($"{Users}/{UserId(product)}", manager.AccessToken))
-            .Data.GetProperty("canManage").GetBoolean());
+        Assert.False(CanManage(
+            (await GetAsync($"{Users}/{UserId(product)}", manager.AccessToken)).Data.GetProperty("employee")));
+        // The list says the same.
+        var email = NewEmail();
+        await InviteAsync(email, Admin, ordersOnly);
+        Assert.True(CanManage(await FindOneAsync(email, manager.AccessToken)));
+        await SetRolesAsync(Id(await FindOneAsync(email, Admin)), Admin, ordersOnly, StoreManager);
+        Assert.False(CanManage(await FindOneAsync(email, manager.AccessToken)));
+        Assert.True(CanManage(await FindOneAsync(email, Admin)));
 
         AssertBeyond(await CreateRoleAsync(manager.AccessToken, NewName(), "settings.manage"));
         AssertBeyond(await UpdateRoleAsync(role, manager.AccessToken, "users.manage", "roles.manage", "products.read"));
@@ -229,11 +250,19 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
         await InviteAsync(email, Admin, OrderManager, ProductManager);
 
         foreach (var (filter, count) in new[]
-            { ("", 1), ($"&roleId={OrderManager}", 1), ($"&roleId={StoreManager}", 0), ("&isActive=false", 0) })
+            { ("", 1), ($"&roleId={OrderManager}", 1), ($"&roleId={StoreManager}", 0), ("&status=Invited", 1),
+                ("&status=Active", 0), ("&status=Inactive", 0) })
         {
             var page = await GetAsync($"{Users}?search={email}{filter}", Admin);
             Assert.Equal(count, page.Data.GetProperty("totalCount").GetInt32());
         }
+
+        var invited = await FindOneAsync(email, Admin);
+        Assert.Equal(JsonValueKind.Null, invited.GetProperty("lastSeenAt").ValueKind);
+        Assert.Equal((0, 1, 0), await CountAsync($"search={email}&roleId={OrderManager}"));
+        Assert.Equal((0, 0, 0), await CountAsync($"search={email}&roleId={StoreManager}"));
+        await ChangeStatusAsync(Id(invited), Admin, isActive: false, "Test");
+        Assert.Equal((0, 0, 1), await CountAsync($"search={email}"));
 
         var customer = NewEmail();
         var registered = await RegisterAsync(customer);
@@ -252,7 +281,9 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
     {
         var manager = (await SignInAsAsync(Roles.StoreManager)).AccessToken;
 
-        Assert.Equal(HttpStatusCode.OK, (await GetAsync(Users, manager)).Status);
+        var seen = await GetAsync(Users, manager);
+        Assert.Equal(HttpStatusCode.OK, seen.Status);
+        Assert.DoesNotContain(seen.Data.GetProperty("items").EnumerateArray(), CanManage);
         Assert.Equal(HttpStatusCode.OK, (await GetAsync(RolesPath, manager)).Status);
         AssertError(await InviteAsync(NewEmail(), manager, OrderManager), HttpStatusCode.Forbidden, "forbidden");
         AssertError(await CreateRoleAsync(manager, NewName()), HttpStatusCode.Forbidden, "forbidden");
@@ -260,6 +291,20 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
 
     private static void AssertBeyond(AuthResult result) =>
         AssertError(result, HttpStatusCode.Forbidden, "beyond_own_permissions");
+
+    private static bool CanManage(JsonElement employee) => employee.GetProperty("canManage").GetBoolean();
+
+    private async Task<JsonElement> FindOneAsync(string email, string token) => Assert.Single(
+        (await GetAsync($"{Users}?search={email}", token)).Data.GetProperty("items").EnumerateArray());
+
+    private async Task<(int Active, int Invited, int Inactive)> CountAsync(string filter)
+    {
+        var counts = (await GetAsync($"{Users}/counts?{filter}", Admin)).Data;
+        return (
+            counts.GetProperty("active").GetInt32(),
+            counts.GetProperty("invited").GetInt32(),
+            counts.GetProperty("inactive").GetInt32());
+    }
 
     private static string NewName() => $"Role {Guid.NewGuid():N}";
 

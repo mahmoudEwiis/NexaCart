@@ -7,7 +7,7 @@
       }
     </p>
   </div>
-  @if (canManage) {
+  @if (canInvite()) {
     <a pButton routerLink="new">
       <i class="pi pi-user-plus" aria-hidden="true"></i>
       {{ t('employees.add') }}
@@ -16,6 +16,7 @@
 </div>
 
 <div class="box">
+  <app-status-tabs param="status" [tabs]="tabs()" [selected]="shownStatus()" />
   <search>
     <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
       <app-text-field
@@ -35,18 +36,16 @@
         [options]="roleOptions()"
         [control]="form.controls.role"
       />
-      <app-select-field
-        name="status"
-        label="product.status"
-        [labelHidden]="true"
-        [required]="false"
-        [options]="statusOptions()"
-        [control]="form.controls.status"
-      />
       <div class="buttons">
         <button pButton type="submit">{{ t('product.find') }}</button>
         @if (filtered()) {
-          <a pButton severity="secondary" routerLink=".">
+          <a
+            pButton
+            severity="secondary"
+            routerLink="."
+            queryParamsHandling="merge"
+            [queryParams]="{ search: null, role: null, page: null }"
+          >
             <i class="pi pi-filter-slash" aria-hidden="true"></i>
             {{ t('product.clear') }}
           </a>
@@ -61,45 +60,77 @@
     <app-page-skeleton shape="table" />
   } @else if (employees.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
-    <div class="table">
+    <div class="table many">
       <p-table
         dataKey="id"
+        [rowTrackBy]="byId"
         [value]="rowsOf(employees.value().items)"
         [pt]="{ table: { 'aria-labelledby': 'employees-heading' } }"
       >
         <ng-template #header>
           <tr role="row" class="titles">
-            <th role="columnheader" scope="col">{{ t('customers.name') }}</th>
-            <th role="columnheader" scope="col">{{ t('customers.contact') }}</th>
+            <th role="columnheader" scope="col">{{ t('employees.one') }}</th>
             <th role="columnheader" scope="col">{{ t('employees.roles') }}</th>
-            <th role="columnheader" scope="col">{{ t('employees.since') }}</th>
+            <th role="columnheader" scope="col">{{ t('employees.lastSeen') }}</th>
             <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+            <th role="columnheader" scope="col">
+              <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+            </th>
           </tr>
         </ng-template>
         <ng-template #body let-employee>
           @let status = statusOf(employee);
           <tr role="row" class="row whole">
             <th role="rowheader" scope="row">
-              <a [routerLink]="[employee.id]"
-                ><bdi>{{ employee.fullName }}</bdi></a
-              >
+              <div class="item">
+                <span
+                  class="thumbnail tinted letter"
+                  [style.background]="tintOf(employee)"
+                  aria-hidden="true"
+                  >{{ letterOf(employee) }}</span
+                >
+                <div>
+                  <a id="employee-{{ employee.id }}" [routerLink]="[employee.id]"
+                    ><bdi>{{ employee.fullName }}</bdi></a
+                  >
+                  <span class="soft line">
+                    <bdi>{{ employee.email }}</bdi>
+                  </span>
+                </div>
+              </div>
             </th>
-            <td role="cell" [attr.data-label]="t('customers.contact')">
-              <bdi>{{ employee.email }}</bdi>
-              @if (employee.phoneNumber) {
-                <span class="soft line">
-                  <bdi>{{ localPhoneNumber(employee.phoneNumber) }}</bdi>
-                </span>
-              }
+            <td role="cell" [attr.data-label]="t('employees.roles')">
+              <app-word-tags [words]="rolesOf(employee)" />
             </td>
-            <td role="cell" [attr.data-label]="t('employees.roles')">{{ rolesOf(employee) }}</td>
-            <td role="cell" [attr.data-label]="t('employees.since')">
-              <time [attr.datetime]="employee.createdAt">{{
-                i18n.formatDay(employee.createdAt)
-              }}</time>
-            </td>
+            <td role="cell" [attr.data-label]="t('employees.lastSeen')">{{ seenAt(employee) }}</td>
             <td role="cell" [attr.data-label]="t('product.status')">
               <p-tag [severity]="status.severity" [value]="t(status.label)" />
+            </td>
+            <td role="cell" class="actions">
+              <div class="steps">
+                @if (nextOf(employee); as next) {
+                  <!-- Not disabled while it works, because then it would lose the focus. -->
+                  <button
+                    pButton
+                    type="button"
+                    class="next"
+                    [attr.aria-describedby]="'employee-' + employee.id"
+                    (click)="run(next, employee)"
+                  >
+                    <i
+                      class="pi {{ busy() === employee.id ? 'pi-spin pi-spinner' : next.icon }}"
+                      aria-hidden="true"
+                    ></i>
+                    {{ t(next.label) }}
+                  </button>
+                } @else if (isMe(employee)) {
+                  <span class="soft">{{ t('employees.you') }}</span>
+                }
+                <app-row-menu
+                  [actions]="actionsOf(employee)"
+                  [describedBy]="'employee-' + employee.id"
+                />
+              </div>
             </td>
           </tr>
         </ng-template>
@@ -107,6 +138,12 @@
     </div>
     <app-table-footer [list]="employees.value()" (moved)="heading.focus()" />
   } @else {
-    <app-empty-state icon="pi-search" text="employees.noMatches" />
+    <app-empty-state
+      [icon]="filtered() ? 'pi-search' : 'pi-id-card'"
+      [text]="filtered() ? 'employees.noMatches' : 'employees.noneHere'"
+    />
   }
 </div>
+
+<app-roles-dialog [roles]="roles()" />
+<app-deactivate-dialog text="employees.deactivate.text" />

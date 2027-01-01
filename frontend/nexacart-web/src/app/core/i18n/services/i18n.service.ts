@@ -150,6 +150,27 @@ export class I18nService {
     );
   }
 
+  /** Such as "20 minutes ago" or "yesterday". After a week it is the day. */
+  formatAgo(value: string, now = new Date()): string {
+    const moment = new Date(value);
+    const format = new Intl.RelativeTimeFormat(LOCALES[this.language()], { numeric: 'auto' });
+    const minutes = Math.floor((now.getTime() - moment.getTime()) / 60_000);
+    if (minutes < 1) {
+      return format.format(0, 'second');
+    }
+    if (minutes < 60) {
+      return format.format(-minutes, 'minute');
+    }
+    // Rounded, as a day can have 23 or 25 hours.
+    const days = Math.round(
+      (new Date(now).setHours(0, 0, 0, 0) - new Date(moment).setHours(0, 0, 0, 0)) / 86_400_000,
+    );
+    if (days === 0) {
+      return format.format(-Math.floor(minutes / 60), 'hour');
+    }
+    return days < 7 ? format.format(-days, 'day') : this.formatDay(value);
+  }
+
   /** A day without a time, such as 2027-01-31. It is the same day everywhere. */
   formatDate(day: string): string {
     return new Intl.DateTimeFormat(LOCALES[this.language()], {

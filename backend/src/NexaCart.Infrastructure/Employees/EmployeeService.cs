@@ -22,28 +22,16 @@ internal sealed class EmployeeService(
     AccountEmails emails) : IEmployeeService
 {
     public async Task<PagedResult<EmployeeSummary>> GetAllAsync(
-        EmployeesQuery query, CancellationToken cancellationToken)
+        EmployeesQuery query, Guid readerId, CancellationToken cancellationToken)
     {
-        var employees = Employees();
-        if (!string.IsNullOrWhiteSpace(query.Search))
+        var employees = Find(query.Search, query.RoleId);
+        employees = query.Status switch
         {
-            var search = query.Search.Trim();
-            employees = employees.Where(user =>
-                user.FullName.Contains(search)
-                || user.Email!.Contains(search)
-                || user.PhoneNumber!.Contains(search));
-        }
-
-        if (query.RoleId is not null)
-        {
-            employees = employees.Where(user => db.UserRoles.Any(
-                userRole => userRole.UserId == user.Id && userRole.RoleId == query.RoleId));
-        }
-
-        if (query.IsActive is not null)
-        {
-            employees = employees.Where(user => user.IsActive == query.IsActive);
-        }
+            EmployeeStatus.Active => employees.Where(user => user.IsActive && user.PasswordHash != null),
+            EmployeeStatus.Invited => employees.Where(user => user.IsActive && user.PasswordHash == null),
+            EmployeeStatus.Inactive => employees.Where(user => !user.IsActive),
+            _ => employees
+        };
 
         var totalCount = await employees.CountAsync(cancellationToken);
         var page = await Summarize(employees
@@ -52,7 +40,25 @@ internal sealed class EmployeeService(
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize))
             .ToListAsync(cancellationToken);
-        return new PagedResult<EmployeeSummary>(page, query.Page, query.PageSize, totalCount);
+        var manageable = await managers.FindManageableAsync(
+            await managers.FindAsync(readerId, cancellationToken), page.Select(employee => employee.Id), cancellationToken);
+        return new PagedResult<EmployeeSummary>(
+            [.. page.Select(employee => employee with { CanManage = manageable.Contains(employee.Id) })],
+            query.Page,
+            query.PageSize,
+            totalCount);
+    }
+
+    public async Task<EmployeeCounts> CountAsync(EmployeeCountsQuery query, CancellationToken cancellationToken)
+    {
+        var counts = await Find(query.Search, query.RoleId)
+            .GroupBy(user => new { user.IsActive, IsInvited = user.PasswordHash == null })
+            .Select(group => new { group.Key.IsActive, group.Key.IsInvited, Count = group.Count() })
+            .ToListAsync(cancellationToken);
+        return new EmployeeCounts(
+            counts.Where(group => group.IsActive && !group.IsInvited).Sum(group => group.Count),
+            counts.Where(group => group.IsActive && group.IsInvited).Sum(group => group.Count),
+            counts.Where(group => !group.IsActive).Sum(group => group.Count));
     }
 
     public async Task<EmployeeResponse> GetAsync(Guid id, Guid readerId, CancellationToken cancellationToken)
@@ -61,12 +67,8 @@ internal sealed class EmployeeService(
             .SingleOrDefaultAsync(cancellationToken) ?? throw EmployeeErrors.NotFound();
         var reader = await managers.FindAsync(readerId, cancellationToken);
         return new EmployeeResponse(
-            employee,
+            employee with { CanManage = await managers.CanManageAsync(reader, id, cancellationToken) },
             await permissions.GetForUserAsync(id, cancellationToken),
-            await db.UserSessions
-                .Where(session => session.UserId == id)
-                .MaxAsync(session => (DateTimeOffset?)session.LastUsedAt, cancellationToken),
-            await managers.CanManageAsync(reader, id, cancellationToken),
             employee.IsActive ? null : await status.FindDeactivationAsync(id, cancellationToken));
     }
 
@@ -123,6 +125,12 @@ internal sealed class EmployeeService(
                 .Where(userRole => userRole.UserId == id && userRole.RoleId != RoleIds.Customer)
                 .Join(db.Roles, userRole => userRole.RoleId, role => role.Id, (_, role) => role)
                 .ToListAsync(ct);
+            if (request.SeenRoleIds is not null
+                && !current.Select(role => role.Id).ToHashSet().SetEquals(request.SeenRoleIds))
+            {
+                throw EmployeeErrors.RolesChanged();
+            }
+
             var added = chosen.ExceptBy(current.Select(role => role.Id), role => role.Id).ToList();
             var removed = current.ExceptBy(chosen.Select(role => role.Id), role => role.Id).ToList();
             if (added.Count == 0 && removed.Count == 0)
@@ -224,6 +232,25 @@ internal sealed class EmployeeService(
     private IQueryable<ApplicationUser> Employees() => db.Users.Where(user => db.UserRoles.Any(
         userRole => userRole.UserId == user.Id && userRole.RoleId != RoleIds.Customer));
 
+    private IQueryable<ApplicationUser> Find(string? text, Guid? roleId)
+    {
+        var employees = Employees();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            var search = text.Trim();
+            employees = employees.Where(user =>
+                user.FullName.Contains(search)
+                || user.Email!.Contains(search)
+                || user.PhoneNumber!.Contains(search));
+        }
+
+        return roleId is null
+            ? employees
+            : employees.Where(user => db.UserRoles.Any(
+                userRole => userRole.UserId == user.Id && userRole.RoleId == roleId));
+    }
+
+    /// <summary>Whether the reader may change them has to be added.</summary>
     private IQueryable<EmployeeSummary> Summarize(IQueryable<ApplicationUser> employees) =>
         employees.Select(user => new EmployeeSummary(
             user.Id,
@@ -238,5 +265,9 @@ internal sealed class EmployeeService(
                 .OrderBy(role => role.Name)
                 .Select(role => new RoleReference(role.Id, role.Name!))
                 .ToList(),
+            db.UserSessions
+                .Where(session => session.UserId == user.Id)
+                .Max(session => (DateTimeOffset?)session.LastUsedAt),
+            false,
             user.CreatedAt));
 }

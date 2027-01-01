@@ -8,7 +8,13 @@ namespace NexaCart.Application.Employees;
 /// </summary>
 public interface IEmployeeService
 {
-    Task<PagedResult<EmployeeSummary>> GetAllAsync(EmployeesQuery query, CancellationToken cancellationToken);
+    /// <param name="query">What to look for.</param>
+    /// <param name="readerId">Who is asking.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
+    Task<PagedResult<EmployeeSummary>> GetAllAsync(
+        EmployeesQuery query, Guid readerId, CancellationToken cancellationToken);
+
+    Task<EmployeeCounts> CountAsync(EmployeeCountsQuery query, CancellationToken cancellationToken);
 
     /// <param name="id">The employee.</param>
     /// <param name="readerId">Who is asking.</param>

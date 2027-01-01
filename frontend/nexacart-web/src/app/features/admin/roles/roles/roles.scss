@@ -2,3 +2,24 @@
 @use '../../admin-page';
 @use '../../admin-table';
 @use '../../admin-rows';
+@use '../../admin-next';
+@use '../../admin-pictures';
+@use '../../admin-tints';
+
+/* Large enough to touch, and above the link that fills the row. */
+.employees {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Above the link that fills the row. */
+.steps > * {
+  position: relative;
+}

@@ -1,0 +1,74 @@
+<div class="header">
+  <div>
+    <a class="back" [routerLink]="['/admin/users', id()]">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      @if (employee.hasValue()) {
+        <bdi>{{ employee.value().employee.fullName }}</bdi>
+      } @else {
+        {{ t('employees.one') }}
+      }
+    </a>
+    <h1 #heading id="activity-heading" tabindex="-1">{{ t('employees.activity') }}</h1>
+    <p class="soft">{{ t('employees.activity.hint') }}</p>
+  </div>
+</div>
+
+<div class="box">
+  @if (employee.error() ?? entries.error(); as loadError) {
+    <app-load-error [error]="loadError" (retry)="employee.reload(); entries.reload()" />
+  } @else if (!entries.hasValue()) {
+    <app-page-skeleton shape="table" />
+  } @else if (rows().length > 0) {
+    <div class="entries">
+      <p-timeline
+        role="list"
+        class="dated"
+        aria-labelledby="activity-heading"
+        [value]="rows()"
+        [pt]="attributes"
+      >
+        <ng-template #opposite let-entry>
+          @if (entry.startsDay) {
+            <p class="day">{{ entry.day }}</p>
+            <p class="soft">{{ entry.dayName }}</p>
+          }
+        </ng-template>
+        <ng-template #marker let-entry>
+          <span class="marker"><i class="pi {{ entry.icon }}" aria-hidden="true"></i></span>
+        </ng-template>
+        <ng-template #content let-entry>
+          @if (entry.startsDay) {
+            <p class="above">
+              <span class="day">{{ entry.day }}</span>
+              <span class="soft">{{ entry.dayName }}</span>
+            </p>
+          } @else {
+            <span class="cdk-visually-hidden">{{ entry.day }}</span>
+          }
+          <p class="what">
+            <span class="name">{{ entry.label }}</span>
+            @if (entry.target; as target) {
+              <span aria-hidden="true"> · </span>
+              @if (target.link) {
+                <a [routerLink]="target.link"
+                  ><bdi>{{ target.text }}</bdi></a
+                >
+              } @else {
+                <bdi>{{ target.text }}</bdi>
+              }
+            }
+          </p>
+          @for (note of entry.notes; track $index) {
+            <p class="note" dir="auto">{{ note }}</p>
+          }
+          <p class="soft">
+            <time [attr.datetime]="entry.createdAt">{{ entry.time }}</time>
+          </p>
+        </ng-template>
+      </p-timeline>
+    </div>
+    <app-table-footer [list]="entries.value()" (moved)="heading.focus()" />
+  } @else {
+    <app-empty-state icon="pi-history" text="employees.activity.none" />
+  }
+</div>

@@ -16,6 +16,13 @@ export const employeeRoutes: Routes = [
     loadComponent: () => import('./employee-editor/employee-editor').then((m) => m.EmployeeEditor),
   },
   {
+    path: ':id/activity',
+    title: 'employees.activity',
+    canActivate: [permissionGuard('audit.read')],
+    loadComponent: () =>
+      import('./employee-activity/employee-activity').then((m) => m.EmployeeActivity),
+  },
+  {
     path: ':id',
     title: 'employees.one',
     loadComponent: () =>

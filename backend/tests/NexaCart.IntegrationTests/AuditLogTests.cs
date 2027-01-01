@@ -23,6 +23,7 @@ public sealed class AuditLogTests(ApiFactory factory) : AuthTestBase(factory)
         Assert.Equal("password.changed", entry.GetProperty("action").GetString());
         Assert.Equal(userId, entry.GetProperty("userId").GetGuid());
         Assert.Equal("Sara Ali", entry.GetProperty("userName").GetString());
+        Assert.Equal("Sara Ali", entry.GetProperty("accountName").GetString());
         Assert.DoesNotContain(NewPassword, entry.GetRawText(), StringComparison.Ordinal);
     }
 
