@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { ApiError, errorKey } from '../../../core/api/models/api-error';
 import { CartService } from '../../../core/cart/cart.service';
 import { COUPON_PROBLEMS, CartCoupon } from '../../../core/coupons/coupon.models';
@@ -22,7 +23,7 @@ import { TextField } from '../text-field/text-field';
 /** The coupon of the cart, or a field to add one. Must not be inside a form. */
 @Component({
   selector: 'app-coupon-box',
-  imports: [ReactiveFormsModule, ButtonDirective, TextField],
+  imports: [ReactiveFormsModule, ButtonDirective, Message, TextField],
   templateUrl: './coupon-box.html',
   styleUrl: './coupon-box.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,26 @@
+/* Shared by the cart and the checkout: what was chosen, and beside it what that costs. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.summary {
+  gap: 1.125rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border-radius: 1.5rem;
+  background: var(--canvas);
+}
+
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 23.75rem;
+    gap: 3rem;
+  }
+
+  .summary {
+    position: sticky;
+    inset-block-start: 6.5rem;
+  }
+}

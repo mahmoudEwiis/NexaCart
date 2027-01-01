@@ -1,0 +1,57 @@
+/* Shared by the pages that say how an order went. */
+:host {
+  justify-items: center;
+  gap: 1.5rem;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding-block: 1rem 2rem;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(1.625rem, 4vw, 2.25rem);
+}
+
+app-checkout-steps {
+  justify-self: stretch;
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+
+  .pi {
+    font-size: 2.5rem;
+  }
+
+  &.good {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  &.bad {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+.card {
+  display: grid;
+  justify-self: stretch;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border-radius: 1.5rem;
+  background: var(--canvas);
+}
+
+.buttons {
+  justify-content: center;
+}

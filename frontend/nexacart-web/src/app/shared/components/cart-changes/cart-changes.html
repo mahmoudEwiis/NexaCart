@@ -1,0 +1,24 @@
+<div role="status">
+  @if (cart.mergeChanges(); as report) {
+    <!-- The element around it announces it. -->
+    <p-message severity="warn" icon="pi pi-info-circle" role="none" aria-live="off">
+      <p>{{ t(report.source === 'order' ? 'cart.reorder.text' : 'cart.merge.text') }}</p>
+      <ul>
+        @for (change of report.changes; track change.variantId) {
+          <li>
+            <bdi>{{ i18n.nameOf(change.product) }}</bdi>
+            @for (value of change.attributes; track value.attributeId) {
+              <span aria-hidden="true"> · </span>
+              <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi>
+            }
+            –
+            {{ reasonOf(change) }}
+          </li>
+        }
+      </ul>
+      <button pButton type="button" size="small" (click)="cart.dismissMergeChanges()">
+        {{ t('cart.merge.dismiss') }}
+      </button>
+    </p-message>
+  }
+</div>

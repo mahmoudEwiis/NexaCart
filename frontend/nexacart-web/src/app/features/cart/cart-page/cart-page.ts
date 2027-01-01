@@ -8,30 +8,40 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { errorKey } from '../../../core/api/models/api-error';
 import { CartItem } from '../../../core/cart/cart.models';
 import { CartService } from '../../../core/cart/cart.service';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
+import { CheckoutSteps } from '../../../shared/components/checkout-steps/checkout-steps';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { CouponBox } from '../../../shared/components/coupon-box/coupon-box';
 import { LoadError } from '../../../shared/components/load-error/load-error';
+import { OrderSkeleton } from '../../../shared/components/order-skeleton/order-skeleton';
 import { Price } from '../../../shared/components/price/price';
-import { QuantitySelect } from '../../../shared/components/quantity-select/quantity-select';
+import { QuantityField } from '../../../shared/components/quantity-field/quantity-field';
 
 @Component({
   selector: 'app-cart-page',
   imports: [
     RouterLink,
     ButtonDirective,
+    CheckoutSteps,
     ConfirmDialog,
     CouponBox,
     LoadError,
+    Message,
+    OrderSkeleton,
     Price,
-    QuantitySelect,
+    QuantityField,
   ],
   templateUrl: './cart-page.html',
-  styleUrls: ['../../../shared/styles/page.scss', './cart-page.scss'],
+  styleUrls: [
+    '../../../shared/styles/page.scss',
+    '../../../shared/styles/with-summary.scss',
+    './cart-page.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartPage {
@@ -44,6 +54,8 @@ export class CartPage {
 
   /** Prevents pressing a button again while the item is on its way out. */
   protected readonly removing = signal(false);
+  /** The quantities that are on their way to the server, by item. */
+  protected readonly wanted = signal<ReadonlyMap<number, number>>(new Map());
   protected readonly error = signal<TranslationKey | null>(null);
 
   constructor() {
@@ -53,14 +65,40 @@ export class CartPage {
     }
   }
 
+  /** Sends one change at a time. While the customer goes on pressing, only the last quantity counts. */
   protected async setQuantity(
-    item: CartItem,
+    { id }: CartItem,
     quantity: number,
-    select: QuantitySelect,
+    field: QuantityField,
   ): Promise<void> {
-    if (!(await this.save(() => this.service.setQuantity(item.id, quantity)))) {
-      select.reset();
+    const sending = this.wanted().has(id);
+    this.want(id, quantity);
+    if (sending) {
+      return;
     }
+
+    let next: number | undefined;
+    let saved = true;
+    while (saved && next !== this.wanted().get(id)) {
+      const sent = this.wanted().get(id)!;
+      next = sent;
+      saved = await this.save(() => this.service.setQuantity(id, sent));
+    }
+    this.want(id, null);
+    if (!saved) {
+      const kept = this.service.cart()?.items.find((item) => item.id === id);
+      field.quantity.set(kept?.quantity ?? 1);
+    }
+  }
+
+  private want(id: number, quantity: number | null): void {
+    const wanted = new Map(this.wanted());
+    if (quantity === null) {
+      wanted.delete(id);
+    } else {
+      wanted.set(id, quantity);
+    }
+    this.wanted.set(wanted);
   }
 
   protected remove(item: CartItem): Promise<void> {

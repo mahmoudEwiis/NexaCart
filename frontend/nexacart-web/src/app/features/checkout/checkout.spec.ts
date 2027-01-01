@@ -188,7 +188,7 @@ describe('checkout and orders', () => {
   const main = () => page.querySelector('app-storefront-layout main')!;
   const text = (selector: string) =>
     main().querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
-  const radios = () => [...main().querySelectorAll<HTMLInputElement>('[name="addressId"]')];
+  const radios = () => [...main().querySelectorAll<HTMLInputElement>('input[name="addressId"]')];
   const submitButton = () => main().querySelector<HTMLButtonElement>('button[form]')!;
   const placed = () => calls.filter((call) => call.startsWith('POST orders'));
 
@@ -208,6 +208,7 @@ describe('checkout and orders', () => {
   it('orders the cart to the default address', async () => {
     await open('/checkout');
     expect(radios().map(({ checked }) => checked)).toEqual([true, false]);
+    expect(text('app-checkout-steps [aria-current="step"]')).toBe('2Address and payment');
     expect(text('.summary li')).toBe('Shirt · S Quantity: 2EGP 200');
     expect(text('app-price-breakdown .total')).toBe('TotalEGP 260');
 
@@ -222,6 +223,16 @@ describe('checkout and orders', () => {
     expect(main().textContent).toContain('270101-048213');
     expect(text('app-order-placed')).toContain('Have EGP 200 ready');
     expect(page.querySelector('header .count')).toBeNull();
+  });
+
+  it('leads back to the cart, also with the keyboard', async () => {
+    await open('/checkout');
+    const back = main().querySelector<HTMLElement>('app-checkout-steps a[href="/cart"]')!;
+    expect(main().querySelectorAll('app-checkout-steps a[href]')).toHaveLength(1);
+    back.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' }));
+    await settle();
+
+    expect(url()).toBe('/cart');
   });
 
   it('calculates the price for the chosen address', async () => {
@@ -256,7 +267,7 @@ describe('checkout and orders', () => {
     // The order was placed, so the cart is empty by now.
     answers['GET cart'] = empty;
     await press('Place order');
-    expect(text('.alert')).toContain("Can't reach the server");
+    expect(text('.refusal')).toContain("Can't reach the server");
 
     answers['POST orders'] = order;
     await press('Place order');
@@ -271,7 +282,7 @@ describe('checkout and orders', () => {
     answers['GET orders/preview?addressId=5'] = costing(90);
     await press('Place order');
 
-    expect(text('.alert')).toContain('The total has changed');
+    expect(text('.refusal')).toContain('The total has changed');
     expect(text('app-price-breakdown .total')).toBe('TotalEGP 290');
     expect(submitButton().disabled).toBe(false);
   });
@@ -302,7 +313,7 @@ describe('checkout and orders', () => {
     answers['GET orders/preview?addressId=5'] = { ...costing(60), cart: { ...cart, coupon } };
     await press('Place order');
 
-    expect(text('.alert')).toBe('This coupon has been used up.');
+    expect(text('.refusal')).toBe('This coupon has been used up.');
     expect(text('app-coupon-box .problem')).toContain('Remove it to order without it.');
     expect(main().querySelector('app-price-breakdown .discount')).toBeNull();
     expect(submitButton().disabled).toBe(true);

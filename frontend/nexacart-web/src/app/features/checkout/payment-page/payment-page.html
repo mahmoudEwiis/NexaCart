@@ -1,14 +1,19 @@
 @if (order.error(); as error) {
   <app-load-error [error]="error" (retry)="order.reload()" />
 }
+@if (state(); as shown) {
+  <app-checkout-steps [step]="shown === 'paid' ? 'done' : 'details'" />
+}
 <!-- Always on the page: screen readers only announce what changes in an existing element. -->
-<div class="result" role="status">
+<div class="result" [class.card]="state()" role="status">
   @if (order.hasValue() && state(); as shown) {
-    <i
-      class="pi {{ icon() }}"
+    <span
+      class="icon"
+      [class.good]="shown === 'paid'"
       [class.bad]="shown === 'failed' || shown === 'cancelled'"
-      aria-hidden="true"
-    ></i>
+    >
+      <i class="pi {{ icon() }}" aria-hidden="true"></i>
+    </span>
     <h1>{{ t(`payment.${shown}`) }}</h1>
     <p>
       {{ t('order.number') }}&ngsp;
@@ -25,7 +30,9 @@
 @if (order.hasValue()) {
   @let shown = order.value();
   @if (shown.payBefore; as payBefore) {
-    <p class="soft">{{ t('payment.before', { time: i18n.formatDateTime(payBefore) }) }}</p>
+    <p-message severity="warn" icon="pi pi-clock" role="note">
+      {{ t('payment.before', { time: i18n.formatDateTime(payBefore) }) }}
+    </p-message>
     <app-pay-button [orderId]="shown.id" (stopped)="onStopped()" />
   }
   <div class="buttons">

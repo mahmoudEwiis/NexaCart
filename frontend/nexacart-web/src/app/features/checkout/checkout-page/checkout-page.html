@@ -1,4 +1,7 @@
 <h1 #heading tabindex="-1">{{ t('cart.checkout') }}</h1>
+@if (cart.cart()?.items?.length) {
+  <app-checkout-steps step="details" />
+}
 
 @if (cart.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="cart.reload()" />
@@ -27,55 +30,62 @@
   </section>
 } @else if (cart.cart() && addresses.hasValue()) {
   <div class="columns">
-    <form id="checkout-form" class="steps" (submit)="$event.preventDefault(); place()">
-      <fieldset>
-        <legend>{{ t('checkout.address') }}</legend>
-        @for (address of addresses.value(); track address.id) {
-          <label class="choice">
-            <input
-              type="radio"
-              name="addressId"
-              [value]="address.id"
-              [checked]="address.id === addressId()"
-              [disabled]="busy()"
-              (change)="choose(address.id)"
-            />
-            <app-address-lines [address]="address" />
-          </label>
-        }
-        <button
-          pButton
-          type="button"
-          severity="secondary"
-          class="add"
-          [disabled]="busy()"
-          (click)="add()"
-        >
-          {{ t('address.add') }}
-        </button>
-      </fieldset>
+    <form id="checkout-form" class="steps" ngNoForm (submit)="$event.preventDefault(); place()">
+      <section>
+        <div class="heading">
+          <h2 id="address-heading">{{ t('checkout.address') }}</h2>
+          <button pButton type="button" [text]="true" [disabled]="busy()" (click)="add()">
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            {{ t('address.add') }}
+          </button>
+        </div>
+        <div class="choices" role="radiogroup" aria-labelledby="address-heading">
+          @for (address of addresses.value(); track address.id) {
+            <label class="choice" [attr.for]="'address-' + address.id">
+              <p-radiobutton
+                name="addressId"
+                [inputId]="'address-' + address.id"
+                [value]="address.id"
+                [ngModel]="addressId()"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="busy()"
+                (ngModelChange)="choose($event)"
+              />
+              <app-address-lines [address]="address" />
+              <i class="pi pi-map-marker" aria-hidden="true"></i>
+            </label>
+          }
+        </div>
+      </section>
 
-      <fieldset>
-        <legend>{{ t('checkout.payment') }}</legend>
-        @for (method of paymentMethods(); track method) {
-          <label class="choice">
-            <input
-              type="radio"
-              name="paymentMethod"
-              [value]="method"
-              [checked]="method === paymentMethod()"
-              [disabled]="busy()"
-              (change)="paymentMethod.set(method)"
-            />
-            <span>
-              <span class="name">{{ t(`order.payment.${method}`) }}</span>
-              <span class="soft">{{
-                t(method === 'Online' ? 'checkout.onlineHint' : 'checkout.cashHint')
-              }}</span>
-            </span>
-          </label>
-        }
-      </fieldset>
+      <section>
+        <h2 id="payment-heading">{{ t('checkout.payment') }}</h2>
+        <div class="choices" role="radiogroup" aria-labelledby="payment-heading">
+          @for (method of paymentMethods(); track method) {
+            <label class="choice" [attr.for]="'payment-' + method">
+              <p-radiobutton
+                name="paymentMethod"
+                [inputId]="'payment-' + method"
+                [value]="method"
+                [ngModel]="paymentMethod()"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="busy()"
+                (ngModelChange)="paymentMethod.set($event)"
+              />
+              <span>
+                <span class="name">{{ t(`order.payment.${method}`) }}</span>
+                <span class="soft">{{
+                  t(method === 'Online' ? 'checkout.onlineHint' : 'checkout.cashHint')
+                }}</span>
+              </span>
+              <i
+                class="pi {{ method === 'Online' ? 'pi-credit-card' : 'pi-money-bill' }}"
+                aria-hidden="true"
+              ></i>
+            </label>
+          }
+        </div>
+      </section>
     </form>
 
     <section class="summary" aria-labelledby="summary-heading">
@@ -83,8 +93,15 @@
       <ul>
         @for (item of items(); track item.id) {
           <li>
+            <div class="media">
+              @if (item.image; as image) {
+                <img [src]="image.smallUrl" alt="" />
+              } @else {
+                <i class="pi pi-image" aria-hidden="true"></i>
+              }
+            </div>
             <p>
-              <bdi>{{ i18n.nameOf(item.product) }}</bdi>
+              <bdi class="name">{{ i18n.nameOf(item.product) }}</bdi>
               @for (value of item.attributes; track value.attributeId) {
                 <span class="soft"
                   >&ngsp;· <bdi>{{ i18n.textOf(value.value, value.valueAr) }}</bdi></span
@@ -99,7 +116,7 @@
                 >
               }
             </p>
-            <bdi>{{ i18n.formatPrice(item.lineTotal) }}</bdi>
+            <bdi class="name">{{ i18n.formatPrice(item.lineTotal) }}</bdi>
           </li>
         }
       </ul>
@@ -113,9 +130,13 @@
         } @else if (preview.isLoading()) {
           <p class="soft">{{ t('checkout.calculating') }}</p>
         } @else if (hasProblems()) {
-          <p class="problem">{{ t('cart.fixFirst') }}</p>
+          <p-message severity="warn" icon="pi pi-exclamation-triangle" role="none" aria-live="off">
+            {{ t('cart.fixFirst') }}
+          </p-message>
         } @else if (noDelivery()) {
-          <p class="problem">{{ t('error.no_delivery') }}</p>
+          <p-message severity="warn" icon="pi pi-exclamation-triangle" role="none" aria-live="off">
+            {{ t('error.no_delivery') }}
+          </p-message>
         }
       </div>
       @if (preview.error(); as loadError) {
@@ -124,7 +145,9 @@
         }
       }
       @if (error(); as text) {
-        <p class="alert" role="alert">{{ t(text) }}</p>
+        <p-message class="refusal" severity="error" icon="pi pi-times-circle">
+          {{ t(text) }}
+        </p-message>
       }
       <!-- Outside of its form, because a form can't be inside another one, and the coupon has its own. -->
       <button
@@ -135,8 +158,11 @@
         [loading]="busy()"
         [disabled]="busy() || !ready()"
       >
+        <i class="pi pi-lock" aria-hidden="true"></i>
         {{ t(paymentMethod() === 'Online' ? 'checkout.placeAndPay' : 'checkout.place') }}
       </button>
     </section>
   </div>
+} @else {
+  <app-order-skeleton />
 }

@@ -4,7 +4,8 @@
   [locale]="i18n.locale()"
   [useGrouping]="false"
   [min]="1"
-  [max]="max()"
+  [ariaDescribedBy]="describedBy()"
+  [max]="highest()"
   [allowEmpty]="false"
   [showButtons]="true"
   buttonLayout="horizontal"
@@ -13,5 +14,5 @@
   [decrementButtonClass]="quantity() <= 1 ? 'limit' : ''"
   [incrementButtonClass]="quantity() >= max() ? 'limit' : ''"
   [ngModel]="quantity()"
-  (ngModelChange)="quantity.set($event ?? 1)"
+  (ngModelChange)="change($event)"
 />

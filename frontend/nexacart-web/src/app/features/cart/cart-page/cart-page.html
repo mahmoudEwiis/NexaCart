@@ -1,7 +1,10 @@
 <h1 #heading tabindex="-1">{{ t('store.cart') }}</h1>
+@if (service.cart()?.items?.length) {
+  <app-checkout-steps step="cart" />
+}
 
 @if (error(); as text) {
-  <p class="alert" role="alert">{{ t(text) }}</p>
+  <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
 }
 
 @if (service.cart(); as cart) {
@@ -36,20 +39,20 @@
               }
               <app-price [price]="item.price" [compareAt]="item.compareAtPrice" />
               @if (item.problem; as problem) {
-                <p class="problem">
+                <p-message class="problem" severity="error" size="small" role="note">
                   {{ t(`cart.problem.${problem}`, { count: item.maxQuantity }) }}
-                </p>
+                </p-message>
               }
             </div>
 
             <div class="controls">
               @if (item.maxQuantity > 0) {
-                <app-quantity-select
-                  #select
-                  [quantity]="item.quantity"
+                <app-quantity-field
+                  #field
+                  [quantity]="wanted().get(item.id) ?? item.quantity"
                   [max]="item.maxQuantity"
                   [describedBy]="'cart-item-' + item.id"
-                  (quantityChange)="setQuantity(item, $event, select)"
+                  (quantityChange)="setQuantity(item, $event, field)"
                 />
               }
               <button
@@ -61,6 +64,7 @@
                 [attr.aria-describedby]="'cart-item-' + item.id"
                 (click)="remove(item)"
               >
+                <i class="pi pi-trash" aria-hidden="true"></i>
                 {{ t('form.remove') }}
               </button>
               @if (item.maxQuantity > 0) {
@@ -104,7 +108,9 @@
         @if (cart.canCheckout) {
           <a pButton routerLink="/checkout">{{ t('cart.checkout') }}</a>
         } @else {
-          <p class="problem">{{ t('cart.fixFirst') }}</p>
+          <p-message class="problem" severity="warn" icon="pi pi-exclamation-triangle" role="note">
+            {{ t('cart.fixFirst') }}
+          </p-message>
         }
         <a pButton severity="secondary" routerLink="/products">{{ t('cart.continue') }}</a>
         <button
@@ -120,13 +126,16 @@
       </section>
     </div>
   } @else {
-    <p>{{ t('cart.empty') }}</p>
-    <div class="buttons">
+    <div class="empty">
+      <span class="icon"><i class="pi pi-shopping-cart" aria-hidden="true"></i></span>
+      <p>{{ t('cart.empty') }}</p>
       <a pButton routerLink="/products">{{ t('home.browse') }}</a>
     </div>
   }
 } @else if (service.error(); as loadError) {
   <app-load-error [error]="loadError" (retry)="service.reload()" />
+} @else {
+  <app-order-skeleton />
 }
 
 <app-confirm-dialog heading="cart.clearQuestion" action="cart.clear" />

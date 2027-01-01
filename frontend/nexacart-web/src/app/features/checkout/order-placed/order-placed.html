@@ -1,0 +1,24 @@
+@if (order.error(); as error) {
+  <app-load-error [error]="error" (retry)="order.reload()" />
+} @else if (order.hasValue()) {
+  @let placed = order.value();
+  <app-checkout-steps step="done" />
+  <div class="card">
+    <span class="icon good"><i class="pi pi-check" aria-hidden="true"></i></span>
+    <h1>{{ t('placed.title') }}</h1>
+    <p>
+      {{ t('order.number') }}&ngsp;
+      <bdi class="name">{{ placed.number }}</bdi>
+    </p>
+    <p>{{ t('placed.next') }}</p>
+    @if (placed.paymentMethod === 'CashOnDelivery') {
+      <p-message severity="info" icon="pi pi-money-bill" role="note">
+        {{ t('placed.cash', { total: i18n.formatPrice(placed.grandTotal) }) }}
+      </p-message>
+    }
+  </div>
+  <div class="buttons">
+    <a pButton [routerLink]="['/account/orders', placed.id]">{{ t('placed.view') }}</a>
+    <a pButton severity="secondary" routerLink="/products">{{ t('cart.continue') }}</a>
+  </div>
+}

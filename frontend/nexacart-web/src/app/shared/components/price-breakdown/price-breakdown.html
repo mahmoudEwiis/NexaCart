@@ -1,0 +1,34 @@
+@let amounts = price();
+<p>
+  <span>{{ t('cart.subtotal') }}</span>
+  <bdi>{{ i18n.formatPrice(amounts.subtotal) }}</bdi>
+</p>
+@if (coupon() || amounts.discountTotal > 0) {
+  <p class="discount">
+    <span>
+      {{ t('coupon.title') }}&ngsp;
+      <bdi>{{ coupon() }}</bdi>
+    </span>
+    <bdi>{{
+      amounts.discountTotal > 0
+        ? i18n.formatPrice(-amounts.discountTotal)
+        : t('coupon.type.FreeShipping')
+    }}</bdi>
+  </p>
+}
+<p>
+  <span>{{ t('order.shipping') }}</span>
+  <bdi>{{
+    amounts.shippingFee === 0 ? t('order.free') : i18n.formatPrice(amounts.shippingFee)
+  }}</bdi>
+</p>
+<p class="total">
+  <span>{{ t('order.total') }}</span>
+  <bdi>{{ i18n.formatPrice(amounts.grandTotal) }}</bdi>
+</p>
+@if (amounts.taxTotal > 0) {
+  <p class="tax">
+    <span>{{ t('order.tax') }}</span>
+    <bdi>{{ i18n.formatPrice(amounts.taxTotal) }}</bdi>
+  </p>
+}

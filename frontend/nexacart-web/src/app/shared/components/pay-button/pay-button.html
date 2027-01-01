@@ -1,0 +1,13 @@
+@if (error(); as text) {
+  <p-message severity="error" icon="pi pi-times-circle">{{ t(text) }}</p-message>
+}
+<button
+  pButton
+  type="button"
+  loadingIcon="pi pi-spin pi-spinner"
+  [loading]="busy()"
+  (click)="pay()"
+>
+  <i class="pi pi-credit-card" aria-hidden="true"></i>
+  {{ t('payment.pay') }}
+</button>

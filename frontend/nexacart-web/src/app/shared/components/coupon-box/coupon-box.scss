@@ -32,9 +32,15 @@ form {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.25rem 0.875rem;
+  padding: 0.375rem 1rem;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
+  background: var(--surface);
+
+  .pi {
+    margin-inline-end: 0.5rem;
+    color: var(--brand);
+  }
 }
 
 .code {
@@ -44,11 +50,6 @@ form {
 
 .works {
   display: block;
-  color: var(--brand);
-  font-size: 0.875rem;
-}
-
-.problem {
-  color: var(--danger);
+  color: var(--success);
   font-size: 0.875rem;
 }

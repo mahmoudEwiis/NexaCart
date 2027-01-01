@@ -1,0 +1,41 @@
+:host {
+  display: grid;
+  gap: 0.625rem;
+}
+
+p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+
+  > bdi:last-child {
+    white-space: nowrap;
+  }
+}
+
+.discount {
+  overflow-wrap: anywhere;
+
+  > bdi {
+    color: var(--success);
+    font-weight: 600;
+  }
+}
+
+.total {
+  margin-block-start: 0.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+  font-weight: 600;
+
+  bdi {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+.tax {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

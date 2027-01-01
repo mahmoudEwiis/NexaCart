@@ -142,8 +142,10 @@ describe('cart', () => {
   const text = (selector: string) =>
     page.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
   const cartCalls = () => calls.filter((call) => call.includes(' cart'));
-  const rows = () => [...page.querySelectorAll<HTMLElement>('main li')];
-  const selects = () => [...page.querySelectorAll<HTMLSelectElement>('main select')];
+  const rows = () => [...page.querySelectorAll<HTMLElement>('main li:not(.p-steps-item)')];
+  const quantities = () => [
+    ...page.querySelectorAll<HTMLInputElement>('main input[name="quantity"]'),
+  ];
   const badge = () => text('header .count') ?? null;
 
   async function press(label: string, within: Element = page): Promise<void> {
@@ -153,9 +155,11 @@ describe('cart', () => {
     await settle();
   }
 
-  async function choose(select: HTMLSelectElement, value: number): Promise<void> {
-    select.value = String(value);
-    select.dispatchEvent(new Event('change'));
+  /** Presses an arrow key in the field of a quantity. */
+  async function step(field: HTMLInputElement, key: 'ArrowUp' | 'ArrowDown', times = 1) {
+    for (let i = 0; i < times; i++) {
+      field.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    }
     await settle();
   }
 
@@ -226,8 +230,9 @@ describe('cart', () => {
       expect(rows()[0].textContent).toContain('Product 1');
       expect(text('main .total')).toBe('Total EGP 200');
       expect(rows()[0].querySelector('a')?.getAttribute('href')).toBe('/products/product-1');
-      expect(selects()[0].value).toBe('2');
-      expect(selects()[0].options).toHaveLength(5);
+      expect(quantities()[0].value).toBe('2');
+      expect(quantities()[0].getAttribute('aria-valuemax')).toBe('5');
+      expect(text('app-checkout-steps [aria-current="step"]')).toBe('1Cart');
       expect(text('.subtotal')).toBe('SubtotalEGP 300');
       expect(page.querySelector('.summary a')?.getAttribute('href')).toBe('/checkout');
       expect(badge()).toBe('3');
@@ -246,22 +251,36 @@ describe('cart', () => {
     });
 
     it('changes a quantity', async () => {
-      answers['PUT cart/items/1'] = cartOf(item(1, { quantity: 4, lineTotal: 400 }));
+      const first = new Subject<Cart>();
+      answers['PUT cart/items/1'] = first;
       await open('/cart');
-      await choose(selects()[0], 4);
+      await step(quantities()[0], 'ArrowUp');
+      expect(cartCalls().at(-1)).toBe('PUT cart/items/1 {"quantity":3}');
+      // The customer goes on before the answer is there. That waits for its turn.
+      answers['PUT cart/items/1'] = cartOf(item(1, { quantity: 4, lineTotal: 400 }));
+      await step(quantities()[0], 'ArrowUp');
+      expect(cartCalls().at(-1)).toBe('PUT cart/items/1 {"quantity":3}');
+      first.next(cartOf(item(1, { quantity: 3, lineTotal: 300 })));
+      first.complete();
+      await settle();
 
       expect(cartCalls().at(-1)).toBe('PUT cart/items/1 {"quantity":4}');
+      expect(quantities()[0].value).toBe('4');
       expect(text('.subtotal')).toBe('SubtotalEGP 400');
       expect(badge()).toBe('4');
     });
 
     it('goes back to the saved quantity when the new one is refused', async () => {
-      answers['PUT cart/items/1'] = new ApiError(409, 'insufficient_stock');
+      const refusal = new Subject<Cart>();
+      answers['PUT cart/items/1'] = refusal;
       await open('/cart');
-      await choose(selects()[0], 5);
+      await step(quantities()[0], 'ArrowUp');
+      expect(quantities()[0].value).toBe('3');
+      refusal.error(new ApiError(409, 'insufficient_stock'));
+      await settle();
 
-      expect(text('main .alert')).toContain("There aren't that many left");
-      expect(selects()[0].value).toBe('2');
+      expect(text('main p-message')).toContain("There aren't that many left");
+      expect(quantities()[0].value).toBe('2');
       expect(cartCalls().at(-1)).toBe('GET cart');
     });
 
@@ -300,9 +319,10 @@ describe('cart', () => {
       ]);
       expect(rows()[0].querySelector('a')).toBeNull();
       // Only the last one can be repaired. It still shows what is in the cart.
-      expect(selects()).toHaveLength(1);
-      expect([...selects()[0].options].map(({ value }) => value)).toEqual(['1', '2']);
-      expect(selects()[0].value).toBe('2');
+      expect(quantities()).toHaveLength(1);
+      await step(quantities()[0], 'ArrowUp');
+      expect(quantities()[0].value).toBe('2');
+      expect(cartCalls()).toEqual(['GET cart']);
       expect(page.querySelector('a[href="/checkout"]')).toBeNull();
       expect(text('.summary .problem')).toContain("can't be ordered");
     });
@@ -391,14 +411,11 @@ describe('cart', () => {
     it('offers what is left, and shows the result', async () => {
       answers['POST cart/items'] = cartOf(item(1, { quantity: 3 }));
       await open('/products/mug');
-      const quantity = page.querySelector<HTMLInputElement>('input[name="quantity"]')!;
+      const quantity = quantities()[0];
       expect(quantity.getAttribute('aria-valuemax')).toBe('3');
 
       // Once more than there are.
-      for (let i = 0; i < 3; i++) {
-        quantity.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-      }
-      await settle();
+      await step(quantity, 'ArrowUp', 3);
       expect(quantity.value).toBe('3');
       await press('Add to cart');
 

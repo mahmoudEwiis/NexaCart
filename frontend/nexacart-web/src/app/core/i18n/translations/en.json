@@ -474,6 +474,8 @@
   "validation.payment_window": "Enter a whole number from 5 to 1440.",
   "validation.return_window": "Enter a whole number from 0 to 365.",
   "account.orders": "My orders",
+  "checkout.step.details": "Address and payment",
+  "checkout.step.done": "Done",
   "checkout.address": "Delivery address",
   "checkout.newAddress": "Where should we deliver?",
   "checkout.payment": "Payment",

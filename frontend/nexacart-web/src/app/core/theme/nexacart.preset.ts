@@ -115,6 +115,20 @@ export const NexaCartPreset = definePreset(Aura, {
         },
       },
     },
+    message: {
+      root: { borderRadius: '0.75rem', borderWidth: '0' },
+      content: { padding: '0.75rem 1rem', gap: '0.625rem', sm: { padding: '0.5rem 0.75rem' } },
+      text: { fontWeight: '500' },
+      colorScheme: {
+        // The same colors as the variables for messages.
+        light: {
+          info: { background: '#ecefff', color: '#1a30b8', shadow: 'none' },
+          success: { background: '#dff3ea', color: '#0c5c40', shadow: 'none' },
+          warn: { background: '#fff0cf', color: '#744a00', shadow: 'none' },
+          error: { background: '#ffe1d9', color: '#b0330f', shadow: 'none' },
+        },
+      },
+    },
     paginator: {
       root: { padding: '0', background: 'transparent' },
       navButton: {
@@ -126,6 +140,26 @@ export const NexaCartPreset = definePreset(Aura, {
         hoverColor: '{primary.700}',
         selectedBackground: '{primary.color}',
         selectedColor: '#fff',
+      },
+    },
+    radiobutton: {
+      root: { width: '1.375rem', height: '1.375rem' },
+      icon: { size: '0.625rem' },
+    },
+    steps: {
+      itemLink: { gap: '0.5rem' },
+      itemLabel: { color: '{text.muted.color}', activeColor: '{text.color}', fontWeight: '600' },
+      itemNumber: {
+        size: '2.25rem',
+        background: '#fff',
+        activeBackground: '{primary.color}',
+        borderColor: '{form.field.border.color}',
+        activeBorderColor: '{primary.color}',
+        color: '{text.muted.color}',
+        activeColor: '#fff',
+        fontSize: '1rem',
+        fontWeight: '700',
+        shadow: 'none',
       },
     },
     slider: {

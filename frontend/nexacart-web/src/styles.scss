@@ -288,6 +288,82 @@ main:focus {
   }
 }
 
+/* After loading, PrimeNG leaves an empty icon in the button that pushes the text aside. */
+.p-button-icon.p-hidden {
+  display: none;
+}
+
+/* The line between the steps follows the reading direction, and has the color of the store up to where the customer is. */
+.p-steps {
+  .p-steps-list {
+    line-height: 1.4;
+  }
+
+  .p-steps-item {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    text-align: center;
+
+    &::before {
+      inset: 1.0625rem auto auto 0;
+      inline-size: 100%;
+      block-size: 2px;
+      margin: 0;
+      border: 0;
+      background: var(--line-strong);
+      transform: none;
+    }
+
+    &:first-child::before {
+      inset-inline: 50% auto;
+      inline-size: 50%;
+    }
+
+    &:last-child::before {
+      inset-inline: 0 auto;
+      inline-size: 50%;
+    }
+  }
+
+  .p-steps-item-label {
+    font-size: 0.9375rem;
+    white-space: normal;
+  }
+
+  .p-steps-item:has(~ .p-steps-item-active)::before,
+  .p-steps-item-active:last-child::before {
+    background: var(--brand);
+  }
+
+  .p-steps-item-active:not(:first-child, :last-child)::before {
+    background: linear-gradient(
+      calc(90deg * var(--inline-direction)),
+      var(--brand) 50%,
+      var(--line-strong) 50%
+    );
+  }
+
+  /* What is done has a tick in place of its number. */
+  .p-steps-item:has(~ .p-steps-item-active) {
+    .p-steps-item-number {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #fff;
+      font-size: 0;
+
+      &::before {
+        content: '\e909';
+        font-family: primeicons;
+        font-size: 1rem;
+      }
+    }
+
+    .p-steps-item-label {
+      color: var(--ink);
+    }
+  }
+}
+
 /* The cross alone is too small for a finger. */
 .p-chip-remove-icon {
   box-sizing: content-box;

@@ -150,7 +150,7 @@ describe('online payment', () => {
 
   it('leads from the checkout to the page of the provider', async () => {
     await open('/checkout');
-    const methods = [...main().querySelectorAll<HTMLInputElement>('[name="paymentMethod"]')];
+    const methods = [...main().querySelectorAll<HTMLInputElement>('input[name="paymentMethod"]')];
     expect(methods.map(({ checked }) => checked)).toEqual([true, false]);
     methods[1].click();
     await settle();
@@ -168,7 +168,7 @@ describe('online payment', () => {
   it('keeps the order when the provider can not be reached', async () => {
     answers['POST payments/checkout'] = new ApiError(503, 'payment_provider_unavailable');
     await open('/checkout');
-    main().querySelectorAll<HTMLInputElement>('[name="paymentMethod"]')[1].click();
+    main().querySelectorAll<HTMLInputElement>('input[name="paymentMethod"]')[1].click();
     await settle();
     await press('Place order and pay');
 

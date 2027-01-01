@@ -13,9 +13,11 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { OrderService } from '../../../core/orders/order.service';
+import { CheckoutSteps } from '../../../shared/components/checkout-steps/checkout-steps';
 import { LoadError } from '../../../shared/components/load-error/load-error';
 import { PayButton } from '../../../shared/components/pay-button/pay-button';
 import { START_PAYING } from './start-paying';
@@ -29,9 +31,9 @@ type State = 'leaving' | 'waiting' | 'paid' | 'failed' | 'cancelled' | 'notOnlin
 const ICONS: Readonly<Record<State, string>> = {
   leaving: 'pi-credit-card',
   waiting: 'pi-clock',
-  paid: 'pi-check-circle',
-  failed: 'pi-times-circle',
-  cancelled: 'pi-times-circle',
+  paid: 'pi-check',
+  failed: 'pi-times',
+  cancelled: 'pi-times',
   notOnline: 'pi-receipt',
 };
 
@@ -41,9 +43,13 @@ const ICONS: Readonly<Record<State, string>> = {
  */
 @Component({
   selector: 'app-payment-page',
-  imports: [RouterLink, ButtonDirective, LoadError, PayButton],
+  imports: [RouterLink, ButtonDirective, CheckoutSteps, LoadError, Message, PayButton],
   templateUrl: './payment-page.html',
-  styleUrls: ['../../../shared/styles/page.scss', './payment-page.scss'],
+  styleUrls: [
+    '../../../shared/styles/page.scss',
+    '../../../shared/styles/result.scss',
+    './payment-page.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentPage {

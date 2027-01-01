@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
 import { errorKey } from '../../../core/api/models/api-error';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
@@ -8,32 +9,9 @@ import { PaymentService } from '../../../core/orders/payment.service';
 /** Takes the customer to the page of the payment provider. */
 @Component({
   selector: 'app-pay-button',
-  imports: [ButtonDirective],
-  template: `
-    @if (error(); as text) {
-      <p role="alert">{{ t(text) }}</p>
-    }
-    <button
-      pButton
-      type="button"
-      loadingIcon="pi pi-spin pi-spinner"
-      [loading]="busy()"
-      (click)="pay()"
-    >
-      {{ t('payment.pay') }}
-    </button>
-  `,
-  styles: `
-    :host {
-      display: grid;
-      justify-items: start;
-      gap: 0.75rem;
-    }
-
-    p {
-      color: var(--danger);
-    }
-  `,
+  imports: [ButtonDirective, Message],
+  templateUrl: './pay-button.html',
+  styleUrl: './pay-button.scss',
   host: { '(window:pageshow)': 'onPageShow($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

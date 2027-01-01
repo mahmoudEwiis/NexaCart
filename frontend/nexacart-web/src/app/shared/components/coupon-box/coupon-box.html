@@ -2,6 +2,7 @@
 @if (coupon(); as applied) {
   <div class="applied">
     <p>
+      <i class="pi pi-ticket" aria-hidden="true"></i>
       <bdi class="code">{{ applied.code }}</bdi>
       @if (!applied.problem) {
         <span class="works">
@@ -27,10 +28,12 @@
     </button>
   </div>
   @if (applied.problem; as problem) {
-    <p class="problem" role="alert">{{ t(problems[problem]) }} {{ t('coupon.fix') }}</p>
+    <p-message class="problem" severity="error" size="small">
+      {{ t(problems[problem]) }} {{ t('coupon.fix') }}
+    </p-message>
   }
   @if (removeError(); as text) {
-    <p class="problem" role="alert">{{ t(text) }}</p>
+    <p-message severity="error" size="small">{{ t(text) }}</p-message>
   }
 } @else {
   <form aria-labelledby="coupon-heading" [formGroup]="form" (ngSubmit)="submission.submit()">
@@ -38,7 +41,7 @@
     <button
       pButton
       type="submit"
-      severity="secondary"
+      severity="contrast"
       loadingIcon="pi pi-spin pi-spinner"
       [loading]="submission.busy()"
     >
@@ -46,6 +49,6 @@
     </button>
   </form>
   @if (submission.error(); as text) {
-    <p class="problem" role="alert">{{ t(text) }}</p>
+    <p-message severity="error" size="small">{{ t(text) }}</p-message>
   }
 }

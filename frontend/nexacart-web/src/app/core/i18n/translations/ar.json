@@ -474,6 +474,8 @@
   "validation.payment_window": "أدخل رقمًا صحيحًا من 5 إلى 1440.",
   "validation.return_window": "أدخل رقمًا صحيحًا من 0 إلى 365.",
   "account.orders": "طلباتي",
+  "checkout.step.details": "العنوان والدفع",
+  "checkout.step.done": "تم",
   "checkout.address": "عنوان التوصيل",
   "checkout.newAddress": "إلى أين نوصّل طلبك؟",
   "checkout.payment": "الدفع",

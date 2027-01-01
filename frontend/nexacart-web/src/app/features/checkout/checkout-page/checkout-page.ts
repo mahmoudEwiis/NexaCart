@@ -9,8 +9,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Message } from 'primeng/message';
+import { RadioButton } from 'primeng/radiobutton';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, errorKey } from '../../../core/api/models/api-error';
 import { CartService } from '../../../core/cart/cart.service';
@@ -21,8 +24,10 @@ import { OrderService } from '../../../core/orders/order.service';
 import { Address } from '../../../core/shipping/address.models';
 import { AddressService } from '../../../core/shipping/address.service';
 import { AddressLines } from '../../../shared/components/address-lines/address-lines';
+import { CheckoutSteps } from '../../../shared/components/checkout-steps/checkout-steps';
 import { CouponBox } from '../../../shared/components/coupon-box/coupon-box';
 import { LoadError } from '../../../shared/components/load-error/load-error';
+import { OrderSkeleton } from '../../../shared/components/order-skeleton/order-skeleton';
 import { PriceBreakdown } from '../../../shared/components/price-breakdown/price-breakdown';
 import { START_PAYING } from '../payment-page/start-paying';
 import { AddressForm } from '../../account/address-form/address-form';
@@ -30,16 +35,25 @@ import { AddressForm } from '../../account/address-form/address-form';
 @Component({
   selector: 'app-checkout-page',
   imports: [
+    FormsModule,
     RouterLink,
     ButtonDirective,
     AddressForm,
     AddressLines,
+    CheckoutSteps,
     CouponBox,
     LoadError,
+    Message,
+    OrderSkeleton,
     PriceBreakdown,
+    RadioButton,
   ],
   templateUrl: './checkout-page.html',
-  styleUrls: ['../../../shared/styles/page.scss', './checkout-page.scss'],
+  styleUrls: [
+    '../../../shared/styles/page.scss',
+    '../../../shared/styles/with-summary.scss',
+    './checkout-page.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckoutPage {
