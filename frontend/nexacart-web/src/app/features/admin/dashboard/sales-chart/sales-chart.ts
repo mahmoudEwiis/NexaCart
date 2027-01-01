@@ -23,6 +23,8 @@ export class SalesChart {
 
   /** Every day, the oldest first. */
   readonly days = input.required<readonly DailySales[]>();
+  /** Not where the page has such a table anyway. */
+  readonly withTable = input(true);
 
   private readonly scale = computed(() => scaleOf(this.days().map((day) => day.revenue)));
   protected readonly ticks = computed(() =>

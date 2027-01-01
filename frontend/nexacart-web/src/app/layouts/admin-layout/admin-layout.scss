@@ -137,3 +137,20 @@ main {
     margin-inline-end: auto;
   }
 }
+
+/* Only the page itself belongs on paper. */
+@media print {
+  :host {
+    display: block;
+  }
+
+  .sidebar,
+  header,
+  .skip-link {
+    display: none;
+  }
+
+  main {
+    padding: 0;
+  }
+}

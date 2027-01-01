@@ -1,0 +1,46 @@
+<section aria-labelledby="figures-heading">
+  <h2 id="figures-heading" class="cdk-visually-hidden">{{ t('dashboard.inPeriod') }}</h2>
+  <ul>
+    @for (figure of figures(); track figure.label) {
+      <li class="box">
+        <span class="soft">{{ t(figure.label) }}</span>
+        <strong
+          ><bdi>{{ figure.value }}</bdi></strong
+        >
+        @if (figure.note) {
+          <span class="soft">{{ figure.note }}</span>
+        } @else if (figure.change) {
+          <span class="change" [class.less]="figure.change < 0">
+            <i
+              class="pi {{ figure.change < 0 ? 'pi-arrow-down' : 'pi-arrow-up' }}"
+              aria-hidden="true"
+            ></i>
+            <bdi>{{ i18n.formatChange(figure.change) }}</bdi> {{ t('reports.change') }}
+          </span>
+        } @else {
+          <span class="soft">{{
+            t(figure.change === 0 ? 'reports.change.same' : 'reports.change.unknown')
+          }}</span>
+        }
+      </li>
+    }
+  </ul>
+  <p class="soft">
+    {{
+      t('reports.previous', {
+        from: i18n.formatDate(sales().previous.from),
+        to: i18n.formatDate(sales().previous.to),
+      })
+    }}
+    {{ t('reports.average.hint') }}
+  </p>
+</section>
+
+<section class="box" aria-labelledby="chart-heading">
+  <h2 id="chart-heading">{{ t('dashboard.chart') }}</h2>
+  @if (hasMoney()) {
+    <app-sales-chart [days]="sales().days" [withTable]="false" />
+  } @else {
+    <p>{{ t('dashboard.chart.none') }}</p>
+  }
+</section>

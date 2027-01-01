@@ -44,10 +44,14 @@ public sealed class ReportQueryValidator : PageRequestValidator<ReportQuery>
     /// <summary>A leap year.</summary>
     public const int MaxDays = 366;
 
+    /// <summary>What fits on paper. Longer reports are for Excel.</summary>
+    public const int MaxRows = 1000;
+
     private static readonly DateOnly _first = new(2000, 1, 1);
     private static readonly DateOnly _last = new(2100, 1, 1);
 
     public ReportQueryValidator()
+        : base(MaxRows)
     {
         RuleFor(query => query.Language).SupportedLanguage();
         RuleFor(query => query.From).InclusiveBetween(_first, _last);
@@ -82,14 +86,45 @@ public sealed record ReportColumn(string Title, ReportColumnType Type);
 /// <param name="To">The last day.</param>
 /// <param name="Columns">What the cells of a row are.</param>
 /// <param name="Rows">One cell for every column. A cell is null when there is nothing to say.</param>
+/// <param name="Keys">
+/// What the rows of this page are about: the ID of an order, a product, a customer or a coupon, or the day. Null when it
+/// no longer exists.
+/// </param>
 /// <param name="Totals">Of all rows, not only of this page. Null for columns that can't be added up.</param>
+/// <param name="Sales">Only in the report about sales.</param>
 public sealed record ReportResponse(
     string Title,
     DateOnly? From,
     DateOnly? To,
     IReadOnlyList<ReportColumn> Columns,
     PagedResult<IReadOnlyList<object?>> Rows,
-    IReadOnlyList<object?> Totals);
+    IReadOnlyList<string?> Keys,
+    IReadOnlyList<object?> Totals,
+    SalesComparison? Sales);
+
+/// <param name="Current">The days of the report.</param>
+/// <param name="Previous">As many days just before.</param>
+/// <param name="Days">Every day of the report, the oldest first.</param>
+public sealed record SalesComparison(PeriodSales Current, PeriodSales Previous, IReadOnlyList<DailySales> Days);
+
+/// <summary>The same numbers as on the dashboard.</summary>
+/// <param name="From">The first day.</param>
+/// <param name="To">The last day.</param>
+/// <param name="Revenue">What arrived, less what went back. Can be negative.</param>
+/// <param name="Refunded">What went back, or is on its way.</param>
+/// <param name="RefundedOrders">How many orders that money belongs to.</param>
+/// <param name="Orders">How many were placed, also those that were cancelled later.</param>
+/// <param name="AverageOrder">
+/// What an order costs, without cancelled, refused and unpaid online orders. Null when there are none.
+/// </param>
+public sealed record PeriodSales(
+    DateOnly From,
+    DateOnly To,
+    decimal Revenue,
+    decimal Refunded,
+    int RefundedOrders,
+    int Orders,
+    decimal? AverageOrder);
 
 public sealed record ReportFile(string Name, byte[] Content)
 {

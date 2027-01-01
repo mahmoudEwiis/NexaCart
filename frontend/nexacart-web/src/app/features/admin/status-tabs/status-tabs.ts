@@ -7,7 +7,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 
@@ -40,6 +40,10 @@ export class StatusTabs {
   readonly selected = input.required<string | null>();
   /** Its name in the address. */
   readonly param = input.required<string>();
+  /** What the tabs are, for screen readers. */
+  readonly label = input<TranslationKey>('product.status');
+  /** What else changes in the address. */
+  readonly also = input<Params>({});
 
   private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
 
@@ -61,6 +65,6 @@ export class StatusTabs {
 
   /** Without a page, because the old one may not exist in the other list. */
   protected queryOf(value: string | null) {
-    return { [this.param()]: value, page: null };
+    return { ...this.also(), [this.param()]: value, page: null };
   }
 }

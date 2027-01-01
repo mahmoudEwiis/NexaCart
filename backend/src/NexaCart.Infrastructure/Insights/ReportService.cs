@@ -30,7 +30,40 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
                 query.Page,
                 query.PageSize,
                 table.Rows.Count),
-            table.GetTotals());
+            [.. table.Keys.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)],
+            table.GetTotals(),
+            table is { Days: { } days, Period: { } period }
+                ? await CompareAsync(period, days, cancellationToken)
+                : null);
+    }
+
+    private async Task<SalesComparison> CompareAsync(
+        Period period, IReadOnlyList<DailySales> days, CancellationToken cancellationToken)
+    {
+        var before = period.Previous;
+        return new SalesComparison(
+            await SumAsync(period, days, cancellationToken),
+            await SumAsync(before, await sales.GetDaysAsync(before, cancellationToken), cancellationToken),
+            days);
+    }
+
+    private async Task<PeriodSales> SumAsync(
+        Period period, IReadOnlyList<DailySales> days, CancellationToken cancellationToken)
+    {
+        var refundedOrders = await sales.Refunded(period)
+            .Join(db.Payments, refund => refund.PaymentId, payment => payment.Id, (_, payment) => payment.OrderId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+        var average = await sales.Sold(period)
+            .AverageAsync(order => (decimal?)order.GrandTotal, cancellationToken);
+        return new PeriodSales(
+            period.From,
+            period.To,
+            days.Sum(day => day.Revenue),
+            days.Sum(day => day.Refunded),
+            refundedOrders,
+            days.Sum(day => day.Orders),
+            average is { } amount ? Math.Round(amount, 2) : null);
     }
 
     public async Task<ReportFile> ExportAsync(
@@ -73,13 +106,16 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
     private async Task<ReportTable> ReadSalesAsync(Period period, bool arabic, CancellationToken cancellationToken)
     {
         var days = await sales.GetDaysAsync(period, cancellationToken);
-        return new ReportTable(arabic, arabic ? "المبيعات" : "Sales", period)
+        return new ReportTable(arabic, arabic ? "المبيعات" : "Sales", period) { Days = days }
             .Day("Day", "اليوم")
             .Number("Orders placed", "طلبات جديدة")
             .Money("Paid", "المدفوع")
             .Money("Refunded", "المبالغ المردودة")
             .Money("Revenue", "الإيراد")
-            .Fill(days.Select(day => new object?[] { day.Day, day.Orders, day.Paid, day.Refunded, day.Revenue }));
+            .Fill(
+                [.. days.Reverse()],
+                day => day.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                day => [day.Day, day.Orders, day.Paid, day.Refunded, day.Revenue]);
     }
 
     private async Task<ReportTable> ReadOrdersAsync(Period period, bool arabic, CancellationToken cancellationToken)
@@ -89,6 +125,7 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
             .ThenByDescending(order => order.Id)
             .Select(order => new
             {
+                order.Id,
                 order.Number,
                 order.CreatedAt,
                 order.Status,
@@ -121,8 +158,8 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
             .Money("Tax in the total", "الضريبة ضمن الإجمالي")
             .Money("Paid until now", "المدفوع حتى الآن")
             .Money("Refunded until now", "المردود حتى الآن")
-            .Fill(orders.Select(order => new object?[]
-            {
+            .Fill(orders, order => order.Id, order =>
+            [
                 order.Number,
                 EgyptTime.DayOf(order.CreatedAt),
                 NameOf(order.Status, arabic),
@@ -135,7 +172,7 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
                 order.TaxTotal,
                 order.Paid,
                 order.Refunded
-            }));
+            ]);
     }
 
     private async Task<ReportTable> ReadProductsAsync(Period period, bool arabic, CancellationToken cancellationToken)
@@ -163,10 +200,10 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
             .Number("Sold", "المباع")
             .Number("Came back", "المرتجع")
             .Money("Amount", "القيمة")
-            .Fill(products.Select(row => new object?[]
-            {
+            .Fill(products, row => row.Id, row =>
+            [
                 In(arabic, row.Name, row.NameAr), row.Quantity, row.Returned, row.Amount
-            }));
+            ]);
     }
 
     private async Task<ReportTable> ReadCustomersAsync(Period period, bool arabic, CancellationToken cancellationToken)
@@ -207,10 +244,10 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
             .Money("Paid", "المدفوع")
             .Money("Refunded", "المبالغ المردودة")
             .Money("Revenue", "الإيراد")
-            .Fill(customers.Select(row => new object?[]
-            {
+            .Fill(customers, row => row.Id, row =>
+            [
                 row.FullName, row.Email, row.Placed, row.Completed, row.Paid, row.Refunded, row.Paid - row.Refunded
-            }));
+            ]);
     }
 
     private async Task<ReportTable> ReadCouponsAsync(Period period, bool arabic, CancellationToken cancellationToken)
@@ -221,6 +258,10 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
             .Select(orders => new
             {
                 Code = orders.Key,
+                Id = db.Coupons
+                    .Where(coupon => coupon.Code == orders.Key)
+                    .Select(coupon => (Guid?)coupon.Id)
+                    .FirstOrDefault(),
                 Count = orders.Count(),
                 Discount = orders.Sum(order => order.DiscountTotal),
                 Total = orders.Sum(order => order.GrandTotal)
@@ -234,7 +275,7 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
             .Number("Orders", "الطلبات")
             .Money("Discount", "الخصم")
             .Money("Total of the orders", "إجمالي الطلبات")
-            .Fill(coupons.Select(row => new object?[] { row.Code, row.Count, row.Discount, row.Total }));
+            .Fill(coupons, row => row.Id, row => [row.Code, row.Count, row.Discount, row.Total]);
     }
 
     private async Task<ReportTable> ReadInventoryAsync(bool arabic, CancellationToken cancellationToken)
@@ -246,6 +287,7 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
                 orderby product.Name, product.Id, variant.DisplayOrder, variant.Id
                 select new
                 {
+                    product.Id,
                     product.Name,
                     product.NameAr,
                     Values = variant.AttributeValues
@@ -272,8 +314,8 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
             .Number("Available", "المتاح")
             .Money("Price", "السعر", hasTotal: false)
             .Money("Value at this price", "القيمة بهذا السعر")
-            .Fill(rows.Select(row => new object?[]
-            {
+            .Fill(rows, row => row.Id, row =>
+            [
                 In(arabic, row.Name, row.NameAr),
                 row.Values.Count == 0
                     ? null
@@ -284,7 +326,7 @@ internal sealed class ReportService(ApplicationDbContext db, SalesReader sales, 
                 row.OnHandQuantity - row.ReservedQuantity,
                 row.Price,
                 row.OnHandQuantity * row.Price
-            }));
+            ]);
     }
 
     /// <summary>The English text until somebody translates it.</summary>

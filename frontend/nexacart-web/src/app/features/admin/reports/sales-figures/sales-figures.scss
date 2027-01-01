@@ -1,0 +1,80 @@
+@use '../../admin-page';
+
+:host,
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+section {
+  /* Keeps the hidden heading inside. */
+  position: relative;
+  gap: 0.75rem;
+}
+
+ul {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Never three and one. */
+@media (min-width: 40rem) {
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+li.box {
+  gap: 0.25rem;
+}
+
+strong {
+  font-size: 1.5rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.soft,
+.change {
+  font-size: 0.875rem;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.change {
+  color: var(--success);
+
+  &.less {
+    color: var(--danger);
+  }
+
+  .pi {
+    margin-inline-end: 0.25rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media print {
+  ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .box {
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    break-inside: avoid;
+  }
+
+  strong {
+    font-size: 1.125rem;
+  }
+}

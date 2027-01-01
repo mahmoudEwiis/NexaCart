@@ -20,6 +20,9 @@ internal sealed record Period(DateOnly From, DateOnly To)
 
     public int DayCount => To.DayNumber - From.DayNumber + 1;
 
+    /// <summary>As many days just before.</summary>
+    public Period Previous => new(From.AddDays(-DayCount), From.AddDays(-1));
+
     /// <summary>The last days until today, which is included.</summary>
     public static Period Last(int days, DateTimeOffset now)
     {

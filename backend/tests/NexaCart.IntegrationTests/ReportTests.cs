@@ -113,6 +113,73 @@ public sealed class ReportTests(ApiFactory factory) : PaymentTestBase(factory)
     }
 
     [Fact]
+    public async Task Sales_are_compared_with_the_days_before()
+    {
+        var day = new DateOnly(2020, 6, 10);
+        var (now, before, cancelled) = (await StartAsync(), await StartAsync(), await StartAsync());
+        foreach (var order in new[] { now, before })
+        {
+            await SendAsync(Paid(order));
+            await RefundAsync(order.PaymentId, 20);
+        }
+
+        await RefundAsync(now.PaymentId, 40);
+        await MoveToAsync(EgyptTime.StartOf(day), now.OrderId, cancelled.OrderId);
+        await MoveToAsync(EgyptTime.StartOf(day.AddDays(-1)), before.OrderId);
+        await WithDatabaseAsync(db => db.Orders.Where(order => order.Id == cancelled.OrderId)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(order => order.Status, Domain.Orders.OrderStatus.Cancelled), Cancellation));
+
+        // Two days, and the last of the two before them.
+        var report = await ReadAsync("sales", day, day.AddDays(1));
+        var sales = report.GetProperty("sales");
+
+        Assert.Equal(
+            """{"from":"2020-06-10","to":"2020-06-11","revenue":100.00,"refunded":60.00,"refundedOrders":1,"orders":2,"averageOrder":160.00}""",
+            sales.GetProperty("current").GetRawText());
+        Assert.Equal(
+            """{"from":"2020-06-08","to":"2020-06-09","revenue":140.00,"refunded":20.00,"refundedOrders":1,"orders":1,"averageOrder":160.00}""",
+            sales.GetProperty("previous").GetRawText());
+        // The chart goes from the oldest day to the newest, the table the other way.
+        Assert.Equal(
+            ["2020-06-10", "2020-06-11"],
+            sales.GetProperty("days").EnumerateArray().Select(row => row.GetProperty("day").GetString()));
+        Assert.Equal("""["2020-06-11","2020-06-10"]""", report.GetProperty("keys").GetRawText());
+
+        var empty = (await ReadAsync("sales", day.AddDays(5), day.AddDays(5))).GetProperty("sales");
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("current").GetProperty("averageOrder").ValueKind);
+        Assert.Equal(JsonValueKind.Null, (await ReadAsync("orders", day, day)).GetProperty("sales").ValueKind);
+    }
+
+    [Fact]
+    public async Task Rows_say_what_they_are_about()
+    {
+        var day = new DateOnly(2020, 7, 5);
+        var order = await StartAsync();
+        await SendAsync(Paid(order));
+        await MoveToAsync(EgyptTime.StartOf(day), order.OrderId);
+        Guid userId = default, productId = default;
+        await WithDatabaseAsync(async db =>
+        {
+            var orders = db.Orders.Where(row => row.Id == order.OrderId);
+            userId = await orders.Select(row => row.UserId).SingleAsync(Cancellation);
+            productId = await orders.SelectMany(row => row.Items)
+                .Join(db.ProductVariants, item => item.ProductVariantId, variant => variant.Id, (_, v) => v.ProductId)
+                .SingleAsync(Cancellation);
+            // A coupon that the store no longer has.
+            await orders.ExecuteUpdateAsync(set => set.SetProperty(row => row.CouponCode, "GONE"), Cancellation);
+        });
+
+        Assert.Equal([$"{order.OrderId}"], await KeysAsync("orders"));
+        Assert.Equal([$"{productId}"], await KeysAsync("products"));
+        Assert.Equal([$"{userId}"], await KeysAsync("customers"));
+        Assert.Equal([null], await KeysAsync("coupons"));
+
+        async Task<IEnumerable<string?>> KeysAsync(string type) =>
+            (await ReadAsync(type, day, day)).GetProperty("keys").EnumerateArray().Select(key => key.GetString());
+    }
+
+    [Fact]
     public async Task Inventory_is_as_it_is_now()
     {
         var product = await AddPublishedAsync("S");
@@ -165,7 +232,8 @@ public sealed class ReportTests(ApiFactory factory) : PaymentTestBase(factory)
 
         var sales = (await ExportAsync("sales", $"?from={day:yyyy-MM-dd}&to={day.AddDays(1):yyyy-MM-dd}")).Workbook
             .Worksheets.Single();
-        Assert.Equal(day.ToDateTime(TimeOnly.MinValue), sales.Cell(2, 1).GetDateTime());
+        // The newest day comes first.
+        Assert.Equal(day.ToDateTime(TimeOnly.MinValue), sales.Cell(3, 1).GetDateTime());
         Assert.Equal("Total", sales.Cell(4, 1).GetString());
 
         await WithDatabaseAsync(async db =>
@@ -205,7 +273,7 @@ public sealed class ReportTests(ApiFactory factory) : PaymentTestBase(factory)
     [InlineData("sales?from=2024-01-01&to=2024-12-31", HttpStatusCode.OK)]
     [InlineData("sales?from=0001-01-01&to=0001-01-02", HttpStatusCode.BadRequest)]
     [InlineData("sales?language=fr", HttpStatusCode.BadRequest)]
-    [InlineData("sales?pageSize=101", HttpStatusCode.BadRequest)]
+    [InlineData("sales?pageSize=1001", HttpStatusCode.BadRequest)]
     [InlineData("99", HttpStatusCode.BadRequest)]
     [InlineData("nothing", HttpStatusCode.BadRequest)]
     public async Task Requests_are_checked(string address, HttpStatusCode expected) =>

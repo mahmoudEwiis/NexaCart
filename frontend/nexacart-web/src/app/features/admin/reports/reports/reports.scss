@@ -1,14 +1,60 @@
 @use '../../../../shared/styles/page';
 @use '../../admin-page';
 @use '../../admin-filters';
-@use '../../admin-views';
 
 section {
   grid-template-columns: minmax(0, 1fr);
+}
+
+section,
+app-sales-figures {
   transition: opacity 0.15s;
 
   &.loading {
     opacity: 0.5;
+  }
+}
+
+/* What only the paper needs. */
+.paper {
+  display: none;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 0.9375rem;
+    font-weight: 600;
+
+    &:hover {
+      color: var(--brand-strong);
+    }
+
+    &[aria-current] {
+      background: var(--brand);
+      color: #fff;
+    }
+  }
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+
+  app-status-tabs {
+    min-inline-size: 0;
   }
 }
 
@@ -58,6 +104,31 @@ th[scope='col'] {
   }
 }
 
+/* The number of an order stays in one piece. */
+:host(.wide) .row th {
+  white-space: nowrap;
+}
+
+.row a {
+  color: var(--brand);
+  font-weight: 600;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .pi {
+    font-size: 0.75rem;
+    transform: scaleX(var(--inline-direction));
+  }
+}
+
+/* Keeps its hidden words inside. */
+.link {
+  position: relative;
+}
+
 .totals > * {
   border-block: 1px solid var(--line-strong);
   font-weight: 600;
@@ -76,5 +147,56 @@ th[scope='col'] {
   .row .text {
     min-inline-size: 8rem;
     max-inline-size: 9rem;
+  }
+}
+
+/* The report with its title and its days. What is only for the screen stays there. */
+@media print {
+  :host {
+    gap: 1rem;
+  }
+
+  .paper {
+    display: revert;
+  }
+
+  .header .buttons,
+  .types,
+  .periods,
+  .link,
+  app-table-footer {
+    display: none;
+  }
+
+  .box {
+    padding: 0;
+  }
+
+  th,
+  td {
+    padding: 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  th:first-child {
+    position: static;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  .row a {
+    color: inherit;
+  }
+
+  :host(.wide) :is(th, td) {
+    padding: 0.25rem;
+    font-size: 0.625rem;
+    white-space: normal;
+  }
+
+  .row .text {
+    min-inline-size: 0;
   }
 }

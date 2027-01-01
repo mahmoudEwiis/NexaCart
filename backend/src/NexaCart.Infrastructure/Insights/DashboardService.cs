@@ -48,7 +48,7 @@ internal sealed class DashboardService(
     {
         var count = period.DayCount;
         var days = await sales.GetDaysAsync(
-            period with { From = period.From.AddDays(-count) }, cancellationToken);
+            period with { From = period.Previous.From }, cancellationToken);
         var shown = days.Skip(count).ToList();
         return new SalesFigures(
             shown.Sum(day => day.Revenue),

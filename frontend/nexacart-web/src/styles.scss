@@ -460,3 +460,38 @@ app-table-footer .p-paginator {
 .p-menu-item-link.danger :is(.p-menu-item-icon, .p-menu-item-label) {
   color: var(--danger);
 }
+
+@page wide {
+  size: A4 landscape;
+}
+
+/* Paper doesn't scroll, so tables show all of their rows. */
+@media print {
+  body {
+    background: none;
+  }
+
+  .p-datatable-table-container {
+    overflow: visible !important;
+    max-block-size: none !important;
+  }
+
+  .p-datatable-thead,
+  .p-datatable-tfoot {
+    position: static !important;
+  }
+
+  /* The totals come once, after the last row. */
+  .p-datatable-tfoot {
+    display: table-row-group;
+  }
+
+  /* On the whole page, because every change of the sheet starts a new one. */
+  body:has(app-reports.wide) {
+    page: wide;
+  }
+
+  .p-toast {
+    display: none;
+  }
+}

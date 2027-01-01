@@ -151,3 +151,10 @@ summary {
 .table {
   max-block-size: 22rem;
 }
+
+/* Nobody points at paper. */
+@media print {
+  .readout {
+    display: none;
+  }
+}

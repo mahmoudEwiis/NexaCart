@@ -1,6 +1,9 @@
 <div class="header">
   <div>
-    <h1 #heading tabindex="-1">{{ t('admin.reports') }}</h1>
+    <p class="paper">NexaCart</p>
+    <h1 #heading tabindex="-1">
+      {{ t('admin.reports') }}<span class="paper">: {{ shown()?.title }}</span>
+    </h1>
     <p class="soft" role="status">
       @if (shown(); as shown) {
         @if (shown.from && shown.to) {
@@ -17,53 +20,100 @@
     </p>
   </div>
   @if (shown()) {
-    <button
-      pButton
-      type="button"
-      severity="secondary"
-      loadingIcon="pi pi-spin pi-spinner"
-      [loading]="exporting()"
-      (click)="export()"
-    >
-      <i pButtonIcon class="pi pi-download" aria-hidden="true"></i>
-      <span pButtonLabel>{{ t('reports.export') }}</span>
-    </button>
+    <div class="buttons">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [attr.aria-busy]="printing()"
+        (click)="print()"
+      >
+        <i
+          pButtonIcon
+          class="pi {{ printing() ? 'pi-spin pi-spinner' : 'pi-print' }}"
+          aria-hidden="true"
+        ></i>
+        <span pButtonLabel>{{ t('reports.print') }}</span>
+      </button>
+      <button pButton type="button" [attr.aria-busy]="exporting()" (click)="export()">
+        <i
+          pButtonIcon
+          class="pi {{ exporting() ? 'pi-spin pi-spinner' : 'pi-download' }}"
+          aria-hidden="true"
+        ></i>
+        <span pButtonLabel>{{ t('reports.export') }}</span>
+      </button>
+    </div>
   }
 </div>
 
-<nav class="views" [attr.aria-label]="t('admin.reports')">
+<nav class="types" [attr.aria-label]="t('admin.reports')">
   @for (type of types(); track type) {
     <a
       routerLink="."
-      [queryParams]="{ type, from: period().from, to: period().to }"
+      queryParamsHandling="merge"
+      [queryParams]="{ type, page: null }"
       [attr.aria-current]="type === shownType() ? 'page' : null"
-      >{{ t(`reports.${type}`) }}</a
     >
+      <i class="pi {{ icons[type] }}" aria-hidden="true"></i>
+      {{ t(`reports.${type}`) }}
+    </a>
   }
 </nav>
 
 @if (shownType(); as type) {
-  <div class="box">
-    <p class="soft">{{ t(`reports.${type}.hint`) }}</p>
-
-    @if (type !== 'inventory') {
-      <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
-        <app-date-field name="from" label="inventory.from" [control]="form.controls.from" />
-        <app-date-field name="to" label="inventory.to" [control]="form.controls.to" />
-        <div class="buttons">
-          <button pButton type="submit">{{ t('reports.show') }}</button>
-        </div>
-      </form>
+  @if (type !== 'inventory') {
+    <div class="box periods">
+      <div class="choices">
+        <app-status-tabs
+          param="period"
+          label="dashboard.period"
+          [tabs]="periodTabs"
+          [selected]="selectedPeriod()"
+          [also]="withoutDays"
+        />
+        <button
+          pButton
+          type="button"
+          severity="secondary"
+          [attr.aria-expanded]="choosing()"
+          (click)="choosing.set(!choosing())"
+        >
+          <i pButtonIcon class="pi pi-calendar" aria-hidden="true"></i>
+          <span pButtonLabel>{{ t('reports.period.choose') }}</span>
+        </button>
+      </div>
+      @if (choosing()) {
+        <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+          <app-date-field name="from" label="inventory.from" [control]="form.controls.from" />
+          <app-date-field name="to" label="inventory.to" [control]="form.controls.to" />
+          <div class="buttons">
+            <button pButton type="submit">{{ t('reports.show') }}</button>
+          </div>
+        </form>
+      }
       <p
         class="period-error"
         role="alert"
         [textContent]="periodError() ? t('reports.period.invalid', { count: maxDays }) : ''"
       ></p>
-    }
+    </div>
+  }
+
+  @if (!report.error() && visible()?.sales; as sales) {
+    <app-sales-figures
+      [class.loading]="report.isLoading()"
+      [attr.aria-busy]="report.isLoading()"
+      [sales]="sales"
+    />
+  }
+
+  <div class="box">
+    <p class="soft">{{ t(`reports.${type}.hint`) }}</p>
 
     @if (report.error(); as loadError) {
       <app-load-error [error]="loadError" (retry)="report.reload()" />
-    } @else if (shown(); as shown) {
+    } @else if (visible(); as shown) {
       <section [class.loading]="report.isLoading()" [attr.aria-busy]="report.isLoading()">
         @if (shown.rows.items.length > 0) {
           <!-- The rows don't become cards, because numbers are compared from row to row. -->
@@ -81,20 +131,47 @@
                 @for (column of shown.columns; track $index) {
                   <th scope="col" [class.text]="column.type === 'Text'">{{ column.title }}</th>
                 }
+                @if (linksDays()) {
+                  <th scope="col" class="link">
+                    <span class="cdk-visually-hidden">{{ t('reports.orders') }}</span>
+                  </th>
+                }
               </tr>
             </ng-template>
-            <ng-template #body let-row>
+            <ng-template #body let-row let-index="rowIndex">
               <tr class="row">
                 @for (column of shown.columns; track $index) {
                   @if ($first) {
                     <th scope="row" [class.text]="column.type === 'Text'">
-                      <bdi>{{ format(row[$index], column) }}</bdi>
+                      @if (linkOf(shown.keys[index]); as link) {
+                        <a [routerLink]="link"
+                          ><bdi>{{ format(row[$index], column) }}</bdi></a
+                        >
+                      } @else {
+                        <bdi>{{ format(row[$index], column) }}</bdi>
+                      }
                     </th>
                   } @else {
                     <td [class.text]="column.type === 'Text'">
                       <bdi>{{ format(row[$index], column) }}</bdi>
                     </td>
                   }
+                }
+                @if (linksDays()) {
+                  <td class="link">
+                    @if (hasOrders(shown.keys[index])) {
+                      <a
+                        routerLink="/admin/orders"
+                        [queryParams]="{ from: shown.keys[index], to: shown.keys[index] }"
+                      >
+                        {{ t('reports.dayOrders') }}
+                        <span class="cdk-visually-hidden">{{
+                          format(row[0], shown.columns[0])
+                        }}</span>
+                        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                      </a>
+                    }
+                  </td>
                 }
               </tr>
             </ng-template>
@@ -108,6 +185,9 @@
                       <bdi>{{ format(shown.totals[$index], column) }}</bdi>
                     </td>
                   }
+                }
+                @if (linksDays()) {
+                  <td class="link"></td>
                 }
               </tr>
             </ng-template>

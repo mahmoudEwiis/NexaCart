@@ -514,7 +514,7 @@ These come from the [dashboard](https://accept.paymob.com/portal2/en/login) of t
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /api/v1/admin/reports/{type}` | A page of a report, with the totals of all pages |
+| `GET /api/v1/admin/reports/{type}` | A page of a report, with the totals of all pages. Sales are also compared with the days before |
 | `GET /api/v1/admin/reports/{type}/excel` | The whole report as an Excel file |
 
 The query takes `from` and `to` (at most 366 days, the last 30 without them), `language` (`en` or `ar`), `page` and `pageSize`.

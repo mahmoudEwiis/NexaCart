@@ -14,11 +14,11 @@ public abstract class PageRequestValidator<T> : AbstractValidator<T>
     where T : PageRequest
 {
     private const int MaxPage = 100_000;
-    private const int MaxPageSize = 100;
 
-    protected PageRequestValidator()
+    /// <param name="maxPageSize">Higher only where somebody needs the whole list at once.</param>
+    protected PageRequestValidator(int maxPageSize = 100)
     {
         RuleFor(request => request.Page).InclusiveBetween(1, MaxPage);
-        RuleFor(request => request.PageSize).InclusiveBetween(1, MaxPageSize);
+        RuleFor(request => request.PageSize).InclusiveBetween(1, maxPageSize);
     }
 }

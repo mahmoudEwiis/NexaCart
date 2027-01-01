@@ -17,6 +17,12 @@ internal sealed class ReportTable(bool arabic, string title, Period? period)
     public IReadOnlyList<ReportColumn> Columns => _columns;
     public IReadOnlyList<IReadOnlyList<object?>> Rows { get; private set; } = [];
 
+    /// <summary>What every row is about.</summary>
+    public IReadOnlyList<string?> Keys { get; private set; } = [];
+
+    /// <summary>Only when the report is about sales. The oldest first.</summary>
+    public IReadOnlyList<DailySales>? Days { get; init; }
+
     public ReportTable Text(string english, string inArabic) =>
         Add(english, inArabic, ReportColumnType.Text, hasTotal: false);
 
@@ -29,10 +35,13 @@ internal sealed class ReportTable(bool arabic, string title, Period? period)
     public ReportTable Money(string english, string inArabic, bool hasTotal = true) =>
         Add(english, inArabic, ReportColumnType.Money, hasTotal);
 
-    /// <param name="rows">One cell for every column, in their order.</param>
-    public ReportTable Fill(IEnumerable<object?[]> rows)
+    /// <param name="items">One for every row.</param>
+    /// <param name="keyOf">What the row is about.</param>
+    /// <param name="cellsOf">One cell for every column, in their order.</param>
+    public ReportTable Fill<T>(IReadOnlyList<T> items, Func<T, object?> keyOf, Func<T, object?[]> cellsOf)
     {
-        Rows = [.. rows];
+        Keys = [.. items.Select(item => keyOf(item)?.ToString())];
+        Rows = [.. items.Select(cellsOf)];
         return this;
     }
 

@@ -7,7 +7,10 @@ import { Report, ReportFilter, ReportType } from './report.models';
 export class ReportService {
   private readonly api = inject(ApiService);
 
-  get(type: ReportType, filter: ReportFilter & { readonly page: number }): Observable<Report> {
+  get(
+    type: ReportType,
+    filter: ReportFilter & { readonly page: number; readonly pageSize?: number },
+  ): Observable<Report> {
     return this.api.get(['admin', 'reports', type], { ...filter });
   }
 

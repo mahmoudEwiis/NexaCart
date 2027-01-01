@@ -26,6 +26,19 @@ export function dayOf(moment: string | Date): string {
   ].join('-');
 }
 
+/** The day in Egypt, which is the one that the numbers of the store follow. */
+export function dayInEgypt(moment: Date): string {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(moment);
+  return ['year', 'month', 'day']
+    .map((type) => parts.find((part) => part.type === type)!.value)
+    .join('-');
+}
+
 /** A moment of the last day of something that ends at this moment, which can be the first of the next day. */
 export function lastDayBefore(end: string): string {
   return new Date(new Date(end).getTime() - 1).toISOString();

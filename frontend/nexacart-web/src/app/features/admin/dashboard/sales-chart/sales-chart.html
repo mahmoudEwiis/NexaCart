@@ -49,36 +49,38 @@
   </div>
 </figure>
 
-<details>
-  <summary>{{ t('dashboard.table') }}</summary>
-  <div class="table" role="region" tabindex="0" [attr.aria-label]="t('dashboard.chart')">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">{{ t('dashboard.day') }}</th>
-          <th scope="col">{{ t('dashboard.revenue') }}</th>
-          <th scope="col">{{ t('dashboard.paid') }}</th>
-          <th scope="col">{{ t('dashboard.refunded') }}</th>
-          <th scope="col">{{ t('admin.orders') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (day of days(); track day.day) {
+@if (withTable()) {
+  <details>
+    <summary>{{ t('dashboard.table') }}</summary>
+    <div class="table" role="region" tabindex="0" [attr.aria-label]="t('dashboard.chart')">
+      <table>
+        <thead>
           <tr>
-            <th scope="row">{{ i18n.formatDate(day.day) }}</th>
-            <td>
-              <bdi>{{ i18n.formatPrice(day.revenue) }}</bdi>
-            </td>
-            <td>
-              <bdi>{{ i18n.formatPrice(day.paid) }}</bdi>
-            </td>
-            <td>
-              <bdi>{{ i18n.formatPrice(day.refunded) }}</bdi>
-            </td>
-            <td>{{ day.orders }}</td>
+            <th scope="col">{{ t('dashboard.day') }}</th>
+            <th scope="col">{{ t('dashboard.revenue') }}</th>
+            <th scope="col">{{ t('dashboard.paid') }}</th>
+            <th scope="col">{{ t('dashboard.refunded') }}</th>
+            <th scope="col">{{ t('admin.orders') }}</th>
           </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-</details>
+        </thead>
+        <tbody>
+          @for (day of days(); track day.day) {
+            <tr>
+              <th scope="row">{{ i18n.formatDate(day.day) }}</th>
+              <td>
+                <bdi>{{ i18n.formatPrice(day.revenue) }}</bdi>
+              </td>
+              <td>
+                <bdi>{{ i18n.formatPrice(day.paid) }}</bdi>
+              </td>
+              <td>
+                <bdi>{{ i18n.formatPrice(day.refunded) }}</bdi>
+              </td>
+              <td>{{ day.orders }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+}

@@ -1,4 +1,4 @@
-<nav #row [attr.aria-label]="t('product.status')">
+<nav #row [attr.aria-label]="t(label())">
   @for (tab of tabs(); track tab.value) {
     <a
       routerLink="."
