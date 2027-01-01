@@ -250,6 +250,7 @@ for (const look of LOOKS) {
       '/admin/products',
       '/admin/products/new',
       `/admin/products/${product.id}`,
+      `/admin/products/${product.id}/edit`,
       '/admin/products/attributes',
       '/admin/categories',
       `/admin/categories/${category.id}`,

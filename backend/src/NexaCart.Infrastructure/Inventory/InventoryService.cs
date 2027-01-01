@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Catalog;
+using NexaCart.Application.Common;
 using NexaCart.Application.Common.Models;
 using NexaCart.Application.Images;
 using NexaCart.Application.Inventory;
@@ -10,8 +11,8 @@ using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Inventory;
 
-internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledger, ImageStore images)
-    : IInventoryService
+internal sealed class InventoryService(
+    ApplicationDbContext db, StockLedger ledger, ImageStore images, TimeProvider clock) : IInventoryService
 {
     public Task<PagedResult<InventoryItemResponse>> GetAllAsync(
         InventoryQuery query, CancellationToken cancellationToken)
@@ -83,6 +84,12 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
             transactions = transactions.Where(transaction => transaction.Type == query.Type);
         }
 
+        if (query.Kind is { } kind)
+        {
+            var types = StockChangeKinds.TypesOf(kind);
+            transactions = transactions.Where(transaction => types.Contains(transaction.Type));
+        }
+
         if (query.OrderId is not null)
         {
             transactions = transactions.Where(transaction =>
@@ -135,6 +142,48 @@ internal sealed class InventoryService(ApplicationDbContext db, StockLedger ledg
             query.Page,
             query.PageSize,
             totalCount);
+    }
+
+    public async Task<StockActivityResponse> GetActivityAsync(Guid productId, CancellationToken cancellationToken)
+    {
+        var today = EgyptTime.DayOf(clock.GetUtcNow());
+        var from = today.AddDays(1 - InventoryRules.ActivityDays);
+        var start = EgyptTime.StartOf(from);
+        var reservations = StockChangeKinds.TypesOf(StockChangeKind.Reserved);
+
+        var transactions = await db.InventoryTransactions
+            .Where(transaction => transaction.CreatedAt >= start
+                && !reservations.Contains(transaction.Type)
+                && db.ProductVariants.Any(variant =>
+                    variant.Id == transaction.ProductVariantId && variant.ProductId == productId))
+            .Select(transaction => new
+            {
+                VariantId = transaction.ProductVariantId,
+                transaction.CreatedAt,
+                transaction.Type,
+                transaction.Quantity
+            })
+            .ToListAsync(cancellationToken);
+
+        // The database doesn't know when a day starts in Egypt.
+        var changes = transactions
+            .Select(row => new
+            {
+                row.VariantId,
+                Day = EgyptTime.DayOf(row.CreatedAt),
+                Change = StockChange.Of(row.Type, row.Quantity).OnHand,
+                IsShipped = row.Type == InventoryTransactionType.OrderDeduction
+            })
+            .GroupBy(row => new { row.VariantId, row.Day })
+            .Select(group => new StockDayResponse(
+                group.Key.VariantId,
+                group.Key.Day,
+                group.Sum(row => Math.Max(row.Change, 0)),
+                group.Sum(row => Math.Max(-row.Change, 0)),
+                group.Sum(row => row.IsShipped ? -row.Change : 0)))
+            .OrderBy(day => day.Day)
+            .ThenBy(day => day.VariantId);
+        return new StockActivityResponse(from, today, [.. changes]);
     }
 
     public async Task<InventoryItemResponse> AdjustAsync(

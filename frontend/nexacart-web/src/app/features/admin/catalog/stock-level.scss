@@ -1,0 +1,26 @@
+/* How much can be sold, behind a dot with the color of the status. The words say the same. */
+.stock {
+  white-space: nowrap;
+
+  span + span {
+    margin-inline-start: 0.375rem;
+  }
+
+  > :first-child::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  &.LowStock > :first-child::before {
+    background: #e0a100;
+  }
+
+  &.OutOfStock > :first-child::before {
+    background: var(--danger);
+  }
+}

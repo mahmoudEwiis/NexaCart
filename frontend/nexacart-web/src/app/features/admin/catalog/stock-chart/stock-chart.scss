@@ -1,0 +1,33 @@
+/* On top of the styles of the sales chart. */
+.axis {
+  min-inline-size: 2rem;
+}
+
+.plot {
+  block-size: 8rem;
+}
+
+/* The line also steps up or down here, so the color is not the only sign. */
+.mark {
+  position: absolute;
+  inset-inline-start: 50%;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  margin-inline-start: -0.375rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--danger);
+  transform: translateY(50%);
+
+  &.up {
+    background: var(--success);
+  }
+}
+
+.readout .up {
+  color: var(--success);
+}
+
+.readout .down {
+  color: var(--danger);
+}

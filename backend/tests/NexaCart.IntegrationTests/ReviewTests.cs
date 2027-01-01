@@ -229,7 +229,8 @@ public sealed class ReviewTests(ApiFactory factory) : PaymentTestBase(factory)
     {
         var listed = (await GetAsync($"{StoreProducts}?search={product.Name}", null)).Data.GetProperty("items")[0];
         var details = (await GetAsync($"{StoreProducts}/{product.Id}", null)).Data;
-        foreach (var shown in new[] { listed, details })
+        var ofEmployees = (await GetAsync($"{Products}/{product.Id}", Token)).Data;
+        foreach (var shown in new[] { listed, details, ofEmployees })
         {
             var average = shown.GetProperty("rating");
             Assert.Equal(rating, average.ValueKind == JsonValueKind.Null ? null : average.GetDouble());

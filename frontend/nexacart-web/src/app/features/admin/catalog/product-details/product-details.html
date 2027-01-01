@@ -1,0 +1,212 @@
+<div class="header">
+  <div>
+    <a class="back" routerLink="/admin/products">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ t('product.back') }}
+    </a>
+    <div class="title">
+      <h1>
+        @if (details.hasValue()) {
+          <bdi>{{ i18n.nameOf(details.value()) }}</bdi>
+        } @else {
+          {{ t('product.one') }}
+        }
+      </h1>
+      @if (details.hasValue()) {
+        <p-tag [severity]="severityOf(details.value())" [value]="t(statusKeyOf(details.value()))" />
+      }
+    </div>
+  </div>
+  @if (canEdit() && details.hasValue()) {
+    @let product = details.value();
+    <div class="buttons">
+      @if (product.isActive) {
+        <!-- One button for both, so it keeps the focus. -->
+        <button
+          #quick
+          pButton
+          type="button"
+          severity="secondary"
+          (click)="visibility.set(product, !product.isPublished, quick)"
+        >
+          <i
+            class="pi {{ product.isPublished ? 'pi-eye-slash' : 'pi-eye' }}"
+            aria-hidden="true"
+          ></i>
+          {{ t(product.isPublished ? 'product.hide' : 'product.show') }}
+        </button>
+      }
+      <a pButton routerLink="edit">
+        <i class="pi pi-pencil" aria-hidden="true"></i>
+        {{ t('form.edit') }}
+      </a>
+    </div>
+  }
+</div>
+
+@if (details.error(); as loadError) {
+  <app-load-error [error]="loadError" (retry)="details.reload()" />
+} @else if (!details.hasValue()) {
+  <app-page-skeleton shape="details" />
+} @else {
+  @let product = details.value();
+  <section class="box summary" aria-labelledby="summary-heading">
+    <h2 class="cdk-visually-hidden" id="summary-heading">{{ t('product.one') }}</h2>
+    <div class="picture">
+      @if (picture(); as image) {
+        <img [src]="image.url" alt="" />
+      } @else {
+        <i class="pi pi-box" aria-hidden="true"></i>
+      }
+    </div>
+    <div class="facts-beside">
+      <div class="top">
+        <div>
+          <p class="soft">
+            <bdi>{{ product.brand ? i18n.nameOf(product.brand) : t('product.noBrand') }}</bdi>
+            @for (category of product.categories; track category.id) {
+              <span aria-hidden="true"> · </span>
+              <bdi>{{ i18n.nameOf(category) }}</bdi>
+            }
+          </p>
+          <p class="price">
+            <bdi>{{ price() }}</bdi>
+          </p>
+          @if (product.rating; as rating) {
+            <app-rating [value]="rating" [count]="product.reviewCount" [compact]="true" />
+          }
+        </div>
+        @if (product.isActive && product.isPublished) {
+          <a class="link" [routerLink]="['/products', product.slug]">
+            <i class="pi pi-external-link" aria-hidden="true"></i>
+            {{ t('product.viewInStore') }}
+          </a>
+        }
+      </div>
+      @if (stock.error(); as loadError) {
+        <app-load-error [error]="loadError" (retry)="stock.reload()" />
+      } @else if (tiles().length > 0) {
+        <dl class="tiles">
+          @for (tile of tiles(); track tile.label) {
+            <div>
+              <dt>{{ t(tile.label) }}</dt>
+              <dd>
+                <strong>{{ i18n.formatNumber(tile.value) }}</strong>
+                <span class="soft">{{ t(tile.hint) }}</span>
+              </dd>
+            </div>
+          }
+        </dl>
+      }
+    </div>
+  </section>
+
+  <div class="columns">
+    @if (canSeeStock()) {
+      <section class="main box" aria-labelledby="movements-heading">
+        @if (stock.hasValue()) {
+          <app-stock-movements
+            [productId]="product.id"
+            [items]="stock.value().items"
+            [activity]="activity.hasValue() ? activity.value() : undefined"
+            [kind]="kind()"
+            [variantId]="variantId()"
+          />
+          @if (activity.error(); as loadError) {
+            <app-load-error [error]="loadError" (retry)="activity.reload()" />
+          }
+        } @else {
+          <h2 id="movements-heading">{{ t('movement.title') }}</h2>
+          @if (!stock.error()) {
+            <app-page-skeleton shape="table" />
+          }
+        }
+      </section>
+    }
+
+    <div class="side">
+      <section class="box" aria-labelledby="variants-heading">
+        <h2 id="variants-heading">{{ t('product.variants') }}</h2>
+        <ul class="variants" role="list">
+          @for (variant of variants(); track variant.id) {
+            <li>
+              <div class="about" id="variant-{{ variant.id }}">
+                @if (variant.name) {
+                  <p class="name">
+                    <bdi>{{ variant.name }}</bdi>
+                  </p>
+                }
+                <p class="soft">
+                  <bdi>{{ variant.sku }}</bdi>
+                </p>
+                <p class="soft">
+                  <bdi>{{ i18n.formatPrice(variant.price) }}</bdi>
+                </p>
+                @if (!variant.isActive) {
+                  <p-tag severity="secondary" [value]="t('inventory.notForSale')" />
+                }
+              </div>
+              @if (variant.stock; as item) {
+                <p class="left">
+                  <strong>{{ i18n.formatNumber(item.available) }}</strong>
+                  <span class="stock" [class]="item.status"
+                    ><span>{{ t(stockKey(item)) }}</span></span
+                  >
+                </p>
+                @if (canAdjust()) {
+                  <button
+                    pButton
+                    type="button"
+                    severity="secondary"
+                    [text]="true"
+                    [title]="t('inventory.adjust')"
+                    [attr.aria-label]="t('inventory.adjust')"
+                    [attr.aria-describedby]="'variant-' + variant.id"
+                    (click)="adjust(item)"
+                  >
+                    <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+                  </button>
+                }
+              }
+              @if (variant.stock; as item) {
+                <p class="soft counts">
+                  {{
+                    t('movement.counts', {
+                      onHand: i18n.formatNumber(item.onHand),
+                      reserved: i18n.formatNumber(item.reserved),
+                    })
+                  }}
+                </p>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="box" aria-labelledby="about-heading">
+        <h2 id="about-heading">{{ t('product.details') }}</h2>
+        @if (i18n.textOf(product.description, product.descriptionAr); as description) {
+          <p class="note">
+            <bdi>{{ description }}</bdi>
+          </p>
+        } @else {
+          <p class="soft">{{ t('product.noDescription') }}</p>
+        }
+        <dl class="facts">
+          <div>
+            <dt>{{ t('product.created') }}</dt>
+            <dd>{{ i18n.formatDay(product.createdAt) }}</dd>
+          </div>
+          @if (product.updatedAt) {
+            <div>
+              <dt>{{ t('product.updated') }}</dt>
+              <dd>{{ i18n.formatDay(product.updatedAt) }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    </div>
+  </div>
+}
+
+<app-adjustment-dialog />

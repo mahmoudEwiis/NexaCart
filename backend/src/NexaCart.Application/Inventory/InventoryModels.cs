@@ -20,6 +20,32 @@ public static class InventoryRules
         InventoryTransactionType.StockAdjustmentIncrease,
         InventoryTransactionType.StockAdjustmentDecrease
     ];
+
+    /// <summary>How many days the activity of a product covers, with today.</summary>
+    public const int ActivityDays = 30;
+}
+
+/// <summary>What a transaction did to the quantity on hand.</summary>
+public enum StockChangeKind
+{
+    Added,
+    Removed,
+
+    /// <summary>Nothing: a piece was reserved for an order, or the reservation ended.</summary>
+    Reserved
+}
+
+public static class StockChangeKinds
+{
+    public static IReadOnlyList<InventoryTransactionType> TypesOf(StockChangeKind kind) =>
+        [.. Enum.GetValues<InventoryTransactionType>().Where(type => KindOf(type) == kind)];
+
+    private static StockChangeKind KindOf(InventoryTransactionType type) => StockChange.Of(type, 1).OnHand switch
+    {
+        > 0 => StockChangeKind.Added,
+        < 0 => StockChangeKind.Removed,
+        _ => StockChangeKind.Reserved
+    };
 }
 
 public enum StockStatus
@@ -81,6 +107,8 @@ public sealed record InventoryTransactionQuery : PageRequest
 
     public InventoryTransactionType? Type { get; init; }
 
+    public StockChangeKind? Kind { get; init; }
+
     public Guid? OrderId { get; init; }
 
     public DateTimeOffset? FromDate { get; init; }
@@ -93,6 +121,7 @@ public sealed class InventoryTransactionQueryValidator : PageRequestValidator<In
     public InventoryTransactionQueryValidator()
     {
         RuleFor(query => query.Type).IsInEnum();
+        RuleFor(query => query.Kind).IsInEnum();
         RuleFor(query => query.ToDate).GreaterThan(query => query.FromDate).When(query => query.FromDate is not null);
     }
 }
@@ -144,6 +173,15 @@ public sealed record InventoryItemResponse(
     int LowStockThreshold,
     StockStatus Status,
     DateTimeOffset? UpdatedAt);
+
+/// <summary>What changed the stock of a product, from one day up to and including another, which is today.</summary>
+public sealed record StockActivityResponse(DateOnly From, DateOnly To, IReadOnlyList<StockDayResponse> Changes);
+
+/// <summary>
+/// What was added to and removed from the quantity on hand of one variant on one day in Egypt. Shipped is the part of
+/// what was removed that left with orders.
+/// </summary>
+public sealed record StockDayResponse(Guid VariantId, DateOnly Day, int Added, int Removed, int Shipped);
 
 /// <summary>
 /// The changes are negative when stock was taken away. The user is null when the system did it.

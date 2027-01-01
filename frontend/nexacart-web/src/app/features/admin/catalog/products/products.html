@@ -106,7 +106,9 @@
                     <i class="pi pi-box" aria-hidden="true"></i>
                   }
                 </div>
-                <bdi class="name" id="product-{{ product.id }}">{{ i18n.nameOf(product) }}</bdi>
+                <a class="name" id="product-{{ product.id }}" [routerLink]="[product.id]"
+                  ><bdi>{{ i18n.nameOf(product) }}</bdi></a
+                >
               </div>
             </th>
             <td role="cell" [attr.data-label]="t('product.brand')">
@@ -129,7 +131,7 @@
               <bdi>{{ priceOf(product) }}</bdi>
             </td>
             <td role="cell" [attr.data-label]="t('product.status')">
-              <p-tag [severity]="severityOf(product)" [value]="t(statusKey(product))" />
+              <p-tag [severity]="severityOf(product)" [value]="t(statusKeyOf(product))" />
             </td>
             @if (canEdit() || canDelete()) {
               <td role="cell" class="actions">
@@ -145,7 +147,7 @@
                     [title]="change"
                     [attr.aria-label]="change"
                     [attr.aria-describedby]="'product-' + product.id"
-                    (click)="setPublished(product, !product.isPublished, quick)"
+                    (click)="visibility.set(product, !product.isPublished, quick)"
                   >
                     <i
                       class="pi {{ product.isPublished ? 'pi-eye-slash' : 'pi-eye' }}"
@@ -158,7 +160,7 @@
                     pButton
                     severity="secondary"
                     [text]="true"
-                    [routerLink]="[product.id]"
+                    [routerLink]="[product.id, 'edit']"
                     [title]="t('form.edit')"
                     [attr.aria-label]="t('form.edit')"
                     [attr.aria-describedby]="'product-' + product.id"

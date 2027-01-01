@@ -1,7 +1,7 @@
 <div>
-  <a class="back" routerLink="/admin/products">
+  <a class="back" [routerLink]="id() ? ['/admin/products', id()] : '/admin/products'">
     <i class="pi pi-arrow-left" aria-hidden="true"></i>
-    {{ t('product.back') }}
+    {{ t(id() ? 'product.backToOne' : 'product.back') }}
   </a>
   <h1>
     @if (current(); as product) {

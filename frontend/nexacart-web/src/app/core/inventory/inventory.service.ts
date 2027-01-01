@@ -5,6 +5,7 @@ import { ApiService } from '../api/services/api.service';
 import {
   InventoryFilter,
   InventoryItem,
+  StockActivity,
   StockAdjustment,
   StockChange,
   StockChangeFilter,
@@ -28,6 +29,11 @@ export class InventoryService {
   /** The newest changes first. */
   history(filter: StockChangeFilter): Observable<PagedResult<StockChange>> {
     return this.api.get(['admin', 'inventory', 'transactions'], { ...filter });
+  }
+
+  /** What was added and removed on each of the last 30 days. */
+  activity(productId: string): Observable<StockActivity> {
+    return this.api.get(['admin', 'inventory', 'products', productId, 'activity']);
   }
 
   adjust(adjustment: StockAdjustment): Observable<InventoryItem> {

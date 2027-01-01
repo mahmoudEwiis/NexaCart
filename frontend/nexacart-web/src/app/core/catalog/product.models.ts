@@ -89,6 +89,11 @@ export interface Product extends Omit<ProductDetails, 'brandId' | 'categoryIds'>
   readonly brand: CatalogReference | null;
   readonly categories: readonly CatalogReference[];
   readonly images: readonly ProductImage[];
+  /** The average of the reviews, or null without any. */
+  readonly rating: number | null;
+  readonly reviewCount: number;
+  readonly createdAt: string;
+  readonly updatedAt: string | null;
   /** Sent back when saving, so nobody overwrites changes that they haven't seen. */
   readonly version: string;
 }

@@ -1,0 +1,83 @@
+<figure>
+  <figcaption class="cdk-visually-hidden">{{ t('movement.chart') }}</figcaption>
+  <p class="readout" aria-hidden="true">
+    @let day = shown() ?? today();
+    <strong>{{ i18n.formatNumber(day.onHand) }}</strong>
+    <span>{{ t('inventory.onHand') }}</span>
+    <span>{{ shown() ? i18n.formatDate(day.day) : t('movement.now') }}</span>
+    @if (shown() && day.added) {
+      <span class="up"
+        >{{ t('movement.kind.Added') }} <bdi>{{ i18n.formatNumber(day.added) }}</bdi></span
+      >
+    }
+    @if (shown() && day.removed) {
+      <span class="down"
+        >{{ t('movement.kind.Removed') }} <bdi>{{ i18n.formatNumber(day.removed) }}</bdi></span
+      >
+    }
+  </p>
+  <div class="chart" role="img" [attr.aria-label]="t('movement.chart.label')">
+    <div class="axis">
+      @for (tick of ticks(); track tick.value) {
+        <span [style.inset-block-end.%]="tick.position"
+          ><bdi>{{ i18n.formatAmount(tick.value) }}</bdi></span
+        >
+      }
+    </div>
+    <div class="plot" (pointerleave)="shown.set(null)">
+      @for (tick of ticks(); track tick.value) {
+        <div
+          class="line"
+          [class.zero]="tick.value === 0"
+          [style.inset-block-end.%]="tick.position"
+        ></div>
+      }
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon [attr.points]="area()" />
+        <polyline [attr.points]="line()" vector-effect="non-scaling-stroke" />
+      </svg>
+      @for (point of points(); track point.day.day) {
+        <div
+          class="day"
+          [class.shown]="shown() === point.day"
+          (pointerenter)="shown.set(point.day)"
+          (pointerdown)="shown.set(point.day)"
+        >
+          @if (point.net) {
+            <div class="mark" [class.up]="point.net > 0" [style.inset-block-end.%]="point.y"></div>
+          }
+        </div>
+      }
+    </div>
+    <div class="ends">
+      <span>{{ i18n.formatDate(days()[0].day) }}</span>
+      <span>{{ i18n.formatDate(today().day) }}</span>
+    </div>
+  </div>
+</figure>
+
+<details>
+  <summary>{{ t('dashboard.table') }}</summary>
+  <div class="table" role="region" tabindex="0" [attr.aria-label]="t('movement.chart')">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ t('dashboard.day') }}</th>
+          <th scope="col">{{ t('movement.kind.Added') }}</th>
+          <th scope="col">{{ t('movement.kind.Removed') }}</th>
+          <th scope="col">{{ t('inventory.onHand') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (day of days(); track day.day) {
+          <tr>
+            <th scope="row">{{ i18n.formatDate(day.day) }}</th>
+            <td>{{ i18n.formatNumber(day.added) }}</td>
+            <td>{{ i18n.formatNumber(day.removed) }}</td>
+            <td>{{ i18n.formatNumber(day.onHand) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

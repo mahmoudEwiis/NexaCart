@@ -1,0 +1,132 @@
+<h2 id="movements-heading">{{ t('movement.title') }}</h2>
+
+<div class="filters">
+  <p-selectbutton
+    [options]="kindOptions()"
+    optionLabel="label"
+    optionValue="value"
+    [allowEmpty]="false"
+    [pt]="{ root: { 'aria-label': t('inventory.change') } }"
+    [ngModel]="chosenKind()"
+    (onChange)="choose({ kind: $event.value })"
+  />
+  @if (items().length > 1) {
+    @if (fewVariants()) {
+      <p-selectbutton
+        [options]="variantOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        [pt]="{ root: { 'aria-label': t('movement.variant') } }"
+        [ngModel]="chosenVariant()"
+        (onChange)="choose({ variantId: $event.value })"
+      />
+    } @else {
+      <p-select
+        [options]="variantOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [ariaLabel]="t('movement.variant')"
+        [pt]="selectAttributes"
+        [ngModel]="chosenVariant()"
+        (onChange)="choose({ variantId: $event.value })"
+      />
+    }
+  }
+</div>
+
+@if (days(); as days) {
+  <app-stock-chart [days]="days" />
+}
+
+@if (rows(); as rows) {
+  @if (rows.length > 0) {
+    <p-timeline
+      role="list"
+      class="dated"
+      aria-labelledby="movements-heading"
+      [class.loading]="changes.isLoading()"
+      [value]="rows"
+      [pt]="attributes"
+    >
+      <ng-template #opposite let-change>
+        @if (change.startsDay) {
+          <p class="day">{{ change.day }}</p>
+          <p class="soft">{{ change.dayName }}</p>
+        }
+      </ng-template>
+      <ng-template #marker let-change>
+        <span class="marker {{ change.kind }}">
+          <i [class]="change.icon" aria-hidden="true"></i>
+        </span>
+      </ng-template>
+      <ng-template #content let-change>
+        @if (change.startsDay) {
+          <p class="above">
+            <span class="day">{{ change.day }}</span>
+            <span class="soft">{{ change.dayName }}</span>
+          </p>
+        } @else {
+          <span class="cdk-visually-hidden">{{ change.day }}</span>
+        }
+        <div class="movement" id="movement-{{ change.id }}" tabindex="-1">
+          <div class="what">
+            <p>
+              <span class="name">{{ t(change.label) }}</span>
+              @if (change.variant) {
+                <span class="variant"
+                  ><bdi>{{ change.variant }}</bdi></span
+                >
+              }
+            </p>
+            <p class="soft">
+              <time [attr.datetime]="change.createdAt">{{ change.time }}</time>
+              <span aria-hidden="true"> · </span>
+              <bdi>{{ change.userName ?? t('inventory.system') }}</bdi>
+              @if (change.orderNumber) {
+                <span aria-hidden="true"> · </span>
+                @if (canSeeOrders()) {
+                  <a [routerLink]="['/admin/orders', change.orderId]">{{
+                    t('inventory.order', { number: change.orderNumber })
+                  }}</a>
+                } @else {
+                  {{ t('inventory.order', { number: change.orderNumber }) }}
+                }
+              }
+            </p>
+          </div>
+          <div class="amount">
+            <strong dir="ltr" [class]="change.kind">{{ change.amount }}</strong>
+            <p class="soft">{{ change.text }}</p>
+          </div>
+          @if (change.reason) {
+            <p class="reason">
+              <bdi>{{ change.reason }}</bdi>
+            </p>
+          }
+        </div>
+      </ng-template>
+    </p-timeline>
+  } @else {
+    <app-empty-state
+      [icon]="chosenKind() || chosenVariant() ? 'pi-search' : 'pi-history'"
+      [text]="chosenKind() || chosenVariant() ? 'inventory.noChangeMatches' : 'inventory.noChanges'"
+    />
+  }
+} @else if (!changes.error()) {
+  <app-page-skeleton shape="table" />
+}
+
+@if (changes.error(); as error) {
+  <app-load-error [error]="error" (retry)="changes.reload()" />
+} @else if (hasOlder()) {
+  <!-- Not disabled while it loads, because then it would lose the focus. -->
+  <button pButton type="button" severity="secondary" class="older" (click)="older()">
+    <i
+      class="pi {{ changes.isLoading() ? 'pi-spin pi-spinner' : 'pi-chevron-down' }}"
+      aria-hidden="true"
+    ></i>
+    {{ t('movement.older') }}
+  </button>
+}

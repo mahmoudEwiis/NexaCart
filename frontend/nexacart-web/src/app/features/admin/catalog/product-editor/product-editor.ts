@@ -91,7 +91,9 @@ export class ProductEditor implements CanLeave {
     }
     // Continues with the images. Going back must not return to an empty form.
     void this.router.navigate(
-      this.session.can('products.update') ? ['/admin/products', product.id] : ['/admin/products'],
+      this.session.can('products.update')
+        ? ['/admin/products', product.id, 'edit']
+        : ['/admin/products'],
       { replaceUrl: true },
     );
   }

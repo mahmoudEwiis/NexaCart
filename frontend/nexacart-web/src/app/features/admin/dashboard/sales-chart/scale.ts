@@ -5,11 +5,14 @@ export interface Scale {
   readonly ticks: readonly number[];
 }
 
-/** The axis for these values. It always includes zero, so the height of a bar tells the truth. */
-export function scaleOf(values: readonly number[]): Scale {
+/**
+ * The axis for these values. It always includes zero, so the height of a bar tells the truth. What is counted in pieces
+ * needs steps of at least one.
+ */
+export function scaleOf(values: readonly number[], smallestStep = 0): Scale {
   const lowest = Math.min(0, ...values);
   const highest = Math.max(0, ...values);
-  const rough = (highest - lowest) / 3 || 1;
+  const rough = Math.max((highest - lowest) / 3, smallestStep) || 1;
   const power = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 5, 10].map((factor) => factor * power).find((size) => size >= rough)!;
 

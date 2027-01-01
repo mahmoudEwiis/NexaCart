@@ -328,6 +328,21 @@ app-table-footer .p-paginator {
     display: none;
   }
 
+  &.dated .p-timeline-event-content {
+    padding-inline-end: 0;
+  }
+
+  /* Days, where there is room beside the line. */
+  @container (width >= 36rem) {
+    &.dated .p-timeline-event-opposite {
+      display: block;
+      flex: none;
+      inline-size: 6.5rem;
+      padding: 0;
+      text-align: start;
+    }
+  }
+
   .p-timeline-event-content {
     text-align: start;
   }

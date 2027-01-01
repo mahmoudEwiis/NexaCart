@@ -97,7 +97,12 @@
         >
           {{ t('form.save') }}
         </button>
-        <a pButton severity="secondary" routerLink="/admin/products">{{ t('form.cancel') }}</a>
+        <a
+          pButton
+          severity="secondary"
+          [routerLink]="product() ? ['/admin/products', product()!.id] : '/admin/products'"
+          >{{ t('form.cancel') }}</a
+        >
       </div>
     </section>
   </div>

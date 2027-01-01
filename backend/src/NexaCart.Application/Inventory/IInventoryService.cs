@@ -16,6 +16,9 @@ public interface IInventoryService
     Task<PagedResult<InventoryTransactionResponse>> GetTransactionsAsync(
         InventoryTransactionQuery query, CancellationToken cancellationToken);
 
+    /// <summary>Returns the last days of a product. Days without a change are left out.</summary>
+    Task<StockActivityResponse> GetActivityAsync(Guid productId, CancellationToken cancellationToken);
+
     /// <summary>Adds or removes stock. Reserved stock can't be removed.</summary>
     Task<InventoryItemResponse> AdjustAsync(StockAdjustmentRequest request, CancellationToken cancellationToken);
 

@@ -1,5 +1,8 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using NexaCart.Application.Common;
 using NexaCart.Application.Users;
 using NexaCart.IntegrationTests.Infrastructure;
 
@@ -62,6 +65,54 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
         Assert.Single(await TransactionsAsync($"variantId={variantId}&type=StockReceived"));
         Assert.Empty(await TransactionsAsync($"variantId={variantId}&toDate=2020-01-01T00:00:00Z"));
         Assert.Equal(3, (await TransactionsAsync($"variantId={variantId}&fromDate=2020-01-01T00:00:00Z")).Count);
+    }
+
+    [Fact]
+    public async Task Activity_adds_up_every_day_of_a_product()
+    {
+        var product = await AddProductAsync("S", "M");
+        var (small, medium) = (product.VariantIds[0], product.VariantIds[1]);
+        await ReceiveAsync(small, 10);
+        await ReceiveAsync(small, 5);
+        await AdjustAsync(small, "StockAdjustmentDecrease", 2, "Damaged");
+        await ReceiveAsync(medium, 4);
+        var orderId = NewOrderId();
+        await ReserveAsync(orderId, (small, 3));
+        await MoveOrderAsync(stock => stock.DeductAsync(orderId, Cancellation));
+        // Only the last 30 days count, and a day starts at midnight in Egypt, which is at 22:00 or 21:00 in UTC.
+        var today = EgyptTime.DayOf(DateTimeOffset.UtcNow);
+        await MoveToAsync(medium, EgyptTime.StartOf(today.AddDays(-29)));
+
+        var activity = (await GetAsync($"{Inventory}/products/{product.Id}/activity", Token)).Data;
+
+        Assert.Equal(Text(today.AddDays(-29)), activity.GetProperty("from").GetString());
+        Assert.Equal(Text(today), activity.GetProperty("to").GetString());
+        Assert.Equal(
+            [(medium, Text(today.AddDays(-29)), 4, 0, 0), (small, Text(today), 15, 5, 3)],
+            activity.GetProperty("changes").EnumerateArray().Select(day => (
+                VariantId(day),
+                day.GetProperty("day").GetString(),
+                day.GetProperty("added").GetInt32(),
+                day.GetProperty("removed").GetInt32(),
+                day.GetProperty("shipped").GetInt32())));
+
+        await MoveToAsync(medium, EgyptTime.StartOf(today.AddDays(-29)).AddSeconds(-1));
+        var later = (await GetAsync($"{Inventory}/products/{product.Id}/activity", Token)).Data;
+        Assert.Equal(small, VariantId(Assert.Single(later.GetProperty("changes").EnumerateArray())));
+
+        async Task<IEnumerable<string?>> TypesAsync(string kind) =>
+            (await TransactionsAsync($"productId={product.Id}&kind={kind}"))
+                .Select(transaction => transaction.GetProperty("type").GetString());
+        Assert.Equal(["StockReceived", "StockReceived", "StockReceived"], await TypesAsync("Added"));
+        Assert.Equal(["OrderDeduction", "StockAdjustmentDecrease"], await TypesAsync("Removed"));
+        Assert.Equal(["OrderReservation"], await TypesAsync("Reserved"));
+
+        static string Text(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        Task MoveToAsync(Guid variantId, DateTimeOffset moment) => WithDatabaseAsync(db => db.InventoryTransactions
+            .Where(transaction => transaction.ProductVariantId == variantId)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(transaction => transaction.CreatedAt, moment), Cancellation));
     }
 
     [Fact]
@@ -177,7 +228,8 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
         var others = (await SignInAsAsync(Roles.ProductManager, Roles.OrderManager)).AccessToken;
         var adjustment = new { variantId, type = "StockReceived", quantity = 1 };
 
-        foreach (var path in new[] { Inventory, $"{Inventory}/low-stock", $"{Inventory}/transactions" })
+        foreach (var path in new[] { Inventory, $"{Inventory}/low-stock", $"{Inventory}/transactions",
+                     $"{Inventory}/products/{Guid.NewGuid()}/activity" })
         {
             Assert.Equal(HttpStatusCode.OK, (await GetAsync(path, employee)).Status);
             AssertError(await GetAsync(path, others), HttpStatusCode.Forbidden, "forbidden");

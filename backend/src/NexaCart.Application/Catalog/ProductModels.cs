@@ -177,7 +177,9 @@ public sealed record AdminProductSummary(
     DateTimeOffset CreatedAt,
     DateTimeOffset? UpdatedAt);
 
-/// <summary>Send the version back with the changes.</summary>
+/// <summary>
+/// Send the version back with the changes. The rating is the average of the approved reviews, or null without any.
+/// </summary>
 public sealed record AdminProductResponse(
     Guid Id,
     string Name,
@@ -193,6 +195,8 @@ public sealed record AdminProductResponse(
     bool IsPublished,
     IReadOnlyList<AdminVariantResponse> Variants,
     IReadOnlyList<ProductImageResponse> Images,
+    double? Rating,
+    int ReviewCount,
     DateTimeOffset CreatedAt,
     DateTimeOffset? UpdatedAt,
     byte[] Version);

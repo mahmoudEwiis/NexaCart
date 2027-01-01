@@ -69,6 +69,10 @@ const shirt: Product = {
     },
   ],
   images: [image('1', true), image('2')],
+  rating: 4.5,
+  reviewCount: 2,
+  createdAt: '2026-12-01T10:00:00Z',
+  updatedAt: null,
   version: 'v1',
 };
 
@@ -223,10 +227,12 @@ describe('products', () => {
     await open('/admin/products');
 
     expect(page.querySelector('.row')).not.toBeNull();
-    expect(page.querySelector('.row :is(a, button)')).toBeNull();
+    // Only the name, which opens the details.
+    expect(page.querySelectorAll('.row :is(a, button)')).toHaveLength(1);
+    expect(page.querySelector('.row a')!.getAttribute('href')).toBe('/admin/products/5');
     expect(page.querySelector('a[href="/admin/products/new"]')).toBeNull();
 
-    await harness.navigateByUrl('/admin/products/5');
+    await harness.navigateByUrl('/admin/products/5/edit');
     expect(page.querySelector('app-forbidden')).not.toBeNull();
   });
 
@@ -320,12 +326,12 @@ describe('products', () => {
         ],
       }),
     ]);
-    expect(url()).toBe('/admin/products/5');
+    expect(url()).toBe('/admin/products/5/edit');
     expect(page.querySelector('app-product-images')).not.toBeNull();
   });
 
   it('saves again with the version that the server returned', async () => {
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     expect(field('variants.1.price').value).toBe('260.5');
     fill('variants.1.price', '270');
     await submit();
@@ -346,7 +352,7 @@ describe('products', () => {
   });
 
   it('adds a value and names its variant', async () => {
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     await press('Add a value');
     fill('choices.0.values.2.value', 'Red');
     field('choices.0.values.2.value').dispatchEvent(new Event('focusout', { bubbles: true }));
@@ -362,7 +368,7 @@ describe('products', () => {
     post.mockImplementation((path) =>
       of(path[0] === 'auth' ? loginAs({ ...productManager, permissions }) : { ...size, id: '3' }),
     );
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     await press('New attribute');
     fill('attributeName', 'Material');
     await submit('app-attribute-dialog form');
@@ -380,7 +386,7 @@ describe('products', () => {
           ]),
       ),
     );
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     await submit();
 
     expect(errorOf('variants.1.sku')).toContain('Another product');
@@ -389,21 +395,21 @@ describe('products', () => {
 
   it('explains that someone else changed the product', async () => {
     put.mockReturnValue(throwError(() => new ApiError(409, 'product_changed')));
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     await submit();
 
     expect(page.querySelector('form [role="alert"]')?.textContent).toContain('Someone else');
   });
 
   it('asks before losing changes', async () => {
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     fill('name', 'Another name');
 
     const leaving = harness.navigateByUrl('/admin/dashboard');
     await opened();
     await answer('');
     await leaving;
-    expect(url()).toBe('/admin/products/5');
+    expect(url()).toBe('/admin/products/5/edit');
 
     const leavingAgain = harness.navigateByUrl('/admin/dashboard');
     await opened();
@@ -413,7 +419,7 @@ describe('products', () => {
   });
 
   it('leaves without a question when nothing was changed', async () => {
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     await harness.navigateByUrl('/admin/dashboard');
 
     expect(url()).toBe('/admin/dashboard');
@@ -431,7 +437,7 @@ describe('products', () => {
             ]),
         ),
       );
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     const picker = page.querySelector<HTMLInputElement>('app-product-images input[type="file"]')!;
     Object.defineProperty(picker, 'files', {
       value: [png('a.png'), new File(['x'], 'b.gif', { type: 'image/gif' }), png('c.png')],
@@ -450,7 +456,7 @@ describe('products', () => {
 
   it('arranges images, and does nothing at the ends', async () => {
     put.mockReturnValue(of([image('2'), image('1', true)]));
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     await press('Move image 1 earlier');
     expect(put).not.toHaveBeenCalled();
 
@@ -463,7 +469,7 @@ describe('products', () => {
 
   it('deletes an image after the user confirms', async () => {
     remove.mockReturnValue(of([image('2', true)]));
-    await open('/admin/products/5');
+    await open('/admin/products/5/edit');
     await press('Delete image 1');
     expect(remove).not.toHaveBeenCalled();
     await answer('confirmed');

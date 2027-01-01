@@ -38,6 +38,16 @@ public sealed class AdminInventoryController(IInventoryService inventory) : Admi
         Success(await inventory.GetTransactionsAsync(query, cancellationToken), "Stock changes");
 
     /// <summary>
+    /// Returns what was added to and removed from the stock of a product on each of the last 30 days. Days without a
+    /// change are left out.
+    /// </summary>
+    [HttpGet("products/{productId:guid}/activity")]
+    [HasPermission(Permissions.InventoryRead)]
+    [ProducesResponseType<ApiResponse<StockActivityResponse>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetActivity(Guid productId, CancellationToken cancellationToken) =>
+        Success(await inventory.GetActivityAsync(productId, cancellationToken), "Stock activity");
+
+    /// <summary>
     /// Adds or removes stock: StockReceived, StockAdjustmentIncrease or StockAdjustmentDecrease. Reserved stock can't
     /// be removed.
     /// </summary>

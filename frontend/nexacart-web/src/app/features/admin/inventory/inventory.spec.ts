@@ -50,6 +50,7 @@ const change = (id: number, changes: Partial<StockChange>): StockChange => ({
   reservedChange: 0,
   onHandAfter: 10,
   reservedAfter: 0,
+  orderId: null,
   orderNumber: null,
   reason: null,
   userName: 'Sara Ali',

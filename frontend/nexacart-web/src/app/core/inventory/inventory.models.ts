@@ -31,7 +31,9 @@ export interface InventoryFilter {
   /** A part of the product's name or of the SKU. */
   readonly search?: string;
   readonly status?: StockStatus;
+  readonly productId?: string;
   readonly page: number;
+  readonly pageSize?: number;
 }
 
 /** What employees do by hand. */
@@ -75,6 +77,7 @@ export interface StockChange {
   readonly onHandAfter: number;
   readonly reservedAfter: number;
   /** Null when no order did it. */
+  readonly orderId: string | null;
   readonly orderNumber: string | null;
   readonly reason: string | null;
   /** Null when the system did it. */
@@ -82,12 +85,36 @@ export interface StockChange {
   readonly createdAt: string;
 }
 
+/** What a change did to the quantity on hand. Reserving a piece, or ending that, does nothing to it. */
+export type StockChangeKind = 'Added' | 'Removed' | 'Reserved';
+export const STOCK_CHANGE_KINDS: readonly StockChangeKind[] = ['Added', 'Removed', 'Reserved'];
+
 export interface StockChangeFilter {
+  readonly productId?: string;
   readonly variantId?: string;
+  readonly kind?: StockChangeKind;
   readonly type?: StockChangeType;
   /** From this moment on. */
   readonly fromDate?: string;
   /** Up to, but not including, this moment. */
   readonly toDate?: string;
   readonly page: number;
+  readonly pageSize?: number;
+}
+
+/** What changed the quantity on hand of one variant on one day. */
+export interface StockDay {
+  readonly variantId: string;
+  readonly day: string;
+  readonly added: number;
+  readonly removed: number;
+  /** The part of what was removed that left with orders. */
+  readonly shipped: number;
+}
+
+/** The last days of a product, up to and including today. Days without a change are left out. */
+export interface StockActivity {
+  readonly from: string;
+  readonly to: string;
+  readonly changes: readonly StockDay[];
 }

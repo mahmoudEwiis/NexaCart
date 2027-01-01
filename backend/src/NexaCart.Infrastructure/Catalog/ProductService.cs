@@ -7,6 +7,7 @@ using NexaCart.Application.Images;
 using NexaCart.Application.Inventory;
 using NexaCart.Domain.Catalog;
 using NexaCart.Domain.Inventory;
+using NexaCart.Domain.Reviews;
 using NexaCart.Infrastructure.Images;
 using NexaCart.Infrastructure.Persistence;
 using NexaCart.Infrastructure.Persistence.Configurations;
@@ -209,6 +210,13 @@ internal sealed class ProductService(ApplicationDbContext db, IAuditLog audit, I
             .Select(image => new ProductImageResponse(
                 image.Id, ImageResponse.From(baseUrl, image.ImageKey)!, image.IsPrimary))
             .ToList(),
+        (double?)Math.Round(
+            db.ProductReviews
+                .Where(review => review.ProductId == product.Id && review.Status == ReviewStatus.Approved)
+                .Average(review => (double?)review.Rating)!.Value,
+            1),
+        db.ProductReviews.Count(review =>
+            review.ProductId == product.Id && review.Status == ReviewStatus.Approved),
         product.CreatedAt,
         product.UpdatedAt,
         product.Version);

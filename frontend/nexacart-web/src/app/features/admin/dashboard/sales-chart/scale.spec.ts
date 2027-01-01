@@ -25,4 +25,9 @@ describe('scaleOf', () => {
     expect(scale.ticks.map((tick) => tick + 0)).toEqual(ticks);
     expect([scale.low + 0, scale.high + 0]).toEqual([ticks[0], ticks[ticks.length - 1]]);
   });
+
+  it('never counts half a piece', () => {
+    expect(scaleOf([0, 1]).ticks).toEqual([0, 0.5, 1]);
+    expect(scaleOf([0, 1], 1).ticks).toEqual([0, 1]);
+  });
 });

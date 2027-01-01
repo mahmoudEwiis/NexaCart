@@ -23,6 +23,11 @@ export const productRoutes: Routes = [
   },
   {
     path: ':id',
+    title: 'product.one',
+    loadComponent: () => import('./product-details/product-details').then((m) => m.ProductDetails),
+  },
+  {
+    path: ':id/edit',
     title: 'product.edit',
     canActivate: [permissionGuard('products.update')],
     canDeactivate: [unsavedChangesGuard],

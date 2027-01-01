@@ -26,7 +26,6 @@ import {
   PRODUCT_STATUSES,
   ProductStatus,
   ProductSummary,
-  statusOf,
 } from '../../../../core/catalog/product.models';
 import { TranslationKey } from '../../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../../core/i18n/services/i18n.service';
@@ -38,6 +37,7 @@ import { SelectField } from '../../../../shared/components/select-field/select-f
 import { TextField } from '../../../../shared/components/text-field/text-field';
 import { TableFooter } from '../../table-footer/table-footer';
 import { PageSkeleton } from '../../../../shared/components/page-skeleton/page-skeleton';
+import { ProductVisibility, severityOf, statusKeyOf } from '../product-visibility';
 
 /** Finds products. The filters are in the address, so going back from a product returns to the same list. */
 @Component({
@@ -65,6 +65,7 @@ export class Products {
   private readonly service = inject(ProductAdminService);
   private readonly brandService = inject(BrandAdminService);
   private readonly categoryService = inject(CategoryAdminService);
+  protected readonly visibility = inject(ProductVisibility);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
   protected readonly i18n = inject(I18nService);
@@ -144,6 +145,24 @@ export class Products {
     merge(categoryId.valueChanges, brandId.valueChanges, status.valueChanges)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.apply());
+
+    this.visibility.changes.pipe(takeUntilDestroyed()).subscribe((changed) => {
+      if (!changed) {
+        this.products.reload();
+        return;
+      }
+      const { id, isActive, isPublished } = changed;
+      // The row stays where it is, even when the list is only of the others, so a mistake is easy to see.
+      this.products.update(
+        (list) =>
+          list && {
+            ...list,
+            items: list.items.map((item) =>
+              item.id === id ? { ...item, isActive, isPublished } : item,
+            ),
+          },
+      );
+    });
   }
 
   protected apply(): void {
@@ -155,15 +174,8 @@ export class Products {
     void this.router.navigate([], { queryParams: Object.fromEntries(values) });
   }
 
-  protected statusKey(product: ProductSummary): TranslationKey {
-    return `product.status.${statusOf(product)}`;
-  }
-
-  protected severityOf(product: ProductSummary) {
-    return ({ draft: 'secondary', published: 'success', archived: 'secondary' } as const)[
-      statusOf(product)
-    ];
-  }
+  protected readonly statusKeyOf = statusKeyOf;
+  protected readonly severityOf = severityOf;
 
   protected stockKey({ stockStatus }: ProductSummary): TranslationKey {
     return `inventory.status.${stockStatus}`;
@@ -180,51 +192,6 @@ export class Products {
   protected priceOf({ minPrice, maxPrice }: ProductSummary): string {
     const from = this.i18n.formatPrice(minPrice);
     return minPrice === maxPrice ? from : `${from} – ${this.i18n.formatPrice(maxPrice)}`;
-  }
-
-  /** Hides a product from the store, or shows it. Nothing is asked, because it can be taken back. */
-  protected async setPublished(
-    product: ProductSummary,
-    isPublished: boolean,
-    button: HTMLElement,
-  ): Promise<void> {
-    if (this.busy()) {
-      return;
-    }
-
-    this.busy.set(true);
-    try {
-      const { isActive, isPublished: now } = await firstValueFrom(
-        this.service.setPublished(product.id, isPublished),
-      );
-      // The row stays where it is, even when the list is only of the others, so a mistake is easy to see.
-      this.products.update(
-        (list) =>
-          list && {
-            ...list,
-            items: list.items.map((item) =>
-              item.id === product.id ? { ...item, isActive, isPublished: now } : item,
-            ),
-          },
-      );
-      this.toast.success(
-        now ? 'product.shown' : 'product.hidden',
-        { name: this.i18n.nameOf(product) },
-        {
-          label: 'form.undo',
-          run: () => {
-            // The message goes away together with its button.
-            button.focus();
-            void this.setPublished(product, !now, button);
-          },
-        },
-      );
-    } catch (error) {
-      this.toast.error(errorKey(error));
-      this.products.reload();
-    } finally {
-      this.busy.set(false);
-    }
   }
 
   protected async delete(product: ProductSummary): Promise<void> {
