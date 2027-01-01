@@ -106,7 +106,7 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
     {
         var variantId = await AddForSaleAsync(stock: 5);
         var guest = GuestOf(await AddAsync(new Visitor(), variantId));
-        var itemId = 0;
+        var itemId = Guid.Empty;
         await WithDatabaseAsync(async db =>
         {
             itemId = await db.Carts.Where(cart => cart.Items.Any(item => item.ProductVariantId == variantId))
@@ -235,7 +235,7 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
         // Without stock there is no history, but then it can't be added either.
         await WithDatabaseAsync(async db =>
         {
-            var userId = (await GetMeAsync(customer.AccessToken)).Data.GetProperty("id").GetInt32();
+            var userId = (await GetMeAsync(customer.AccessToken)).Data.GetProperty("id").GetGuid();
             var cart = new Domain.Carts.Cart { UserId = userId };
             cart.Items.Add(new Domain.Carts.CartItem { ProductVariantId = product.VariantIds[0], Quantity = 1 });
             db.Carts.Add(cart);
@@ -460,7 +460,7 @@ public sealed class CartTests(ApiFactory factory) : InventoryTestBase(factory)
 
     private Task<AuthResult> MergeAsync(Visitor visitor) => SendAsync(visitor, HttpMethod.Post, "/merge");
 
-    private static string ItemPath(JsonElement item) => $"/items/{item.GetProperty("id").GetInt32()}";
+    private static string ItemPath(JsonElement item) => $"/items/{item.GetProperty("id").GetGuid()}";
 
     private static List<JsonElement> Items(JsonElement cart) => [.. cart.GetProperty("items").EnumerateArray()];
 

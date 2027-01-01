@@ -5,7 +5,7 @@ import { Language } from '../i18n/services/i18n.service';
 export const ROLE_NAME_MAX_LENGTH = 50;
 
 export interface RoleReference {
-  readonly id: number;
+  readonly id: string;
   readonly name: string;
 }
 
@@ -28,13 +28,13 @@ export interface RoleDetails {
 export interface EmployeeFilter {
   /** A part of the name, the email or the phone number. */
   readonly search?: string;
-  readonly roleId?: number;
+  readonly roleId?: string;
   readonly isActive?: boolean;
   readonly page: number;
 }
 
 export interface EmployeeSummary {
-  readonly id: number;
+  readonly id: string;
   readonly fullName: string;
   readonly email: string;
   readonly phoneNumber: string | null;
@@ -61,5 +61,5 @@ export interface Invitation {
   readonly email: string;
   readonly phoneNumber: string;
   readonly language: Language;
-  readonly roleIds: readonly number[];
+  readonly roleIds: readonly string[];
 }

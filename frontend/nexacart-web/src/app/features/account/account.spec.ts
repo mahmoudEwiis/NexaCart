@@ -15,7 +15,7 @@ const cairo = { id: 1, nameEn: 'Cairo', nameAr: 'القاهرة' };
 const giza = { id: 2, nameEn: 'Giza', nameAr: 'الجيزة' };
 
 const home: Address = {
-  id: 5,
+  id: '5',
   recipientName: 'Sara Ali',
   phoneNumber: '+201012345678',
   governorate: cairo,
@@ -25,7 +25,7 @@ const home: Address = {
   additionalDetails: null,
   isDefault: true,
 };
-const work: Address = { ...home, id: 6, city: 'Dokki', governorate: giza, isDefault: false };
+const work: Address = { ...home, id: '6', city: 'Dokki', governorate: giza, isDefault: false };
 
 const thisDevice = {
   id: 'a',
@@ -145,7 +145,7 @@ describe('account area', () => {
 
     await press('Make default');
 
-    expect(put.mock.calls[0][0]).toEqual(['addresses', 6, 'default']);
+    expect(put.mock.calls[0][0]).toEqual(['addresses', '6', 'default']);
     expect(get).toHaveBeenCalledWith(['addresses']);
   });
 
@@ -160,7 +160,7 @@ describe('account area', () => {
     // The dialog has a button with the same text, but it comes after the ones of the cards.
     await press('Delete');
     await answerDialog(true);
-    expect(remove).toHaveBeenCalledWith(['addresses', 5]);
+    expect(remove).toHaveBeenCalledWith(['addresses', '5']);
   });
 
   it('adds an address, starting with the name and number of the user', async () => {
@@ -194,7 +194,7 @@ describe('account area', () => {
     await submit();
 
     expect(put).toHaveBeenCalledWith(
-      ['addresses', 6],
+      ['addresses', '6'],
       expect.objectContaining({ governorateId: 2, city: 'Mohandessin' }),
     );
   });

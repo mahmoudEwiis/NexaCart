@@ -33,7 +33,7 @@ internal sealed class OrderService(
     private const int MaxAttempts = 5;
 
     public async Task<OrderPreviewResponse> PreviewAsync(
-        int userId, int addressId, CancellationToken cancellationToken)
+        Guid userId, Guid addressId, CancellationToken cancellationToken)
     {
         var address = await FindAddressAsync(userId, addressId, cancellationToken);
         var cart = await GetCartAsync(userId, cancellationToken);
@@ -51,7 +51,7 @@ internal sealed class OrderService(
     }
 
     public async Task<PlacedOrder> PlaceAsync(
-        int userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken)
+        Guid userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken)
     {
         // An order that waits for a payment nobody can make would keep its stock forever.
         if (request.PaymentMethod == PaymentMethod.Online && gateways.Active is null)
@@ -76,7 +76,7 @@ internal sealed class OrderService(
     }
 
     public async Task<PagedResult<OrderSummary>> GetAllAsync(
-        int userId, MyOrdersQuery query, CancellationToken cancellationToken)
+        Guid userId, MyOrdersQuery query, CancellationToken cancellationToken)
     {
         var orders = Of(userId);
         var totalCount = await orders.CountAsync(cancellationToken);
@@ -97,14 +97,14 @@ internal sealed class OrderService(
         return new PagedResult<OrderSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<OrderResponse> GetAsync(int userId, int id, CancellationToken cancellationToken)
+    public async Task<OrderResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken)
     {
         var order = await OrderReader.FindAsync(Of(userId), id, cancellationToken);
         return await reader.ToResponseAsync(order, cancellationToken);
     }
 
     public async Task<OrderResponse> CancelAsync(
-        int userId, int id, CancelOrderRequest request, CancellationToken cancellationToken)
+        Guid userId, int id, CancelOrderRequest request, CancellationToken cancellationToken)
     {
         try
         {
@@ -130,7 +130,7 @@ internal sealed class OrderService(
         return await GetAsync(userId, id, cancellationToken);
     }
 
-    public async Task<CartMergeResponse> ReorderAsync(int userId, int id, CancellationToken cancellationToken)
+    public async Task<CartMergeResponse> ReorderAsync(Guid userId, int id, CancellationToken cancellationToken)
     {
         var order = await OrderReader.FindAsync(Of(userId), id, cancellationToken);
         return await carts.AddAllAsync(
@@ -140,7 +140,7 @@ internal sealed class OrderService(
     }
 
     private async Task<(int Id, bool IsNew)> PlaceOnceAsync(
-        int userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken)
+        Guid userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken)
     {
         // The cart can't change while it is being ordered, and two clicks come here one after the other.
         await db.LockAsync(CartService.LockName(userId), cancellationToken);
@@ -220,15 +220,15 @@ internal sealed class OrderService(
         return (order.Id, true);
     }
 
-    private IQueryable<Order> Of(int userId) => db.Orders.Where(order => order.UserId == userId);
+    private IQueryable<Order> Of(Guid userId) => db.Orders.Where(order => order.UserId == userId);
 
-    private async Task<CartResponse> GetCartAsync(int userId, CancellationToken cancellationToken)
+    private async Task<CartResponse> GetCartAsync(Guid userId, CancellationToken cancellationToken)
     {
         var cart = await carts.GetAsync(new CartOwner(userId, GuestToken: null), cancellationToken);
         return cart.Items.Count > 0 ? cart : throw OrderErrors.CartEmpty();
     }
 
-    private async Task<Address> FindAddressAsync(int userId, int id, CancellationToken cancellationToken) =>
+    private async Task<Address> FindAddressAsync(Guid userId, Guid id, CancellationToken cancellationToken) =>
         await db.Addresses.AsNoTracking()
             .Include(address => address.Governorate)
             .SingleOrDefaultAsync(address => address.Id == id && address.UserId == userId, cancellationToken)

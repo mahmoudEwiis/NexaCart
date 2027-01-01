@@ -16,7 +16,7 @@ public static class CartRules
 }
 
 /// <summary>Whose cart it is: the customer's when there is a user id, otherwise the one that the token opens.</summary>
-public sealed record CartOwner(int? UserId, string? GuestToken);
+public sealed record CartOwner(Guid? UserId, string? GuestToken);
 
 /// <summary>Adds to what the cart already has of the variant.</summary>
 public sealed record AddCartItemRequest(Guid VariantId, int Quantity = 1);
@@ -55,7 +55,7 @@ public enum CartItemProblem
 /// null when the item can be ordered.
 /// </summary>
 public sealed record CartItemResponse(
-    int Id,
+    Guid Id,
     Guid VariantId,
     string Sku,
     CatalogLink Product,

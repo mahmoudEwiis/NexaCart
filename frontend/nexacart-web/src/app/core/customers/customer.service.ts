@@ -14,16 +14,16 @@ export class CustomerService {
     return this.api.get(['admin', 'customers'], { ...filter });
   }
 
-  get(id: number): Observable<Customer> {
+  get(id: string): Observable<Customer> {
     return this.api.get(['admin', 'customers', id]);
   }
 
-  activate(id: number): Observable<Customer> {
+  activate(id: string): Observable<Customer> {
     return this.api.patch(['admin', 'customers', id, 'status'], { isActive: true });
   }
 
   /** Signs the customer out everywhere. Only employees read the reason. */
-  deactivate(id: number, reason: string): Observable<Customer> {
+  deactivate(id: string, reason: string): Observable<Customer> {
     return this.api.patch(['admin', 'customers', id, 'status'], { isActive: false, reason });
   }
 }

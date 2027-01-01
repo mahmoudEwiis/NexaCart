@@ -12,7 +12,7 @@ internal sealed class AuditLog(ApplicationDbContext db, ICurrentUser currentUser
     : IAuditLog, IAuditLogReader
 {
     public void Record(
-        string action, string entityName, object entityId, object? details = null, int? userId = null) =>
+        string action, string entityName, object entityId, object? details = null, Guid? userId = null) =>
         db.AuditLogs.Add(new AuditLogEntry
         {
             UserId = userId ?? currentUser.OptionalId,

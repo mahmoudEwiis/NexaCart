@@ -5,7 +5,7 @@ public interface IAccountService
 {
     Task VerifyEmailAsync(VerifyEmailRequest request, CancellationToken cancellationToken);
 
-    Task ResendVerificationAsync(int userId, CancellationToken cancellationToken);
+    Task ResendVerificationAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>Does nothing when the email has no account, without telling the caller.</summary>
     Task ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken cancellationToken);
@@ -15,5 +15,5 @@ public interface IAccountService
 
     /// <summary>Also signs the user out on every other device.</summary>
     Task ChangePasswordAsync(
-        int userId, Guid currentSessionId, ChangePasswordRequest request, CancellationToken cancellationToken);
+        Guid userId, Guid currentSessionId, ChangePasswordRequest request, CancellationToken cancellationToken);
 }

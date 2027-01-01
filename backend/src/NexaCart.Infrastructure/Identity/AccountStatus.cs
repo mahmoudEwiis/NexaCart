@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
@@ -25,7 +24,7 @@ internal sealed class AccountStatus(
     /// <param name="action">One of <see cref="AuditActions"/>.</param>
     /// <param name="cancellationToken">Stops the work.</param>
     public async Task ChangeAsync(
-        int userId, AccountStatusRequest request, string action, CancellationToken cancellationToken)
+        Guid userId, AccountStatusRequest request, string action, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var stamp = Guid.NewGuid().ToString();
@@ -53,9 +52,9 @@ internal sealed class AccountStatus(
     }
 
     /// <summary>Finds who closed the account last, and why.</summary>
-    public async Task<DeactivationResponse?> FindDeactivationAsync(int userId, CancellationToken cancellationToken)
+    public async Task<DeactivationResponse?> FindDeactivationAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var entityId = userId.ToString(CultureInfo.InvariantCulture);
+        var entityId = userId.ToString();
         var entry = await db.AuditLogs
             .Where(entry => entry.EntityName == EntityName
                 && entry.EntityId == entityId

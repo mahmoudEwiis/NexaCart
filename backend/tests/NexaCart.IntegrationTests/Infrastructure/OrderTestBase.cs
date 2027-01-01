@@ -15,7 +15,7 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
     protected const int Cairo = 1;
     protected const int WithoutDelivery = 2;
 
-    protected sealed record Customer(string Token, int AddressId);
+    protected sealed record Customer(string Token, Guid AddressId);
 
     async ValueTask IAsyncLifetime.InitializeAsync()
     {
@@ -61,7 +61,7 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
         return new Customer(token, await AddAddressAsync(token, Cairo));
     }
 
-    protected async Task<int> AddAddressAsync(string token, int governorateId)
+    protected async Task<Guid> AddAddressAsync(string token, int governorateId)
     {
         var added = await SendToAsync(HttpMethod.Post, Addresses, token, new
         {
@@ -73,7 +73,7 @@ public abstract class OrderTestBase(ApiFactory factory) : InventoryTestBase(fact
             buildingNumber = "12"
         });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return Id(added.Data);
+        return GuidOf(added.Data);
     }
 
     protected async Task AddToCartAsync(Customer customer, Guid variantId, int quantity = 1) => Assert.Equal(

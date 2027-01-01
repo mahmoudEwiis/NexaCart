@@ -8,7 +8,7 @@ export interface CustomerFilter {
 }
 
 export interface CustomerSummary {
-  readonly id: number;
+  readonly id: string;
   readonly fullName: string;
   readonly email: string;
   readonly phoneNumber: string | null;

@@ -22,13 +22,11 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -54,49 +52,49 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = new Guid("9ebd2254-330a-4feb-baa1-9d99e009aede"),
                             ConcurrencyStamp = "SuperAdmin",
                             Name = "SuperAdmin",
                             NormalizedName = "SUPERADMIN"
                         },
                         new
                         {
-                            Id = 2,
+                            Id = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             ConcurrencyStamp = "StoreManager",
                             Name = "StoreManager",
                             NormalizedName = "STOREMANAGER"
                         },
                         new
                         {
-                            Id = 3,
+                            Id = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             ConcurrencyStamp = "ProductManager",
                             Name = "ProductManager",
                             NormalizedName = "PRODUCTMANAGER"
                         },
                         new
                         {
-                            Id = 4,
+                            Id = new Guid("10736577-3ca9-4621-bd47-3af45d2f277a"),
                             ConcurrencyStamp = "OrderManager",
                             Name = "OrderManager",
                             NormalizedName = "ORDERMANAGER"
                         },
                         new
                         {
-                            Id = 5,
+                            Id = new Guid("8ec45784-2202-4079-a1b3-9623b9ffe340"),
                             ConcurrencyStamp = "InventoryManager",
                             Name = "InventoryManager",
                             NormalizedName = "INVENTORYMANAGER"
                         },
                         new
                         {
-                            Id = 6,
+                            Id = new Guid("5d96cf66-eedd-423e-8a72-fa8f5411eb49"),
                             ConcurrencyStamp = "Customer",
                             Name = "Customer",
                             NormalizedName = "CUSTOMER"
                         });
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -110,8 +108,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -120,7 +118,7 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("RoleClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -134,8 +132,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -144,7 +142,7 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("UserClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
                     b.Property<string>("LoginProvider")
                         .HasColumnType("nvarchar(450)");
@@ -155,8 +153,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("LoginProvider", "ProviderKey");
 
@@ -165,13 +163,13 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("UserLogins", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("UserId", "RoleId");
 
@@ -180,10 +178,10 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("LoginProvider")
                         .HasColumnType("nvarchar(450)");
@@ -201,11 +199,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Carts.Cart", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CouponCode")
                         .HasMaxLength(30)
@@ -226,8 +222,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -250,14 +246,12 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Carts.CartItem", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CartId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("CartId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
@@ -706,8 +700,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("UsedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -759,8 +753,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int?>("CreatedByUserId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("OnHandAfter")
                         .HasColumnType("int");
@@ -836,8 +830,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(30)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -923,8 +917,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -1018,8 +1012,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("ChangedByUserId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
@@ -1219,8 +1213,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int?>("CreatedByUserId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("LastTriedAt")
                         .HasColumnType("datetimeoffset");
@@ -1403,8 +1397,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -1461,11 +1455,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Shipping.Address", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AdditionalDetails")
                         .HasMaxLength(500)
@@ -1508,8 +1500,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -1727,8 +1719,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Domain.Wishlists.WishlistItem", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
@@ -1775,8 +1767,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -1789,11 +1781,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Infrastructure.Identity.ApplicationUser", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
@@ -1882,8 +1872,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Infrastructure.Identity.RoleGrant", b =>
                 {
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Permission")
                         .HasMaxLength(50)
@@ -1897,207 +1887,207 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.HasData(
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "dashboard.read"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "products.read"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "products.create"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "products.update"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "products.delete"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "categories.manage"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "brands.manage"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "inventory.read"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "inventory.adjust"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "orders.read"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "orders.update-status"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "returns.manage"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "payments.refund"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "customers.read"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "customers.manage"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "coupons.manage"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "reviews.manage"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "reports.sales"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "reports.products"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "reports.inventory"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "users.read"
                         },
                         new
                         {
-                            RoleId = 2,
+                            RoleId = new Guid("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd"),
                             Permission = "settings.manage"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "dashboard.read"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "products.read"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "products.create"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "products.update"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "products.delete"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "categories.manage"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "brands.manage"
                         },
                         new
                         {
-                            RoleId = 3,
+                            RoleId = new Guid("b1299118-c45d-4203-8a39-04f7acc20a19"),
                             Permission = "reports.products"
                         },
                         new
                         {
-                            RoleId = 4,
+                            RoleId = new Guid("10736577-3ca9-4621-bd47-3af45d2f277a"),
                             Permission = "dashboard.read"
                         },
                         new
                         {
-                            RoleId = 4,
+                            RoleId = new Guid("10736577-3ca9-4621-bd47-3af45d2f277a"),
                             Permission = "orders.read"
                         },
                         new
                         {
-                            RoleId = 4,
+                            RoleId = new Guid("10736577-3ca9-4621-bd47-3af45d2f277a"),
                             Permission = "orders.update-status"
                         },
                         new
                         {
-                            RoleId = 4,
+                            RoleId = new Guid("10736577-3ca9-4621-bd47-3af45d2f277a"),
                             Permission = "returns.manage"
                         },
                         new
                         {
-                            RoleId = 4,
+                            RoleId = new Guid("10736577-3ca9-4621-bd47-3af45d2f277a"),
                             Permission = "customers.read"
                         },
                         new
                         {
-                            RoleId = 4,
+                            RoleId = new Guid("10736577-3ca9-4621-bd47-3af45d2f277a"),
                             Permission = "reports.sales"
                         },
                         new
                         {
-                            RoleId = 5,
+                            RoleId = new Guid("8ec45784-2202-4079-a1b3-9623b9ffe340"),
                             Permission = "dashboard.read"
                         },
                         new
                         {
-                            RoleId = 5,
+                            RoleId = new Guid("8ec45784-2202-4079-a1b3-9623b9ffe340"),
                             Permission = "products.read"
                         },
                         new
                         {
-                            RoleId = 5,
+                            RoleId = new Guid("8ec45784-2202-4079-a1b3-9623b9ffe340"),
                             Permission = "inventory.read"
                         },
                         new
                         {
-                            RoleId = 5,
+                            RoleId = new Guid("8ec45784-2202-4079-a1b3-9623b9ffe340"),
                             Permission = "inventory.adjust"
                         },
                         new
                         {
-                            RoleId = 5,
+                            RoleId = new Guid("8ec45784-2202-4079-a1b3-9623b9ffe340"),
                             Permission = "reports.inventory"
                         });
                 });
@@ -2134,8 +2124,8 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -2159,16 +2149,16 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductCategories");
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("NexaCart.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -2177,7 +2167,7 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
                     b.HasOne("NexaCart.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -2186,9 +2176,9 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2201,7 +2191,7 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
                     b.HasOne("NexaCart.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -2620,7 +2610,7 @@ namespace NexaCart.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NexaCart.Infrastructure.Identity.RoleGrant", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)

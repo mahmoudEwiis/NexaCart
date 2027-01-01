@@ -65,7 +65,7 @@ export class RoleEditor implements CanLeave {
 
   protected readonly data = rxResource({
     params: () => ({ id: this.id() }),
-    stream: ({ params: { id } }) => (id ? this.service.get(Number(id)) : of(null)),
+    stream: ({ params: { id } }) => (id ? this.service.get(id) : of(null)),
   });
   protected readonly role = computed(() => (this.data.hasValue() ? this.data.value() : null));
   protected readonly title = computed(() => {

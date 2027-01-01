@@ -150,14 +150,14 @@ describe('account pages', () => {
   });
 
   it('sends the values of the reset link, and removes them from the address', async () => {
-    await open('/reset-password#userId=7&token=abc_-1');
+    await open('/reset-password#userId=6f9619ff-8b86-4d01-b42d-00cf4fc964f6&token=abc_-1');
     expect(TestBed.inject(Location).path(true)).toBe('/reset-password');
 
     fill('newPassword', 'N3w-password');
     await submit();
 
     expect(post).toHaveBeenCalledWith(['auth', 'reset-password'], {
-      userId: 7,
+      userId: '6f9619ff-8b86-4d01-b42d-00cf4fc964f6',
       token: 'abc_-1',
       newPassword: 'N3w-password',
     });
@@ -175,9 +175,12 @@ describe('account pages', () => {
   );
 
   it('confirms the email as soon as the link opens', async () => {
-    await open('/verify-email#userId=7&token=abc');
+    await open('/verify-email#userId=6f9619ff-8b86-4d01-b42d-00cf4fc964f6&token=abc');
 
-    expect(post).toHaveBeenCalledWith(['auth', 'verify-email'], { userId: 7, token: 'abc' });
+    expect(post).toHaveBeenCalledWith(['auth', 'verify-email'], {
+      userId: '6f9619ff-8b86-4d01-b42d-00cf4fc964f6',
+      token: 'abc',
+    });
     expect(page.querySelector('main [role="status"]')?.textContent).toContain('confirmed');
   });
 

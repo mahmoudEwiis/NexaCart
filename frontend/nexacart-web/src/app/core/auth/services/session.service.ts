@@ -165,7 +165,7 @@ export class SessionService {
   private async followOtherTab(userId: string | null): Promise<void> {
     if (userId === null) {
       this.end();
-    } else if (userId !== String(this.currentUser()?.id)) {
+    } else if (userId !== this.currentUser()?.id) {
       // Somebody else signed in, so what this tab shows isn't theirs.
       this.window?.location.reload();
     }
@@ -181,12 +181,12 @@ function readStorage(): string | null {
   }
 }
 
-function writeStorage(userId: number | null): void {
+function writeStorage(userId: string | null): void {
   try {
     if (userId === null) {
       localStorage.removeItem(STORAGE_KEY);
     } else {
-      localStorage.setItem(STORAGE_KEY, String(userId));
+      localStorage.setItem(STORAGE_KEY, userId);
     }
   } catch {
     // Storage is blocked: other tabs find out on their next request.

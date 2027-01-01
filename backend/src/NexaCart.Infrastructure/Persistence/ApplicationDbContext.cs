@@ -21,7 +21,7 @@ using NexaCart.Infrastructure.Identity;
 namespace NexaCart.Infrastructure.Persistence;
 
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-    : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>(options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<UserSession> UserSessions => Set<UserSession>();
 

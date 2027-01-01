@@ -31,7 +31,7 @@ export interface OrderPreview {
 }
 
 export interface OrderRequest {
-  readonly addressId: number;
+  readonly addressId: string;
   readonly paymentMethod: PaymentMethod;
   /** The grand total on the screen. The server refuses the order when it isn't the total any more. */
   readonly expectedTotal: number;

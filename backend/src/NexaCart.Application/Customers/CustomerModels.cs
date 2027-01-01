@@ -33,7 +33,7 @@ public sealed class CustomersQueryValidator : PageRequestValidator<CustomersQuer
 /// <param name="OrderCount">All orders, also the cancelled ones.</param>
 /// <param name="CreatedAt">When the account was made.</param>
 public sealed record CustomerSummary(
-    int Id,
+    Guid Id,
     string FullName,
     string Email,
     string? PhoneNumber,

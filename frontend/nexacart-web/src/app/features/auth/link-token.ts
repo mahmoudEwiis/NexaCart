@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { isUuid } from '../../core/api/is-uuid';
 import { LinkToken } from '../../core/auth/models/auth.models';
 
 /**
@@ -12,7 +13,7 @@ export function takeLinkToken(): LinkToken | null {
   const values = new URLSearchParams(inject(ActivatedRoute).snapshot.fragment ?? '');
   location.replaceState(location.path());
 
-  const userId = Number(values.get('userId'));
+  const userId = values.get('userId');
   const token = values.get('token');
-  return Number.isInteger(userId) && userId > 0 && token ? { userId, token } : null;
+  return userId && isUuid(userId) && token ? { userId, token } : null;
 }

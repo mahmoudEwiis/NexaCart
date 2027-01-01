@@ -7,7 +7,7 @@ namespace NexaCart.Application.Auditing;
 /// <summary>Includes records from FromDate up to, but not including, ToDate.</summary>
 public sealed record AuditLogQuery : PageRequest
 {
-    public int? UserId { get; init; }
+    public Guid? UserId { get; init; }
 
     public string? Action { get; init; }
 
@@ -33,7 +33,7 @@ public sealed record AuditLogResponse(
     string EntityName,
     string EntityId,
     JsonElement? Details,
-    int? UserId,
+    Guid? UserId,
     string? UserName,
     DateTimeOffset CreatedAt);
 

@@ -15,7 +15,7 @@ export interface AddressDetails {
 }
 
 export interface Address extends Omit<AddressDetails, 'governorateId'> {
-  readonly id: number;
+  readonly id: string;
   readonly governorate: Governorate;
   readonly isDefault: boolean;
 }

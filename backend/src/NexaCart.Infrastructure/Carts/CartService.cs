@@ -24,7 +24,7 @@ internal sealed class CartService(
     private static readonly TimeSpan GuestLifetime = TimeSpan.FromDays(30);
 
     /// <summary>What has to be locked to change the cart of a customer.</summary>
-    public static string LockName(int userId) => $"cart-user-{userId}";
+    public static string LockName(Guid userId) => $"cart-user-{userId}";
 
     public async Task<CartResponse> GetAsync(CartOwner owner, CancellationToken cancellationToken)
     {
@@ -81,7 +81,7 @@ internal sealed class CartService(
     }
 
     public Task<SavedCart> UpdateItemAsync(
-        CartOwner owner, int itemId, UpdateCartItemRequest request, CancellationToken cancellationToken) =>
+        CartOwner owner, Guid itemId, UpdateCartItemRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(owner, async (cart, ct) =>
         {
             var item = Find(cart, itemId);
@@ -90,7 +90,7 @@ internal sealed class CartService(
             return await SaveAsync(cart!, owner.GuestToken, ct);
         }, cancellationToken);
 
-    public Task<SavedCart> RemoveItemAsync(CartOwner owner, int itemId, CancellationToken cancellationToken) =>
+    public Task<SavedCart> RemoveItemAsync(CartOwner owner, Guid itemId, CancellationToken cancellationToken) =>
         ChangeAsync(owner, (cart, ct) =>
         {
             var item = Find(cart, itemId);
@@ -148,7 +148,7 @@ internal sealed class CartService(
         }, cancellationToken);
 
     public Task<CartMergeResponse> MergeAsync(
-        int userId, string? guestToken, CancellationToken cancellationToken)
+        Guid userId, string? guestToken, CancellationToken cancellationToken)
     {
         var customer = new CartOwner(userId, GuestToken: null);
         // The customer's cart is always locked first, so two merges can't wait for each other.
@@ -162,7 +162,7 @@ internal sealed class CartService(
             }
 
             cart ??= NewCart(userId, token: null);
-            var changes = await MergeAllAsync([.. guestCart.Items.OrderBy(item => item.Id)], cart, ct);
+            var changes = await MergeAllAsync([.. guestCart.Items.OrderBy(item => item.CreatedAt)], cart, ct);
             cart.CouponCode ??= guestCart.CouponCode;
             db.Carts.Remove(guestCart);
             var saved = await SaveAsync(cart, token: null, ct);
@@ -171,7 +171,7 @@ internal sealed class CartService(
     }
 
     public Task<CartMergeResponse> AddAllAsync(
-        int userId, IReadOnlyCollection<AddCartItemRequest> items, CancellationToken cancellationToken) =>
+        Guid userId, IReadOnlyCollection<AddCartItemRequest> items, CancellationToken cancellationToken) =>
         ChangeAsync(new CartOwner(userId, GuestToken: null), async (cart, ct) =>
         {
             cart ??= NewCart(userId, token: null);
@@ -236,7 +236,7 @@ internal sealed class CartService(
             variant.Id, variant.Sku, variant.Product, variant.Attributes, requested, result, reason);
     }
 
-    private static CartItem Find(Cart? cart, int itemId) =>
+    private static CartItem Find(Cart? cart, Guid itemId) =>
         cart?.Items.Find(item => item.Id == itemId) ?? throw CartErrors.ItemNotFound();
 
     private async Task EnsureCanBeOrderedAsync(Guid variantId, int quantity, CancellationToken cancellationToken)
@@ -290,7 +290,7 @@ internal sealed class CartService(
         return carts.Where(cart => cart.GuestTokenHash == hash && cart.ExpiresAt > now);
     }
 
-    private Cart NewCart(int? userId, string? token)
+    private Cart NewCart(Guid? userId, string? token)
     {
         var cart = new Cart { UserId = userId, GuestTokenHash = userId is null ? Hash(token!) : null };
         db.Carts.Add(cart);
@@ -354,7 +354,9 @@ internal sealed class CartService(
         [
             .. cart.Items
                 .Where(item => variants.ContainsKey(item.ProductVariantId))
-                .OrderBy(item => item.Id)
+                .OrderBy(item => item.CreatedAt)
+                // Those of an order that is bought again are added at the same moment.
+                .ThenBy(item => variants[item.ProductVariantId].Sku, StringComparer.Ordinal)
                 .Select(item => ToResponse(item, variants[item.ProductVariantId]))
         ];
     }

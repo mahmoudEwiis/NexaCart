@@ -7,26 +7,26 @@ namespace NexaCart.Application.Orders;
 public interface IOrderService
 {
     /// <summary>Returns what ordering the cart to this address would cost. Changes and reserves nothing.</summary>
-    Task<OrderPreviewResponse> PreviewAsync(int userId, int addressId, CancellationToken cancellationToken);
+    Task<OrderPreviewResponse> PreviewAsync(Guid userId, Guid addressId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Orders everything in the cart, reserves the stock and empties the cart: all of it or nothing. The same key
     /// always returns the same order, even at the same moment.
     /// </summary>
     Task<PlacedOrder> PlaceAsync(
-        int userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken);
+        Guid userId, Guid idempotencyKey, PlaceOrderRequest request, CancellationToken cancellationToken);
 
-    Task<PagedResult<OrderSummary>> GetAllAsync(int userId, MyOrdersQuery query, CancellationToken cancellationToken);
+    Task<PagedResult<OrderSummary>> GetAllAsync(Guid userId, MyOrdersQuery query, CancellationToken cancellationToken);
 
     /// <summary>Stops an order that isn't being prepared yet, and lets others buy what it reserved.</summary>
     Task<OrderResponse> CancelAsync(
-        int userId, int id, CancelOrderRequest request, CancellationToken cancellationToken);
+        Guid userId, int id, CancelOrderRequest request, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds everything in an order to the customer's cart, as far as it can still be bought, with today's prices.
     /// Says what didn't fit.
     /// </summary>
-    Task<CartMergeResponse> ReorderAsync(int userId, int id, CancellationToken cancellationToken);
+    Task<CartMergeResponse> ReorderAsync(Guid userId, int id, CancellationToken cancellationToken);
 
-    Task<OrderResponse> GetAsync(int userId, int id, CancellationToken cancellationToken);
+    Task<OrderResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken);
 }

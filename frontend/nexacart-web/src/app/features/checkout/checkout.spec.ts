@@ -16,7 +16,7 @@ import { controlOf, shownToasts } from '../../testing/controls';
 const cairo = { id: 1, nameEn: 'Cairo', nameAr: 'القاهرة' };
 
 const home: Address = {
-  id: 5,
+  id: '5',
   recipientName: 'Sara Ali',
   phoneNumber: '+201012345678',
   governorate: cairo,
@@ -26,10 +26,10 @@ const home: Address = {
   additionalDetails: null,
   isDefault: true,
 };
-const work: Address = { ...home, id: 6, street: 'Tahrir', isDefault: false };
+const work: Address = { ...home, id: '6', street: 'Tahrir', isDefault: false };
 
 const shirt: CartItem = {
-  id: 1,
+  id: '1',
   variantId: '11',
   sku: 'SHIRT-S',
   product: { id: '1', name: 'Shirt', nameAr: null, slug: 'shirt' },
@@ -216,7 +216,7 @@ describe('checkout and orders', () => {
     await press('Place order');
 
     expect(placed()).toEqual([
-      'POST orders {"addressId":5,"paymentMethod":"CashOnDelivery","expectedTotal":260}',
+      'POST orders {"addressId":"5","paymentMethod":"CashOnDelivery","expectedTotal":260}',
     ]);
     expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
     expect(url()).toBe('/checkout/done/40');
@@ -243,7 +243,7 @@ describe('checkout and orders', () => {
     expect(text('app-price-breakdown .total')).toBe('TotalEGP 275.50');
     await press('Place order');
     expect(placed()[0]).toContain(
-      '"addressId":6,"paymentMethod":"CashOnDelivery","expectedTotal":275.5',
+      '"addressId":"6","paymentMethod":"CashOnDelivery","expectedTotal":275.5',
     );
   });
 

@@ -8,7 +8,7 @@ public interface IRefundService
     /// refuse it, or not answer: then it is asked again later.
     /// </summary>
     Task<RefundResponse> CreateAsync(
-        int paymentId, int employeeId, Guid idempotencyKey, RefundRequest request, CancellationToken cancellationToken);
+        int paymentId, Guid employeeId, Guid idempotencyKey, RefundRequest request, CancellationToken cancellationToken);
 
     /// <summary>
     /// Refunds what customers paid for orders that were cancelled, and asks again about refunds without an answer.

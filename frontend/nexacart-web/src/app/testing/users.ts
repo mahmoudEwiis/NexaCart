@@ -1,7 +1,7 @@
 import { LoginResponse, User } from '../core/auth/models/auth.models';
 
 export const customer: User = {
-  id: 7,
+  id: '7',
   fullName: 'Sara Ali',
   email: 'sara@example.com',
   emailConfirmed: true,
@@ -13,7 +13,7 @@ export const customer: User = {
 
 export const productManager: User = {
   ...customer,
-  id: 8,
+  id: '8',
   roles: ['ProductManager'],
   permissions: ['dashboard.read', 'products.read', 'categories.manage'],
 };

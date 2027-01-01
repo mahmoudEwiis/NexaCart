@@ -12,7 +12,7 @@ public sealed class OrderStatusChange
     public required OrderStatus NewStatus { get; init; }
 
     /// <summary>Null when the system did it.</summary>
-    public int? ChangedByUserId { get; init; }
+    public Guid? ChangedByUserId { get; init; }
 
     /// <summary>Such as the reason for cancelling it.</summary>
     public string? Note { get; init; }

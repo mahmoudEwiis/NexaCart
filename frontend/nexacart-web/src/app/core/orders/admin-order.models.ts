@@ -25,7 +25,7 @@ export interface AdminOrderFilter {
   /** A part of the order's number, or of a name, email or phone number. */
   readonly search?: string;
   /** Only the orders of one customer. */
-  readonly customerId?: number;
+  readonly customerId?: string;
   readonly status?: OrderStatus;
   /** Only delivered orders whose cash the store doesn't have yet. */
   readonly cashDue?: boolean;

@@ -23,7 +23,7 @@ public sealed class InventoryTransaction
     public string? Reason { get; init; }
 
     /// <summary>Null when the system did it.</summary>
-    public int? CreatedByUserId { get; init; }
+    public Guid? CreatedByUserId { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
 }

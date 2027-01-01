@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -114,7 +113,7 @@ internal sealed class AccountEmails(EmailQueue queue, IMemoryCache cache, IOptio
         }
 
         // Browsers don't send the part after "#", so the token stays out of server logs and Referer headers.
-        var userId = user.Id.ToString(CultureInfo.InvariantCulture);
+        var userId = user.Id.ToString();
         var link = $"{options.Value.WebBaseUrl.TrimEnd('/')}/{page}#userId={userId}&token={Base64UrlEncoder.Encode(token)}";
         queue.Enqueue(Create(page, user, content, link));
     }

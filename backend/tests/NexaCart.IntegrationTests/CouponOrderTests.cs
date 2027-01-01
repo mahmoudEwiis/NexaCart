@@ -304,7 +304,7 @@ public sealed class CouponOrderTests(ApiFactory factory) : OrderTestBase(factory
         var added = await SendToAsync(
             HttpMethod.Post, "/api/v1/admin/categories", Token, new { name = NewCode(), parentId });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return CatalogId(added.Data);
+        return GuidOf(added.Data);
     }
 
     private Task<AuthResult> ApplyAsync(Customer customer, string code) =>

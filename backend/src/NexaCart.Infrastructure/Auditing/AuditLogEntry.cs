@@ -4,7 +4,7 @@ public sealed class AuditLogEntry
 {
     public long Id { get; init; }
 
-    public int? UserId { get; init; }
+    public Guid? UserId { get; init; }
 
     public required string Action { get; init; }
 

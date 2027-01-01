@@ -5,7 +5,7 @@ using NexaCart.Infrastructure.Persistence;
 
 namespace NexaCart.Infrastructure.Identity;
 
-internal sealed record IssuedRefreshToken(int UserId, Guid SessionId, string Value, DateTimeOffset ExpiresAt);
+internal sealed record IssuedRefreshToken(Guid UserId, Guid SessionId, string Value, DateTimeOffset ExpiresAt);
 
 /// <summary>Starts, renews and ends the sessions of signed-in devices.</summary>
 internal sealed class SessionService(ApplicationDbContext db, IOptions<JwtOptions> options, TimeProvider clock)
@@ -17,7 +17,7 @@ internal sealed class SessionService(ApplicationDbContext db, IOptions<JwtOption
     private TimeSpan Lifetime => TimeSpan.FromDays(options.Value.RefreshTokenDays);
 
     public async Task<IssuedRefreshToken> StartAsync(
-        int userId, string? userAgent, CancellationToken cancellationToken)
+        Guid userId, string? userAgent, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         await db.UserSessions
@@ -101,14 +101,14 @@ internal sealed class SessionService(ApplicationDbContext db, IOptions<JwtOption
             : Task.CompletedTask;
 
     public async Task<IReadOnlyList<SessionResponse>> GetActiveAsync(
-        int userId, Guid currentSessionId, CancellationToken cancellationToken) =>
+        Guid userId, Guid currentSessionId, CancellationToken cancellationToken) =>
         await Active(userId)
             .OrderByDescending(session => session.LastUsedAt)
             .Select(session => new SessionResponse(
                 session.Id, session.UserAgent, session.CreatedAt, session.LastUsedAt, session.Id == currentSessionId))
             .ToListAsync(cancellationToken);
 
-    public async Task EndAsync(int userId, Guid sessionId, CancellationToken cancellationToken)
+    public async Task EndAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken)
     {
         var ended = await RevokeAsync(Active(userId).Where(session => session.Id == sessionId), cancellationToken);
         if (ended == 0)
@@ -117,16 +117,16 @@ internal sealed class SessionService(ApplicationDbContext db, IOptions<JwtOption
         }
     }
 
-    public Task EndOthersAsync(int userId, Guid currentSessionId, CancellationToken cancellationToken) =>
+    public Task EndOthersAsync(Guid userId, Guid currentSessionId, CancellationToken cancellationToken) =>
         RevokeAllAsync(userId, currentSessionId, cancellationToken);
 
-    public Task RevokeAllAsync(int userId, Guid? exceptId, CancellationToken cancellationToken) =>
+    public Task RevokeAllAsync(Guid userId, Guid? exceptId, CancellationToken cancellationToken) =>
         RevokeAsync(Active(userId).Where(session => session.Id != exceptId), cancellationToken);
 
     public Task RevokeAsync(Guid sessionId, CancellationToken cancellationToken) =>
         RevokeAsync(db.UserSessions.Where(session => session.Id == sessionId), cancellationToken);
 
-    private IQueryable<UserSession> Active(int userId)
+    private IQueryable<UserSession> Active(Guid userId)
     {
         var now = clock.GetUtcNow();
         return db.UserSessions.Where(session =>

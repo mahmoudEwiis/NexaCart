@@ -11,7 +11,7 @@ public interface IOrderAdminService
 
     /// <summary>Moves the order on, together with its stock: both or neither.</summary>
     Task<AdminOrderResponse> ChangeStatusAsync(
-        int id, int employeeId, OrderStatusRequest request, CancellationToken cancellationToken);
+        int id, Guid employeeId, OrderStatusRequest request, CancellationToken cancellationToken);
 
     /// <summary>Corrects who brings an order that is on its way.</summary>
     Task<AdminOrderResponse> SetShipmentAsync(

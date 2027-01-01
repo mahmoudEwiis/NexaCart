@@ -11,11 +11,11 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
 {
     private const string Users = "/api/v1/admin/users";
     private const string RolesPath = "/api/v1/admin/roles";
-    private const int SuperAdmin = 1;
-    private const int StoreManager = 2;
-    private const int ProductManager = 3;
-    private const int OrderManager = 4;
-    private const int CustomerRole = 6;
+    private static readonly Guid SuperAdmin = new("9ebd2254-330a-4feb-baa1-9d99e009aede");
+    private static readonly Guid StoreManager = new("74b3a7e2-9841-40ed-8433-ca7c58bf9dbd");
+    private static readonly Guid ProductManager = new("b1299118-c45d-4203-8a39-04f7acc20a19");
+    private static readonly Guid OrderManager = new("10736577-3ca9-4621-bd47-3af45d2f277a");
+    private static readonly Guid CustomerRole = new("5d96cf66-eedd-423e-8a72-fa8f5411eb49");
 
     private AuthResult _admin = null!;
 
@@ -66,7 +66,7 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
         await RegisterAsync(taken);
         AssertError(await InviteAsync(taken, Admin, OrderManager), HttpStatusCode.Conflict, "email_taken");
         AssertError(
-            await InviteAsync(NewEmail(), Admin, 999_999), HttpStatusCode.UnprocessableEntity, "unknown_role");
+            await InviteAsync(NewEmail(), Admin, Guid.NewGuid()), HttpStatusCode.UnprocessableEntity, "unknown_role");
         AssertError(
             await InviteAsync(NewEmail(), Admin, CustomerRole), HttpStatusCode.UnprocessableEntity, "unknown_role");
         Assert.Equal(HttpStatusCode.BadRequest, (await InviteAsync(NewEmail(), Admin)).Status);
@@ -261,7 +261,7 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
     private static void AssertBeyond(AuthResult result) =>
         AssertError(result, HttpStatusCode.Forbidden, "beyond_own_permissions");
 
-    private static int Id(JsonElement item) => item.GetProperty("id").GetInt32();
+    private static Guid Id(JsonElement item) => item.GetProperty("id").GetGuid();
 
     private static string NewName() => $"Role {Guid.NewGuid():N}";
 
@@ -271,22 +271,22 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
     private static List<string> PermissionsOf(JsonElement role) =>
         [.. role.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()!)];
 
-    private Task<AuthResult> InviteAsync(string email, string token, params int[] roleIds) => SendToAsync(
+    private Task<AuthResult> InviteAsync(string email, string token, params Guid[] roleIds) => SendToAsync(
         HttpMethod.Post,
         Users,
         token,
         new { fullName = "Omar Adel", email, phoneNumber = "01212345678", language = "ar", roleIds });
 
-    private Task<AuthResult> SendInvitationAsync(int id) =>
+    private Task<AuthResult> SendInvitationAsync(Guid id) =>
         SendToAsync(HttpMethod.Post, $"{Users}/{id}/invitation", Admin);
 
-    private Task<AuthResult> JoinAsync(int userId, string token) =>
+    private Task<AuthResult> JoinAsync(Guid userId, string token) =>
         PostAsync("reset-password", new { userId, token, newPassword = Password });
 
-    private Task<AuthResult> SetRolesAsync(int id, string token, params int[] roleIds) =>
+    private Task<AuthResult> SetRolesAsync(Guid id, string token, params Guid[] roleIds) =>
         SendToAsync(HttpMethod.Put, $"{Users}/{id}/roles", token, new { roleIds });
 
-    private Task<AuthResult> ChangeStatusAsync(int id, string token, bool isActive, string? reason = null) =>
+    private Task<AuthResult> ChangeStatusAsync(Guid id, string token, bool isActive, string? reason = null) =>
         SendToAsync(HttpMethod.Patch, $"{Users}/{id}/status", token, new { isActive, reason });
 
     private Task<AuthResult> CreateRoleAsync(string token, string name, params string[] permissions) =>
@@ -307,10 +307,10 @@ public sealed class EmployeeTests(ApiFactory factory) : AuthTestBase(factory), I
             version = role.GetProperty("version").GetString()
         });
 
-    private Task<AuthResult> DeleteRoleAsync(int id, string token) =>
+    private Task<AuthResult> DeleteRoleAsync(Guid id, string token) =>
         SendToAsync(HttpMethod.Delete, $"{RolesPath}/{id}", token);
 
-    private async Task<AuthResult> SignInWithRoleAsync(int roleId)
+    private async Task<AuthResult> SignInWithRoleAsync(Guid roleId)
     {
         var login = await SignInAsAsync(Roles.ProductManager);
         Assert.Equal(HttpStatusCode.OK, (await SetRolesAsync(UserId(login), Admin, roleId)).Status);

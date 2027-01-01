@@ -9,8 +9,17 @@ namespace NexaCart.Infrastructure.Persistence;
 internal static class RandomIds
 {
     /// <summary>Changes the column Id of these tables. The numbers are gone afterwards, so there is no way back.</summary>
-    public static void UseRandomIds(this MigrationBuilder migration, params string[] tables)
+    public static void UseRandomIds(this MigrationBuilder migration, params string[] tables) =>
+        migration.UseRandomIds(tables, known: []);
+
+    /// <param name="migration">The migration.</param>
+    /// <param name="tables">The tables.</param>
+    /// <param name="known">The ids of rows that the code refers to.</param>
+    public static void UseRandomIds(
+        this MigrationBuilder migration, string[] tables, IEnumerable<(string Table, int Old, Guid New)> known)
     {
+        var setKnown = string.Join(' ', known.Select(
+            row => $"UPDATE [{row.Table}] SET [Id_New] = '{row.New}' WHERE [Id] = {row.Old};"));
         var names = string.Join(", ", tables.Select(table => $"(N'{table}')"));
         migration.Sql($"""
             DECLARE @tables TABLE (Id int PRIMARY KEY);
@@ -70,6 +79,15 @@ internal static class RandomIds
                 JOIN @columns changed ON changed.TableId = c.object_id AND changed.ColumnId = c.column_id
                 WHERE c.object_id = i.object_id AND c.index_id = i.index_id);
 
+            INSERT @parts
+            SELECT DISTINCT 4,
+                CONCAT('ALTER TABLE ', QUOTENAME(OBJECT_NAME(k.parent_object_id)), ' DROP CONSTRAINT ', QUOTENAME(k.name), ';'),
+                CONCAT('ALTER TABLE ', QUOTENAME(OBJECT_NAME(k.parent_object_id)), ' ADD CONSTRAINT ', QUOTENAME(k.name),
+                    ' CHECK ', k.definition, ';')
+            FROM sys.check_constraints k
+            JOIN @columns changed ON changed.TableId = k.parent_object_id
+                AND CHARINDEX(QUOTENAME(changed.Name), k.definition) > 0;
+
             DECLARE @drop nvarchar(max) =
                 (SELECT STRING_AGG(DropSql, ' ') WITHIN GROUP (ORDER BY Position DESC) FROM @parts);
             DECLARE @create nvarchar(max) =
@@ -88,6 +106,15 @@ internal static class RandomIds
                     QUOTENAME(OBJECT_NAME(TableId)), ' r JOIN ', QUOTENAME(OBJECT_NAME(TargetId)),
                     ' t ON t.[Id] = r.', QUOTENAME(Name), ';') AS nvarchar(max)), ' ')
                 FROM @columns WHERE TargetId IS NOT NULL);
+            -- The audit log keeps ids as text. It has no foreign key, because it also remembers what was deleted.
+            DECLARE @audit nvarchar(max) = (
+                SELECT STRING_AGG(CAST(CONCAT('UPDATE a SET [EntityId] = LOWER(CONVERT(char(36), t.[Id_New])) FROM [AuditLogs] a JOIN ',
+                    QUOTENAME(names.TableName), ' t ON a.[EntityId] = CONVERT(varchar(20), t.[Id]) WHERE a.[EntityName] = ''',
+                    names.EntityName, ''';') AS nvarchar(max)), ' ')
+                FROM (VALUES
+                    ('Users', 'User'), ('Roles', 'Role'), ('Coupons', 'Coupon'), ('Orders', 'Order'), ('Payments', 'Payment'),
+                    ('ReturnRequests', 'ReturnRequest'), ('ProductReviews', 'ProductReview')) names(TableName, EntityName)
+                JOIN @tables t ON t.Id = OBJECT_ID(names.TableName));
             DECLARE @replace nvarchar(max) = (
                 SELECT STRING_AGG(CAST(CONCAT(
                     IIF(TargetId IS NULL, CONCAT('ALTER TABLE ', QUOTENAME(OBJECT_NAME(TableId)), ' DROP CONSTRAINT ',
@@ -103,7 +130,9 @@ internal static class RandomIds
 
             EXEC (@drop);
             EXEC (@add);
+            EXEC (N'{setKnown.Replace("'", "''")}');
             EXEC (@fill);
+            EXEC (@audit);
             EXEC (@replace);
             EXEC (@require);
             EXEC (@create);

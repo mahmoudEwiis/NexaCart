@@ -12,5 +12,5 @@ public interface IAuditLog
     /// <param name="entityId">The id of the thing that changed.</param>
     /// <param name="details">What changed. Never put passwords, tokens or payment data in it.</param>
     /// <param name="userId">Who did it. The signed-in user when it is left out.</param>
-    void Record(string action, string entityName, object entityId, object? details = null, int? userId = null);
+    void Record(string action, string entityName, object entityId, object? details = null, Guid? userId = null);
 }

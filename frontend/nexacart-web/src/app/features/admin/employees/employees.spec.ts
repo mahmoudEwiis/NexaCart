@@ -12,16 +12,19 @@ import { I18nService } from '../../../core/i18n/services/i18n.service';
 import { loginAs, productManager } from '../../../testing/users';
 import { answerQuestion, controlOf, shownToasts } from '../../../testing/controls';
 
+// The list of employees reads it from the address, where it has to look like an id.
+const ORDER_MANAGER = '6f9619ff-8b86-4d01-b42d-00cf4fc964f6';
+
 const omar: EmployeeSummary = {
-  id: 21,
+  id: '21',
   fullName: 'Omar Adel',
   email: 'omar@example.com',
   phoneNumber: '+201212345678',
   isActive: true,
   isInvited: false,
   roles: [
-    { id: 4, name: 'OrderManager' },
-    { id: 9, name: 'Packers' },
+    { id: ORDER_MANAGER, name: 'OrderManager' },
+    { id: '9', name: 'Packers' },
   ],
   createdAt: '2027-01-01T10:00:00Z',
 };
@@ -35,25 +38,27 @@ const working: Employee = {
 };
 
 const role = (
-  id: number,
+  id: string,
   name: string,
   permissions: readonly Permission[],
   changes: Partial<Role> = {},
 ): Role => ({
   id,
   name,
-  isBuiltIn: id <= 6,
-  canChange: id !== 1,
+  isBuiltIn: !['9', '10'].includes(id),
+  canChange: id !== '1',
   permissions: ['dashboard.read', ...permissions],
   employeeCount: 0,
   version: `v${id}`,
   ...changes,
 });
 
-const superAdmin = role(1, 'SuperAdmin', ['orders.read', 'settings.manage'], { employeeCount: 1 });
-const orderManager = role(4, 'OrderManager', ['orders.read', 'orders.update-status']);
-const packers = role(9, 'Packers', ['orders.read'], { employeeCount: 2 });
-const settler = role(10, 'Settlers', ['settings.manage']);
+const superAdmin = role('1', 'SuperAdmin', ['orders.read', 'settings.manage'], {
+  employeeCount: 1,
+});
+const orderManager = role(ORDER_MANAGER, 'OrderManager', ['orders.read', 'orders.update-status']);
+const packers = role('9', 'Packers', ['orders.read'], { employeeCount: 2 });
+const settler = role('10', 'Settlers', ['settings.manage']);
 
 type Call = (path: readonly (string | number)[], body?: unknown) => Observable<unknown>;
 
@@ -154,7 +159,7 @@ describe('employees and roles', () => {
 
   describe('list of employees', () => {
     it('shows who does what', async () => {
-      await open('/admin/users?role=4&status=active');
+      await open(`/admin/users?role=${ORDER_MANAGER}&status=active`);
 
       const row = page.querySelector('.row');
       expect(textOf(row)).toContain('Omar Adel');
@@ -162,11 +167,11 @@ describe('employees and roles', () => {
       expect(row?.querySelector('a')?.getAttribute('href')).toBe('/admin/users/21');
       expect(get).toHaveBeenCalledWith(['admin', 'users'], {
         search: undefined,
-        roleId: 4,
+        roleId: ORDER_MANAGER,
         isActive: true,
         page: 1,
       });
-      expect(field('role')?.value).toBe('4');
+      expect(field('role')?.value).toBe(ORDER_MANAGER);
     });
 
     it('only lets managers add employees', async () => {
@@ -199,7 +204,7 @@ describe('employees and roles', () => {
         email: 'omar@example.com',
         phoneNumber: '01212345678',
         language: 'en',
-        roleIds: [4],
+        roleIds: [ORDER_MANAGER],
       });
       expect(url()).toBe('/admin/users/21');
     });
@@ -225,7 +230,7 @@ describe('employees and roles', () => {
       await open('/admin/users/21');
       await press('Send the invitation again');
 
-      expect(post).toHaveBeenLastCalledWith(['admin', 'users', 21, 'invitation']);
+      expect(post).toHaveBeenLastCalledWith(['admin', 'users', '21', 'invitation']);
       expect(shownToasts().at(-1)).toBe('The invitation is on its way.');
     });
   });
@@ -241,7 +246,7 @@ describe('employees and roles', () => {
       box('Order manager').click();
       await submit('app-employee-details section form');
 
-      expect(put).toHaveBeenCalledWith(['admin', 'users', 21, 'roles'], { roleIds: [9] });
+      expect(put).toHaveBeenCalledWith(['admin', 'users', '21', 'roles'], { roleIds: ['9'] });
       expect(shownToasts().at(-1)).toBe('Saved.');
     });
 
@@ -258,7 +263,7 @@ describe('employees and roles', () => {
       fill('reason', 'Left');
       await submit('app-deactivate-dialog form');
 
-      expect(patch).toHaveBeenCalledWith(['admin', 'users', 21, 'status'], {
+      expect(patch).toHaveBeenCalledWith(['admin', 'users', '21', 'status'], {
         isActive: false,
         reason: 'Left',
       });
@@ -266,7 +271,9 @@ describe('employees and roles', () => {
 
       patch.mockReturnValue(of(working));
       await press('Activate the account');
-      expect(patch).toHaveBeenLastCalledWith(['admin', 'users', 21, 'status'], { isActive: true });
+      expect(patch).toHaveBeenLastCalledWith(['admin', 'users', '21', 'status'], {
+        isActive: true,
+      });
       expect(page.querySelector('.notice')).toBeNull();
     });
 
@@ -326,7 +333,7 @@ describe('employees and roles', () => {
       box('See orders').click();
       await submit('app-role-editor form:not([method])');
 
-      expect(put).toHaveBeenCalledWith(['admin', 'roles', 9], {
+      expect(put).toHaveBeenCalledWith(['admin', 'roles', '9'], {
         name: 'Packers',
         permissions: ['dashboard.read'],
         version: 'v9',
@@ -347,7 +354,7 @@ describe('employees and roles', () => {
       await answerQuestion(true);
       await settle();
 
-      expect(remove).toHaveBeenCalledWith(['admin', 'roles', 10]);
+      expect(remove).toHaveBeenCalledWith(['admin', 'roles', '10']);
       expect(url()).toBe('/admin/roles');
     });
 

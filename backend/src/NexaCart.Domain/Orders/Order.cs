@@ -14,7 +14,7 @@ namespace NexaCart.Domain.Orders;
 public sealed record OrderDetails(
     string Number,
     Guid IdempotencyKey,
-    int UserId,
+    Guid UserId,
     PaymentMethod PaymentMethod,
     OrderAddress Address,
     IReadOnlyCollection<OrderItem> Items,
@@ -39,7 +39,7 @@ public sealed class Order : IAuditable
     /// <summary>The same for every attempt to place this order, and different for any other order of the customer.</summary>
     public Guid IdempotencyKey { get; private init; }
 
-    public int UserId { get; private init; }
+    public Guid UserId { get; private init; }
     public PaymentMethod PaymentMethod { get; private init; }
     public OrderStatus Status { get; private set; }
 
@@ -152,7 +152,7 @@ public sealed class Order : IAuditable
     /// <param name="now">The current time.</param>
     /// <returns>What has to happen to the stock.</returns>
     public OrderStockEffect ChangeStatus(
-        OrderStatus status, OrderActor actor, int? userId, string? note, DateTimeOffset now)
+        OrderStatus status, OrderActor actor, Guid? userId, string? note, DateTimeOffset now)
     {
         var effect = OrderLifecycle.Find(Status, status, PaymentMethod, actor)
             ?? throw new InvalidStateException(

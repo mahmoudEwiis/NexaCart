@@ -35,22 +35,22 @@ public sealed class CartController(ICartService carts, ICurrentUser currentUser)
 
     /// <summary>Changes the quantity of an item.</summary>
     [AllowAnonymous]
-    [HttpPut("items/{id:int}")]
+    [HttpPut("items/{id:guid}")]
     [ProducesResponseType<ApiResponse<CartResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> UpdateItem(
-        int id, UpdateCartItemRequest request, CancellationToken cancellationToken) =>
+        Guid id, UpdateCartItemRequest request, CancellationToken cancellationToken) =>
         Saved(await carts.UpdateItemAsync(GetOwner(), id, request, cancellationToken), "The quantity was changed");
 
     /// <summary>Removes an item, and returns what is left.</summary>
     [AllowAnonymous]
-    [HttpDelete("items/{id:int}")]
+    [HttpDelete("items/{id:guid}")]
     [ProducesResponseType<ApiResponse<CartResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> RemoveItem(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> RemoveItem(Guid id, CancellationToken cancellationToken) =>
         Saved(await carts.RemoveItemAsync(GetOwner(), id, cancellationToken), "The item was removed");
 
     /// <summary>

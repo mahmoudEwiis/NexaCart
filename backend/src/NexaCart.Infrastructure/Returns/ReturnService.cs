@@ -10,7 +10,7 @@ namespace NexaCart.Infrastructure.Returns;
 internal sealed class ReturnService(ApplicationDbContext db, ReturnPolicy policy, ReturnReader reader) : IReturnService
 {
     public async Task<ReturnResponse> CreateAsync(
-        int userId, CreateReturnRequest request, CancellationToken cancellationToken)
+        Guid userId, CreateReturnRequest request, CancellationToken cancellationToken)
     {
         var id = await db.InTransactionAsync(async ct =>
         {
@@ -58,7 +58,7 @@ internal sealed class ReturnService(ApplicationDbContext db, ReturnPolicy policy
     }
 
     public async Task<PagedResult<ReturnResponse>> GetAllAsync(
-        int userId, MyReturnsQuery query, CancellationToken cancellationToken)
+        Guid userId, MyReturnsQuery query, CancellationToken cancellationToken)
     {
         var requests = Of(userId);
         if (query.OrderId is not null)
@@ -77,12 +77,12 @@ internal sealed class ReturnService(ApplicationDbContext db, ReturnPolicy policy
             [.. page.Select(found => found.Return)], query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<ReturnResponse> GetAsync(int userId, int id, CancellationToken cancellationToken) =>
+    public async Task<ReturnResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken) =>
         (await reader.ReadAsync(Of(userId).Where(request => request.Id == id), cancellationToken)) is [var found]
             ? found.Return
             : throw ReturnErrors.NotFound();
 
-    public async Task<ReturnResponse> CancelAsync(int userId, int id, CancellationToken cancellationToken)
+    public async Task<ReturnResponse> CancelAsync(Guid userId, int id, CancellationToken cancellationToken)
     {
         var request = await Of(userId).SingleOrDefaultAsync(request => request.Id == id, cancellationToken)
             ?? throw ReturnErrors.NotFound();
@@ -99,6 +99,6 @@ internal sealed class ReturnService(ApplicationDbContext db, ReturnPolicy policy
         return await GetAsync(userId, id, cancellationToken);
     }
 
-    private IQueryable<ReturnRequest> Of(int userId) => db.ReturnRequests.Where(
+    private IQueryable<ReturnRequest> Of(Guid userId) => db.ReturnRequests.Where(
         request => db.Orders.Any(order => order.Id == request.OrderId && order.UserId == userId));
 }

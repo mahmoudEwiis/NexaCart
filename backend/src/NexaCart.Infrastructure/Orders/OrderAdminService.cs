@@ -125,7 +125,7 @@ internal sealed class OrderAdminService(
     }
 
     public Task<AdminOrderResponse> ChangeStatusAsync(
-        int id, int employeeId, OrderStatusRequest request, CancellationToken cancellationToken) =>
+        int id, Guid employeeId, OrderStatusRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(id, request.Version, async (order, ct) =>
         {
             var effect = order.ChangeStatus(

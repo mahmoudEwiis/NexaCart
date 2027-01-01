@@ -18,14 +18,15 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         var (email, login) = await RegisterNewAsync();
         var id = UserId(login);
         var name = $"Nadia {Guid.NewGuid():N}";
+        var phone = $"{Random.Shared.NextInt64(1_000_000_000, 9_999_999_999)}";
         await WithDatabaseAsync(db => db.Users.Where(user => user.Id == id).ExecuteUpdateAsync(
-            set => set.SetProperty(user => user.FullName, name).SetProperty(user => user.PhoneNumber, $"+20{id:D10}"),
+            set => set.SetProperty(user => user.FullName, name).SetProperty(user => user.PhoneNumber, $"+20{phone}"),
             Cancellation));
 
-        foreach (var search in new[] { email[..20], name[4..], $"0{id:D10}"[1..], $" {name} " })
+        foreach (var search in new[] { email[..20], name[4..], phone, $" {name} " })
         {
             var found = await FindAsync($"search={Uri.EscapeDataString(search)}");
-            Assert.Equal(id, Id(Assert.Single(found)));
+            Assert.Equal(id, GuidOf(Assert.Single(found)));
         }
 
         var customer = Assert.Single(await FindAsync($"search={email}&isActive=true"));
@@ -63,7 +64,7 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
 
         var orders = (await GetAsync($"{AdminOrders}?customerId={id}", Token)).Data;
         Assert.Equal(4, orders.GetProperty("totalCount").GetInt32());
-        AssertError(await GetAsync($"{Customers}/999999999", Token), HttpStatusCode.NotFound, "customer_not_found");
+        AssertError(await GetAsync($"{Customers}/{Guid.NewGuid()}", Token), HttpStatusCode.NotFound, "customer_not_found");
     }
 
     [Fact]
@@ -132,7 +133,7 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         var productManager = (await SignInAsAsync(Roles.ProductManager)).AccessToken;
         AssertError(await GetAsync(Customers, productManager), HttpStatusCode.Forbidden, "forbidden");
         AssertError(
-            await ChangeAsync(999_999_999, isActive: false, "Test"), HttpStatusCode.NotFound, "customer_not_found");
+            await ChangeAsync(Guid.NewGuid(), isActive: false, "Test"), HttpStatusCode.NotFound, "customer_not_found");
     }
 
     private async Task<(string Email, AuthResult Login)> RegisterNewAsync()
@@ -150,12 +151,12 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         return Id(placed.Data);
     }
 
-    private async Task<int> IdOfAsync(Customer customer) => Id((await GetMeAsync(customer.Token)).Data);
+    private async Task<Guid> IdOfAsync(Customer customer) => GuidOf((await GetMeAsync(customer.Token)).Data);
 
     private async Task<List<JsonElement>> FindAsync(string query) =>
         [.. (await GetAsync($"{Customers}?{query}", Token)).Data.GetProperty("items").EnumerateArray()];
 
-    private Task<AuthResult> ChangeAsync(int id, bool isActive, string? reason = null, string? token = null) =>
+    private Task<AuthResult> ChangeAsync(Guid id, bool isActive, string? reason = null, string? token = null) =>
         SendToAsync(HttpMethod.Patch, $"{Customers}/{id}/status", token ?? Token, new { isActive, reason });
 
     private static string? Text(JsonElement item, string property) => item.GetProperty(property).GetString();

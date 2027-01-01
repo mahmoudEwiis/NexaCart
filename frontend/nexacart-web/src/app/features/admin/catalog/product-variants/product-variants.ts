@@ -60,7 +60,7 @@ export class ProductVariants {
     const used = this.choices().map((choice) => choice.attributeId);
     return this.attributes()
       .filter((attribute) => !used.includes(attribute.id))
-      .map((attribute) => ({ value: String(attribute.id), label: this.i18n.nameOf(attribute) }));
+      .map((attribute) => ({ value: attribute.id, label: this.i18n.nameOf(attribute) }));
   });
 
   protected addChoice(): void {

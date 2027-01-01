@@ -5,8 +5,8 @@ namespace NexaCart.Domain.Shipping;
 /// <summary>A place a customer saved to have orders delivered to. Orders keep their own copy of it.</summary>
 public sealed class Address : IAuditable
 {
-    public int Id { get; private set; }
-    public required int UserId { get; init; }
+    public Guid Id { get; private set; }
+    public required Guid UserId { get; init; }
     public required string RecipientName { get; set; }
     public required string PhoneNumber { get; set; }
     public required int GovernorateId { get; set; }

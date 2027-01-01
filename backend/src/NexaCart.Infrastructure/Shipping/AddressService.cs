@@ -28,19 +28,20 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
                 governorate.Id, governorate.NameEn, governorate.NameAr))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<AddressResponse>> GetAllAsync(int userId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<AddressResponse>> GetAllAsync(Guid userId, CancellationToken cancellationToken) =>
         await Of(userId)
             .OrderByDescending(address => address.IsDefault)
+            .ThenByDescending(address => address.CreatedAt)
             .ThenByDescending(address => address.Id)
             .Select(ToResponse)
             .ToListAsync(cancellationToken);
 
-    public async Task<AddressResponse> GetAsync(int userId, int id, CancellationToken cancellationToken) =>
+    public async Task<AddressResponse> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Of(userId).Where(address => address.Id == id).Select(ToResponse).SingleOrDefaultAsync(cancellationToken)
             ?? throw AddressErrors.NotFound();
 
     public async Task<AddressResponse> CreateAsync(
-        int userId, AddressRequest request, CancellationToken cancellationToken)
+        Guid userId, AddressRequest request, CancellationToken cancellationToken)
     {
         var id = await ChangeAsync(userId, async ct =>
         {
@@ -72,7 +73,7 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
     }
 
     public async Task<AddressResponse> UpdateAsync(
-        int userId, int id, AddressRequest request, CancellationToken cancellationToken)
+        Guid userId, Guid id, AddressRequest request, CancellationToken cancellationToken)
     {
         await ChangeAsync(userId, async ct =>
         {
@@ -91,7 +92,7 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
         return await GetAsync(userId, id, cancellationToken);
     }
 
-    public Task SetDefaultAsync(int userId, int id, CancellationToken cancellationToken) =>
+    public Task SetDefaultAsync(Guid userId, Guid id, CancellationToken cancellationToken) =>
         ChangeAsync(userId, async ct =>
         {
             var address = await FindAsync(userId, id, ct);
@@ -104,7 +105,7 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
             return await db.SaveChangesAsync(ct);
         }, cancellationToken);
 
-    public Task DeleteAsync(int userId, int id, CancellationToken cancellationToken) =>
+    public Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken) =>
         ChangeAsync(userId, async ct =>
         {
             var address = await FindAsync(userId, id, ct);
@@ -112,7 +113,10 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
             await db.SaveChangesAsync(ct);
 
             if (address.IsDefault
-                && await Of(userId).OrderByDescending(other => other.Id).FirstOrDefaultAsync(ct) is { } newest)
+                && await Of(userId)
+                    .OrderByDescending(other => other.CreatedAt)
+                    .ThenByDescending(other => other.Id)
+                    .FirstOrDefaultAsync(ct) is { } newest)
             {
                 newest.IsDefault = true;
                 await db.SaveChangesAsync(ct);
@@ -125,8 +129,8 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
     /// Runs the changes to one user's addresses one after the other, so two requests at the same moment can't pass
     /// the limit or leave two defaults.
     /// </summary>
-    private Task<int> ChangeAsync(
-        int userId, Func<CancellationToken, Task<int>> change, CancellationToken cancellationToken) =>
+    private Task<T> ChangeAsync<T>(
+        Guid userId, Func<CancellationToken, Task<T>> change, CancellationToken cancellationToken) =>
         db.InTransactionAsync(async ct =>
         {
             await db.Database.ExecuteSqlAsync(
@@ -134,9 +138,9 @@ internal sealed class AddressService(ApplicationDbContext db) : IAddressService
             return await change(ct);
         }, cancellationToken);
 
-    private IQueryable<Address> Of(int userId) => db.Addresses.Where(address => address.UserId == userId);
+    private IQueryable<Address> Of(Guid userId) => db.Addresses.Where(address => address.UserId == userId);
 
-    private async Task<Address> FindAsync(int userId, int id, CancellationToken cancellationToken) =>
+    private async Task<Address> FindAsync(Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Of(userId).SingleOrDefaultAsync(address => address.Id == id, cancellationToken)
             ?? throw AddressErrors.NotFound();
 

@@ -6,10 +6,10 @@ export const DELIVERY = 60;
 export const PRICE = 250;
 
 export interface Product {
-  readonly id: number;
+  readonly id: string;
   readonly name: string;
   /** The one of size M. Size S has no stock. */
-  readonly variantId: number;
+  readonly variantId: string;
 }
 
 interface Credentials {
@@ -65,10 +65,10 @@ export class Employee {
   /** Adds a product with 5 pieces of size M, that no other test knows. */
   async addProduct(): Promise<Product> {
     const name = `Shirt ${uniqueName()}`;
-    const size = await this.api.send<{ id: number }>('POST', 'admin/product-attributes', {
+    const size = await this.api.send<{ id: string }>('POST', 'admin/product-attributes', {
       name: `Size ${uniqueName()}`,
     });
-    const product = await this.api.send<{ id: number; variants: { id: number }[] }>(
+    const product = await this.api.send<{ id: string; variants: { id: string }[] }>(
       'POST',
       'admin/products',
       {
@@ -95,7 +95,7 @@ export class Employee {
   }
 
   async stockOf({ name, variantId }: Product): Promise<Stock> {
-    const { items } = await this.api.send<{ items: (Stock & { variantId: number })[] }>(
+    const { items } = await this.api.send<{ items: (Stock & { variantId: string })[] }>(
       'GET',
       `admin/inventory?search=${encodeURIComponent(name)}`,
     );

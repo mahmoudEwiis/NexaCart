@@ -205,7 +205,7 @@ public sealed class DashboardTests(ApiFactory factory) : PaymentTestBase(factory
     private async Task<List<(Guid Id, int Quantity)>> ReadTopAsync() =>
     [
         .. (await ReadAsync()).GetProperty("topProducts").EnumerateArray()
-            .Select(sold => (CatalogId(sold.GetProperty("product")), sold.GetProperty("quantity").GetInt32()))
+            .Select(sold => (GuidOf(sold.GetProperty("product")), sold.GetProperty("quantity").GetInt32()))
     ];
 
     private async Task<int> OrderAsync(Customer customer)

@@ -70,11 +70,11 @@ export class EmployeeDetails {
   readonly id = input.required<string>();
 
   protected readonly details = rxResource({
-    params: () => Number(this.id()),
+    params: () => this.id(),
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly roles = rxResource({ stream: () => this.roleService.getAll() });
-  protected readonly isMe = computed(() => this.session.user()?.id === Number(this.id()));
+  protected readonly isMe = computed(() => this.session.user()?.id === this.id());
   /** What the roles allow, in the order of the menu. */
   protected readonly allowed = computed(() => {
     const permissions = this.details.hasValue() ? this.details.value().permissions : [];
@@ -87,11 +87,11 @@ export class EmployeeDetails {
   });
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    roleIds: [[] as readonly number[], atLeastOne],
+    roleIds: [[] as readonly string[], atLeastOne],
   });
   protected readonly submission = formSubmission(this.form, async () => {
     const { roleIds } = this.form.getRawValue();
-    this.show(await firstValueFrom(this.service.setRoles(Number(this.id()), roleIds)));
+    this.show(await firstValueFrom(this.service.setRoles(this.id(), roleIds)));
   });
 
   protected readonly busy = signal(false);

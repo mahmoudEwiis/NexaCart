@@ -88,11 +88,11 @@ export class CartService {
     );
   }
 
-  setQuantity(itemId: number, quantity: number): Promise<void> {
+  setQuantity(itemId: string, quantity: number): Promise<void> {
     return this.change(this.api.put<Cart>(['cart', 'items', itemId], { quantity }));
   }
 
-  remove(itemId: number): Promise<void> {
+  remove(itemId: string): Promise<void> {
     return this.change(this.api.delete<Cart>(['cart', 'items', itemId]));
   }
 
@@ -117,7 +117,7 @@ export class CartService {
    * The first request after signing in brings the guest's cart along. Nobody here can tell whether there is one, and
    * without one the server just returns the customer's cart.
    */
-  private request(userId: number | null): Observable<CartMergeResult> {
+  private request(userId: string | null): Observable<CartMergeResult> {
     return userId !== null && this.current() === null
       ? this.api.post<CartMergeResult>(['cart', 'merge'])
       : this.api.get<Cart>(['cart']).pipe(map((cart) => ({ cart, changes: [] })));

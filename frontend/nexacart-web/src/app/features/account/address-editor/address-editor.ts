@@ -23,7 +23,7 @@ export class AddressEditor {
 
   /** From the route. Missing for a new address. */
   readonly id = input<string>();
-  private readonly addressId = computed(() => (this.id() ? Number(this.id()) : null));
+  private readonly addressId = computed(() => this.id() || null);
 
   protected readonly data = rxResource({
     params: () => ({ id: this.addressId() }),

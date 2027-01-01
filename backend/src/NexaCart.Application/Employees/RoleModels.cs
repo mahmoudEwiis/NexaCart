@@ -32,7 +32,7 @@ public sealed class RoleRequestValidator : AbstractValidator<RoleRequest>
 /// <param name="EmployeeCount">Who has it, also when they can't sign in.</param>
 /// <param name="Version">Goes back with every change.</param>
 public sealed record RoleResponse(
-    int Id,
+    Guid Id,
     string Name,
     bool IsBuiltIn,
     bool CanChange,

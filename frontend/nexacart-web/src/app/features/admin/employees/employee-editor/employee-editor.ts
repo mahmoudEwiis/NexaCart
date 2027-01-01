@@ -58,7 +58,7 @@ export class EmployeeEditor implements CanLeave {
     email: ['', [notEmpty, email]],
     phoneNumber: ['', [notEmpty, phoneNumber]],
     language: [this.i18n.language() as string],
-    roleIds: [[] as readonly number[], atLeastOne],
+    roleIds: [[] as readonly string[], atLeastOne],
   });
 
   protected readonly submission = formSubmission(

@@ -14,14 +14,14 @@ import { FormField } from '../../../../shared/components/form-field/form-field';
   styleUrl: './role-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RolePicker extends FormField<readonly number[]> {
+export class RolePicker extends FormField<readonly string[]> {
   protected readonly session = inject(SessionService);
   protected readonly canGive = canGive;
   protected readonly roleNameOf = roleNameOf;
 
   readonly roles = input.required<readonly Role[]>();
 
-  protected toggle(id: number): void {
+  protected toggle(id: string): void {
     const chosen = this.control().value;
     this.control().markAsDirty();
     this.control().markAsTouched();

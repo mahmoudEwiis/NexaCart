@@ -217,7 +217,7 @@ for (const look of LOOKS) {
     test.setTimeout(120_000);
     const { page, api } = employee;
     const { product, orderId } = await deliverOrder(customer, employee);
-    const category = await api.send<{ id: number }>('POST', 'admin/categories', {
+    const category = await api.send<{ id: string }>('POST', 'admin/categories', {
       name: `Category ${uniqueName()}`,
     });
     const coupon = await api.send<{ id: number }>('POST', 'admin/coupons', {
@@ -228,17 +228,18 @@ for (const look of LOOKS) {
       categoryIds: [category.id],
       isActive: true,
     });
-    const { customer: buyer } = await api.send<{ customer: { id: number } }>(
+    const { customer: buyer } = await api.send<{ customer: { id: string } }>(
       'GET',
       `admin/orders/${orderId}`,
     );
-    const role = await api.send<{ id: number }>('POST', 'admin/roles', {
+    const role = await api.send<{ id: string }>('POST', 'admin/roles', {
       name: `Role ${uniqueName()}`,
       permissions: ['orders.read'],
     });
-    const { items: colleagues } = await api.send<{ items: { id: number }[] }>('GET', 'admin/users');
+    const [builtIn] = await api.send<{ id: string }[]>('GET', 'admin/roles');
+    const { items: colleagues } = await api.send<{ items: { id: string }[] }>('GET', 'admin/users');
     const brandName = `Brand ${uniqueName()}`;
-    const brand = await api.send<{ id: number }>('POST', 'admin/brands', {
+    const brand = await api.send<{ id: string }>('POST', 'admin/brands', {
       name: brandName,
     });
 
@@ -277,7 +278,7 @@ for (const look of LOOKS) {
       '/admin/roles/new',
       `/admin/roles/${role.id}`,
       // Of super admins, which nobody can change.
-      '/admin/roles/1',
+      `/admin/roles/${builtIn.id}`,
       '/admin/settings',
       '/admin/settings/shipping',
     ]);

@@ -66,7 +66,7 @@ export class CustomerDetails {
   readonly page = input<string>();
 
   protected readonly details = rxResource({
-    params: () => Number(this.id()),
+    params: () => this.id(),
     stream: ({ params }) => this.service.get(params),
   });
   protected readonly canSeeOrders = computed(() => this.session.can('orders.read'));
@@ -74,7 +74,7 @@ export class CustomerDetails {
     params: () =>
       this.canSeeOrders()
         ? {
-            customerId: Number(this.id()),
+            customerId: this.id(),
             page: Math.max(1, Math.trunc(Number(this.page())) || 1),
           }
         : undefined,

@@ -57,7 +57,7 @@ export class CartPage {
   /** Prevents pressing a button again while the item is on its way out. */
   protected readonly removing = signal(false);
   /** The quantities that are on their way to the server, by item. */
-  protected readonly wanted = signal<ReadonlyMap<number, number>>(new Map());
+  protected readonly wanted = signal<ReadonlyMap<string, number>>(new Map());
   protected readonly error = signal<TranslationKey | null>(null);
 
   constructor() {
@@ -93,7 +93,7 @@ export class CartPage {
     }
   }
 
-  private want(id: number, quantity: number | null): void {
+  private want(id: string, quantity: number | null): void {
     const wanted = new Map(this.wanted());
     if (quantity === null) {
       wanted.delete(id);

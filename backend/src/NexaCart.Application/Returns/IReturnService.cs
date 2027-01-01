@@ -9,13 +9,13 @@ public interface IReturnService
     /// Asks the store to take something back. Possible for some days after the delivery, for pieces that aren't in
     /// another return, and once at a time.
     /// </summary>
-    Task<ReturnResponse> CreateAsync(int userId, CreateReturnRequest request, CancellationToken cancellationToken);
+    Task<ReturnResponse> CreateAsync(Guid userId, CreateReturnRequest request, CancellationToken cancellationToken);
 
     Task<PagedResult<ReturnResponse>> GetAllAsync(
-        int userId, MyReturnsQuery query, CancellationToken cancellationToken);
+        Guid userId, MyReturnsQuery query, CancellationToken cancellationToken);
 
-    Task<ReturnResponse> GetAsync(int userId, int id, CancellationToken cancellationToken);
+    Task<ReturnResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken);
 
     /// <summary>Keeps the items after all, as long as the store doesn't have them.</summary>
-    Task<ReturnResponse> CancelAsync(int userId, int id, CancellationToken cancellationToken);
+    Task<ReturnResponse> CancelAsync(Guid userId, int id, CancellationToken cancellationToken);
 }

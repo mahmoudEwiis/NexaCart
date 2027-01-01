@@ -32,14 +32,15 @@ internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatu
 
         var totalCount = await customers.CountAsync(cancellationToken);
         var page = await Summarize(customers
-                .OrderByDescending(user => user.Id)
+                .OrderByDescending(user => user.CreatedAt)
+                .ThenByDescending(user => user.Id)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize))
             .ToListAsync(cancellationToken);
         return new PagedResult<CustomerSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<CustomerResponse> GetAsync(int id, CancellationToken cancellationToken)
+    public async Task<CustomerResponse> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var customer = db.Customers().Where(user => user.Id == id);
         var summary = await Summarize(customer).SingleOrDefaultAsync(cancellationToken)
@@ -72,7 +73,7 @@ internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatu
     }
 
     public async Task<CustomerResponse> ChangeStatusAsync(
-        int id, AccountStatusRequest request, CancellationToken cancellationToken)
+        Guid id, AccountStatusRequest request, CancellationToken cancellationToken)
     {
         if (!await db.Customers().AnyAsync(user => user.Id == id, cancellationToken))
         {
@@ -98,7 +99,7 @@ internal sealed class CustomerAdminService(ApplicationDbContext db, AccountStatu
         return await GetAsync(id, cancellationToken);
     }
 
-    private Task<bool> IsEmployeeAsync(int id, CancellationToken cancellationToken) =>
+    private Task<bool> IsEmployeeAsync(Guid id, CancellationToken cancellationToken) =>
         db.UserRoles.AnyAsync(
             userRole => userRole.UserId == id
                 && db.Roles.Any(role => role.Id == userRole.RoleId && role.Name != Roles.Customer),

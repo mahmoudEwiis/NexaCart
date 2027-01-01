@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using NexaCart.Application.Auditing;
 using NexaCart.Application.Auth;
@@ -25,7 +24,7 @@ internal sealed class AccountService(
         }
     }
 
-    public async Task ResendVerificationAsync(int userId, CancellationToken cancellationToken)
+    public async Task ResendVerificationAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await FindActiveAsync(userId) ?? throw AuthErrors.SessionEnded();
         if (!user.EmailConfirmed)
@@ -77,7 +76,7 @@ internal sealed class AccountService(
     }
 
     public async Task ChangePasswordAsync(
-        int userId, Guid currentSessionId, ChangePasswordRequest request, CancellationToken cancellationToken)
+        Guid userId, Guid currentSessionId, ChangePasswordRequest request, CancellationToken cancellationToken)
     {
         var (user, changed) = await db.InTransactionAsync(async ct =>
         {
@@ -109,8 +108,8 @@ internal sealed class AccountService(
         emails.SendPasswordChanged(user);
     }
 
-    private async Task<ApplicationUser?> FindActiveAsync(int userId) =>
-        await users.FindByIdAsync(userId.ToString(CultureInfo.InvariantCulture)) is { IsActive: true } user
+    private async Task<ApplicationUser?> FindActiveAsync(Guid userId) =>
+        await users.FindByIdAsync(userId.ToString()) is { IsActive: true } user
             ? user
             : null;
 }

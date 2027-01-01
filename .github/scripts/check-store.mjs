@@ -73,7 +73,7 @@ if (!brandId) {
 }
 
 const brands = await call('GET', 'admin/brands', token);
-const { logo } = (brands.items ?? brands).find((brand) => !brandId || brand.id === Number(brandId));
+const { logo } = (brands.items ?? brands).find((brand) => !brandId || brand.id === brandId);
 const image = await get(logo.url);
 assert.equal(image.status, 200);
 assert.equal(image.headers.get('content-type'), 'image/webp');

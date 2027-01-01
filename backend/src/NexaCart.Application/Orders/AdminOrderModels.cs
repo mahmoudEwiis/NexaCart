@@ -12,7 +12,7 @@ public sealed record AdminOrdersQuery : PageRequest
     public string? Search { get; init; }
 
     /// <summary>Only the orders of one customer.</summary>
-    public int? CustomerId { get; init; }
+    public Guid? CustomerId { get; init; }
 
     public OrderStatus? Status { get; init; }
 
@@ -107,7 +107,7 @@ public sealed record AdminOrderSummary(
     DateTimeOffset CreatedAt);
 
 /// <summary>The account that ordered. The recipient can be somebody else.</summary>
-public sealed record OrderCustomerResponse(int Id, string FullName, string? Email, string? PhoneNumber);
+public sealed record OrderCustomerResponse(Guid Id, string FullName, string? Email, string? PhoneNumber);
 
 /// <summary>UserName is null when the system did it.</summary>
 public sealed record AdminOrderStepResponse(

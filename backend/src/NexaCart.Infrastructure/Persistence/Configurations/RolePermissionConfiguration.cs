@@ -47,7 +47,7 @@ internal sealed class RolePermissionConfiguration : IEntityTypeConfiguration<Rol
         builder.ToTable("RolePermissions");
         builder.HasKey(item => new { item.RoleId, item.Permission });
         builder.Property(item => item.Permission).HasMaxLength(50).IsUnicode(false);
-        builder.HasOne<IdentityRole<int>>().WithMany().HasForeignKey(item => item.RoleId);
+        builder.HasOne<IdentityRole<Guid>>().WithMany().HasForeignKey(item => item.RoleId);
 
         builder.HasData(
         [
@@ -58,6 +58,6 @@ internal sealed class RolePermissionConfiguration : IEntityTypeConfiguration<Rol
         ]);
     }
 
-    private static IEnumerable<RoleGrant> Create(int roleId, string[] permissions) =>
+    private static IEnumerable<RoleGrant> Create(Guid roleId, string[] permissions) =>
         permissions.Select(permission => new RoleGrant { RoleId = roleId, Permission = permission });
 }

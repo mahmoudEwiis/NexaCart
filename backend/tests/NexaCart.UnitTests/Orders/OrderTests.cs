@@ -6,8 +6,8 @@ namespace NexaCart.UnitTests.Orders;
 
 public class OrderTests
 {
-    private const int CustomerId = 7;
-    private const int EmployeeId = 8;
+    private static readonly Guid CustomerId = Guid.NewGuid();
+    private static readonly Guid EmployeeId = Guid.NewGuid();
 
     private static readonly DateTimeOffset Start = new(2027, 1, 1, 10, 0, 0, TimeSpan.Zero);
 

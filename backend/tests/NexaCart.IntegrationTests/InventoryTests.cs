@@ -55,7 +55,7 @@ public sealed class InventoryTests(ApiFactory factory) : InventoryTestBase(facto
         Assert.Equal(-9, newest.GetProperty("onHandChange").GetInt32());
         Assert.Equal(3, newest.GetProperty("onHandAfter").GetInt32());
         Assert.Equal("Damaged", newest.GetProperty("reason").GetString());
-        Assert.Equal(UserId(Login), newest.GetProperty("userId").GetInt32());
+        Assert.Equal(UserId(Login), newest.GetProperty("userId").GetGuid());
         Assert.Equal("Sara Ali", newest.GetProperty("userName").GetString());
         Assert.Equal(JsonValueKind.Null, newest.GetProperty("orderId").ValueKind);
 

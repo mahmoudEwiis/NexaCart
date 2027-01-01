@@ -8,7 +8,7 @@ public sealed record LoginRequest(string Email, string Password);
 
 /// <summary>Use the permissions to decide what to show. The API checks them again on every request.</summary>
 public sealed record UserResponse(
-    int Id,
+    Guid Id,
     string FullName,
     string Email,
     bool EmailConfirmed,
@@ -26,12 +26,12 @@ public sealed record LoginResponse(string AccessToken, DateTimeOffset ExpiresAt,
 public sealed record AuthTokens(LoginResponse Response, string RefreshToken, DateTimeOffset RefreshTokenExpiresAt);
 
 /// <summary>The user id and token come from the emailed link.</summary>
-public sealed record VerifyEmailRequest(int UserId, string Token);
+public sealed record VerifyEmailRequest(Guid UserId, string Token);
 
 public sealed record ForgotPasswordRequest(string Email);
 
 /// <summary>The user id and token come from the emailed link.</summary>
-public sealed record ResetPasswordRequest(int UserId, string Token, string NewPassword);
+public sealed record ResetPasswordRequest(Guid UserId, string Token, string NewPassword);
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 

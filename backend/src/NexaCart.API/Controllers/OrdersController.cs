@@ -21,7 +21,7 @@ public sealed class OrdersController(IOrderService orders, ICurrentUser currentU
     [ProducesResponseType<ApiResponse<OrderPreviewResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Preview([BindRequired] int addressId, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Preview([BindRequired] Guid addressId, CancellationToken cancellationToken) =>
         Success(await orders.PreviewAsync(currentUser.Id, addressId, cancellationToken), "What the order would cost");
 
     /// <summary>

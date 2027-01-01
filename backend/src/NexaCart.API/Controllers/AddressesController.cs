@@ -18,10 +18,10 @@ public sealed class AddressesController(IAddressService addresses, ICurrentUser 
         Success(await addresses.GetAllAsync(currentUser.Id, cancellationToken), "Saved addresses");
 
     /// <summary>Returns one address.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<AddressResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await addresses.GetAsync(currentUser.Id, id, cancellationToken), "The address");
 
     /// <summary>Saves an address. The first one becomes the default.</summary>
@@ -36,30 +36,30 @@ public sealed class AddressesController(IAddressService addresses, ICurrentUser 
     }
 
     /// <summary>Replaces an address. It stays the default if it was.</summary>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [ProducesResponseType<ApiResponse<AddressResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Update(int id, AddressRequest request, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Update(Guid id, AddressRequest request, CancellationToken cancellationToken) =>
         Success(
             await addresses.UpdateAsync(currentUser.Id, id, request, cancellationToken), "The address was saved");
 
     /// <summary>Makes an address the default, in place of the current one.</summary>
-    [HttpPut("{id:int}/default")]
+    [HttpPut("{id:guid}/default")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> SetDefault(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> SetDefault(Guid id, CancellationToken cancellationToken)
     {
         await addresses.SetDefaultAsync(currentUser.Id, id, cancellationToken);
         return NoContent();
     }
 
     /// <summary>Deletes an address. Orders that were sent there keep their own copy.</summary>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await addresses.DeleteAsync(currentUser.Id, id, cancellationToken);
         return NoContent();

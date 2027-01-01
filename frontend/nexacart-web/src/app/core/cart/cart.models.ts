@@ -17,7 +17,7 @@ export interface CartVariant {
 }
 
 export interface CartItem extends CartVariant {
-  readonly id: number;
+  readonly id: string;
   readonly image: StoredImage | null;
   /** The one of this moment. */
   readonly price: number;

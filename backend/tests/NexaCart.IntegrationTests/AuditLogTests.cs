@@ -21,7 +21,7 @@ public sealed class AuditLogTests(ApiFactory factory) : AuthTestBase(factory)
 
         var entry = Assert.Single(await GetEntriesAsync($"entityName=User&entityId={userId}"));
         Assert.Equal("password.changed", entry.GetProperty("action").GetString());
-        Assert.Equal(userId, entry.GetProperty("userId").GetInt32());
+        Assert.Equal(userId, entry.GetProperty("userId").GetGuid());
         Assert.Equal("Sara Ali", entry.GetProperty("userName").GetString());
         Assert.DoesNotContain(NewPassword, entry.GetRawText(), StringComparison.Ordinal);
     }

@@ -12,7 +12,7 @@ public sealed record AddressRequest(
     string? AdditionalDetails = null);
 
 public sealed record AddressResponse(
-    int Id,
+    Guid Id,
     string RecipientName,
     string PhoneNumber,
     GovernorateResponse Governorate,

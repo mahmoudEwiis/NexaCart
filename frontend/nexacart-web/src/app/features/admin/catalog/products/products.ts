@@ -106,7 +106,7 @@ export class Products {
     { value: '', label: this.t('product.anyCategory') },
     ...flattenTree(toCategoryTree(this.categories.hasValue() ? this.categories.value() : [])).map(
       ({ category, path }) => ({
-        value: String(category.id),
+        value: category.id,
         label: path.map((step) => this.i18n.nameOf(step)).join(' › '),
       }),
     ),
@@ -114,7 +114,7 @@ export class Products {
   protected readonly brandOptions = computed(() => [
     { value: '', label: this.t('product.anyBrand') },
     ...(this.brands.hasValue() ? this.brands.value() : []).map((brand) => ({
-      value: String(brand.id),
+      value: brand.id,
       label: this.i18n.nameOf(brand),
     })),
   ]);

@@ -32,10 +32,10 @@ public abstract class AuthTestBase(ApiFactory factory)
 
     protected static string? Message(AuthResult result) => result.Body.GetProperty("message").GetString();
 
-    /// <summary>The id of a product, a variant, a category, a brand or an attribute.</summary>
-    protected static Guid CatalogId(JsonElement item) => item.GetProperty("id").GetGuid();
+    /// <summary>An id that is random. Orders and what belongs to them still have numbers.</summary>
+    protected static Guid GuidOf(JsonElement item) => item.GetProperty("id").GetGuid();
 
-    protected static int UserId(AuthResult login) => login.Data.GetProperty("user").GetProperty("id").GetInt32();
+    protected static Guid UserId(AuthResult login) => login.Data.GetProperty("user").GetProperty("id").GetGuid();
 
     protected static void AssertError(AuthResult result, HttpStatusCode status, string code)
     {
@@ -73,7 +73,7 @@ public abstract class AuthTestBase(ApiFactory factory)
         {
             var userId = await db.Users.Where(user => user.Email == email).Select(user => user.Id).SingleAsync(Cancellation);
             var roleIds = await db.Roles.Where(role => roles.Contains(role.Name)).Select(role => role.Id).ToListAsync(Cancellation);
-            db.UserRoles.AddRange(roleIds.Select(roleId => new IdentityUserRole<int> { UserId = userId, RoleId = roleId }));
+            db.UserRoles.AddRange(roleIds.Select(roleId => new IdentityUserRole<Guid> { UserId = userId, RoleId = roleId }));
             await db.SaveChangesAsync(Cancellation);
         });
         return await LoginAsync(email);

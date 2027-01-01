@@ -14,7 +14,7 @@ import { loginAs, productManager } from '../../../testing/users';
 import { controlOf, shownToasts } from '../../../testing/controls';
 
 const sara: CustomerSummary = {
-  id: 7,
+  id: '7',
   fullName: 'Sara Ali',
   email: 'sara@example.com',
   phoneNumber: '+201012345678',
@@ -74,7 +74,7 @@ describe('customers of the store', () => {
     localStorage.clear();
     permissions = ['dashboard.read', 'customers.read', 'customers.manage', 'orders.read'];
     details = active;
-    list = [sara, { ...sara, id: 6, fullName: 'Mona Adel', phoneNumber: null, isActive: false }];
+    list = [sara, { ...sara, id: '6', fullName: 'Mona Adel', phoneNumber: null, isActive: false }];
     get.mockReset().mockImplementation((path) => {
       if (path.length === 3) {
         return of(details);
@@ -189,7 +189,7 @@ describe('customers of the store', () => {
       expect(text).toContain('Sara Ali');
       expect(text).toContain('Language of emailsArabic');
       expect(text).toContain('Cancelled orders1');
-      expect(get).toHaveBeenCalledWith(['admin', 'orders'], { customerId: 7, page: 2 });
+      expect(get).toHaveBeenCalledWith(['admin', 'orders'], { customerId: '7', page: 2 });
       expect(page.querySelector('.order a')?.getAttribute('href')).toBe('/admin/orders/31');
     });
 
@@ -205,7 +205,7 @@ describe('customers of the store', () => {
       fill('reason', ' Refuses every order ');
       await submit('app-deactivate-dialog form');
 
-      expect(patch).toHaveBeenCalledWith(['admin', 'customers', 7, 'status'], {
+      expect(patch).toHaveBeenCalledWith(['admin', 'customers', '7', 'status'], {
         isActive: false,
         reason: 'Refuses every order',
       });
@@ -235,7 +235,7 @@ describe('customers of the store', () => {
       await open('/admin/customers/7');
       await press('Activate the account');
 
-      expect(patch).toHaveBeenCalledWith(['admin', 'customers', 7, 'status'], { isActive: true });
+      expect(patch).toHaveBeenCalledWith(['admin', 'customers', '7', 'status'], { isActive: true });
       expect(page.querySelector('.notice')).toBeNull();
       expect(buttons()).toEqual(['Deactivate the account']);
     });

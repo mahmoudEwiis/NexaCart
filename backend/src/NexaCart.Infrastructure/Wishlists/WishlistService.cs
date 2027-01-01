@@ -12,7 +12,7 @@ internal sealed class WishlistService(ApplicationDbContext db, StoreProducts pro
     : IWishlistService
 {
     public async Task<PagedResult<ProductSummary>> GetAllAsync(
-        int userId, WishlistQuery query, CancellationToken cancellationToken)
+        Guid userId, WishlistQuery query, CancellationToken cancellationToken)
     {
         var saved = Of(userId).Join(
             products.Visible(),
@@ -33,14 +33,14 @@ internal sealed class WishlistService(ApplicationDbContext db, StoreProducts pro
         return new PagedResult<ProductSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<IReadOnlyList<Guid>> GetProductIdsAsync(int userId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<Guid>> GetProductIdsAsync(Guid userId, CancellationToken cancellationToken) =>
         await Of(userId)
             .Where(item => products.Visible().Any(product => product.Id == item.ProductId))
             .Select(item => item.ProductId)
             .Order()
             .ToListAsync(cancellationToken);
 
-    public async Task AddAsync(int userId, Guid productId, CancellationToken cancellationToken)
+    public async Task AddAsync(Guid userId, Guid productId, CancellationToken cancellationToken)
     {
         try
         {
@@ -79,8 +79,8 @@ internal sealed class WishlistService(ApplicationDbContext db, StoreProducts pro
         }
     }
 
-    public Task RemoveAsync(int userId, Guid productId, CancellationToken cancellationToken) =>
+    public Task RemoveAsync(Guid userId, Guid productId, CancellationToken cancellationToken) =>
         Of(userId).Where(item => item.ProductId == productId).ExecuteDeleteAsync(cancellationToken);
 
-    private IQueryable<WishlistItem> Of(int userId) => db.WishlistItems.Where(item => item.UserId == userId);
+    private IQueryable<WishlistItem> Of(Guid userId) => db.WishlistItems.Where(item => item.UserId == userId);
 }

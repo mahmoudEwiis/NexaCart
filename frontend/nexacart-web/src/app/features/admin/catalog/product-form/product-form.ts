@@ -73,7 +73,7 @@ export class ProductForm implements OnInit {
   protected readonly brandOptions = computed(() => [
     { value: '', label: this.t('product.noBrand') },
     ...this.brands().map((brand) => ({
-      value: String(brand.id),
+      value: brand.id,
       label: this.i18n.nameOf(brand),
     })),
   ]);

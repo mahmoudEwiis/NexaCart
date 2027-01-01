@@ -9,12 +9,12 @@ namespace NexaCart.Infrastructure.Persistence.Configurations;
 /// <summary>Drops the "AspNet" prefix from the Identity tables and adds the store's own user rules.</summary>
 internal sealed class IdentityConfiguration :
     IEntityTypeConfiguration<ApplicationUser>,
-    IEntityTypeConfiguration<IdentityRole<int>>,
-    IEntityTypeConfiguration<IdentityUserRole<int>>,
-    IEntityTypeConfiguration<IdentityUserClaim<int>>,
-    IEntityTypeConfiguration<IdentityUserLogin<int>>,
-    IEntityTypeConfiguration<IdentityUserToken<int>>,
-    IEntityTypeConfiguration<IdentityRoleClaim<int>>
+    IEntityTypeConfiguration<IdentityRole<Guid>>,
+    IEntityTypeConfiguration<IdentityUserRole<Guid>>,
+    IEntityTypeConfiguration<IdentityUserClaim<Guid>>,
+    IEntityTypeConfiguration<IdentityUserLogin<Guid>>,
+    IEntityTypeConfiguration<IdentityUserToken<Guid>>,
+    IEntityTypeConfiguration<IdentityRoleClaim<Guid>>
 {
     public const string EmailIndex = "EmailIndex";
 
@@ -35,7 +35,7 @@ internal sealed class IdentityConfiguration :
         builder.HasIndex(user => user.NormalizedEmail).HasDatabaseName(EmailIndex).IsUnique();
     }
 
-    public void Configure(EntityTypeBuilder<IdentityRole<int>> builder)
+    public void Configure(EntityTypeBuilder<IdentityRole<Guid>> builder)
     {
         builder.ToTable("Roles");
 
@@ -48,17 +48,17 @@ internal sealed class IdentityConfiguration :
             CreateRole(RoleIds.Customer, Roles.Customer));
     }
 
-    public void Configure(EntityTypeBuilder<IdentityUserRole<int>> builder) => builder.ToTable("UserRoles");
+    public void Configure(EntityTypeBuilder<IdentityUserRole<Guid>> builder) => builder.ToTable("UserRoles");
 
-    public void Configure(EntityTypeBuilder<IdentityUserClaim<int>> builder) => builder.ToTable("UserClaims");
+    public void Configure(EntityTypeBuilder<IdentityUserClaim<Guid>> builder) => builder.ToTable("UserClaims");
 
-    public void Configure(EntityTypeBuilder<IdentityUserLogin<int>> builder) => builder.ToTable("UserLogins");
+    public void Configure(EntityTypeBuilder<IdentityUserLogin<Guid>> builder) => builder.ToTable("UserLogins");
 
-    public void Configure(EntityTypeBuilder<IdentityUserToken<int>> builder) => builder.ToTable("UserTokens");
+    public void Configure(EntityTypeBuilder<IdentityUserToken<Guid>> builder) => builder.ToTable("UserTokens");
 
-    public void Configure(EntityTypeBuilder<IdentityRoleClaim<int>> builder) => builder.ToTable("RoleClaims");
+    public void Configure(EntityTypeBuilder<IdentityRoleClaim<Guid>> builder) => builder.ToTable("RoleClaims");
 
-    private static IdentityRole<int> CreateRole(int id, string name) => new(name)
+    private static IdentityRole<Guid> CreateRole(Guid id, string name) => new(name)
     {
         Id = id,
         NormalizedName = name.ToUpperInvariant(),

@@ -368,7 +368,7 @@ public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
     {
         var brand = await SendToAsync(
             HttpMethod.Post, "/api/v1/admin/brands", Token, new { name = $"Brand {Guid.NewGuid():N}" });
-        var brandId = CatalogId(brand.Data);
+        var brandId = GuidOf(brand.Data);
         List<Guid> products = [];
         foreach (var quantity in new[] { 2, 5, 9, 0 })
         {
@@ -396,7 +396,7 @@ public sealed class OrderTests(ApiFactory factory) : OrderTestBase(factory)
         // Those that nobody bought come last, the newest first.
         Assert.Equal(
             [products[1], products[0], products[3], products[2]],
-            list.Data.GetProperty("items").EnumerateArray().Select(CatalogId));
+            list.Data.GetProperty("items").EnumerateArray().Select(GuidOf));
     }
 
     private Task<AuthResult> CancelAsync(Customer customer, int id, string? reason = null) =>

@@ -13,7 +13,7 @@ public sealed class Notification
     }
 
     public int Id { get; private set; }
-    public int UserId { get; private init; }
+    public Guid UserId { get; private init; }
     public int OrderId { get; private init; }
     public NotificationType Type { get; private init; }
     public DateTimeOffset CreatedAt { get; private init; }

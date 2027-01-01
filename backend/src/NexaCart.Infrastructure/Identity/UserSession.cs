@@ -7,7 +7,7 @@ public sealed class UserSession
 
     public Guid Id { get; init; }
 
-    public int UserId { get; init; }
+    public Guid UserId { get; init; }
 
     /// <summary>SHA-256 of the current token. The token itself is only ever sent to the client.</summary>
     public required string TokenHash { get; init; }

@@ -10,7 +10,7 @@ export class OrderService {
   private readonly api = inject(ApiService);
 
   /** What ordering the cart to this address would cost. */
-  preview(addressId: number): Observable<OrderPreview> {
+  preview(addressId: string): Observable<OrderPreview> {
     return this.api.get(['orders', 'preview'], { addressId });
   }
 

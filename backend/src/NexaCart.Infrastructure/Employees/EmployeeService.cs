@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NexaCart.Application.Auditing;
@@ -48,14 +47,15 @@ internal sealed class EmployeeService(
 
         var totalCount = await employees.CountAsync(cancellationToken);
         var page = await Summarize(employees
-                .OrderByDescending(user => user.Id)
+                .OrderByDescending(user => user.CreatedAt)
+                .ThenByDescending(user => user.Id)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize))
             .ToListAsync(cancellationToken);
         return new PagedResult<EmployeeSummary>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<EmployeeResponse> GetAsync(int id, int readerId, CancellationToken cancellationToken)
+    public async Task<EmployeeResponse> GetAsync(Guid id, Guid readerId, CancellationToken cancellationToken)
     {
         var employee = await Summarize(Employees().Where(user => user.Id == id))
             .SingleOrDefaultAsync(cancellationToken) ?? throw EmployeeErrors.NotFound();
@@ -71,7 +71,7 @@ internal sealed class EmployeeService(
     }
 
     public async Task<EmployeeResponse> InviteAsync(
-        EmployeeRequest request, int managerId, CancellationToken cancellationToken)
+        EmployeeRequest request, Guid managerId, CancellationToken cancellationToken)
     {
         var user = await creator.CreateAsync(
             new ApplicationUser
@@ -95,7 +95,7 @@ internal sealed class EmployeeService(
         return await GetAsync(user.Id, managerId, cancellationToken);
     }
 
-    public async Task ResendInvitationAsync(int id, int managerId, CancellationToken cancellationToken)
+    public async Task ResendInvitationAsync(Guid id, Guid managerId, CancellationToken cancellationToken)
     {
         var user = await ChangeAsync(id, managerId, _ => FindUserAsync(id), cancellationToken);
         if (user.PasswordHash is not null)
@@ -113,7 +113,7 @@ internal sealed class EmployeeService(
     }
 
     public async Task<EmployeeResponse> SetRolesAsync(
-        int id, EmployeeRolesRequest request, int managerId, CancellationToken cancellationToken)
+        Guid id, EmployeeRolesRequest request, Guid managerId, CancellationToken cancellationToken)
     {
         await ChangeAsync(id, managerId, async ct =>
         {
@@ -131,9 +131,9 @@ internal sealed class EmployeeService(
             }
 
             await CheckMayGiveAsync(manager, [.. added.Select(role => role.Id)], ct);
-            db.UserRoles.AddRange(added.Select(role => new IdentityUserRole<int> { UserId = id, RoleId = role.Id }));
+            db.UserRoles.AddRange(added.Select(role => new IdentityUserRole<Guid> { UserId = id, RoleId = role.Id }));
             db.UserRoles.RemoveRange(
-                removed.Select(role => new IdentityUserRole<int> { UserId = id, RoleId = role.Id }));
+                removed.Select(role => new IdentityUserRole<Guid> { UserId = id, RoleId = role.Id }));
             audit.Record(AuditActions.EmployeeRolesChanged, AccountStatus.EntityName, id, new
             {
                 added = added.Select(role => role.Name),
@@ -147,7 +147,7 @@ internal sealed class EmployeeService(
     }
 
     public async Task<EmployeeResponse> ChangeStatusAsync(
-        int id, AccountStatusRequest request, int managerId, CancellationToken cancellationToken)
+        Guid id, AccountStatusRequest request, Guid managerId, CancellationToken cancellationToken)
     {
         await ChangeAsync(id, managerId, async ct =>
         {
@@ -164,7 +164,7 @@ internal sealed class EmployeeService(
 
     /// <summary>Runs the change when the manager may do it.</summary>
     private Task<T> ChangeAsync<T>(
-        int id, int managerId, Func<CancellationToken, Task<T>> change, CancellationToken cancellationToken) =>
+        Guid id, Guid managerId, Func<CancellationToken, Task<T>> change, CancellationToken cancellationToken) =>
         db.InTransactionAsync(async ct =>
         {
             var manager = await managers.LockAsync(managerId, Permissions.UsersManage, ct);
@@ -186,8 +186,8 @@ internal sealed class EmployeeService(
             return await change(ct);
         }, cancellationToken);
 
-    private async Task<List<IdentityRole<int>>> FindRolesAsync(
-        IReadOnlyList<int> ids, CancellationToken cancellationToken)
+    private async Task<List<IdentityRole<Guid>>> FindRolesAsync(
+        IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
     {
         var roles = await db.Roles
             .Where(role => ids.Contains(role.Id) && role.Id != RoleIds.Customer)
@@ -196,7 +196,7 @@ internal sealed class EmployeeService(
     }
 
     private async Task CheckMayGiveAsync(
-        Manager manager, IReadOnlyList<int> roleIds, CancellationToken cancellationToken)
+        Manager manager, IReadOnlyList<Guid> roleIds, CancellationToken cancellationToken)
     {
         if (manager.IsSuperAdmin)
         {
@@ -217,8 +217,8 @@ internal sealed class EmployeeService(
         user,
         await users.GenerateUserTokenAsync(user, TokenOptions.DefaultProvider, AccountEmails.InvitationPurpose));
 
-    private async Task<ApplicationUser> FindUserAsync(int id) =>
-        await users.FindByIdAsync(id.ToString(CultureInfo.InvariantCulture)) ?? throw EmployeeErrors.NotFound();
+    private async Task<ApplicationUser> FindUserAsync(Guid id) =>
+        await users.FindByIdAsync(id.ToString()) ?? throw EmployeeErrors.NotFound();
 
     /// <summary>Whoever has a role besides being a customer.</summary>
     private IQueryable<ApplicationUser> Employees() => db.Users.Where(user => db.UserRoles.Any(
@@ -235,7 +235,7 @@ internal sealed class EmployeeService(
             db.UserRoles
                 .Where(userRole => userRole.UserId == user.Id && userRole.RoleId != RoleIds.Customer)
                 .Join(db.Roles, userRole => userRole.RoleId, role => role.Id, (_, role) => role)
-                .OrderBy(role => role.Id)
+                .OrderBy(role => role.Name)
                 .Select(role => new RoleReference(role.Id, role.Name!))
                 .ToList(),
             user.CreatedAt));

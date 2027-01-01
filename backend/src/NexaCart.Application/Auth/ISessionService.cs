@@ -4,9 +4,9 @@ namespace NexaCart.Application.Auth;
 public interface ISessionService
 {
     Task<IReadOnlyList<SessionResponse>> GetActiveAsync(
-        int userId, Guid currentSessionId, CancellationToken cancellationToken);
+        Guid userId, Guid currentSessionId, CancellationToken cancellationToken);
 
-    Task EndAsync(int userId, Guid sessionId, CancellationToken cancellationToken);
+    Task EndAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken);
 
-    Task EndOthersAsync(int userId, Guid currentSessionId, CancellationToken cancellationToken);
+    Task EndOthersAsync(Guid userId, Guid currentSessionId, CancellationToken cancellationToken);
 }

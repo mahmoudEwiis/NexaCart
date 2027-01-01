@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -12,7 +11,7 @@ internal sealed class AccessTokenIssuer(IOptions<JwtOptions> options, TimeProvid
 
     private readonly JsonWebTokenHandler _handler = new();
 
-    public (string Token, DateTimeOffset ExpiresAt) Issue(int userId, Guid sessionId, IEnumerable<string> roles)
+    public (string Token, DateTimeOffset ExpiresAt) Issue(Guid userId, Guid sessionId, IEnumerable<string> roles)
     {
         var settings = options.Value;
         var now = clock.GetUtcNow();
@@ -27,7 +26,7 @@ internal sealed class AccessTokenIssuer(IOptions<JwtOptions> options, TimeProvid
             Expires = expiresAt.UtcDateTime,
             Subject = new ClaimsIdentity(
             [
-                new Claim(JwtRegisteredClaimNames.Sub, userId.ToString(CultureInfo.InvariantCulture)),
+                new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
                 new Claim(JwtRegisteredClaimNames.Sid, sessionId.ToString()),
                 .. roles.Select(role => new Claim(RoleClaim, role))
             ]),

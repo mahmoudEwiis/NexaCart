@@ -29,7 +29,7 @@ export type Permission =
   | 'audit.read';
 
 export interface User {
-  readonly id: number;
+  readonly id: string;
   readonly fullName: string;
   readonly email: string;
   readonly emailConfirmed: boolean;
@@ -76,7 +76,7 @@ export interface Device {
 
 /** The values that an emailed link carries. */
 export interface LinkToken {
-  readonly userId: number;
+  readonly userId: string;
   readonly token: string;
 }
 

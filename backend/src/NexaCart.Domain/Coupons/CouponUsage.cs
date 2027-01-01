@@ -5,7 +5,7 @@ public sealed class CouponUsage
 {
     public int Id { get; private set; }
     public required int CouponId { get; init; }
-    public required int UserId { get; init; }
+    public required Guid UserId { get; init; }
 
     /// <summary>An order has at most one coupon.</summary>
     public required int OrderId { get; init; }

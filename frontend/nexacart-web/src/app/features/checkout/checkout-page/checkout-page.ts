@@ -79,7 +79,7 @@ export class CheckoutPage {
     this.addresses.hasValue() ? this.addresses.value() : undefined,
   );
   /** The default one first, and then what the customer chose for as long as it exists. */
-  protected readonly addressId = linkedSignal<readonly Address[] | undefined, number | undefined>({
+  protected readonly addressId = linkedSignal<readonly Address[] | undefined, string | undefined>({
     source: this.saved,
     computation: (saved, previous) =>
       saved === undefined || saved.some(({ id }) => id === previous?.value)
@@ -150,7 +150,7 @@ export class CheckoutPage {
     }
   }
 
-  protected choose(addressId: number): void {
+  protected choose(addressId: string): void {
     this.addressId.set(addressId);
     this.error.set(null);
   }

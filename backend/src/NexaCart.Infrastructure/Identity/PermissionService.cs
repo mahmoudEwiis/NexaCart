@@ -7,7 +7,7 @@ namespace NexaCart.Infrastructure.Identity;
 internal sealed class PermissionService(ApplicationDbContext db, TimeProvider clock) : IPermissionService
 {
     public async Task<IReadOnlyList<string>?> FindForSessionAsync(
-        int userId, Guid sessionId, CancellationToken cancellationToken)
+        Guid userId, Guid sessionId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var isActive = await db.UserSessions.AnyAsync(
@@ -21,7 +21,7 @@ internal sealed class PermissionService(ApplicationDbContext db, TimeProvider cl
         return isActive ? await GetForUserAsync(userId, cancellationToken) : null;
     }
 
-    public async Task<IReadOnlyList<string>> GetForUserAsync(int userId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> GetForUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var roles = db.UserRoles.Where(userRole => userRole.UserId == userId);
 

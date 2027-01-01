@@ -10,7 +10,7 @@ namespace NexaCart.Infrastructure.Notifications;
 internal sealed class NotificationService(ApplicationDbContext db, TimeProvider clock) : INotificationService
 {
     public async Task<PagedResult<NotificationResponse>> GetAllAsync(
-        int userId, NotificationsQuery query, CancellationToken cancellationToken)
+        Guid userId, NotificationsQuery query, CancellationToken cancellationToken)
     {
         var notifications = db.Notifications.Where(notification => notification.UserId == userId);
         var totalCount = await notifications.CountAsync(cancellationToken);
@@ -31,19 +31,19 @@ internal sealed class NotificationService(ApplicationDbContext db, TimeProvider 
         return new PagedResult<NotificationResponse>(page, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<UnreadNotificationsResponse> CountUnreadAsync(int userId, CancellationToken cancellationToken) =>
+    public async Task<UnreadNotificationsResponse> CountUnreadAsync(Guid userId, CancellationToken cancellationToken) =>
         new(await Unread(userId).CountAsync(cancellationToken));
 
     public Task<UnreadNotificationsResponse> ReadUntilAsync(
-        int userId, int lastId, CancellationToken cancellationToken) =>
+        Guid userId, int lastId, CancellationToken cancellationToken) =>
         ReadAsync(userId, notification => notification.Id <= lastId, cancellationToken);
 
     public Task<UnreadNotificationsResponse> ReadOrderAsync(
-        int userId, int orderId, CancellationToken cancellationToken) =>
+        Guid userId, int orderId, CancellationToken cancellationToken) =>
         ReadAsync(userId, notification => notification.OrderId == orderId, cancellationToken);
 
     private async Task<UnreadNotificationsResponse> ReadAsync(
-        int userId, Expression<Func<Notification, bool>> which, CancellationToken cancellationToken)
+        Guid userId, Expression<Func<Notification, bool>> which, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         await Unread(userId)
@@ -53,6 +53,6 @@ internal sealed class NotificationService(ApplicationDbContext db, TimeProvider 
         return await CountUnreadAsync(userId, cancellationToken);
     }
 
-    private IQueryable<Notification> Unread(int userId) =>
+    private IQueryable<Notification> Unread(Guid userId) =>
         db.Notifications.Where(notification => notification.UserId == userId && notification.ReadAt == null);
 }

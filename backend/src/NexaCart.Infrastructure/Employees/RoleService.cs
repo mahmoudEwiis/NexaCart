@@ -16,19 +16,19 @@ internal sealed class RoleService(ApplicationDbContext db, Managers managers, IA
     public async Task<IReadOnlyList<RoleResponse>> GetAllAsync(CancellationToken cancellationToken) =>
         await ReadAsync(db.Roles.Where(role => role.Id != RoleIds.Customer), cancellationToken);
 
-    public async Task<RoleResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<RoleResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         (await ReadAsync(db.Roles.Where(role => role.Id == id && role.Id != RoleIds.Customer), cancellationToken))
             .SingleOrDefault() ?? throw RoleErrors.NotFound();
 
     public async Task<RoleResponse> CreateAsync(
-        RoleRequest request, int managerId, CancellationToken cancellationToken)
+        RoleRequest request, Guid managerId, CancellationToken cancellationToken)
     {
         var id = await SaveAsync(managerId, async (manager, ct) =>
         {
             var permissions = Permissions.WithRequired(request.Permissions);
             CheckMayChange(manager, permissions);
 
-            var role = new IdentityRole<int>();
+            var role = new IdentityRole<Guid>();
             Rename(role, request.Name);
             db.Roles.Add(role);
             await db.SaveChangesAsync(ct);
@@ -43,7 +43,7 @@ internal sealed class RoleService(ApplicationDbContext db, Managers managers, IA
     }
 
     public async Task<RoleResponse> UpdateAsync(
-        int id, RoleRequest request, int managerId, CancellationToken cancellationToken)
+        Guid id, RoleRequest request, Guid managerId, CancellationToken cancellationToken)
     {
         await SaveAsync(managerId, async (manager, ct) =>
         {
@@ -90,7 +90,7 @@ internal sealed class RoleService(ApplicationDbContext db, Managers managers, IA
         return await GetAsync(id, cancellationToken);
     }
 
-    public Task DeleteAsync(int id, int managerId, CancellationToken cancellationToken) =>
+    public Task DeleteAsync(Guid id, Guid managerId, CancellationToken cancellationToken) =>
         SaveAsync(managerId, async (manager, ct) =>
         {
             var role = await FindAsync(id, ct);
@@ -115,8 +115,8 @@ internal sealed class RoleService(ApplicationDbContext db, Managers managers, IA
             return id;
         }, cancellationToken);
 
-    private async Task<int> SaveAsync(
-        int managerId, Func<Manager, CancellationToken, Task<int>> change, CancellationToken cancellationToken)
+    private async Task<Guid> SaveAsync(
+        Guid managerId, Func<Manager, CancellationToken, Task<Guid>> change, CancellationToken cancellationToken)
     {
         try
         {
@@ -130,7 +130,7 @@ internal sealed class RoleService(ApplicationDbContext db, Managers managers, IA
         }
     }
 
-    private async Task<IdentityRole<int>> FindAsync(int id, CancellationToken cancellationToken) =>
+    private async Task<IdentityRole<Guid>> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Roles.SingleOrDefaultAsync(role => role.Id == id && role.Id != RoleIds.Customer, cancellationToken)
         ?? throw RoleErrors.NotFound();
 
@@ -142,22 +142,21 @@ internal sealed class RoleService(ApplicationDbContext db, Managers managers, IA
         }
     }
 
-    private static void Rename(IdentityRole<int> role, string name)
+    private static void Rename(IdentityRole<Guid> role, string name)
     {
         role.Name = name.Trim();
         role.NormalizedName = role.Name.ToUpperInvariant();
     }
 
-    private static IEnumerable<RoleGrant> Grant(int roleId, IEnumerable<string> permissions) =>
+    private static IEnumerable<RoleGrant> Grant(Guid roleId, IEnumerable<string> permissions) =>
         permissions.Select(permission => new RoleGrant { RoleId = roleId, Permission = permission });
 
-    private static bool IsBuiltIn(int id) => id <= RoleIds.LastBuiltIn;
+    private static bool IsBuiltIn(Guid id) => RoleIds.BuiltIn.Contains(id);
 
     private async Task<List<RoleResponse>> ReadAsync(
-        IQueryable<IdentityRole<int>> roles, CancellationToken cancellationToken)
+        IQueryable<IdentityRole<Guid>> roles, CancellationToken cancellationToken)
     {
         var found = await roles
-            .OrderBy(role => role.Id)
             .Select(role => new
             {
                 role.Id,
@@ -172,7 +171,11 @@ internal sealed class RoleService(ApplicationDbContext db, Managers managers, IA
             .ToListAsync(cancellationToken);
         return
         [
-            .. found.Select(role => new RoleResponse(
+            .. found
+                .OrderByDescending(role => IsBuiltIn(role.Id))
+                .ThenBy(role => RoleIds.BuiltIn.IndexOf(role.Id))
+                .ThenBy(role => role.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(role => new RoleResponse(
                 role.Id,
                 role.Name!,
                 IsBuiltIn(role.Id),

@@ -13,11 +13,11 @@ import { I18nService } from '../../core/i18n/services/i18n.service';
 import { customer, loginAs } from '../../testing/users';
 import { answerQuestion, shownToasts } from '../../testing/controls';
 
-const item = (id: number, changes: Partial<CartItem> = {}): CartItem => ({
+const item = (id: string, changes: Partial<CartItem> = {}): CartItem => ({
   id,
   variantId: `1${id}`,
   sku: `SKU-${id}`,
-  product: { id: `${id}`, name: `Product ${id}`, nameAr: null, slug: `product-${id}` },
+  product: { id, name: `Product ${id}`, nameAr: null, slug: `product-${id}` },
   image: null,
   attributes: [
     { attributeId: '1', name: 'Color', nameAr: 'اللون', value: 'Black', valueAr: 'أسود' },
@@ -79,13 +79,13 @@ describe('cart', () => {
     localStorage.clear();
     calls = [];
     answers = {
-      'GET cart': cartOf(item(1), item(2, { quantity: 1, lineTotal: 100 })),
+      'GET cart': cartOf(item('1'), item('2', { quantity: 1, lineTotal: 100 })),
       'GET products/slug/mug': mug,
       'GET products/5/reviews': { items: [], page: 1, totalPages: 0, totalCount: 0 },
       'GET products/5/related': [],
       'POST auth/login': loginAs(customer),
       'POST auth/logout': undefined,
-      'POST cart/merge': { cart: cartOf(item(7)), changes: [] },
+      'POST cart/merge': { cart: cartOf(item('7')), changes: [] },
     };
     const answer =
       (method: string): Call =>
@@ -186,7 +186,7 @@ describe('cart', () => {
     });
 
     it('adds a product with one variant', async () => {
-      answers['POST cart/items'] = cartOf(item(1, { quantity: 1 }));
+      answers['POST cart/items'] = cartOf(item('1', { quantity: 1 }));
       expect(button().getAttribute('aria-label')).toBe('Add Product 1 to the cart');
       button().click();
       await settle();
@@ -249,10 +249,10 @@ describe('cart', () => {
       await step(quantities()[0], 'ArrowUp');
       expect(cartCalls().at(-1)).toBe('PUT cart/items/1 {"quantity":3}');
       // The customer goes on before the answer is there. That waits for its turn.
-      answers['PUT cart/items/1'] = cartOf(item(1, { quantity: 4, lineTotal: 400 }));
+      answers['PUT cart/items/1'] = cartOf(item('1', { quantity: 4, lineTotal: 400 }));
       await step(quantities()[0], 'ArrowUp');
       expect(cartCalls().at(-1)).toBe('PUT cart/items/1 {"quantity":3}');
-      first.next(cartOf(item(1, { quantity: 3, lineTotal: 300 })));
+      first.next(cartOf(item('1', { quantity: 3, lineTotal: 300 })));
       first.complete();
       await settle();
 
@@ -277,7 +277,7 @@ describe('cart', () => {
     });
 
     it('removes one item, or all of them after a question', async () => {
-      answers['DELETE cart/items/1'] = cartOf(item(2));
+      answers['DELETE cart/items/1'] = cartOf(item('2'));
       await open('/cart');
       await press('Remove', rows()[0]);
       expect(rows()).toHaveLength(1);
@@ -298,9 +298,9 @@ describe('cart', () => {
 
     it('explains what can not be ordered', async () => {
       answers['GET cart'] = cartOf(
-        item(1, { problem: 'Unavailable', maxQuantity: 0 }),
-        item(2, { problem: 'OutOfStock', maxQuantity: 0 }),
-        item(3, { problem: 'NotEnoughStock', maxQuantity: 1 }),
+        item('1', { problem: 'Unavailable', maxQuantity: 0 }),
+        item('2', { problem: 'OutOfStock', maxQuantity: 0 }),
+        item('3', { problem: 'NotEnoughStock', maxQuantity: 1 }),
       );
       await open('/cart');
 
@@ -332,7 +332,7 @@ describe('cart', () => {
 
     describe('coupon', () => {
       const half = { code: 'HALF', problem: null, discount: 150, freeShipping: false } as const;
-      const items = [item(1), item(2, { quantity: 1, lineTotal: 100 })];
+      const items = [item('1'), item('2', { quantity: 1, lineTotal: 100 })];
 
       async function apply(code: string): Promise<void> {
         const field = page.querySelector<HTMLInputElement>('input[name="code"]')!;
@@ -401,7 +401,7 @@ describe('cart', () => {
 
   describe('adding a product', () => {
     it('offers what is left, and shows the result', async () => {
-      answers['POST cart/items'] = cartOf(item(1, { quantity: 3 }));
+      answers['POST cart/items'] = cartOf(item('1', { quantity: 3 }));
       await open('/products/mug');
       const quantity = quantities()[0];
       expect(quantity.getAttribute('aria-valuemax')).toBe('3');
@@ -439,12 +439,12 @@ describe('cart', () => {
   describe('signing in and out', () => {
     it('merges the carts once, and says what did not fit', async () => {
       const change: CartMergeChange = {
-        ...item(8),
+        ...item('8'),
         requested: 5,
         quantity: 3,
         reason: 'NotEnoughStock',
       };
-      answers['POST cart/merge'] = { cart: cartOf(item(7), item(8)), changes: [change] };
+      answers['POST cart/merge'] = { cart: cartOf(item('7'), item('8')), changes: [change] };
       await open('/products/mug');
       expect(badge()).toBe('3');
 
@@ -470,7 +470,7 @@ describe('cart', () => {
       await signIn();
       await settle();
 
-      answers['POST cart/merge'] = { cart: cartOf(item(7)), changes: [] };
+      answers['POST cart/merge'] = { cart: cartOf(item('7')), changes: [] };
       await press('Try again');
       expect(cartCalls()).toEqual(['GET cart', 'POST cart/merge', 'POST cart/merge']);
       expect(badge()).toBe('2');
@@ -499,7 +499,7 @@ describe('cart', () => {
       // The merge waits, so it takes along what was just added.
       expect(cartCalls().at(-1)).toContain('POST cart/items');
 
-      slow.next(cartOf(item(1, { quantity: 9 })));
+      slow.next(cartOf(item('1', { quantity: 9 })));
       slow.complete();
       await adding;
       expect(TestBed.inject(CartService).cart()).toBeNull();

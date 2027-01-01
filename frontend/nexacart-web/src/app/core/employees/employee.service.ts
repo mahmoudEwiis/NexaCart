@@ -14,7 +14,7 @@ export class EmployeeService {
     return this.api.get(['admin', 'users'], { ...filter });
   }
 
-  get(id: number): Observable<Employee> {
+  get(id: string): Observable<Employee> {
     return this.api.get(['admin', 'users', id]);
   }
 
@@ -23,21 +23,21 @@ export class EmployeeService {
     return this.api.post(['admin', 'users'], invitation);
   }
 
-  resendInvitation(id: number): Observable<void> {
+  resendInvitation(id: string): Observable<void> {
     return this.api.post(['admin', 'users', id, 'invitation']);
   }
 
   /** Replaces all roles. */
-  setRoles(id: number, roleIds: readonly number[]): Observable<Employee> {
+  setRoles(id: string, roleIds: readonly string[]): Observable<Employee> {
     return this.api.put(['admin', 'users', id, 'roles'], { roleIds });
   }
 
-  activate(id: number): Observable<Employee> {
+  activate(id: string): Observable<Employee> {
     return this.api.patch(['admin', 'users', id, 'status'], { isActive: true });
   }
 
   /** Signs the employee out everywhere. */
-  deactivate(id: number, reason: string): Observable<Employee> {
+  deactivate(id: string, reason: string): Observable<Employee> {
     return this.api.patch(['admin', 'users', id, 'status'], { isActive: false, reason });
   }
 }

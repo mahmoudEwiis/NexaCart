@@ -6,18 +6,18 @@ public interface IAddressService
     Task<IReadOnlyList<GovernorateResponse>> GetGovernoratesAsync(CancellationToken cancellationToken);
 
     /// <summary>The default address comes first.</summary>
-    Task<IReadOnlyList<AddressResponse>> GetAllAsync(int userId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<AddressResponse>> GetAllAsync(Guid userId, CancellationToken cancellationToken);
 
-    Task<AddressResponse> GetAsync(int userId, int id, CancellationToken cancellationToken);
+    Task<AddressResponse> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken);
 
     /// <summary>The first address becomes the default.</summary>
-    Task<AddressResponse> CreateAsync(int userId, AddressRequest request, CancellationToken cancellationToken);
+    Task<AddressResponse> CreateAsync(Guid userId, AddressRequest request, CancellationToken cancellationToken);
 
     Task<AddressResponse> UpdateAsync(
-        int userId, int id, AddressRequest request, CancellationToken cancellationToken);
+        Guid userId, Guid id, AddressRequest request, CancellationToken cancellationToken);
 
-    Task SetDefaultAsync(int userId, int id, CancellationToken cancellationToken);
+    Task SetDefaultAsync(Guid userId, Guid id, CancellationToken cancellationToken);
 
     /// <summary>When the default is deleted, the newest of the others becomes the default.</summary>
-    Task DeleteAsync(int userId, int id, CancellationToken cancellationToken);
+    Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken);
 }

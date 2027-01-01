@@ -26,7 +26,7 @@ const address = {
 const cart = {
   items: [
     {
-      id: 1,
+      id: '1',
       variantId: '11',
       sku: 'S',
       product: { id: '1', name: 'Shirt', nameAr: null, slug: 'shirt' },

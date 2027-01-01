@@ -6,6 +6,7 @@ import { ButtonDirective } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { merge } from 'rxjs';
+import { isUuid } from '../../../../core/api/is-uuid';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { EmployeeSummary } from '../../../../core/employees/employee.models';
 import { EmployeeService } from '../../../../core/employees/employee.service';
@@ -61,7 +62,7 @@ export class Employees {
 
   private readonly filter = computed(() => ({
     search: this.search(),
-    roleId: Math.trunc(Number(this.role())) || undefined,
+    roleId: [this.role() ?? ''].find(isUuid),
     status: STATUSES.find((status) => status === this.status()),
   }));
   protected readonly filtered = computed(() => Object.values(this.filter()).some(Boolean));
@@ -76,7 +77,7 @@ export class Employees {
     { value: '', label: this.t('employees.anyRole') },
     // Without the list, the page still works.
     ...(this.roles.hasValue() ? this.roles.value() : []).map(({ id, name }) => ({
-      value: String(id),
+      value: id,
       label: roleNameOf(name, this.t),
     })),
   ]);
@@ -101,7 +102,7 @@ export class Employees {
     effect(() => {
       const { search = '', roleId = '', status = '' } = this.filter();
       // Without an event, which would look like a new choice.
-      this.form.setValue({ search, role: String(roleId), status }, { emitEvent: false });
+      this.form.setValue({ search, role: roleId, status }, { emitEvent: false });
     });
     merge(this.form.controls.role.valueChanges, this.form.controls.status.valueChanges)
       .pipe(takeUntilDestroyed())

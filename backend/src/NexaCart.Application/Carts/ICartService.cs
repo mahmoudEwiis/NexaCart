@@ -9,9 +9,9 @@ public interface ICartService
     Task<SavedCart> AddItemAsync(CartOwner owner, AddCartItemRequest request, CancellationToken cancellationToken);
 
     Task<SavedCart> UpdateItemAsync(
-        CartOwner owner, int itemId, UpdateCartItemRequest request, CancellationToken cancellationToken);
+        CartOwner owner, Guid itemId, UpdateCartItemRequest request, CancellationToken cancellationToken);
 
-    Task<SavedCart> RemoveItemAsync(CartOwner owner, int itemId, CancellationToken cancellationToken);
+    Task<SavedCart> RemoveItemAsync(CartOwner owner, Guid itemId, CancellationToken cancellationToken);
 
     /// <summary>Only keeps a coupon that works for the cart as it is. Otherwise the cart stays the same.</summary>
     Task<SavedCart> ApplyCouponAsync(
@@ -25,12 +25,12 @@ public interface ICartService
     /// Moves the items of the guest's cart to the customer's. Quantities are added up, but never to more than can be
     /// ordered. The guest's cart is gone afterwards, so repeating the call changes nothing.
     /// </summary>
-    Task<CartMergeResponse> MergeAsync(int userId, string? guestToken, CancellationToken cancellationToken);
+    Task<CartMergeResponse> MergeAsync(Guid userId, string? guestToken, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds as much of these items to the customer's cart as can be ordered. What doesn't fit is in the response, and
     /// stops nothing.
     /// </summary>
     Task<CartMergeResponse> AddAllAsync(
-        int userId, IReadOnlyCollection<AddCartItemRequest> items, CancellationToken cancellationToken);
+        Guid userId, IReadOnlyCollection<AddCartItemRequest> items, CancellationToken cancellationToken);
 }

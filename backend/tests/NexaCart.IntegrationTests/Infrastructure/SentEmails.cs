@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Globalization;
 using System.Text.RegularExpressions;
 using NexaCart.Infrastructure.Email;
 
@@ -37,14 +36,14 @@ public sealed partial class SentEmails : IEmailSender
     public IReadOnlyList<EmailMessage> To(string email) => [.. _messages.Where(message => message.To == email)];
 
     /// <summary>Reads the values that the web application takes from a link.</summary>
-    public static (int UserId, string Token) ReadLink(EmailMessage message, string page)
+    public static (Guid UserId, string Token) ReadLink(EmailMessage message, string page)
     {
         var link = LinkPattern().Match(message.Text);
         Assert.True(link.Success, message.Text);
         Assert.Equal(page, link.Groups["page"].Value);
-        return (int.Parse(link.Groups["id"].ValueSpan, CultureInfo.InvariantCulture), link.Groups["token"].Value);
+        return (Guid.Parse(link.Groups["id"].ValueSpan), link.Groups["token"].Value);
     }
 
-    [GeneratedRegex(@"http://localhost:4300/(?<page>[a-z-]+)#userId=(?<id>\d+)&token=(?<token>[\w-]+)$")]
+    [GeneratedRegex(@"http://localhost:4300/(?<page>[a-z-]+)#userId=(?<id>[\da-f-]{36})&token=(?<token>[\w-]+)$")]
     private static partial Regex LinkPattern();
 }

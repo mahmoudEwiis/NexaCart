@@ -68,7 +68,7 @@ export class CategoryEditor {
     return [
       { value: '', label: this.t('category.topLevel') },
       ...possibleParents(toCategoryTree(all), this.categoryId()).map(({ category, path }) => ({
-        value: String(category.id),
+        value: category.id,
         label: path.map((step) => this.i18n.nameOf(step)).join(' › '),
       })),
     ];
@@ -120,7 +120,7 @@ export class CategoryEditor {
           parentId: String(category.parentId ?? ''),
           displayOrder: String(category.displayOrder),
         });
-      } else if (all.some((parent) => String(parent.id) === this.parentId())) {
+      } else if (all.some((parent) => parent.id === this.parentId())) {
         this.form.patchValue({ parentId: this.parentId() });
       }
     });

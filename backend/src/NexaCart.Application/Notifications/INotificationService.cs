@@ -7,13 +7,13 @@ public interface INotificationService
 {
     /// <summary>Returns the notifications, the newest first.</summary>
     Task<PagedResult<NotificationResponse>> GetAllAsync(
-        int userId, NotificationsQuery query, CancellationToken cancellationToken);
+        Guid userId, NotificationsQuery query, CancellationToken cancellationToken);
 
-    Task<UnreadNotificationsResponse> CountUnreadAsync(int userId, CancellationToken cancellationToken);
+    Task<UnreadNotificationsResponse> CountUnreadAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>Marks this notification and all older ones as read.</summary>
-    Task<UnreadNotificationsResponse> ReadUntilAsync(int userId, int lastId, CancellationToken cancellationToken);
+    Task<UnreadNotificationsResponse> ReadUntilAsync(Guid userId, int lastId, CancellationToken cancellationToken);
 
     /// <summary>Marks what is about one order as read.</summary>
-    Task<UnreadNotificationsResponse> ReadOrderAsync(int userId, int orderId, CancellationToken cancellationToken);
+    Task<UnreadNotificationsResponse> ReadOrderAsync(Guid userId, int orderId, CancellationToken cancellationToken);
 }

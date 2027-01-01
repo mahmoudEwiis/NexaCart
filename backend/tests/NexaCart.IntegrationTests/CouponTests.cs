@@ -218,7 +218,7 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     private static int Id(JsonElement item) => item.GetProperty("id").GetInt32();
 
     private static IEnumerable<Guid> Ids(JsonElement coupon, string list) =>
-        coupon.GetProperty(list).EnumerateArray().Select(CatalogId);
+        coupon.GetProperty(list).EnumerateArray().Select(GuidOf);
 
     private Task<AuthResult> CreateAsync(object coupon) => SendToAsync(HttpMethod.Post, Coupons, Token, coupon);
 
@@ -234,7 +234,7 @@ public sealed class CouponTests(ApiFactory factory) : InventoryTestBase(factory)
     {
         var added = await SendToAsync(HttpMethod.Post, "/api/v1/admin/categories", Token, new { name = NewCode() });
         Assert.Equal(HttpStatusCode.Created, added.Status);
-        return CatalogId(added.Data);
+        return GuidOf(added.Data);
     }
 
     private Task SetUsedCountAsync(int id, int count) => WithDatabaseAsync(db => db.Coupons

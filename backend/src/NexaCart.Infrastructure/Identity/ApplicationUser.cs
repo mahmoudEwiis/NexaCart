@@ -4,7 +4,7 @@ using NexaCart.Domain.Common;
 
 namespace NexaCart.Infrastructure.Identity;
 
-public sealed class ApplicationUser : IdentityUser<int>, IAuditable
+public sealed class ApplicationUser : IdentityUser<Guid>, IAuditable
 {
     public required string FullName { get; set; }
 

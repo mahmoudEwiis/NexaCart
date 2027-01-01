@@ -32,7 +32,7 @@ public sealed class Refund : IAuditable
     public string? ProviderReference { get; private set; }
 
     /// <summary>Null when the system did it.</summary>
-    public int? CreatedByUserId { get; private init; }
+    public Guid? CreatedByUserId { get; private init; }
 
     /// <summary>When the provider was last asked.</summary>
     public DateTimeOffset LastTriedAt { get; private init; }
@@ -54,7 +54,7 @@ public sealed class Refund : IAuditable
         string reason,
         Guid reference,
         int? returnRequestId,
-        int? userId,
+        Guid? userId,
         DateTimeOffset now)
     {
         payment.TakeBack(amount);

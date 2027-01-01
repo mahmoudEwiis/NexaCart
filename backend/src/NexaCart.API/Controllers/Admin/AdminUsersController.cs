@@ -23,11 +23,11 @@ public sealed class AdminUsersController(IEmployeeService employees, ICurrentUse
         Success(await employees.GetAllAsync(query, cancellationToken), "The employees");
 
     /// <summary>Returns an employee with everything that the roles allow.</summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [HasPermission(Permissions.UsersRead)]
     [ProducesResponseType<ApiResponse<EmployeeResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await employees.GetAsync(id, currentUser.Id, cancellationToken), "The employee");
 
     /// <summary>Adds an employee, who gets an email with a link to choose a password.</summary>
@@ -44,36 +44,36 @@ public sealed class AdminUsersController(IEmployeeService employees, ICurrentUse
     }
 
     /// <summary>Sends the link again to an employee who hasn't chosen a password yet.</summary>
-    [HttpPost("{id:int}/invitation")]
+    [HttpPost("{id:guid}/invitation")]
     [HasPermission(Permissions.UsersManage)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> ResendInvitation(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> ResendInvitation(Guid id, CancellationToken cancellationToken)
     {
         await employees.ResendInvitationAsync(id, currentUser.Id, cancellationToken);
         return NoContent();
     }
 
     /// <summary>Replaces the roles of an employee. It works at once.</summary>
-    [HttpPut("{id:int}/roles")]
+    [HttpPut("{id:guid}/roles")]
     [HasPermission(Permissions.UsersManage)]
     [ProducesResponseType<ApiResponse<EmployeeResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> SetRoles(
-        int id, EmployeeRolesRequest request, CancellationToken cancellationToken) => Success(
+        Guid id, EmployeeRolesRequest request, CancellationToken cancellationToken) => Success(
         await employees.SetRolesAsync(id, request, currentUser.Id, cancellationToken), "The roles were changed");
 
     /// <summary>Activates or deactivates an account. A deactivated employee is signed out everywhere.</summary>
-    [HttpPatch("{id:int}/status")]
+    [HttpPatch("{id:guid}/status")]
     [HasPermission(Permissions.UsersManage)]
     [ProducesResponseType<ApiResponse<EmployeeResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ChangeStatus(
-        int id, AccountStatusRequest request, CancellationToken cancellationToken) => Success(
+        Guid id, AccountStatusRequest request, CancellationToken cancellationToken) => Success(
         await employees.ChangeStatusAsync(id, request, currentUser.Id, cancellationToken), "The status was changed");
 }

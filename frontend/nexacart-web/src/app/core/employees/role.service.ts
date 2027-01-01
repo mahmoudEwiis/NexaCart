@@ -13,7 +13,7 @@ export class RoleService {
     return this.api.get(['admin', 'roles']);
   }
 
-  get(id: number): Observable<Role> {
+  get(id: string): Observable<Role> {
     return this.api.get(['admin', 'roles', id]);
   }
 
@@ -25,7 +25,7 @@ export class RoleService {
   }
 
   /** Only for a role that nobody has. */
-  delete(id: number): Observable<void> {
+  delete(id: string): Observable<void> {
     return this.api.delete(['admin', 'roles', id]);
   }
 }

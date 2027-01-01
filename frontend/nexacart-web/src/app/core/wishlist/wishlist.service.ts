@@ -57,7 +57,7 @@ export class WishlistService {
   }
 
   /** Never fails. Without the list nothing is marked, and saving a product again does no harm. */
-  private async load(userId: number): Promise<void> {
+  private async load(userId: string): Promise<void> {
     try {
       const ids = await firstValueFrom(this.api.get<readonly string[]>(['wishlist', 'ids']));
       if (this.userId() === userId) {

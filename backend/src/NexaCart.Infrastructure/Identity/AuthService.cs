@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using NexaCart.Application.Auth;
 using NexaCart.Application.Users;
@@ -86,14 +85,14 @@ internal sealed class AuthService(
     public Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken) =>
         sessions.EndAsync(refreshToken, cancellationToken);
 
-    public async Task<UserResponse> GetUserAsync(int userId, CancellationToken cancellationToken)
+    public async Task<UserResponse> GetUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await GetActiveAsync(userId);
         return await ToResponseAsync(user, await users.GetRolesAsync(user), cancellationToken);
     }
 
     public async Task<UserResponse> UpdateProfileAsync(
-        int userId, UpdateProfileRequest request, CancellationToken cancellationToken)
+        Guid userId, UpdateProfileRequest request, CancellationToken cancellationToken)
     {
         var user = await GetActiveAsync(userId);
         user.FullName = request.FullName.Trim();
@@ -110,11 +109,11 @@ internal sealed class AuthService(
     }
 
     /// <summary>The access token outlives a deleted or disabled account by a few minutes.</summary>
-    private async Task<ApplicationUser> GetActiveAsync(int userId) =>
+    private async Task<ApplicationUser> GetActiveAsync(Guid userId) =>
         await FindAsync(userId) is { IsActive: true } user ? user : throw AuthErrors.SessionEnded();
 
-    private Task<ApplicationUser?> FindAsync(int userId) =>
-        users.FindByIdAsync(userId.ToString(CultureInfo.InvariantCulture));
+    private Task<ApplicationUser?> FindAsync(Guid userId) =>
+        users.FindByIdAsync(userId.ToString());
 
     private async Task<AuthTokens> CreateTokensAsync(
         ApplicationUser user, IssuedRefreshToken refreshToken, CancellationToken cancellationToken)

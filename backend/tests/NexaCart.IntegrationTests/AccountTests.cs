@@ -48,7 +48,7 @@ public sealed class AccountTests(ApiFactory factory) : AuthTestBase(factory)
 
         AssertInvalidLink(await PostAsync("verify-email", new { userId, token }));
         AssertInvalidLink(await PostAsync("reset-password", new { userId, token, newPassword = NewPassword }));
-        AssertInvalidLink(await PostAsync("verify-email", new { userId = int.MaxValue, token }));
+        AssertInvalidLink(await PostAsync("verify-email", new { userId = Guid.NewGuid(), token }));
     }
 
     [Fact]
@@ -329,11 +329,11 @@ public sealed class AccountTests(ApiFactory factory) : AuthTestBase(factory)
     private async Task<IReadOnlyList<JsonElement>> GetSessionsAsync(AuthResult login) =>
         [.. (await SendAsync(HttpMethod.Get, "sessions", login.AccessToken)).Data.EnumerateArray()];
 
-    private async Task<(int UserId, string Token)> ReadLinkAsync(string email, string page) =>
+    private async Task<(Guid UserId, string Token)> ReadLinkAsync(string email, string page) =>
         SentEmails.ReadLink((await Factory.Emails.WaitForAsync(email, 1, Cancellation))[0], page);
 
     /// <summary>For an account whose only email so far is the verification link.</summary>
-    private async Task<(int UserId, string Token)> ForgotPasswordAsync(string email)
+    private async Task<(Guid UserId, string Token)> ForgotPasswordAsync(string email)
     {
         await PostAsync("forgot-password", new { email });
         return SentEmails.ReadLink((await Factory.Emails.WaitForAsync(email, 2, Cancellation))[1], "reset-password");

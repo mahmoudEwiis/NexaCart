@@ -7,7 +7,7 @@ public interface IPaymentService
     /// Returns the page where an order can be paid. While that payment is pending, asking again returns the same page,
     /// even at the same moment.
     /// </summary>
-    Task<PaymentResponse> CheckoutAsync(int userId, int orderId, CancellationToken cancellationToken);
+    Task<PaymentResponse> CheckoutAsync(Guid userId, int orderId, CancellationToken cancellationToken);
 
-    Task<PaymentResponse> GetAsync(int userId, int id, CancellationToken cancellationToken);
+    Task<PaymentResponse> GetAsync(Guid userId, int id, CancellationToken cancellationToken);
 }

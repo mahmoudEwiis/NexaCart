@@ -9,8 +9,8 @@ public static class EmployeeRules
     public const int SearchMaxLength = 100;
     public const int MaxRoles = 20;
 
-    public static IRuleBuilderOptions<T, IReadOnlyList<int>> ValidRoleIds<T>(
-        this IRuleBuilderInitial<T, IReadOnlyList<int>> rule) =>
+    public static IRuleBuilderOptions<T, IReadOnlyList<Guid>> ValidRoleIds<T>(
+        this IRuleBuilderInitial<T, IReadOnlyList<Guid>> rule) =>
         rule.Cascade(CascadeMode.Stop).NotEmpty().Must(ids => ids.Count <= MaxRoles);
 }
 
@@ -20,7 +20,7 @@ public sealed record EmployeesQuery : PageRequest
     /// <summary>A part of the name, the email or the phone number.</summary>
     public string? Search { get; init; }
 
-    public int? RoleId { get; init; }
+    public Guid? RoleId { get; init; }
 
     /// <summary>Whether the employee can sign in. Both when it is left out.</summary>
     public bool? IsActive { get; init; }
@@ -39,7 +39,7 @@ public sealed class EmployeesQueryValidator : PageRequestValidator<EmployeesQuer
 /// <param name="Language">What the employee gets emails in.</param>
 /// <param name="RoleIds">At least one.</param>
 public sealed record EmployeeRequest(
-    string FullName, string Email, string PhoneNumber, string Language, IReadOnlyList<int> RoleIds);
+    string FullName, string Email, string PhoneNumber, string Language, IReadOnlyList<Guid> RoleIds);
 
 public sealed class EmployeeRequestValidator : AbstractValidator<EmployeeRequest>
 {
@@ -54,14 +54,14 @@ public sealed class EmployeeRequestValidator : AbstractValidator<EmployeeRequest
 }
 
 /// <param name="RoleIds">All roles of the employee, at least one.</param>
-public sealed record EmployeeRolesRequest(IReadOnlyList<int> RoleIds);
+public sealed record EmployeeRolesRequest(IReadOnlyList<Guid> RoleIds);
 
 public sealed class EmployeeRolesRequestValidator : AbstractValidator<EmployeeRolesRequest>
 {
     public EmployeeRolesRequestValidator() => RuleFor(request => request.RoleIds).ValidRoleIds();
 }
 
-public sealed record RoleReference(int Id, string Name);
+public sealed record RoleReference(Guid Id, string Name);
 
 /// <param name="Id">Of the account.</param>
 /// <param name="FullName">What the employee is called.</param>
@@ -72,7 +72,7 @@ public sealed record RoleReference(int Id, string Name);
 /// <param name="Roles">Without the role of customers.</param>
 /// <param name="CreatedAt">When the account was made.</param>
 public sealed record EmployeeSummary(
-    int Id,
+    Guid Id,
     string FullName,
     string Email,
     string? PhoneNumber,

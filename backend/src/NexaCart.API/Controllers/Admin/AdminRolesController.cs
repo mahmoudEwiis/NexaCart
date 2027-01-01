@@ -19,11 +19,11 @@ public sealed class AdminRolesController(IRoleService roles, ICurrentUser curren
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
         Success(await roles.GetAllAsync(cancellationToken), "The roles");
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [HasPermission(Permissions.RolesManage, Permissions.UsersRead)]
     [ProducesResponseType<ApiResponse<RoleResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         Success(await roles.GetAsync(id, cancellationToken), "The role");
 
     [HttpPost]
@@ -38,24 +38,24 @@ public sealed class AdminRolesController(IRoleService roles, ICurrentUser curren
     }
 
     /// <summary>Changes what a role allows, at once for everybody who has it.</summary>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [HasPermission(Permissions.RolesManage)]
     [ProducesResponseType<ApiResponse<RoleResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Update(int id, RoleRequest request, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Update(Guid id, RoleRequest request, CancellationToken cancellationToken) =>
         Success(await roles.UpdateAsync(id, request, currentUser.Id, cancellationToken), "The role was changed");
 
     /// <summary>Deletes a role that nobody has.</summary>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [HasPermission(Permissions.RolesManage)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await roles.DeleteAsync(id, currentUser.Id, cancellationToken);
         return NoContent();

@@ -155,6 +155,6 @@ public sealed record InventoryTransactionResponse(
     int ReservedAfter,
     int? OrderId,
     string? Reason,
-    int? UserId,
+    Guid? UserId,
     string? UserName,
     DateTimeOffset CreatedAt);

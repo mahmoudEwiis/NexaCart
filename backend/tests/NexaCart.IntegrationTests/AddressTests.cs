@@ -170,11 +170,11 @@ public sealed class AddressTests(ApiFactory factory) : AuthTestBase(factory)
     private Task<AuthResult> CreateAsync(string token, object? address = null) =>
         SendToAsync(HttpMethod.Post, Path, token, address ?? NewAddress());
 
-    private static int Id(AuthResult created) => created.Data.GetProperty("id").GetInt32();
+    private static Guid Id(AuthResult created) => created.Data.GetProperty("id").GetGuid();
 
-    private async Task<List<(int Id, bool IsDefault)>> ListAsync(string token) =>
+    private async Task<List<(Guid Id, bool IsDefault)>> ListAsync(string token) =>
     [
         .. (await GetAsync(Path, token)).Data.EnumerateArray().Select(address =>
-            (address.GetProperty("id").GetInt32(), address.GetProperty("isDefault").GetBoolean()))
+            (address.GetProperty("id").GetGuid(), address.GetProperty("isDefault").GetBoolean()))
     ];
 }

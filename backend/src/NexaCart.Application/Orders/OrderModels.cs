@@ -27,7 +27,7 @@ public static class OrderRules
 /// <param name="PaymentMethod">How the customer wants to pay.</param>
 /// <param name="ExpectedTotal">The grand total that the customer saw. It decides nothing: when it isn't the total any more, the order is refused, so nobody pays a price they didn't see.</param>
 public sealed record PlaceOrderRequest(
-    [property: JsonRequired] int AddressId,
+    [property: JsonRequired] Guid AddressId,
     [property: JsonRequired] PaymentMethod PaymentMethod,
     [property: JsonRequired] decimal ExpectedTotal);
 

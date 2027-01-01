@@ -23,7 +23,7 @@ internal sealed partial class RefundService(
     private static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(2);
 
     public async Task<RefundResponse> CreateAsync(
-        int paymentId, int employeeId, Guid idempotencyKey, RefundRequest request, CancellationToken cancellationToken)
+        int paymentId, Guid employeeId, Guid idempotencyKey, RefundRequest request, CancellationToken cancellationToken)
     {
         var (id, isNew) = await db.InTransactionAsync(async ct =>
         {
