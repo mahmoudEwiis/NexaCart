@@ -26,9 +26,10 @@ DECLARE @OrderCount int = 3000;
 DECLARE @Now datetime2(0) = SYSUTCDATETIME();
 DECLARE @Start datetime2(0) = DATEADD(day, -365, CAST(CAST(@Now AS date) AS datetime2(0)));
 DECLARE @Domain nvarchar(50) = N'@customer.example';
-DECLARE @Staff int =
-    (SELECT MIN(ur.UserId) FROM UserRoles ur JOIN Roles r ON r.Id = ur.RoleId WHERE r.Name = N'SuperAdmin');
-DECLARE @CustomerRole int = (SELECT Id FROM Roles WHERE Name = N'Customer');
+DECLARE @Staff uniqueidentifier = (
+    SELECT TOP (1) u.Id FROM Users u JOIN UserRoles ur ON ur.UserId = u.Id JOIN Roles r ON r.Id = ur.RoleId
+    WHERE r.Name = N'SuperAdmin' ORDER BY u.CreatedAt, u.Id);
+DECLARE @CustomerRole uniqueidentifier = (SELECT Id FROM Roles WHERE Name = N'Customer');
 DECLARE @TaxRate decimal(18, 2), @FreeFrom decimal(18, 2), @ReturnDays int;
 SELECT @TaxRate = TaxRate, @FreeFrom = FreeShippingThreshold, @ReturnDays = ReturnWindowDays FROM StoreSettings;
 
@@ -42,7 +43,7 @@ BEGIN TRANSACTION;
 /* ---------- Products: most of them were there from the start, the others came during the year ---------- */
 
 -- Those that somebody already ordered keep their real history.
-SELECT p.Id, ROW_NUMBER() OVER (ORDER BY p.Id) AS Position, CAST(NULL AS datetime2(0)) AS Launched
+SELECT p.Id, ROW_NUMBER() OVER (ORDER BY p.CreatedAt, p.Id) AS Position, CAST(NULL AS datetime2(0)) AS Launched
 INTO #Products
 FROM Products p
 WHERE p.IsActive = 1 AND p.IsPublished = 1
@@ -74,7 +75,7 @@ FROM #Products d
 JOIN ProductVariants v ON v.ProductId = d.Id AND v.IsActive = 1
 JOIN Inventories i ON i.ProductVariantId = v.Id AND i.OnHandQuantity >= 8
 CROSS APPLY (
-    SELECT CASE WHEN d.Id * 7919 % 100 < 4 THEN 14 WHEN d.Id * 7919 % 100 < 20 THEN 4 ELSE 1 END AS Times
+    SELECT CASE WHEN d.Position * 7919 % 100 < 4 THEN 14 WHEN d.Position * 7919 % 100 < 20 THEN 4 ELSE 1 END AS Times
 ) popular
 JOIN (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14)) n(N) ON n.N <= popular.Times;
 CREATE UNIQUE CLUSTERED INDEX IX_Pool ON #Pool (Position);
@@ -118,20 +119,19 @@ SELECT n.N AS Position,
     CASE WHEN n.N <= 12 THEN DATEADD(hour, n.N - 24, @Start)
         ELSE DATEADD(minute, CAST(POWER((n.N - 12.0) / (@CustomerCount - 11.0), 0.8) * 364 * 1440 AS int), @Start)
     END AS Joined,
-    CAST(NULL AS int) AS UserId
+    NEWID() AS UserId
 INTO #Customers
 FROM #Numbers n
 JOIN @First f ON f.Id = n.N % 29
 JOIN @Last l ON l.Id = n.N * 7 % 23
 WHERE n.N <= @CustomerCount;
 
-INSERT Users (FullName, IsActive, CreatedAt, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
+INSERT Users (Id, FullName, IsActive, CreatedAt, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
     SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled,
     AccessFailedCount, Language)
-SELECT FullName, 1, TODATETIMEOFFSET(Joined, 0), Email, UPPER(Email), Email, UPPER(Email), 1,
+SELECT UserId, FullName, 1, TODATETIMEOFFSET(Joined, 0), Email, UPPER(Email), Email, UPPER(Email), 1,
     CAST(NEWID() AS nvarchar(36)), CAST(NEWID() AS nvarchar(36)), Phone, 0, 0, 1, 0, Language
 FROM #Customers ORDER BY Position;
-UPDATE c SET UserId = u.Id FROM #Customers c JOIN Users u ON u.Email = c.Email;
 INSERT UserRoles (UserId, RoleId) SELECT UserId, @CustomerRole FROM #Customers;
 
 -- Half of Egypt's online shoppers live around Cairo.
@@ -150,8 +150,8 @@ INSERT @Streets VALUES
     (4, N'El Nil Street', N'شارع النيل'), (5, N'El Zohour Street', N'شارع الزهور'),
     (6, N'El Madina Street', N'شارع المدينة');
 
-INSERT Addresses (UserId, RecipientName, PhoneNumber, GovernorateId, City, Street, BuildingNumber, IsDefault, CreatedAt)
-SELECT c.UserId, c.FullName, c.Phone, t.GovernorateId, IIF(c.Language = 'ar', t.Ar, t.En),
+INSERT Addresses (Id, UserId, RecipientName, PhoneNumber, GovernorateId, City, Street, BuildingNumber, IsDefault, CreatedAt)
+SELECT NEWID(), c.UserId, c.FullName, c.Phone, t.GovernorateId, IIF(c.Language = 'ar', t.Ar, t.En),
     IIF(c.Language = 'ar', s.Ar, s.En), CAST(c.Position * 13 % 90 + 1 AS nvarchar(10)), 1,
     TODATETIMEOFFSET(DATEADD(minute, 4, c.Joined), 0)
 FROM #Customers c
@@ -165,9 +165,9 @@ FROM Governorates g WHERE NOT EXISTS (SELECT 1 FROM ShippingRates r WHERE r.Gove
 
 /* ---------- Coupons ---------- */
 
-INSERT Coupons (Code, DiscountType, DiscountValue, MinimumOrderAmount, MaximumDiscountAmount, StartsAt, EndsAt,
+INSERT Coupons (Id, Code, DiscountType, DiscountValue, MinimumOrderAmount, MaximumDiscountAmount, StartsAt, EndsAt,
     TotalUsageLimit, PerCustomerUsageLimit, UsedCount, IsActive, CreatedAt)
-SELECT c.Code, c.Type, c.Value, c.Minimum, c.Maximum, TODATETIMEOFFSET(@Start, 0), NULL, NULL, NULL, 0, 1,
+SELECT NEWID(), c.Code, c.Type, c.Value, c.Minimum, c.Maximum, TODATETIMEOFFSET(@Start, 0), NULL, NULL, NULL, 0, 1,
     TODATETIMEOFFSET(@Start, 0)
 FROM (VALUES ('DEMO10', 'Percentage', 10, 300, 200), ('DEMO75', 'FixedAmount', 75, 800, NULL))
     c(Code, Type, Value, Minimum, Maximum)
@@ -324,47 +324,48 @@ JOIN #Prices p ON p.K = c.K
 JOIN #Steps d ON d.K = c.K AND d.Status = 'Delivered'
 CROSS APPLY (SELECT DATEADD(minute, CAST((1 + 3 * c.RExtra) * 1440 AS int), d.At) AS At) paid;
 
-INSERT Orders (Number, IdempotencyKey, UserId, PaymentMethod, Status, Subtotal, ShippingFee, TaxTotal, GrandTotal,
+SELECT K, NEWID() AS OrderId INTO #Ids FROM #Chosen;
+CREATE UNIQUE CLUSTERED INDEX IX_Ids ON #Ids (K);
+
+INSERT Orders (Id, Number, IdempotencyKey, UserId, PaymentMethod, Status, Subtotal, ShippingFee, TaxTotal, GrandTotal,
     CreatedAt, UpdatedAt, PaidAt, Shipment_CarrierName, Shipment_TrackingNumber, CouponCode, DiscountTotal)
-SELECT c.Number, c.IdempotencyKey, c.UserId, 'CashOnDelivery', c.Status, p.Subtotal, p.ShippingFee, p.Tax,
+SELECT i.OrderId, c.Number, c.IdempotencyKey, c.UserId, 'CashOnDelivery', c.Status, p.Subtotal, p.ShippingFee, p.Tax,
     p.GrandTotal, TODATETIMEOFFSET(c.Placed, 0), TODATETIMEOFFSET(last.At, 0), TODATETIMEOFFSET(m.PaidAt, 0),
     IIF(c.Status IN ('Shipped', 'Delivered', 'Returned'), CHOOSE(c.K % 3 + 1, N'Fast Delivery', N'Nile Express', N'City Couriers'), NULL),
     IIF(c.Status IN ('Shipped', 'Delivered', 'Returned'), N'DEMO-' + CAST(100000 + c.K AS nvarchar(10)), NULL),
     p.Code, p.Discount
 FROM #Chosen c
+JOIN #Ids i ON i.K = c.K
 JOIN #Prices p ON p.K = c.K
 LEFT JOIN #Cash m ON m.K = c.K
 CROSS APPLY (SELECT MAX(At) AS At FROM #Steps s WHERE s.K = c.K) last
 ORDER BY c.K;
 
-SELECT c.K, o.Id AS OrderId INTO #Ids FROM #Chosen c JOIN Orders o ON o.UserId = c.UserId AND o.IdempotencyKey = c.IdempotencyKey;
-CREATE UNIQUE CLUSTERED INDEX IX_Ids ON #Ids (K);
-
 INSERT OrderAddresses (OrderId, RecipientName, PhoneNumber, GovernorateName, GovernorateNameAr, City, Street, BuildingNumber)
 SELECT i.OrderId, a.RecipientName, a.PhoneNumber, g.NameEn, g.NameAr, a.City, a.Street, a.BuildingNumber
 FROM #Ids i JOIN #Chosen c ON c.K = i.K JOIN Addresses a ON a.Id = c.AddressId JOIN Governorates g ON g.Id = a.GovernorateId;
 
-INSERT OrderItems (OrderId, ProductVariantId, Sku, ProductName, ProductNameAr, VariantDescription, VariantDescriptionAr,
+INSERT OrderItems (Id, OrderId, Position, ProductVariantId, Sku, ProductName, ProductNameAr, VariantDescription, VariantDescriptionAr,
     UnitPrice, Quantity, DiscountAmount)
-SELECT i.OrderId, l.VariantId, l.Sku, p.Name, p.NameAr, d.En, d.Ar, l.Price, l.Quantity, l.Discount
+SELECT NEWID(), i.OrderId, l.Line, l.VariantId, l.Sku, p.Name, p.NameAr, d.En, d.Ar, l.Price, l.Quantity, l.Discount
 FROM #Lines l
 JOIN #Ids i ON i.K = l.K
 JOIN Products p ON p.Id = l.ProductId
 OUTER APPLY (
-    SELECT STRING_AGG(CAST(a.Name + N': ' + v.Value AS nvarchar(312)), N', ') WITHIN GROUP (ORDER BY a.Id) AS En,
+    SELECT STRING_AGG(CAST(a.Name + N': ' + v.Value AS nvarchar(312)), N', ') WITHIN GROUP (ORDER BY a.Name) AS En,
         STRING_AGG(CAST(ISNULL(a.NameAr, a.Name) + N': ' + ISNULL(v.ValueAr, v.Value) AS nvarchar(312)), N'، ')
-            WITHIN GROUP (ORDER BY a.Id) AS Ar
+            WITHIN GROUP (ORDER BY a.Name) AS Ar
     FROM ProductVariantAttributeValues v JOIN ProductAttributes a ON a.Id = v.AttributeId WHERE v.VariantId = l.VariantId
 ) d
 ORDER BY l.K, l.Line;
 
-INSERT OrderStatusHistory (OrderId, OldStatus, NewStatus, ChangedByUserId, Note, CreatedAt)
-SELECT i.OrderId, s.OldStatus, s.Status, IIF(s.ByCustomer = 1, c.UserId, @Staff), s.Note, TODATETIMEOFFSET(s.At, 0)
+INSERT OrderStatusHistory (Id, OrderId, OldStatus, NewStatus, ChangedByUserId, Note, CreatedAt)
+SELECT NEWID(), i.OrderId, s.OldStatus, s.Status, IIF(s.ByCustomer = 1, c.UserId, @Staff), s.Note, TODATETIMEOFFSET(s.At, 0)
 FROM #Steps s JOIN #Ids i ON i.K = s.K JOIN #Chosen c ON c.K = s.K
 ORDER BY s.At, s.K, s.Step;
 
-INSERT CouponUsages (CouponId, UserId, OrderId, DiscountAmount, UsedAt)
-SELECT k.Id, c.UserId, i.OrderId, p.Discount, TODATETIMEOFFSET(c.Placed, 0)
+INSERT CouponUsages (Id, CouponId, UserId, OrderId, DiscountAmount, UsedAt)
+SELECT NEWID(), k.Id, c.UserId, i.OrderId, p.Discount, TODATETIMEOFFSET(c.Placed, 0)
 FROM #Prices p JOIN #Chosen c ON c.K = p.K JOIN #Ids i ON i.K = p.K JOIN Coupons k ON k.Code = p.Code
 -- A cancelled order gives the coupon back.
 WHERE c.Status <> 'Cancelled'
@@ -374,8 +375,8 @@ FROM Coupons k
 JOIN (SELECT n.CouponId, COUNT(*) AS Count FROM CouponUsages n JOIN #Ids i ON i.OrderId = n.OrderId GROUP BY n.CouponId) u
     ON u.CouponId = k.Id;
 
-INSERT Payments (OrderId, Reference, Provider, Amount, Currency, Status, CreatedAt, PaidAt, RefundedAmount)
-SELECT i.OrderId, NEWID(), 'Cash', p.GrandTotal, 'EGP', 'Paid', TODATETIMEOFFSET(m.PaidAt, 0), TODATETIMEOFFSET(m.PaidAt, 0), 0
+INSERT Payments (Id, OrderId, Reference, Provider, Amount, Currency, Status, CreatedAt, PaidAt, RefundedAmount)
+SELECT NEWID(), i.OrderId, NEWID(), 'Cash', p.GrandTotal, 'EGP', 'Paid', TODATETIMEOFFSET(m.PaidAt, 0), TODATETIMEOFFSET(m.PaidAt, 0), 0
 FROM #Cash m JOIN #Ids i ON i.K = m.K JOIN #Prices p ON p.K = m.K
 WHERE m.PaidAt IS NOT NULL ORDER BY m.PaidAt;
 
@@ -392,7 +393,7 @@ FROM (
         DATEADD(minute, CAST((0.05 + 0.8 * c.RCoupon) * @ReturnDays * 1440 AS int), m.DeliveredAt) AS Asked,
         CHOOSE(c.K % 5 + 1, 'Damaged', 'WrongItem', 'NotAsDescribed', 'ChangedMind', 'ChangedMind') AS Reason,
         ABS(CHECKSUM(CAST(c.IdempotencyKey AS varchar(36))) % 100) / 100.0 AS RExtra,
-        ROW_NUMBER() OVER (PARTITION BY c.K ORDER BY t.Id) AS Line
+        ROW_NUMBER() OVER (PARTITION BY c.K ORDER BY t.Position) AS Line
     FROM #Chosen c
     JOIN #Cash m ON m.K = c.K
     JOIN #Ids i ON i.K = c.K
@@ -401,8 +402,8 @@ FROM (
 ) x
 WHERE x.Line = 1 AND x.Asked < @Now;
 
-INSERT ReturnRequests (OrderId, Status, Reason, Comment, Answer, CreatedAt, UpdatedAt)
-SELECT i.OrderId, r.Status, r.Reason, CASE r.Reason WHEN 'Damaged' THEN N'وصل المنتج وبه عيب واضح.'
+INSERT ReturnRequests (Id, OrderId, Status, Reason, Comment, Answer, CreatedAt, UpdatedAt)
+SELECT NEWID(), i.OrderId, r.Status, r.Reason, CASE r.Reason WHEN 'Damaged' THEN N'وصل المنتج وبه عيب واضح.'
         WHEN 'WrongItem' THEN N'استلمت مقاسًا مختلفًا عما طلبته.' WHEN 'NotAsDescribed' THEN N'The color is different from the picture.' END,
     CASE r.Status WHEN 'Rejected' THEN N'المنتج مستخدم، ولا يمكننا استرجاعه.' WHEN 'Received' THEN N'شكرًا لك، أرسل المنتج إلينا من فضلك.'
         WHEN 'Approved' THEN N'شكرًا لك، أرسل المنتج إلينا من فضلك.' END,
@@ -410,12 +411,12 @@ SELECT i.OrderId, r.Status, r.Reason, CASE r.Reason WHEN 'Damaged' THEN N'وصل
     TODATETIMEOFFSET(CASE r.Status WHEN 'Requested' THEN NULL WHEN 'Received' THEN r.ReceivedAt ELSE r.AnsweredAt END, 0)
 FROM #Returns r JOIN #Ids i ON i.K = r.K
 ORDER BY r.Asked;
-INSERT ReturnItems (ReturnRequestId, OrderItemId, Quantity, RestockedQuantity)
-SELECT q.Id, r.OrderItemId, 1, CASE WHEN r.Status <> 'Received' THEN NULL WHEN r.Reason = 'Damaged' THEN 0 ELSE 1 END
+INSERT ReturnItems (Id, ReturnRequestId, OrderItemId, Quantity, RestockedQuantity)
+SELECT NEWID(), q.Id, r.OrderItemId, 1, CASE WHEN r.Status <> 'Received' THEN NULL WHEN r.Reason = 'Damaged' THEN 0 ELSE 1 END
 FROM #Returns r JOIN #Ids i ON i.K = r.K JOIN ReturnRequests q ON q.OrderId = i.OrderId;
 
-INSERT Refunds (PaymentId, ReturnRequestId, Reference, Amount, Reason, Status, CreatedByUserId, LastTriedAt, CreatedAt)
-SELECT p.Id, q.Id, NEWID(), r.Paid, N'The items came back', 'Completed', @Staff, TODATETIMEOFFSET(t.At, 0), TODATETIMEOFFSET(t.At, 0)
+INSERT Refunds (Id, PaymentId, ReturnRequestId, Reference, Amount, Reason, Status, CreatedByUserId, LastTriedAt, CreatedAt)
+SELECT NEWID(), p.Id, q.Id, NEWID(), r.Paid, N'The items came back', 'Completed', @Staff, TODATETIMEOFFSET(t.At, 0), TODATETIMEOFFSET(t.At, 0)
 FROM #Returns r
 JOIN #Ids i ON i.K = r.K
 JOIN ReturnRequests q ON q.OrderId = i.OrderId
@@ -428,7 +429,7 @@ FROM Payments p JOIN Refunds f ON f.PaymentId = p.Id JOIN #Ids i ON i.OrderId = 
 
 /* ---------- Stock: what every order did to it, and new stock every month for what was sold ---------- */
 
-SELECT l.VariantId, s.At, NULLIF(i.OrderId, 0) AS OrderId, l.Quantity, 2 AS Priority,
+SELECT l.VariantId, s.At, NULLIF(i.OrderId, '00000000-0000-0000-0000-000000000000') AS OrderId, l.Quantity, 2 AS Priority,
     CASE s.Status WHEN 'Pending' THEN 'OrderReservation' WHEN 'Cancelled' THEN 'ReservationRelease'
         WHEN 'Shipped' THEN 'OrderDeduction' WHEN 'Returned' THEN 'ReturnRestock' END AS Type,
     CASE WHEN s.ByCustomer = 1 THEN c.UserId ELSE @Staff END AS UserId
@@ -476,8 +477,8 @@ FROM Inventories i JOIN #Ledger l ON l.VariantId = i.ProductVariantId AND l.Late
 /* ---------- What customers were told, wrote and like ---------- */
 
 -- Without a time for the email, so none is sent.
-INSERT Notifications (UserId, OrderId, Type, CreatedAt, ReadAt, EmailDueAt, EmailAttempts)
-SELECT c.UserId, i.OrderId, 'Order' + s.Status, TODATETIMEOFFSET(s.At, 0),
+INSERT Notifications (Id, UserId, OrderId, Type, CreatedAt, ReadAt, EmailDueAt, EmailAttempts)
+SELECT NEWID(), c.UserId, i.OrderId, 'Order' + s.Status, TODATETIMEOFFSET(s.At, 0),
     IIF(s.At < DATEADD(day, -3, @Now), TODATETIMEOFFSET(DATEADD(hour, 2, s.At), 0), NULL), NULL, 0
 FROM #Steps s JOIN #Chosen c ON c.K = s.K JOIN #Ids i ON i.K = s.K
 WHERE s.Status <> 'Pending' AND s.At > DATEADD(day, -90, @Now)
@@ -512,8 +513,8 @@ FROM (
 ) x
 WHERE x.Copy = 1 AND x.RChosen < 30 AND x.WrittenAt < @Now;
 
-INSERT ProductReviews (ProductId, UserId, Rating, Comment, Status, CreatedAt)
-SELECT r.ProductId, r.UserId, r.Rating, IIF(r.Language = 'ar', t.Ar, t.En),
+INSERT ProductReviews (Id, ProductId, UserId, Rating, Comment, Status, CreatedAt)
+SELECT NEWID(), r.ProductId, r.UserId, r.Rating, IIF(r.Language = 'ar', t.Ar, t.En),
     -- The newest ones still wait for an employee.
     IIF(r.WrittenAt > DATEADD(hour, -30, @Now), 'Pending', 'Approved'), TODATETIMEOFFSET(r.WrittenAt, 0)
 FROM #Reviews r JOIN @Comments t ON t.Rating = r.Rating AND t.Id = r.RComment

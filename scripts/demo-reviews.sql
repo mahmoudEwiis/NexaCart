@@ -29,11 +29,13 @@ IF @PeopleCount < 100
     THROW 50000, 'There are no demo customers. Run scripts/demo-customers.sql first.', 1;
 
 SELECT p.Id, CAST(SWITCHOFFSET(p.CreatedAt, 0) AS datetime2(0)) AS Launched,
-    3 + p.Id % 7919 * 31 % 13 - (SELECT COUNT(*) FROM ProductReviews r WHERE r.ProductId = p.Id) AS Missing,
+    3 + number.Value % 13 - (SELECT COUNT(*) FROM ProductReviews r WHERE r.ProductId = p.Id) AS Missing,
     -- Some products are better than others.
-    p.Id * 7 % 5 AS Quality
+    number.Value / 13 % 5 AS Quality
 INTO #Products
 FROM Products p
+-- Looks random, but is the same each time for a product.
+CROSS APPLY (SELECT CHECKSUM(p.Id) & 2147483647 AS Value) number
 WHERE p.IsActive = 1 AND p.IsPublished = 1
   AND EXISTS (SELECT 1 FROM ProductVariants v WHERE v.ProductId = p.Id AND v.Sku LIKE 'DEMO-%');
 IF NOT EXISTS (SELECT 1 FROM #Products)
@@ -72,8 +74,8 @@ INSERT @Comments VALUES
     (1, 0, N'It arrived with a fault.', N'وصل وبه عيب.'),
     (1, 1, N'I returned it.', N'أعدته إلى المتجر.');
 
-INSERT ProductReviews (ProductId, UserId, Rating, Comment, Status, CreatedAt)
-SELECT x.ProductId, x.UserId, x.Rating, IIF(x.Language = 'ar', c.Ar, c.En),
+INSERT ProductReviews (Id, ProductId, UserId, Rating, Comment, Status, CreatedAt)
+SELECT NEWID(), x.ProductId, x.UserId, x.Rating, IIF(x.Language = 'ar', c.Ar, c.En),
     -- The newest ones still wait for an employee.
     IIF(x.WrittenAt > DATEADD(hour, -3, @Now), 'Pending', 'Approved'), TODATETIMEOFFSET(x.WrittenAt, 0)
 FROM (

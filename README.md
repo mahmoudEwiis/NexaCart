@@ -127,7 +127,7 @@ The store also runs as one site on a Windows hosting with IIS, ASP.NET Core 10 a
 4. In **Files**, upload the ZIP file and unzip it into `/wwwroot`, with both options on: overwrite, and restart the application pool. `web.config` has to be directly in `/wwwroot`. The first start creates the tables.
 5. Ask for HTTPS in a support ticket, once the site shows the store. Nobody stays signed in before that, because the cookies only work with HTTPS. Turn on the redirect to HTTPS afterwards.
 
-If the site answers with an error, **Logs → Event logs** says why. For a new version, do steps 1 and 4 again. Images and keys are in the folder `private`, which a new version doesn't touch.
+If the site answers with an error, **Logs → Event logs** says why. For a new version, make a backup of the database first, then do steps 1 and 4 again. The first start changes the database if the new version needs it, which can take a minute. Images and keys are in the folder `private`, which a new version doesn't touch.
 
 ### Demo products
 

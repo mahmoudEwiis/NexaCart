@@ -19,7 +19,7 @@ DECLARE @CustomerCount int = 1000;
 
 DECLARE @Now datetime2(0) = SYSUTCDATETIME();
 DECLARE @Domain nvarchar(50) = N'@shopper.example';
-DECLARE @CustomerRole int = (SELECT Id FROM Roles WHERE Name = N'Customer');
+DECLARE @CustomerRole uniqueidentifier = (SELECT Id FROM Roles WHERE Name = N'Customer');
 
 IF @CustomerRole IS NULL
     THROW 50000, 'This is not the database of a store that was started once.', 1;
@@ -54,7 +54,7 @@ SELECT n.N AS Position,
     N'+2010001' + RIGHT(N'00000' + CAST(n.N AS nvarchar(10)), 5) AS Phone,
     -- More of them every month.
     DATEADD(minute, CAST((POWER((n.N - 0.5) / @CustomerCount, 0.7) - 1) * 365 * 1440 AS int), @Now) AS Joined,
-    CAST(NULL AS int) AS UserId
+    NEWID() AS UserId
 INTO #Customers
 FROM (
     SELECT TOP (@CustomerCount) CAST(ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS int) AS N
@@ -64,13 +64,12 @@ JOIN @First f ON f.Id = (n.N + 11) % 29
 -- So that few of them have the same name.
 JOIN @Last l ON l.Id = (n.N * 7 + n.N / 667) % 23;
 
-INSERT Users (FullName, IsActive, CreatedAt, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
+INSERT Users (Id, FullName, IsActive, CreatedAt, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
     SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled,
     AccessFailedCount, Language)
-SELECT FullName, 1, TODATETIMEOFFSET(Joined, 0), Email, UPPER(Email), Email, UPPER(Email), 1,
+SELECT UserId, FullName, 1, TODATETIMEOFFSET(Joined, 0), Email, UPPER(Email), Email, UPPER(Email), 1,
     CAST(NEWID() AS nvarchar(36)), CAST(NEWID() AS nvarchar(36)), Phone, 0, 0, 1, 0, Language
 FROM #Customers ORDER BY Position;
-UPDATE c SET UserId = u.Id FROM #Customers c JOIN Users u ON u.Email = c.Email;
 INSERT UserRoles (UserId, RoleId) SELECT UserId, @CustomerRole FROM #Customers;
 
 -- Half of Egypt's online shoppers live around Cairo.
@@ -89,8 +88,8 @@ INSERT @Streets VALUES
     (4, N'El Nil Street', N'شارع النيل'), (5, N'El Zohour Street', N'شارع الزهور'),
     (6, N'El Madina Street', N'شارع المدينة');
 
-INSERT Addresses (UserId, RecipientName, PhoneNumber, GovernorateId, City, Street, BuildingNumber, IsDefault, CreatedAt)
-SELECT c.UserId, c.FullName, c.Phone, t.GovernorateId, IIF(c.Language = 'ar', t.Ar, t.En),
+INSERT Addresses (Id, UserId, RecipientName, PhoneNumber, GovernorateId, City, Street, BuildingNumber, IsDefault, CreatedAt)
+SELECT NEWID(), c.UserId, c.FullName, c.Phone, t.GovernorateId, IIF(c.Language = 'ar', t.Ar, t.En),
     IIF(c.Language = 'ar', s.Ar, s.En), CAST(c.Position * 13 % 90 + 1 AS nvarchar(10)), 1, TODATETIMEOFFSET(c.Joined, 0)
 FROM #Customers c
 JOIN @Cities t ON t.Id = c.Position * 11 % 19
