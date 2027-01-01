@@ -10,6 +10,7 @@
 </div>
 
 <div class="box">
+  <app-status-tabs param="status" [tabs]="tabs()" [selected]="shownStatus()" />
   <search>
     <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
       <app-text-field
@@ -22,17 +23,23 @@
         [control]="form.controls.search"
       />
       <app-select-field
-        name="status"
-        label="product.status"
+        name="sort"
+        label="list.sort"
         [labelHidden]="true"
         [required]="false"
-        [options]="statusOptions()"
-        [control]="form.controls.status"
+        [options]="sortOptions()"
+        [control]="form.controls.sort"
       />
       <div class="buttons">
         <button pButton type="submit">{{ t('product.find') }}</button>
-        @if (filtered()) {
-          <a pButton severity="secondary" routerLink=".">
+        @if (search()) {
+          <a
+            pButton
+            severity="secondary"
+            routerLink="."
+            queryParamsHandling="merge"
+            [queryParams]="{ search: null, page: null }"
+          >
             <i class="pi pi-filter-slash" aria-hidden="true"></i>
             {{ t('product.clear') }}
           </a>
@@ -47,48 +54,90 @@
     <app-page-skeleton shape="table" />
   } @else if (customers.value().items.length > 0) {
     <!-- The roles are written out, because browsers forget them when the rows become cards. -->
-    <div class="table">
+    <div class="table many">
       <p-table
         dataKey="id"
+        [rowTrackBy]="byId"
         [value]="rowsOf(customers.value().items)"
         [pt]="{ table: { 'aria-labelledby': 'customers-heading' } }"
       >
         <ng-template #header>
           <tr role="row" class="titles">
-            <th role="columnheader" scope="col">{{ t('customers.name') }}</th>
-            <th role="columnheader" scope="col">{{ t('customers.contact') }}</th>
-            <th role="columnheader" scope="col">{{ t('customers.since') }}</th>
+            <th role="columnheader" scope="col">{{ t('orders.customer') }}</th>
+            <th role="columnheader" scope="col">{{ t('field.phoneNumber') }}</th>
             <th role="columnheader" scope="col">{{ t('admin.orders') }}</th>
+            <th role="columnheader" scope="col">{{ t('customers.paid') }}</th>
+            <th role="columnheader" scope="col">{{ t('customers.lastOrder') }}</th>
             <th role="columnheader" scope="col">{{ t('product.status') }}</th>
+            <th role="columnheader" scope="col">
+              <span class="cdk-visually-hidden">{{ t('form.actions') }}</span>
+            </th>
           </tr>
         </ng-template>
         <ng-template #body let-customer>
           <tr role="row" class="row whole">
             <th role="rowheader" scope="row">
-              <a [routerLink]="[customer.id]"
-                ><bdi>{{ customer.fullName }}</bdi></a
-              >
+              <div class="item">
+                <span class="thumbnail {{ tintOf(customer) }}" aria-hidden="true">{{
+                  letterOf(customer)
+                }}</span>
+                <div>
+                  <a id="customer-{{ customer.id }}" [routerLink]="[customer.id]"
+                    ><bdi>{{ customer.fullName }}</bdi></a
+                  >
+                  <span class="soft line">
+                    <bdi>{{ customer.email }}</bdi>
+                  </span>
+                </div>
+              </div>
             </th>
-            <td role="cell" [attr.data-label]="t('customers.contact')">
-              <bdi>{{ customer.email }}</bdi>
+            <td role="cell" class="number" [attr.data-label]="t('field.phoneNumber')">
               @if (customer.phoneNumber) {
-                <span class="soft line">
-                  <bdi>{{ localPhoneNumber(customer.phoneNumber) }}</bdi>
-                </span>
+                <bdi>{{ localPhoneNumber(customer.phoneNumber) }}</bdi>
+              } @else {
+                <span class="soft">{{ t('customers.noPhone') }}</span>
               }
-            </td>
-            <td role="cell" [attr.data-label]="t('customers.since')">
-              <time [attr.datetime]="customer.createdAt">{{
-                i18n.formatDay(customer.createdAt)
-              }}</time>
             </td>
             <td role="cell" class="number" [attr.data-label]="t('admin.orders')">
               {{ i18n.formatNumber(customer.orderCount) }}
+            </td>
+            <td role="cell" class="number" [attr.data-label]="t('customers.paid')">
+              <bdi>{{ i18n.formatPrice(customer.paidTotal) }}</bdi>
+            </td>
+            <td role="cell" [attr.data-label]="t('customers.lastOrder')">
+              @if (customer.lastOrderAt; as last) {
+                <time [attr.datetime]="last">{{ lastOrderOf(last) }}</time>
+              } @else {
+                <span class="soft">{{ t('customers.neverOrdered') }}</span>
+              }
             </td>
             <td role="cell" [attr.data-label]="t('product.status')">
               <p-tag
                 [severity]="customer.isActive ? 'success' : 'danger'"
                 [value]="t(customer.isActive ? 'customers.active' : 'customers.inactive')"
+              />
+            </td>
+            <td role="cell" class="actions">
+              @if (canSeeOrders() && customer.orderCount > 0) {
+                <!-- In the list of orders, because they can be moved on there. -->
+                <a
+                  pButton
+                  severity="secondary"
+                  routerLink="/admin/orders"
+                  [queryParams]="{ search: customer.email }"
+                  [text]="true"
+                  [title]="t('orders.ofCustomer')"
+                  [attr.aria-label]="t('orders.ofCustomer')"
+                  [attr.aria-describedby]="'customer-' + customer.id"
+                  ><i class="pi pi-receipt" aria-hidden="true"></i
+                ></a>
+              }
+              @if (customer.phoneNumber) {
+                <app-copy-button [text]="localPhoneNumber(customer.phoneNumber)" />
+              }
+              <app-row-menu
+                [actions]="actionsOf(customer)"
+                [describedBy]="'customer-' + customer.id"
               />
             </td>
           </tr>
@@ -98,8 +147,12 @@
     <app-table-footer [list]="customers.value()" (moved)="heading.focus()" />
   } @else {
     <app-empty-state
-      [icon]="filtered() ? 'pi-search' : 'pi-users'"
-      [text]="filtered() ? 'customers.noMatches' : 'customers.none'"
+      [icon]="search() ? 'pi-search' : 'pi-users'"
+      [text]="
+        search() ? 'customers.noMatches' : shownStatus() ? 'customers.noneHere' : 'customers.none'
+      "
     />
   }
 </div>
+
+<app-deactivate-dialog text="customers.deactivate.text" />

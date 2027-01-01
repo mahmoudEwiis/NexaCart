@@ -287,6 +287,7 @@ for (const look of LOOKS) {
     await inspector.open('/admin/coupons', look.more, 'menu');
     await inspector.open('/admin/orders', look.more, 'menu');
     await inspector.open('/admin/returns', look.more, 'menu');
+    await inspector.open('/admin/customers', look.more, 'menu');
     await inspector.openChoices('/admin/products', look.status);
     await inspector.delete('/admin/brands', brandName, look.delete);
     if (look.drawer) {

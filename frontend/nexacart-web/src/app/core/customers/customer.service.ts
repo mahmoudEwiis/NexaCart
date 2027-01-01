@@ -2,16 +2,20 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedResult } from '../api/models/api.models';
 import { ApiService } from '../api/services/api.service';
-import { Customer, CustomerFilter, CustomerSummary } from './customer.models';
+import { Customer, CustomerCounts, CustomerFilter, CustomerSummary } from './customer.models';
 
 /** The accounts of customers, for employees. */
 @Injectable({ providedIn: 'root' })
 export class CustomerService {
   private readonly api = inject(ApiService);
 
-  /** The newest first. */
+  /** The newest first, unless the filter asks for another order. */
   find(filter: CustomerFilter): Observable<PagedResult<CustomerSummary>> {
     return this.api.get(['admin', 'customers'], { ...filter });
+  }
+
+  count(search?: string): Observable<CustomerCounts> {
+    return this.api.get(['admin', 'customers', 'counts'], { search });
   }
 
   get(id: string): Observable<Customer> {

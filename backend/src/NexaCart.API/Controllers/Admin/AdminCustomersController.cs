@@ -11,7 +11,7 @@ namespace NexaCart.API.Controllers.Admin;
 [Route("api/v{version:apiVersion}/admin/customers")]
 public sealed class AdminCustomersController(ICustomerAdminService customers) : AdminControllerBase
 {
-    /// <summary>Returns the customers that match the filters, the newest first.</summary>
+    /// <summary>Returns the customers that match the filters, in the order that was asked for.</summary>
     [HttpGet]
     [HasPermission(Permissions.CustomersRead)]
     [ProducesResponseType<ApiResponse<PagedResult<CustomerSummary>>>(StatusCodes.Status200OK)]
@@ -19,6 +19,15 @@ public sealed class AdminCustomersController(ICustomerAdminService customers) : 
     public async Task<IActionResult> GetAll(
         [FromQuery] CustomersQuery query, CancellationToken cancellationToken) =>
         Success(await customers.GetAllAsync(query, cancellationToken), "The customers");
+
+    /// <summary>Returns how many of the customers that match the search can sign in, and how many can't.</summary>
+    [HttpGet("counts")]
+    [HasPermission(Permissions.CustomersRead)]
+    [ProducesResponseType<ApiResponse<CustomerCounts>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCounts(
+        [FromQuery] CustomerCountsQuery query, CancellationToken cancellationToken) =>
+        Success(await customers.CountAsync(query, cancellationToken), "The number of customers");
 
     /// <summary>Returns a customer with what came of the orders. The orders themselves are at /admin/orders.</summary>
     [HttpGet("{id:guid}")]

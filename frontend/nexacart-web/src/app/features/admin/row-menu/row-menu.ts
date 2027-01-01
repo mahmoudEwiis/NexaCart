@@ -15,12 +15,13 @@ import { Menu } from 'primeng/menu';
 import { TranslationKey } from '../../../core/i18n/models/translation.models';
 import { I18nService } from '../../../core/i18n/services/i18n.service';
 
-/** Opens a page, or does something. */
+/** Opens a page or an address such as mailto:, or does something. */
 export type RowAction = {
   readonly label: TranslationKey;
   readonly icon: string;
 } & (
   | { readonly link: readonly string[]; readonly query?: Params }
+  | { readonly url: string }
   | {
       readonly run: () => void;
       /** Can't be undone. Comes last, below a line. */
@@ -55,6 +56,9 @@ export class RowMenu {
     const item = { label: this.t(action.label), icon: `pi ${action.icon}` };
     if ('link' in action) {
       return [{ ...item, routerLink: action.link, queryParams: action.query }];
+    }
+    if ('url' in action) {
+      return [{ ...item, url: action.url }];
     }
     const { run, danger } = action;
     const command = () => {

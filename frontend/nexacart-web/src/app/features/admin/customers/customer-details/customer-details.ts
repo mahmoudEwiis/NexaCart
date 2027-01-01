@@ -84,7 +84,7 @@ export class CustomerDetails {
     () =>
       this.session.can('customers.manage') &&
       this.details.hasValue() &&
-      !this.details.value().isEmployee,
+      !this.details.value().customer.isEmployee,
   );
 
   protected readonly busy = signal(false);

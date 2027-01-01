@@ -19,18 +19,32 @@ const sara: CustomerSummary = {
   email: 'sara@example.com',
   phoneNumber: '+201012345678',
   isActive: true,
+  isEmployee: false,
   orderCount: 3,
+  paidTotal: 260,
+  lastOrderAt: '2026-11-12T10:00:00Z',
   createdAt: '2027-01-01T10:00:00Z',
+};
+
+/** Registered, but never ordered. */
+const mona: CustomerSummary = {
+  ...sara,
+  id: '6',
+  fullName: 'Mona Adel',
+  email: 'mona@example.com',
+  phoneNumber: null,
+  isActive: false,
+  orderCount: 0,
+  paidTotal: 0,
+  lastOrderAt: null,
 };
 
 const active: Customer = {
   customer: sara,
   emailConfirmed: true,
   language: 'ar',
-  isEmployee: false,
   cancelledCount: 1,
   returnedCount: 0,
-  paidTotal: 260,
   deactivation: null,
 };
 
@@ -80,8 +94,11 @@ describe('customers of the store', () => {
     localStorage.clear();
     permissions = ['dashboard.read', 'customers.read', 'customers.manage', 'orders.read'];
     details = active;
-    list = [sara, { ...sara, id: '6', fullName: 'Mona Adel', phoneNumber: null, isActive: false }];
+    list = [sara, mona];
     get.mockReset().mockImplementation((path) => {
+      if (path[2] === 'counts') {
+        return of({ active: 12, inactive: 3 });
+      }
       if (path.length === 3) {
         return of(details);
       }
@@ -141,49 +158,164 @@ describe('customers of the store', () => {
   }
 
   describe('list', () => {
-    it('shows who can sign in and how often they ordered', async () => {
+    const cellsOf = (row: number) =>
+      [...page.querySelectorAll('.row')[row].querySelectorAll('th, td')].map(textOf);
+    const choices = () => [...document.querySelectorAll('.p-menu-item')].map(textOf);
+
+    async function choose(row: number, label: string): Promise<void> {
+      page.querySelectorAll<HTMLElement>('app-row-menu button')[row].click();
+      await settle();
+      [...document.querySelectorAll<HTMLElement>('.p-menu-item a')]
+        .find((element) => textOf(element) === label)!
+        .click();
+      await settle();
+    }
+
+    it('shows what everybody paid and when they ordered last', async () => {
       await open('/admin/customers');
 
-      const rows = [...page.querySelectorAll('.row')].map(textOf);
-      expect(rows[0]).toContain('Sara Ali');
-      expect(rows[0]).toContain('sara@example.com01012345678');
-      expect(rows[0]).toContain('Active');
-      expect(rows[0]).toContain('3 Active');
-      expect(rows[1]).toContain('Deactivated');
+      expect(cellsOf(0).slice(0, 6)).toEqual([
+        'SSara Alisara@example.com',
+        '01012345678',
+        '3',
+        'EGP 260',
+        '12 Nov 2026',
+        'Active',
+      ]);
+      expect(cellsOf(1).slice(1, 6)).toEqual(['None', '0', 'EGP 0', 'None', 'Deactivated']);
       expect(page.querySelector('.row a')?.getAttribute('href')).toBe('/admin/customers/7');
+      expect([...page.querySelectorAll('app-status-tabs a')].map(textOf)).toEqual([
+        'All 15',
+        'Active 12',
+        'Deactivated 3',
+      ]);
     });
 
-    it('is found by the filters in the address', async () => {
-      await open('/admin/customers?search=sara&status=inactive&page=2');
+    it('says today and yesterday', async () => {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      list = [
+        { ...sara, lastOrderAt: new Date().toISOString() },
+        { ...mona, lastOrderAt: yesterday.toISOString() },
+      ];
+      await open('/admin/customers');
+
+      expect([cellsOf(0)[4], cellsOf(1)[4]]).toEqual(['Today', 'Yesterday']);
+    });
+
+    it('is found by what is in the address', async () => {
+      await open('/admin/customers?search=sara&status=inactive&sort=paid&page=2');
 
       expect(get).toHaveBeenCalledWith(['admin', 'customers'], {
         search: 'sara',
         isActive: false,
+        sort: 'HighestPaid',
         page: 2,
       });
+      expect(get).toHaveBeenCalledWith(['admin', 'customers', 'counts'], { search: 'sara' });
       expect(field('search')?.value).toBe('sara');
-      expect(field('status')?.value).toBe('inactive');
+      expect(field('sort')?.value).toBe('paid');
+      expect(textOf(page.querySelector('app-status-tabs [aria-current]'))).toContain('Deactivated');
     });
 
-    it('searches from the first page', async () => {
-      await open('/admin/customers?page=3');
+    it('searches and sorts from the first page, in the same tab', async () => {
+      await open('/admin/customers?status=active&page=3');
       fill('search', ' mona ');
-      fill('status', 'active');
       await submit('search form');
+      expect(TestBed.inject(Router).url).toBe('/admin/customers?status=active&search=mona');
 
-      expect(TestBed.inject(Router).url).toBe('/admin/customers?search=mona&status=active');
+      fill('sort', 'order');
+      await settle();
+      expect(TestBed.inject(Router).url).toBe(
+        '/admin/customers?status=active&search=mona&sort=order',
+      );
     });
 
     it('says when nobody matches', async () => {
       list = [];
-      await open('/admin/customers?search=nobody&status=nonsense');
+      await open('/admin/customers?search=nobody&status=nonsense&sort=nonsense');
 
       expect(textOf(page.querySelector('main'))).toContain('No customers match these filters.');
       expect(get).toHaveBeenCalledWith(['admin', 'customers'], {
         search: 'nobody',
         isActive: undefined,
+        sort: 'Newest',
         page: 1,
       });
+    });
+
+    it('leads to the orders, copies the number and writes an email', async () => {
+      await open('/admin/customers');
+
+      const [first, second] = page.querySelectorAll('.row');
+      expect(first.querySelector('.actions a')?.getAttribute('href')).toBe(
+        '/admin/orders?search=sara@example.com',
+      );
+      expect(first.querySelector('app-copy-button button')?.getAttribute('aria-label')).toBe(
+        'Copy 01012345678',
+      );
+      // Without orders and a number.
+      expect(second.querySelector('.actions a')).toBeNull();
+      expect(second.querySelector('app-copy-button')).toBeNull();
+
+      page.querySelector<HTMLElement>('app-row-menu button')!.click();
+      await settle();
+      expect(document.querySelector('.p-menu a[href="mailto:sara@example.com"]')).not.toBeNull();
+    });
+
+    it('deactivates an account with a reason', async () => {
+      await open('/admin/customers');
+      await choose(0, 'Deactivate the account');
+      expect(isOpen()).toBe(true);
+      fill('reason', 'Refuses every order');
+      await submit('app-deactivate-dialog form');
+
+      expect(patch).toHaveBeenCalledWith(['admin', 'customers', '7', 'status'], {
+        isActive: false,
+        reason: 'Refuses every order',
+      });
+      expect(cellsOf(0)[5]).toBe('Deactivated');
+      expect(shownToasts()).toEqual(['The account of Sara Ali is deactivated']);
+      expect(get.mock.calls.filter(([path]) => path[2] === 'counts')).toHaveLength(2);
+    });
+
+    it('activates an account at once', async () => {
+      patch.mockReturnValue(of({ ...active, customer: { ...mona, isActive: true } }));
+      await open('/admin/customers');
+      await choose(1, 'Activate the account');
+
+      expect(patch).toHaveBeenCalledWith(['admin', 'customers', '6', 'status'], { isActive: true });
+      expect(cellsOf(1)[5]).toBe('Active');
+      expect(shownToasts()).toEqual(['The account of Mona Adel is active again']);
+    });
+
+    it('loads the list again when the server refuses', async () => {
+      patch.mockReturnValue(throwError(() => new ApiError(404, 'customer_not_found')));
+      await open('/admin/customers');
+      get.mockClear();
+      await choose(1, 'Activate the account');
+
+      expect(shownToasts()).toHaveLength(1);
+      expect(get.mock.calls.map(([path]) => path.length)).toEqual([2, 3]);
+    });
+
+    it('never offers to deactivate an employee', async () => {
+      list = [{ ...sara, isEmployee: true }];
+      await open('/admin/customers');
+      page.querySelector<HTMLElement>('app-row-menu button')!.click();
+      await settle();
+
+      expect(choices()).toEqual(['View the customer', 'Send an email']);
+    });
+
+    it('only offers what the employee may do', async () => {
+      permissions = ['dashboard.read', 'customers.read'];
+      await open('/admin/customers');
+      page.querySelector<HTMLElement>('app-row-menu button')!.click();
+      await settle();
+
+      expect(choices()).toEqual(['View the customer', 'Send an email']);
+      expect(page.querySelector('.actions a')).toBeNull();
     });
   });
 
@@ -247,7 +379,7 @@ describe('customers of the store', () => {
     });
 
     it('explains why the account of an employee has no button', async () => {
-      details = { ...active, isEmployee: true };
+      details = { ...active, customer: { ...sara, isEmployee: true } };
       await open('/admin/customers/7');
 
       expect(buttons()).toEqual([]);

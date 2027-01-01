@@ -32,9 +32,55 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         var customer = Assert.Single(await FindAsync($"search={email}&isActive=true"));
         Assert.Equal((name, email), (Text(customer, "fullName"), Text(customer, "email")));
         Assert.Equal(0, customer.GetProperty("orderCount").GetInt32());
+        Assert.Equal(0, customer.GetProperty("paidTotal").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, customer.GetProperty("lastOrderAt").ValueKind);
         Assert.Empty(await FindAsync($"search={email}&isActive=false"));
         Assert.Equal(
             HttpStatusCode.BadRequest, (await GetAsync($"{Customers}?search={new string('a', 101)}", Token)).Status);
+        Assert.Equal(HttpStatusCode.BadRequest, (await GetAsync($"{Customers}?sort=Oldest", Token)).Status);
+    }
+
+    [Fact]
+    public async Task Customers_are_sorted_by_what_they_paid_and_by_their_last_order()
+    {
+        var name = $"Sorted {Guid.NewGuid():N}";
+        var refunded = await StartAsync();
+        await SendAsync(Paid(refunded));
+        await RefundAsync(refunded.PaymentId, 60);
+        var loyal = await StartAsync();
+        await SendAsync(Paid(loyal));
+        // Ordered last, but never paid.
+        var unpaid = await NewCustomerAsync();
+        await OrderAsync(unpaid);
+        var visitor = await NewCustomerAsync();
+        var ids = new List<Guid>();
+        foreach (var customer in new[] { refunded.Customer, loyal.Customer, unpaid, visitor })
+        {
+            ids.Add(await IdOfAsync(customer));
+        }
+
+        await WithDatabaseAsync(db => db.Users.Where(user => ids.Contains(user.Id)).ExecuteUpdateAsync(
+            set => set.SetProperty(user => user.FullName, name), Cancellation));
+
+        var byPaid = await FindAsync($"search={name}&sort=HighestPaid");
+        Assert.Equal([ids[1], ids[0], ids[3], ids[2]], byPaid.Select(Id));
+        Assert.Equal(
+            [160, 100, 0, 0], byPaid.Select(customer => customer.GetProperty("paidTotal").GetDecimal()));
+        Assert.Equal(
+            [ids[2], ids[1], ids[0], ids[3]], (await FindAsync($"search={name}&sort=LastOrder")).Select(Id));
+        Assert.Equal(
+            [ids[3], ids[2], ids[1], ids[0]], (await FindAsync($"search={name}")).Select(Id));
+        // The same number as on the page of the customer.
+        var details = (await GetAsync($"{Customers}/{ids[0]}", Token)).Data;
+        Assert.Equal(100, details.GetProperty("customer").GetProperty("paidTotal").GetDecimal());
+
+        await ChangeAsync(ids[2], isActive: false, "Test");
+        var counts = (await GetAsync($"{Customers}/counts?search={name}", Token)).Data;
+        Assert.Equal(
+            (3, 1), (counts.GetProperty("active").GetInt32(), counts.GetProperty("inactive").GetInt32()));
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            (await GetAsync($"{Customers}/counts?search={new string('a', 101)}", Token)).Status);
     }
 
     [Fact]
@@ -58,8 +104,8 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         Assert.Equal(4, details.GetProperty("customer").GetProperty("orderCount").GetInt32());
         Assert.Equal(1, details.GetProperty("cancelledCount").GetInt32());
         Assert.Equal(1, details.GetProperty("returnedCount").GetInt32());
-        Assert.Equal(100, details.GetProperty("paidTotal").GetDecimal());
-        Assert.False(details.GetProperty("isEmployee").GetBoolean());
+        Assert.Equal(100, details.GetProperty("customer").GetProperty("paidTotal").GetDecimal());
+        Assert.False(details.GetProperty("customer").GetProperty("isEmployee").GetBoolean());
         Assert.Equal(JsonValueKind.Null, details.GetProperty("deactivation").ValueKind);
 
         var orders = (await GetAsync($"{AdminOrders}?customerId={id}", Token)).Data;
@@ -107,7 +153,8 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
         var admin = await SignInAsAsync(Roles.SuperAdmin);
         var id = UserId(admin);
 
-        Assert.True((await GetAsync($"{Customers}/{id}", Token)).Data.GetProperty("isEmployee").GetBoolean());
+        var details = (await GetAsync($"{Customers}/{id}", Token)).Data;
+        Assert.True(details.GetProperty("customer").GetProperty("isEmployee").GetBoolean());
         AssertError(
             await ChangeAsync(id, isActive: false, "Test"),
             HttpStatusCode.UnprocessableEntity,
@@ -132,6 +179,7 @@ public sealed class CustomerTests(ApiFactory factory) : PaymentTestBase(factory)
             await ChangeAsync(id, isActive: false, "Test", orderManager), HttpStatusCode.Forbidden, "forbidden");
         var productManager = (await SignInAsAsync(Roles.ProductManager)).AccessToken;
         AssertError(await GetAsync(Customers, productManager), HttpStatusCode.Forbidden, "forbidden");
+        AssertError(await GetAsync($"{Customers}/counts", productManager), HttpStatusCode.Forbidden, "forbidden");
         AssertError(
             await ChangeAsync(Guid.NewGuid(), isActive: false, "Test"), HttpStatusCode.NotFound, "customer_not_found");
     }

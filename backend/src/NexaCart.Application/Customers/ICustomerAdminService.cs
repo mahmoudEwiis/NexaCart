@@ -8,6 +8,9 @@ public interface ICustomerAdminService
 {
     Task<PagedResult<CustomerSummary>> GetAllAsync(CustomersQuery query, CancellationToken cancellationToken);
 
+    /// <summary>How many of the customers that match the search can sign in, and how many can't.</summary>
+    Task<CustomerCounts> CountAsync(CustomerCountsQuery query, CancellationToken cancellationToken);
+
     Task<CustomerResponse> GetAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>

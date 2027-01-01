@@ -3,3 +3,33 @@
 @use '../../admin-table';
 @use '../../admin-filters';
 @use '../../admin-rows';
+@use '../../admin-pictures';
+
+.thumbnail {
+  border-radius: 50%;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+$tints: (
+  0: #dfe6ff,
+  1: #ffd9cc,
+  2: #dff3ea,
+  3: #fff0cc,
+  4: #ece3ff,
+);
+
+@each $number, $tint in $tints {
+  .tint-#{$number} {
+    background: $tint;
+  }
+}
+
+.item .line {
+  overflow-wrap: anywhere;
+}
+
+/* Above the link that fills the row. */
+.actions > * {
+  position: relative;
+}
