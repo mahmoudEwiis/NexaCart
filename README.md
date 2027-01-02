@@ -22,6 +22,7 @@ The demo runs at **<https://nexacart.doasp.net>**. Sign in with one of these acc
 | Email | Role | What to try |
 |---|---|---|
 | `customer@nexacart.example` | Customer | Fill the cart, order with cash on delivery, and follow the order |
+| `admin@nexacart.example` | Super admin | Everything: add an employee, make a role of your own, and read what an employee did |
 | `manager@nexacart.example` | Store manager | Everything, but employees only to look at, and no roles or audit log |
 | `products@nexacart.example` | Product manager | Add a product, change its price, or hide it from the store |
 | `orders@nexacart.example` | Order manager | Take the order of the customer from confirming it to recording its cash, without leaving the list |
@@ -32,6 +33,23 @@ Employees manage the store at [/admin](https://nexacart.doasp.net/admin). Their 
 - Everybody shares these accounts, so others see what you change. Please leave them usable, and don't enter real names, addresses or phone numbers.
 - The hosting is free, and stops the site when nobody visits it. The first page can take a minute.
 - The store, its customers and its orders are made up. Nothing is delivered.
+
+### Pay with a test card
+
+Where the store offers online payment, it uses the test mode of Paymob, so no money moves. Never enter a real card. On the page of Paymob, fill in:
+
+| Card | |
+|---|---|
+| Number | One of the [test cards of Paymob](https://developers.paymob.com/paymob-docs/need-help/setup-guides/test-credentials) |
+| Name | `Test Account` |
+| Expiry date | `01/39` |
+| CVV | `123` |
+
+| Mobile wallet | |
+|---|---|
+| Number | `01010101010` |
+| MPIN | `123456` |
+| OTP | `123456` |
 
 To have these accounts in a store of your own, see [Demo accounts](#demo-accounts).
 
@@ -184,7 +202,7 @@ Two more scripts for a store with demo products. Run them in the same way as the
 
 ### Demo accounts
 
-[`scripts/demo-accounts.sql`](scripts/demo-accounts.sql) adds the accounts of [Try it](#try-it). Run it in the same way. Everybody can read their password here, so never run it in a store with real customers. There is no super admin among them, who could lock you out.
+[`scripts/demo-accounts.sql`](scripts/demo-accounts.sql) adds the accounts of [Try it](#try-it). Run it in the same way. Everybody can read their password here, so never run it in a store with real customers. One of them is super admin, so a visitor can turn off your own account. The top of the script says how to get it back, and how to leave that one out.
 
 Run it again when a visitor changed a password: every account gets its password, name and role back.
 

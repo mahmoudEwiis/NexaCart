@@ -1,11 +1,20 @@
 /*
-  Adds accounts that visitors of a demo can sign in with: one employee for each role, and a customer. The README has
+  Adds accounts that visitors of a demo can sign in with: one employee for each role, a super admin too, and a customer. The README has
   their password, so everybody knows it:
     sqlcmd -S ".\SQLEXPRESS" -E -C -d NexaCartDb -f 65001 -i scripts/demo-accounts.sql
   On a hosting, paste it into the query window of its database page.
 
+  If it answers "Operand type clash", the database is older than this release. Update it first, and run it again:
+    dotnet ef database update -p src/NexaCart.Infrastructure -s src/NexaCart.API     (from the folder backend)
+
   NEVER run it in a store with real customers: these employees see names, phone numbers and addresses.
-  There is no super admin among them, who could lock the owner out.
+
+  Every visitor can be super admin, and so can turn off your own account or take its role. This gives both back:
+    SET QUOTED_IDENTIFIER ON;
+    UPDATE Users SET IsActive = 1 WHERE Email = 'you@example.com';
+    INSERT UserRoles (UserId, RoleId) SELECT u.Id, r.Id FROM Users u JOIN Roles r ON r.Name = 'SuperAdmin'
+    WHERE u.Email = 'you@example.com' AND NOT EXISTS (SELECT 1 FROM UserRoles x WHERE x.UserId = u.Id AND x.RoleId = r.Id);
+  To have no super admin among them, delete the line of admin@nexacart.example below.
 
   Run it again whenever a visitor changed something: the accounts get their password, name and role back.
   To remove the accounts from a store, deactivate them: UPDATE Users SET IsActive = 0 WHERE Email LIKE '%@nexacart.example'
@@ -25,6 +34,7 @@ DECLARE @Now datetimeoffset = SYSDATETIMEOFFSET() AT TIME ZONE 'UTC';
 
 DECLARE @Accounts TABLE (Email nvarchar(100) PRIMARY KEY, FullName nvarchar(100), RoleName nvarchar(50), Phone nvarchar(20));
 INSERT @Accounts VALUES
+    (N'admin@nexacart.example', N'Youssef Amin', N'SuperAdmin', N'+201000000006'),
     (N'manager@nexacart.example', N'Mona Hassan', N'StoreManager', N'+201000000001'),
     (N'products@nexacart.example', N'Karim Adel', N'ProductManager', N'+201000000002'),
     (N'orders@nexacart.example', N'Dina Mansour', N'OrderManager', N'+201000000003'),

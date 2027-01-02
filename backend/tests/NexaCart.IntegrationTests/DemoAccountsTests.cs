@@ -18,6 +18,8 @@ public sealed partial class DemoAccountsTests(ApiFactory factory) : AuthTestBase
         var script = await File.ReadAllTextAsync(Path.Combine(root, "scripts", "demo-accounts.sql"), Cancellation);
         await RunAsync();
 
+        var admin = await SignInAsync("admin", "SuperAdmin");
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync("/api/v1/admin/audit-logs", admin.AccessToken)).Status);
         var manager = await SignInAsync("manager", "StoreManager");
         await SignInAsync("products", "ProductManager");
         await SignInAsync("orders", "OrderManager");
