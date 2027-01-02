@@ -1,4 +1,4 @@
-import { expect, test } from './store';
+import { deliverOrder, expect, test } from './store';
 
 test('an employee moves an order on without leaving the list', async ({ customer, employee }) => {
   const product = await employee.addProduct();
@@ -53,4 +53,20 @@ test('an employee moves an order on without leaving the list', async ({ customer
     await expect(row).toContainText('Returned');
   });
   expect(await employee.stockOf(product)).toEqual({ onHand: 5, reserved: 0 });
+});
+
+test('the cash of a delivered order is recorded in the list', async ({ customer, employee }) => {
+  await deliverOrder(customer, employee);
+  const { page } = employee;
+  const number = /\d{6}-\d{6}/.exec(await page.getByRole('heading', { level: 1 }).innerText())![0];
+  await page.goto(`/admin/orders?search=${number}`);
+  const row = page.getByRole('row').filter({ hasText: number });
+
+  await row.getByRole('button', { name: 'Record the cash' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Record the cash' }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(row).toContainText('Paid');
+  await expect(row.getByRole('button', { name: 'Record the cash' })).toHaveCount(0);
 });

@@ -24,8 +24,9 @@ test('an employee opens governorates, and gives their zone one price', async ({ 
     await priceOf('Port Said').fill('75');
     await zone.getByRole('button', { name: 'One price for the zone' }).click();
     await expect(priceOf('Suez')).toHaveValue('75');
-    await page.keyboard.press('Tab');
-    await page.getByRole('button', { name: 'Save the prices' }).click();
+    // The message of the first time is still there, but not on top of the button.
+    await expect(saved).toBeVisible();
+    await page.getByRole('button', { name: 'Save the prices' }).click({ timeout: 2000 });
     await expect(count).toBeHidden();
     await page.reload();
     await expect(priceOf('Suez')).toHaveValue('75');

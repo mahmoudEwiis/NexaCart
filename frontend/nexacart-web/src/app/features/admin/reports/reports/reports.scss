@@ -110,6 +110,8 @@ th[scope='col'] {
 }
 
 .row a {
+  /* Out from under the titles and the totals when it gets the focus. */
+  scroll-margin-block: 3.5rem;
   color: var(--brand);
   font-weight: 600;
 

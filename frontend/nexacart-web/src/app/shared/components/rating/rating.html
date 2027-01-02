@@ -9,9 +9,7 @@
     [style.--stars]="value()"
     [attr.aria-label]="t('rating.label')"
     [attr.aria-valuetext]="text()"
-  >
-    {{ text() }}
-  </meter>
+  ></meter>
 }
 @if (count(); as reviews) {
   <span aria-hidden="true"

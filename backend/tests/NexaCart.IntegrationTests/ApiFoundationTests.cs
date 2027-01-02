@@ -3,6 +3,9 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using NexaCart.API.Middleware;
 using NexaCart.IntegrationTests.Infrastructure;
 
 namespace NexaCart.IntegrationTests;
@@ -55,6 +58,23 @@ public sealed class ApiFoundationTests(ApiFactory factory)
 
         Assert.Equal(expected, status);
         AssertError(body, "probe_code", "Probe message");
+    }
+
+    [Theory]
+    [InlineData(true, StatusCodes.Status499ClientClosedRequest)]
+    [InlineData(false, StatusCodes.Status500InternalServerError)]
+    public async Task Failures_after_the_client_left_are_not_errors_of_the_server(bool left, int expected)
+    {
+        var handler = ActivatorUtilities.CreateInstance<GlobalExceptionHandler>(factory.Services);
+        var context = new DefaultHttpContext
+        {
+            RequestServices = factory.Services,
+            RequestAborted = new CancellationToken(canceled: left)
+        };
+
+        Assert.True(await handler.TryHandleAsync(context, new InvalidOperationException(), Cancellation));
+
+        Assert.Equal(expected, context.Response.StatusCode);
     }
 
     [Theory]

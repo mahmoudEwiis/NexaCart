@@ -28,9 +28,11 @@
             class="rating"
             type="button"
             [attr.aria-label]="
-              t('rating.of', { stars: rating }) +
-              ', ' +
-              t('reviews.count', { count: item.reviewCount })
+              rating.toFixed(1) +
+              ' (' +
+              item.reviewCount +
+              '), ' +
+              t('rating.of', { stars: rating })
             "
             (click)="reviews.show()"
           >

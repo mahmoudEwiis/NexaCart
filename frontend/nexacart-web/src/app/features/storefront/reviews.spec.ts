@@ -167,6 +167,10 @@ describe('reviews', () => {
       expect(page.querySelector('.title meter')?.getAttribute('aria-valuetext')).toBe(
         '4.5 out of 5 stars, Reviews: 2',
       );
+      // Starts with what is to be seen, for people who say the name of a button to press it.
+      expect(page.querySelector('.title .rating')?.getAttribute('aria-label')).toBe(
+        '4.5 (2), 4.5 out of 5 stars',
+      );
       expect(textOf('app-product-reviews li')).toContain('Mona');
       expect(textOf('app-product-reviews li')).toContain('Comment 2');
       expect(calls).not.toContain(MINE);

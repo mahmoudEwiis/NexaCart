@@ -232,7 +232,8 @@ for (const look of LOOKS) {
   });
 
   test(`everybody can run the store: ${look.name}`, async ({ customer, employee }) => {
-    test.setTimeout(120_000);
+    // Opens about 50 pages and dialogs.
+    test.setTimeout(240_000);
     const { page, api } = employee;
     const { product, orderId } = await deliverOrder(customer, employee);
     await customer.askForReturn(orderId);

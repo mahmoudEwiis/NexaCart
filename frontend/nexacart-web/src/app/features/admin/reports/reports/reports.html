@@ -108,97 +108,102 @@
     />
   }
 
-  <div class="box">
-    <p class="soft">{{ t(`reports.${type}.hint`) }}</p>
+  @if (type === 'sales' && !visible() && !report.error()) {
+    <!-- A block of its own, as the figures come first and would push this one down. -->
+    <div class="box"><app-page-skeleton shape="table" /></div>
+  } @else {
+    <div class="box">
+      <p class="soft">{{ t(`reports.${type}.hint`) }}</p>
 
-    @if (report.error(); as loadError) {
-      <app-load-error [error]="loadError" (retry)="report.reload()" />
-    } @else if (visible(); as shown) {
-      <section [class.loading]="report.isLoading()" [attr.aria-busy]="report.isLoading()">
-        @if (shown.rows.items.length > 0) {
-          <!-- The rows don't become cards, because numbers are compared from row to row. -->
-          <p-table
-            scrollHeight="min(42rem, 75vh)"
-            [scrollable]="true"
-            [value]="rowsOf(shown.rows.items)"
-            [pt]="{
-              table: { 'aria-label': shown.title },
-              tableContainer: { role: 'region', tabindex: 0, 'aria-label': shown.title },
-            }"
-          >
-            <ng-template #header>
-              <tr>
-                @for (column of shown.columns; track $index) {
-                  <th scope="col" [class.text]="column.type === 'Text'">{{ column.title }}</th>
-                }
-                @if (linksDays()) {
-                  <th scope="col" class="link">
-                    <span class="cdk-visually-hidden">{{ t('reports.orders') }}</span>
-                  </th>
-                }
-              </tr>
-            </ng-template>
-            <ng-template #body let-row let-index="rowIndex">
-              <tr class="row">
-                @for (column of shown.columns; track $index) {
-                  @if ($first) {
-                    <th scope="row" [class.text]="column.type === 'Text'">
-                      @if (linkOf(shown.keys[index]); as link) {
-                        <a [routerLink]="link"
-                          ><bdi>{{ format(row[$index], column) }}</bdi></a
-                        >
-                      } @else {
-                        <bdi>{{ format(row[$index], column) }}</bdi>
-                      }
+      @if (report.error(); as loadError) {
+        <app-load-error [error]="loadError" (retry)="report.reload()" />
+      } @else if (visible(); as shown) {
+        <section [class.loading]="report.isLoading()" [attr.aria-busy]="report.isLoading()">
+          @if (shown.rows.items.length > 0) {
+            <!-- The rows don't become cards, because numbers are compared from row to row. -->
+            <p-table
+              scrollHeight="min(42rem, 75vh)"
+              [scrollable]="true"
+              [value]="rowsOf(shown.rows.items)"
+              [pt]="{
+                table: { 'aria-label': shown.title },
+                tableContainer: { role: 'region', tabindex: 0, 'aria-label': shown.title },
+              }"
+            >
+              <ng-template #header>
+                <tr>
+                  @for (column of shown.columns; track $index) {
+                    <th scope="col" [class.text]="column.type === 'Text'">{{ column.title }}</th>
+                  }
+                  @if (linksDays()) {
+                    <th scope="col" class="link">
+                      <span class="cdk-visually-hidden">{{ t('reports.orders') }}</span>
                     </th>
-                  } @else {
-                    <td [class.text]="column.type === 'Text'">
-                      <bdi>{{ format(row[$index], column) }}</bdi>
-                    </td>
                   }
-                }
-                @if (linksDays()) {
-                  <td class="link">
-                    @if (hasOrders(shown.keys[index])) {
-                      <a
-                        routerLink="/admin/orders"
-                        [queryParams]="{ from: shown.keys[index], to: shown.keys[index] }"
-                      >
-                        {{ t('reports.dayOrders') }}
-                        <span class="cdk-visually-hidden">{{
-                          format(row[0], shown.columns[0])
-                        }}</span>
-                        <i class="pi pi-arrow-right" aria-hidden="true"></i>
-                      </a>
+                </tr>
+              </ng-template>
+              <ng-template #body let-row let-index="rowIndex">
+                <tr class="row">
+                  @for (column of shown.columns; track $index) {
+                    @if ($first) {
+                      <th scope="row" [class.text]="column.type === 'Text'">
+                        @if (linkOf(shown.keys[index]); as link) {
+                          <a [routerLink]="link"
+                            ><bdi>{{ format(row[$index], column) }}</bdi></a
+                          >
+                        } @else {
+                          <bdi>{{ format(row[$index], column) }}</bdi>
+                        }
+                      </th>
+                    } @else {
+                      <td [class.text]="column.type === 'Text'">
+                        <bdi>{{ format(row[$index], column) }}</bdi>
+                      </td>
                     }
-                  </td>
-                }
-              </tr>
-            </ng-template>
-            <ng-template #footer>
-              <tr class="totals">
-                @for (column of shown.columns; track $index) {
-                  @if ($first) {
-                    <th scope="row">{{ t('reports.total') }}</th>
-                  } @else {
-                    <td>
-                      <bdi>{{ format(shown.totals[$index], column) }}</bdi>
+                  }
+                  @if (linksDays()) {
+                    <td class="link">
+                      @if (hasOrders(shown.keys[index])) {
+                        <a
+                          routerLink="/admin/orders"
+                          [queryParams]="{ from: shown.keys[index], to: shown.keys[index] }"
+                        >
+                          {{ t('reports.dayOrders') }}
+                          <span class="cdk-visually-hidden">{{
+                            format(row[0], shown.columns[0])
+                          }}</span>
+                          <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                      }
                     </td>
                   }
-                }
-                @if (linksDays()) {
-                  <td class="link"></td>
-                }
-              </tr>
-            </ng-template>
-          </p-table>
-          <app-table-footer [list]="shown.rows" (moved)="heading.focus()" />
-        } @else {
-          <app-empty-state icon="pi-chart-bar" text="reports.none" />
-        }
-      </section>
-    } @else {
-      <app-page-skeleton shape="table" />
-    }
-  </div>
+                </tr>
+              </ng-template>
+              <ng-template #footer>
+                <tr class="totals">
+                  @for (column of shown.columns; track $index) {
+                    @if ($first) {
+                      <th scope="row">{{ t('reports.total') }}</th>
+                    } @else {
+                      <td>
+                        <bdi>{{ format(shown.totals[$index], column) }}</bdi>
+                      </td>
+                    }
+                  }
+                  @if (linksDays()) {
+                    <td class="link"></td>
+                  }
+                </tr>
+              </ng-template>
+            </p-table>
+            <app-table-footer [list]="shown.rows" (moved)="heading.focus()" />
+          } @else {
+            <app-empty-state icon="pi-chart-bar" text="reports.none" />
+          }
+        </section>
+      } @else {
+        <app-page-skeleton shape="table" />
+      }
+    </div>
+  }
 }

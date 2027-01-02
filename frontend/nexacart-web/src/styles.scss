@@ -83,6 +83,11 @@ h2 {
   text-wrap: balance;
 }
 
+/* How many there are in a list of the admin area: empty at first, which must not push the rest down later. */
+app-admin-layout .header [role='status'] {
+  min-block-size: 1lh;
+}
+
 :focus-visible {
   outline: 3px solid var(--focus-ring, var(--brand));
   outline-offset: 2px;
@@ -218,6 +223,15 @@ main:focus {
 
 .p-toast {
   max-inline-size: calc(100dvw - 40px);
+}
+
+/* Above the bar that saves, whose buttons are in the same corner. */
+body:has(app-shipping-prices .bar) .p-toast {
+  margin-block-end: 5rem;
+
+  @media (width < 30rem) {
+    margin-block-end: 7.5rem;
+  }
 }
 
 .p-dialog {

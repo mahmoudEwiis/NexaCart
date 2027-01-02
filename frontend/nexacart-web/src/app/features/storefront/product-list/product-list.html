@@ -71,7 +71,9 @@
         <app-load-error [error]="error" (retry)="retry()" />
       } @else if (shown(); as list) {
         <div class="bar">
-          <p class="soft" role="status">{{ t('list.count', { count: list.totalCount }) }}</p>
+          <p class="soft" role="status">
+            {{ t('list.count', { count: i18n.formatNumber(list.totalCount) }) }}
+          </p>
           @if (list.totalCount > 1) {
             <app-select-field
               class="sort"

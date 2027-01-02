@@ -16,6 +16,15 @@ public sealed partial class GlobalExceptionHandler(
     {
         var problem = ToProblemDetails(exception);
 
+        // SQL Server reports a query that was stopped halfway as a failure of its own.
+        if (problem.Status == StatusCodes.Status500InternalServerError
+            && httpContext.RequestAborted.IsCancellationRequested)
+        {
+            LogClientLeft(logger, exception);
+            httpContext.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+            return true;
+        }
+
         if (problem.Status == StatusCodes.Status500InternalServerError)
         {
             LogUnhandledException(logger, exception);
@@ -73,6 +82,9 @@ public sealed partial class GlobalExceptionHandler(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception")]
     private static partial void LogUnhandledException(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Nobody waits for the answer any more")]
+    private static partial void LogClientLeft(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "An external service failed: {Code}")]
     private static partial void LogServiceUnavailable(ILogger logger, string code, Exception exception);

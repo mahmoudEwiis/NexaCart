@@ -13,6 +13,8 @@ An online store for a single business in Egypt: a storefront for customers and a
 |---|---|
 | <img src="docs/images/dashboard.webp" alt="The dashboard, with the revenue of every day" width="560"> | <img src="docs/images/product-arabic.webp" alt="The page of a product in Arabic" width="230"> |
 
+![The orders, with the next step of each one in its row](docs/images/orders.webp)
+
 ## Try it
 
 The demo runs at **<https://nexacart.doasp.net>**. Sign in with one of these accounts, which all have the password `NexaDemo2027`:
@@ -20,9 +22,9 @@ The demo runs at **<https://nexacart.doasp.net>**. Sign in with one of these acc
 | Email | Role | What to try |
 |---|---|---|
 | `customer@nexacart.example` | Customer | Fill the cart, order with cash on delivery, and follow the order |
-| `manager@nexacart.example` | Store manager | Everything except employees, roles and the audit log |
+| `manager@nexacart.example` | Store manager | Everything, but employees only to look at, and no roles or audit log |
 | `products@nexacart.example` | Product manager | Add a product, change its price, or hide it from the store |
-| `orders@nexacart.example` | Order manager | Confirm and ship the order of the customer |
+| `orders@nexacart.example` | Order manager | Take the order of the customer from confirming it to recording its cash, without leaving the list |
 | `stock@nexacart.example` | Inventory manager | Receive stock, and correct it |
 
 Employees manage the store at [/admin](https://nexacart.doasp.net/admin). Their menus differ, because everybody only sees what their role allows. [Roles and permissions](#roles-and-permissions) has the details.
@@ -37,7 +39,9 @@ To have these accounts in a store of your own, see [Demo accounts](#demo-account
 
 **Customers** search and filter products, collect them in a cart with or without an account, use coupons, and order with cash on delivery or an online payment. They follow, cancel, repeat and return orders, print invoices, review what they received, and are told about their orders in the store and by email.
 
-**Employees** manage the catalog, the stock, delivery prices and coupons. They confirm, ship and deliver orders, record the cash, handle returns and refunds, and decide which reviews are shown. Roles decide what each of them may do, and sensitive actions are written to an audit log. A dashboard and Excel reports show how the store is doing.
+**Employees** manage the catalog, the stock, delivery prices and coupons. They confirm, ship and deliver orders, record the cash, handle returns and refunds, and decide which reviews are shown. Roles decide what each of them may do, and sensitive actions are written to an audit log. A dashboard shows how the store is doing, and so do reports, which can be compared with the days before, printed and downloaded as Excel files.
+
+The lists do the daily work: every row has its next step and a menu with the rest, tabs say how many wait for what, and hiding a product or turning a coupon off can be undone. Each product has a timeline of everything that changed its stock.
 
 Everything is there in English and Arabic, from left to right and from right to left.
 
@@ -334,7 +338,7 @@ In the web application:
 | Role | Can |
 |---|---|
 | `SuperAdmin` | Do everything |
-| `StoreManager` | Do everything except manage employees and roles, and read the audit log |
+| `StoreManager` | Do everything, except manage employees and roles or read the audit log |
 | `ProductManager` | Manage products, categories and brands |
 | `OrderManager` | Handle orders and returns, and see customers |
 | `InventoryManager` | Adjust the stock |
@@ -382,7 +386,7 @@ During development, emails are written to `backend/src/NexaCart.API/emails` as `
 
 ### Finding products
 
-`GET /api/v1/products` takes these, all optional: `search`, `categoryId` (with its subcategories), `brandIds` (repeat it for several), `minPrice`, `maxPrice`, `onSale`, `sort` (`newest`, `priceAsc` or `priceDesc`), `page` and `pageSize`.
+`GET /api/v1/products` takes these, all optional: `search`, `categoryId` (with its subcategories), `brandIds` (repeat it for several), `minPrice`, `maxPrice`, `onSale`, `sort` (`newest`, `priceAsc`, `priceDesc` or `bestSelling`), `page` and `pageSize`.
 
 - A search needs every word somewhere in the name, description, brand or SKU, in either language. Letters that are often swapped in Arabic, such as أ and ا, count as the same.
 - The price of a product in a list is that of its cheapest active variant.
@@ -404,6 +408,22 @@ A product has up to 10 images, one of them primary. A category has one image, an
 - JPEG, PNG and WebP files are accepted, up to 10 MB and 25 megapixels. The content is checked, not the file name.
 - Every image is drawn again and saved as WebP in two sizes, up to 1600 and 400 pixels. Hidden data, such as where a photo was taken, is not kept.
 - During development the files are in `backend/src/NexaCart.API/uploads`. Elsewhere, set `Images__Directory` to a folder that survives a new release.
+
+## Running the store
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/admin/orders` | Searches by number, name, email or phone, and filters by `status`, `paymentMethod`, `cashDue`, `refundDue`, `customerId`, `fromDate` and `toDate`. Needs `orders.read` |
+| `PATCH /api/v1/admin/orders/{id}/status` | Moves an order to its next status. Needs `orders.update-status` |
+| `POST /api/v1/admin/orders/{id}/cash-collection` | Records the cash of a delivered order. Needs `orders.update-status` |
+| `/api/v1/admin/inventory` | The stock, and every movement of it. Needs `inventory.read`, and `inventory.adjust` to change it |
+| `/api/v1/admin/coupons` | Manage coupons, and see which orders used them. Needs `coupons.manage` |
+| `GET` or `PUT /api/v1/admin/shipping-rates` | The delivery price of each governorate. Needs `settings.manage` |
+
+- An order goes from waiting to confirmed, preparing, shipped and delivered. Shipping takes the pieces out of the stock. Cancelling or refusing it gives them back.
+- Changing an order needs the `version` that was read, so two employees never undo each other's work.
+- `/counts` after orders, returns, customers, coupons, reviews or users returns how many there are in each tab of that list.
+- A governorate without a price gets no deliveries, and 0 means free delivery. Those that a `PUT` leaves out keep their price.
 
 ## Online payments
 
@@ -463,7 +483,7 @@ These come from the [dashboard](https://accept.paymob.com/portal2/en/login) of t
 | `GET /api/v1/products/{id}/reviews` | The approved reviews of a product, for everybody |
 | `POST /api/v1/products/{id}/reviews` | Reviews a product that the customer received |
 | `GET`, `PUT` or `DELETE /api/v1/products/{id}/reviews/mine` | The customer's own review |
-| `/api/v1/admin/reviews` | Approve and reject reviews. Needs `reviews.manage` |
+| `/api/v1/admin/reviews` | Approve and reject reviews, one or many at once. Needs `reviews.manage` |
 
 - A customer has one review for each product, and only after a delivery.
 - A review is in the store after an employee approves it. A changed one waits again.
@@ -474,7 +494,7 @@ These come from the [dashboard](https://accept.paymob.com/portal2/en/login) of t
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /api/v1/admin/customers` | Searches by name, email or phone, and filters by `isActive`. Needs `customers.read` |
+| `GET /api/v1/admin/customers` | Searches by name, email or phone, filters by `isActive`, and sorts by `newest`, `highestPaid` or `lastOrder`. Needs `customers.read` |
 | `GET /api/v1/admin/customers/{id}` | The account, and what came of the orders. Needs `customers.read` |
 | `PATCH /api/v1/admin/customers/{id}/status` | Activates or deactivates the account. Needs `customers.manage` |
 
@@ -486,7 +506,7 @@ These come from the [dashboard](https://accept.paymob.com/portal2/en/login) of t
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /api/v1/admin/users` | Searches by name, email or phone, and filters by `roleId` and `isActive`. Needs `users.read` |
+| `GET /api/v1/admin/users` | Searches by name, email or phone, and filters by `roleId` and `status` (`active`, `invited` or `deactivated`). Needs `users.read` |
 | `GET /api/v1/admin/users/{id}` | The account, and what its roles allow together. Needs `users.read` |
 | `POST /api/v1/admin/users` | Adds an employee and sends the invitation. Needs `users.manage` |
 | `POST /api/v1/admin/users/{id}/invitation` | Sends the invitation again. Needs `users.manage` |
